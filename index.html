@@ -40,6 +40,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 #rc .p{background:#fff;color:#000;border-radius:12px;padding:16px;width:100%;max-width:340px;max-height:90vh;overflow:auto;font:13px/1.5 ui-monospace,Menlo,monospace}
 #rc .row{padding:1px 0}
 #rc .p.wide{max-width:640px}
+#rc .btn.s{color:#1d1d1b;border-color:#bbb}
 #rc hr{border:0;border-top:1px dashed #888;margin:8px 0}
 .c{text-align:center}
 .rn{font-size:17px;font-weight:700;letter-spacing:.5px}
@@ -56,7 +57,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 <header><h1 id="ttl"></h1><span><span class="mut" id="sy"></span> <button class="lgb" id="lo" data-a="out"></button> <button class="lgb" id="lg" data-a="lang"></button></span></header>
 <main id="app"></main>
 <nav><button data-v="tabs"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button></nav>
-<div id="rc"><div class="p"><div id="rb"></div><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="cl" id="clb"></button></div></div>
+<div id="rc"><div class="p"><div id="rb"></div><button class="btn s no" data-a="ed" id="edb"></button><button class="btn s no" data-a="vd" id="vdb" style="color:#b00020"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="cl" id="clb"></button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 /* CLOUD: paste your Supabase Project URL and anon key between the quotes */
@@ -74,12 +75,14 @@ Object.assign(L.fr,{signup:"Créer un compte",email:"E-mail",pw:"Mot de passe",y
 Object.assign(L.en,{signup:"Create account",email:"Email",pw:"Password",yname:"Your name",cname:"Business name",setupco:"Create a business (owner)",join:"Join a business",joinb:"Join",code:"Invite code",authfail:"Wrong email or password.",confirm:"Account created. Confirm your email, then log in.",fail:"Failed. Check the fields and your connection.",badcode:"Invalid code.",neednet:"Internet is required the first time you open the app.",cinfo:"Give the invite code to your staff: they create an account and enter it. You can then change their role."});
 Object.assign(L.fr,{rep:"Rapports",from:"Du",to:"Au",d7:"7 derniers jours",d30:"30 derniers jours",thism:"Ce mois",closed:"Reçus clôturés",openowed:"Notes ouvertes (à encaisser)",owed:"TOTAL DÛ",printrep:"Imprimer le rapport",sales:"Ventes HT",tot:"Total",other:"Autres",cats:"Catégories",newcat:"Nouvelle catégorie",addc:"Ajouter",avail:"Disponible aujourd’hui",printmenu:"Imprimer le menu",mhelp:"Classez les articles par catégorie et déplacez-les avec ▲▼. Décochez « Disponible » pour retirer un article du menu du jour sans le supprimer.",incl:"Prix TTC (TVA incluse)"});
 Object.assign(L.en,{rep:"Reports",from:"From",to:"To",d7:"Last 7 days",d30:"Last 30 days",thism:"This month",closed:"Closed receipts",openowed:"Open tabs (still owed)",owed:"TOTAL OWED",printrep:"Print report",sales:"Sales excl. VAT",tot:"Total",other:"Other",cats:"Categories",newcat:"New category",addc:"Add",avail:"Available today",printmenu:"Print menu",mhelp:"Group items by category and move them with ▲▼. Untick “Available” to remove an item from today’s menu without deleting it.",incl:"Prices include VAT"});
+Object.assign(L.fr,{edit:"Modifier",voidl:"ANNULÉ",voidbtn:"Annuler le reçu",voidwarn:"Le reçu garde son numéro mais ne compte plus dans les rapports. L’action est enregistrée et ne peut pas être annulée.",reason:"Motif (obligatoire)",voidconf:"Confirmer l’annulation",save:"Enregistrer",reasonreq:"Indiquez un motif.",paymm:"Les paiements doivent être égaux au total.",nolines:"Gardez au moins un article, ou annulez le reçu.",voidby:"Annulé par",editedby:"Modifié par",edited:"Modifié",status:"Statut"});
+Object.assign(L.en,{edit:"Edit",voidl:"VOID",voidbtn:"Void receipt",voidwarn:"The receipt keeps its number but no longer counts in reports. The action is logged and cannot be undone.",reason:"Reason (required)",voidconf:"Confirm void",save:"Save",reasonreq:"Enter a reason.",paymm:"Payments must equal the total.",nolines:"Keep at least one item, or void the receipt.",voidby:"Voided by",editedby:"Edited by",edited:"Edited",status:"Status"});
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const p2=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
 const MET=["cash","om","momo","card","bank"];
-let V="tabs",CUR=null,SES=null,ERR="",BOOT=!!sb,AUTHED=false,MEM=[],CODE="",SYN=false,iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),RP={from:iso(new Date()),to:iso(new Date())};
+let V="tabs",CUR=null,SES=null,ERR="",BOOT=!!sb,AUTHED=false,MEM=[],CODE="",SYN=false,iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),RP={from:iso(new Date()),to:iso(new Date())},ER=null,CURR=null;
 const rnd=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
 async function hp(salt,pin){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=0;for(const ch of salt+pin)h=(h*31+ch.charCodeAt(0))|0;return "x"+h}}
 const fld=(id,lab,ty)=>`<label>${t(lab)}</label><input id="${id}" type="${ty||"text"}"${ty==="password"?' inputmode="numeric" autocomplete="off"':""}>`;
@@ -112,9 +115,9 @@ function vTab(){
  (left>0?`<div class="two"><select id="pm">${MET.map(m=>`<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><button class="btn s" data-a="ap">${t("addpay")}</button>`:"")+
  `<button class="btn" data-a="close"${left>0||!c.ls.length?" disabled":""}>${t("close")}</button>`+(x.pays.length?"":`<button class="btn s" data-a="del">${t("cancel")}</button>`)+`</div>`;
  return h}
-function vRec(){const k=ymd(new Date()),td=S.rec.filter(r=>r.no.startsWith(k));
+function vRec(){const k=ymd(new Date()),td=S.rec.filter(r=>r.no.startsWith(k)&&!r.void);
  return `<div class="card"><div class="mut">${t("today")} : ${td.length} · ${f(td.reduce((a,r)=>a+r.snap.tot,0))}</div><button class="btn" data-a="exp">${t("exp")}</button></div>`+
- S.rec.slice(0,100).map((r,i)=>`<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b><br><span class="mut">${t(r.type)} ${esc(r.label)}</span></span><b>${f(r.snap.tot)}</b></div>`).join("")}
+ S.rec.slice(0,100).map((r,i)=>`<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void?` <span style="color:var(--rd)">${t("voidl")}</span>`:r.hist?` <span class="mut">✎</span>`:""}<br><span class="mut">${t(r.type)} ${esc(r.label)}</span></span><b${r.void?` style="text-decoration:line-through"`:""}>${f(r.snap.tot)}</b></div>`).join("")}
 const inp=(k,lab,n)=>`<label>${t(lab)}</label><input data-c="${k}"${n?` type="number" inputmode="decimal"`:""} value="${esc(S.cfg[k])}">`;
 const sel=(k,lab,o)=>`<label>${t(lab)}</label><select data-c="${k}">${o.map(([v,l])=>`<option value="${v}"${S.cfg[k]==v?" selected":""}>${t(l)}</option>`).join("")}</select>`;
 const YN=[[1,"yes"],[0,"no"]];
@@ -136,13 +139,16 @@ function menuEd(){
   o+=`<button class="btn s" data-a="addm" data-c="${esc(c)}">${t("addm")}</button>`}
  return o+`<button class="btn" data-a="pm">${t("printmenu")}</button>`}
 const fp=m=>m.t&&S.cfg.tvaDirect&&!S.cfg.ttc?m.p*(1+S.cfg.rate/100):m.p;
-function showHtml(h,w){$("rb").innerHTML=h;$("rc").querySelector(".p").classList.toggle("wide",!!w);$("rc").style.display="flex"}
+function showHtml(h,w,x){CURR=x||null;const ad=SES&&SES.role==="admin"&&x&&!x.void,lc=S.cfg.lang==="fr"?"fr-FR":"en-GB";
+ if(x&&x.void)h=`<div class="net" style="justify-content:center;color:#b00020">${t("voidl")}</div>`+h;
+ if(x&&x.hist&&x.hist.length){const q=x.hist[x.hist.length-1];h+=`<div style="margin-top:8px;font-size:11px">${t(q.act==="void"?"voidby":"editedby")} ${esc(q.by)} · ${new Date(q.ts).toLocaleDateString(lc)}<br>${esc(q.why)}</div>`}
+ $("rb").innerHTML=h;$("rc").querySelector(".p").classList.toggle("wide",!!w);$("edb").style.display=ad?"":"none";$("vdb").style.display=ad?"":"none";$("rc").style.display="flex"}
 function printMenu(){const c=S.cfg;let o=`<div style="font-family:Georgia,serif;font-size:15px"><div class="c"><div style="font-size:22px;font-weight:700">${esc(c.name)}</div>${esc(c.addr)}</div><hr>`;
  for(const k of catList()){const its=S.menu.filter(m=>(m.c||"")===k&&m.a!==0);if(!its.length)continue;
   o+=`<div style="font-weight:700;font-size:16px;margin-top:14px;text-transform:uppercase">${esc(k||t("other"))}</div>`+its.map(m=>`<div class="row"><span>${esc(m.n)}</span><span>${nn(fp(m))}</span></div>`).join("")}
  showHtml(o+`<hr><div class="c">${esc(c.cur)}${c.tvaDirect?" · "+t("incl"):""}</div></div>`,0)}
 function repData(){const a=RP.from.replace(/-/g,""),b=RP.to.replace(/-/g,"");
- const rs=S.rec.filter(r=>{const k=ymd(new Date(r.ts));return k>=a&&k<=b}).slice().reverse();
+ const rs=S.rec.filter(r=>{const k=ymd(new Date(r.ts));return k>=a&&k<=b&&!r.void}).slice().reverse();
  let ht=0,tva=0,tour=0,tot=0;const by={};
  rs.forEach(r=>{const q=r.snap;ht+=q.ht;tva+=q.tva;tot+=q.tot;q.ls.forEach(l=>{if(l.tour)tour+=l.base});r.pays.forEach(p=>{by[p.m]=(by[p.m]||0)+p.a})});
  const op=S.tabs.map(x=>({x,due:due(x)}));
@@ -153,6 +159,17 @@ function vRep(){const d=repData();
  `<div class="card"><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}</div><div class="card"><b>${t("openowed")} (${d.op.length})</b>`+(d.op.map(q=>`<div class="row"><span>${t(q.x.type)} ${esc(q.x.label)}</span><span>${f(q.due)}</span></div>`).join("")||`<p class="mut">${t("none")}</p>`)+`<div class="row tot"><span>${t("owed")}</span><span>${f(d.owed)}</span></div></div><button class="btn" data-a="rpr">${t("printrep")}</button><button class="btn s" data-a="rex">${t("exp")}</button>`}
 function repHtml(){const d=repData();
  showHtml(`<div class="c"><b>${esc(S.cfg.name)}</b><br>${t("rep")} ${RP.from} → ${RP.to}</div><hr><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}<hr><table><tr><th>N°</th><th>${t("room")} / ${t("bar")}</th><th class="r">${t("tot")}</th></tr>`+d.rs.map(r=>`<tr><td>${r.no}</td><td>${t(r.type)} ${esc(r.label)}</td><td class="r">${nn(r.snap.tot)}</td></tr>`).join("")+`</table><hr><b>${t("openowed")} (${d.op.length})</b>`+d.op.map(q=>`<div class="row"><span>${t(q.x.type)} ${esc(q.x.label)}</span><span>${nn(q.due)}</span></div>`).join("")+`<div class="net"><span>${t("owed")}</span><span>${f(d.owed)}</span></div>`,1)}
+function ecalc(w){const r=w.snap.rate/100;let ht=0,tva=0;
+ const ls=w.snap.ls.map(l=>{const ub=l.ub!==undefined?l.ub:(l.q?l.base/l.q:0),base=Math.round(l.q*ub),v=l.tx?Math.round(base*r):0;ht+=base;tva+=v;return{...l,ub,base,v}});
+ return{ls,ht,tva,tot:ht+tva}}
+function vEdit(){const x=ER&&S.rec.find(r=>r.no===ER.no);if(!x){V="rec";return vRec()}
+ if(ER.mode==="void")return `<button class="btn s" data-a="ecan">${t("back")}</button><div class="card"><b>${t("voidl")} · ${x.no}</b><p class="mut">${t("voidwarn")}</p><label>${t("reason")}</label><input data-ef="reason" value="${esc(ER.reason)}"><button class="btn" style="background:var(--rd)" data-a="vok">${t("voidconf")}</button>${errh()}</div>`;
+ const w=ER.w,c=ecalc(w),left=c.tot-w.pays.reduce((a,p)=>a+p.a,0);
+ return `<button class="btn s" data-a="ecan">${t("back")}</button><div class="card"><b>${t("edit")} · ${x.no}</b><label>${t("lbl")}</label><input data-ef="label" value="${esc(w.label)}"><label>${t("guest")}</label><input data-ef="guest" value="${esc(w.guest)}"></div><div class="card">`+
+ c.ls.map((l,i)=>`<div class="row"><span>${esc(l.n)}</span><span class="q"><button data-a="em" data-i="${i}">−</button>${l.q}<button data-a="ep" data-i="${i}">+</button></span><span>${nn(l.base)}</span></div>`).join("")+
+ `<div class="row tot"><span>${t("net")}</span><span>${f(c.tot)}</span></div></div><div class="card"><b>${t("pay")}</b>`+
+ w.pays.map((p,i)=>`<div class="mr" style="grid-template-columns:1fr 1fr 30px"><select data-epm="${i}">${MET.map(m=>`<option value="${m}"${m===p.m?" selected":""}>${t(m)}</option>`).join("")}</select><input data-epa="${i}" type="number" inputmode="numeric" value="${p.a}"><button data-a="erp" data-i="${i}">×</button></div>`).join("")+
+ `<button class="btn s" data-a="eap">${t("addpay")}</button><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div></div><div class="card"><label>${t("reason")}</label><input data-ef="reason" value="${esc(ER.reason)}"><button class="btn" data-a="esv">${t("save")}</button>${errh()}</div>`}
 function vCloud(){
  if(!sb)return `<p class="mut">${t("neednet")}</p>`;
  if(BOOT)return `<p class="mut">…</p>`;
@@ -193,7 +210,7 @@ async function sync(){
     else if(d.kind==="tab"){const i=S.tabs.findIndex(x=>String(x.id)===d.id);
      if(d.deleted){if(i>=0){S.tabs.splice(i,1);ch++}delete h[k]}
      else if(d.data){const n=cj(d.data);if(i<0){if(h[k]===undefined){S.tabs.push(d.data);h[k]=n;ch++}}else if(h[k]===undefined||cj(S.tabs[i])===h[k]){if(n!==cj(S.tabs[i])){S.tabs[i]=d.data;ch++}h[k]=n}}}
-    else if(d.kind==="rec"&&d.data){if(!S.rec.some(x=>x.no===d.id)){S.rec.push({...d.data,_s:1});ch++}}
+    else if(d.kind==="rec"&&d.data){const i=S.rec.findIndex(x=>x.no===d.id);if(i<0){S.rec.push({...d.data,_s:1});ch++}else if((d.data.mt||"")>(S.rec[i].mt||"")){S.rec[i]={...d.data,_s:1};ch++}}
    }
    if(r.data.length)lp=r.data[r.data.length-1].updated_at;
    if(r.data.length<1000)break}
@@ -203,32 +220,33 @@ async function sync(){
   S.tabs.forEach(x=>add("tab",String(x.id),x));
   Object.keys(h).filter(k=>k.startsWith("tab|")&&!S.tabs.some(x=>"tab|"+x.id===k)).forEach(k=>up.push({row:{company_id:co,kind:"tab",id:k.slice(4),data:null,deleted:true},k,j:null}));
   if(up.length){const r=await sb.from("docs").upsert(up.map(u=>u.row),{onConflict:"company_id,kind,id"});if(r.error)throw r.error;up.forEach(u=>{if(u.j===null)delete h[u.k];else h[u.k]=u.j})}
-  const nr=S.rec.filter(x=>!x._s);
+  const nr=S.rec.filter(x=>!x._s&&!x.mt),er=S.rec.filter(x=>!x._s&&x.mt);
+  if(er.length){const r=await sb.from("docs").upsert(er.map(x=>({company_id:co,kind:"rec",id:x.no,data:x})),{onConflict:"company_id,kind,id"});if(r.error)throw r.error;er.forEach(x=>x._s=1)}
   if(nr.length){const r=await sb.from("docs").upsert(nr.map(x=>({company_id:co,kind:"rec",id:x.no,data:x})),{onConflict:"company_id,kind,id",ignoreDuplicates:true});if(r.error)throw r.error;nr.forEach(x=>x._s=1)}
   store();setSy("☁ ✓")
  }catch(e){setSy("☁ !")}
  SYN=false;
  if(ch){const a=document.activeElement;if(!a||!/INPUT|SELECT/.test(a.tagName))R()}}
 function R(){
- $("ttl").textContent=S.cfg.name;$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";
- const ad=SES&&SES.role==="admin";if((V==="set"||V==="rep")&&!ad)V="tabs";
+ $("ttl").textContent=S.cfg.name;$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";$("edb").textContent=t("edit");$("vdb").textContent=t("voidbtn");
+ const ad=SES&&SES.role==="admin";if((V==="set"||V==="rep"||V==="edit")&&!ad)V="tabs";
  $("lo").textContent=SES?SES.name+" ⏻":"";$("lo").style.display=SES?"":"none";document.querySelector("nav").style.display=SES?"":"none";
- document.querySelectorAll("nav button").forEach(b=>{b.textContent=t(b.dataset.v);b.style.display=(b.dataset.v==="set"||b.dataset.v==="rep")&&!ad?"none":"";b.classList.toggle("on",b.dataset.v===V||(V==="tab"&&b.dataset.v==="tabs"))});
- $("app").innerHTML=!SES?vLogin():V==="tabs"?vTabs():V==="tab"?vTab():V==="rec"?vRec():V==="rep"?vRep():vSet()}
+ document.querySelectorAll("nav button").forEach(b=>{b.textContent=t(b.dataset.v);b.style.display=(b.dataset.v==="set"||b.dataset.v==="rep")&&!ad?"none":"";b.classList.toggle("on",b.dataset.v===V||(V==="tab"&&b.dataset.v==="tabs")||(V==="edit"&&b.dataset.v==="rec"))});
+ $("app").innerHTML=!SES?vLogin():V==="tabs"?vTabs():V==="tab"?vTab():V==="rec"?vRec():V==="edit"?vEdit():V==="rep"?vRep():vSet()}
 function show(x){
  const h=x.hd,s=x.snap,lc=S.cfg.lang==="fr"?"fr-FR":"en-GB",d=new Date(x.ts);
  let o=`<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif?"<br>NIF : "+esc(h.nif):""}</div><hr><div class="c">${t("inv")}<div class="rn">N° ${x.no}</div></div><div class="row"><span>${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc,{hour:"2-digit",minute:"2-digit"})}</span></div><div>${t(x.type)} ${esc(x.label)}</div>${x.guest?`<div>${t("guest")} : ${esc(x.guest)}</div>`:""}${x.by?`<div>${t("by")} : ${esc(x.by)}</div>`:""}<hr><table><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
  s.ls.forEach(l=>o+=`<tr><td>${l.q}</td><td>${esc(l.n)}${s.on&&!l.tx?" *":""}</td><td class="r">${nn(l.base)}</td></tr>`);
  o+=`</table><hr><div class="row"><span>${t("ht")}</span><span>${nn(s.ht)}</span></div>`+(s.on?`<div class="row"><span>${t("tva")} ${s.rate}%</span><span>${nn(s.tva)}</span></div>`:"")+`<div class="net"><span>${t("net")}</span><span>${f(s.tot)}</span></div>`+x.pays.map(p=>`<div class="row"><span>${t(p.m)}</span><span>${nn(p.a)}</span></div>`).join("")+(s.on?`<div style="margin-top:6px">${t("notax")}</div>`:"")+`<hr><div class="c">${esc(h.foot)}</div>`;
- showHtml(o,0)}
+ showHtml(o,0,x)}
 function closeTab(x){
  if(due(x)>0||!lines(x).length)return;
  const c=S.cfg;x.snap=calc(x);x.no=nextNo(new Date());x.ts=new Date().toISOString();x.hd={name:c.name,addr:c.addr,nif:c.nif,foot:c.foot};x.by=SES?SES.name:"";
  S.rec.unshift(x);S.tabs=S.tabs.filter(y=>y!==x);V="tabs";save();R();show(x)}
 async function exportCsv(list,nm){const fnm=(nm||"ventes-"+ymd(new Date()))+".csv";
  const fr=S.cfg.lang==="fr",sep=fr?";":",",q=v=>{v=String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
- const head=fr?["N° facture","Date","Heure","Type","Chambre/Table","Client","Articles","Total HT","Taxe touristique","TVA","Total TTC","Paiements"]:["Invoice no.","Date","Time","Type","Room/Table","Guest","Items","Total excl. VAT","Tourist tax","VAT","Total","Payments"];
- const rows=(list||S.rec).slice().reverse().map(r=>{const d=new Date(r.ts),s=r.snap;return[r.no,d.toLocaleDateString(fr?"fr-FR":"en-GB"),d.toLocaleTimeString(fr?"fr-FR":"en-GB",{hour:"2-digit",minute:"2-digit"}),t(r.type),r.label,r.guest,s.ls.map(l=>l.q+"x "+l.n).join(" | "),s.ht,s.ls.filter(l=>l.tour).reduce((a,l)=>a+l.base,0),s.tva,s.tot,r.pays.map(p=>t(p.m)+" "+p.a).join(" | ")]});
+ const head=(fr?["N° facture","Date","Heure","Type","Chambre/Table","Client","Articles","Total HT","Taxe touristique","TVA","Total TTC"]:["Invoice no.","Date","Time","Type","Room/Table","Guest","Items","Total excl. VAT","Tourist tax","VAT","Total"]).concat(MET.map(m=>t(m)),[t("status")]);
+ const rows=(list||S.rec).slice().reverse().map(r=>{const d=new Date(r.ts),s=r.snap,z=r.void?0:1;return[r.no,d.toLocaleDateString(fr?"fr-FR":"en-GB"),d.toLocaleTimeString(fr?"fr-FR":"en-GB",{hour:"2-digit",minute:"2-digit"}),t(r.type),r.label,r.guest,s.ls.map(l=>l.q+"x "+l.n).join(" | "),z*s.ht,z*s.ls.filter(l=>l.tour).reduce((a,l)=>a+l.base,0),z*s.tva,z*s.tot].concat(MET.map(m=>z*r.pays.filter(p=>p.m===m).reduce((a,p)=>a+p.a,0)),[r.void?t("voidl")+": "+((r.hist||[]).slice(-1)[0]||{}).why:r.hist?t("edited"):""])});
  const txt="\ufeff"+[head].concat(rows).map(a=>a.map(q).join(sep)).join("\r\n");
  try{const dl=await claude.use("downloads");if(dl)await dl.save({filename:fnm,data:txt});else throw 0}
  catch(e){try{const u=URL.createObjectURL(new Blob([txt],{type:"text/csv"})),a=document.createElement("a");a.href=u;a.download=fnm;document.body.appendChild(a);a.click();a.remove()}catch(e2){}}}
@@ -236,7 +254,7 @@ document.addEventListener("click",async e=>{
  const n=e.target.closest("nav [data-v]");if(n){ERR="";V=n.dataset.v;R();if(V==="set"&&sb)loadMem();window.scrollTo(0,0);return}
  const b=e.target.closest("[data-a]");if(!b)return;
  const a=b.dataset.a,i=+b.dataset.i,x=tab();
- if(["addm","delm","au","pu","du","mr","mx"].includes(a)&&!(SES&&SES.role==="admin"))return;
+ if(["addm","delm","au","pu","du","mr","mx","ed","vd","esv","vok","em","ep","erp","eap"].includes(a)&&!(SES&&SES.role==="admin"))return;
  if(a==="nr"||a==="nb"){const id=sb?"t"+rnd():++S.seq;S.tabs.push({id,type:a==="nr"?"room":"bar",label:"",guest:"",persons:1,nights:1,rate:S.cfg.roomRate,items:[],pays:[]});CUR=id;V="tab"}
  else if(a==="open"){CUR=isNaN(+b.dataset.id)?b.dataset.id:+b.dataset.id;V="tab"}
  else if(a==="back")V="tabs";
@@ -254,6 +272,16 @@ document.addEventListener("click",async e=>{
  else if(a==="cu"||a==="cd"){const j=i+(a==="cu"?-1:1);if(j>=0&&j<S.cats.length){const z=S.cats[i];S.cats[i]=S.cats[j];S.cats[j]=z}}
  else if(a==="cx"){const c=S.cats[i];S.menu.forEach(m=>{if(m.c===c)m.c=""});S.cats.splice(i,1)}
  else if(a==="ac"){const v=$("nc").value.trim();if(v&&!S.cats.includes(v))S.cats.push(v)}
+ else if(a==="ed"){if(!CURR)return;const x0=CURR;ER={no:x0.no,mode:"edit",reason:"",w:JSON.parse(JSON.stringify({label:x0.label,guest:x0.guest,pays:x0.pays,snap:x0.snap}))};ER.w.snap.ls.forEach(l=>{if(l.ub===undefined)l.ub=l.q?l.base/l.q:0});$("rc").style.display="none";V="edit";ERR=""}
+ else if(a==="vd"){if(!CURR)return;ER={no:CURR.no,mode:"void",reason:""};$("rc").style.display="none";V="edit";ERR=""}
+ else if(a==="ecan"){ER=null;V="rec";ERR=""}
+ else if(a==="em"||a==="ep"){const l=ER.w.snap.ls[i];l.q=Math.max(0,l.q+(a==="ep"?1:-1))}
+ else if(a==="erp")ER.w.pays.splice(i,1);
+ else if(a==="eap"){const c=ecalc(ER.w),lf=c.tot-ER.w.pays.reduce((z,p)=>z+p.a,0);ER.w.pays.push({m:"cash",a:Math.max(0,lf)})}
+ else if(a==="esv"){const x0=S.rec.find(r=>r.no===ER.no),w=ER.w,c=ecalc(w);
+  if(!ER.reason.trim())ERR="reasonreq";else if(!c.ls.some(l=>l.q>0))ERR="nolines";else if(w.pays.reduce((z,p)=>z+p.a,0)!==c.tot)ERR="paymm";
+  else{x0.hist=(x0.hist||[]).concat([{ts:new Date().toISOString(),by:SES.name,act:"edit",why:ER.reason.trim(),was:{tot:x0.snap.tot,pays:x0.pays}}]);x0.label=w.label;x0.guest=w.guest;x0.pays=w.pays.filter(p=>p.a>0);x0.snap={...x0.snap,ls:c.ls.filter(l=>l.q>0),ht:c.ht,tva:c.tva,tot:c.tot};x0.mt=new Date().toISOString();delete x0._s;ER=null;V="rec";ERR="";save();R();show(x0);return}}
+ else if(a==="vok"){const x0=S.rec.find(r=>r.no===ER.no);if(!ER.reason.trim())ERR="reasonreq";else{x0.hist=(x0.hist||[]).concat([{ts:new Date().toISOString(),by:SES.name,act:"void",why:ER.reason.trim(),was:{tot:x0.snap.tot,pays:x0.pays}}]);x0.void=1;x0.mt=new Date().toISOString();delete x0._s;ER=null;V="rec";ERR="";save();R();show(x0);return}}
  else if(a==="pm"){printMenu();return}
  else if(a==="rpr"){repHtml();return}
  else if(a==="rex"){exportCsv(repData().rs.slice().reverse(),"ventes-"+RP.from+"_"+RP.to);return}
@@ -273,7 +301,8 @@ document.addEventListener("click",async e=>{
  else if(a==="pr"){window.print();return}
  save();R()});
 document.addEventListener("change",e=>{const el=e.target,d=el.dataset,x=tab();
- if((d.c!==undefined||d.mn!==undefined||d.mp!==undefined||d.mt!==undefined||d.cn!==undefined||d.mc!==undefined||d.ma!==undefined)&&!(SES&&SES.role==="admin"))return;
+ if((d.c!==undefined||d.mn!==undefined||d.mp!==undefined||d.mt!==undefined||d.cn!==undefined||d.mc!==undefined||d.ma!==undefined||d.ef!==undefined||d.epm!==undefined||d.epa!==undefined)&&!(SES&&SES.role==="admin"))return;
+ if(d.ef!==undefined&&ER){if(d.ef==="reason")ER.reason=el.value;else ER.w[d.ef]=el.value;return}
  if(d.f&&x)x[d.f]=["persons","nights","rate"].includes(d.f)?Math.max(0,+el.value||0):el.value;
  else if(d.c!==undefined)S.cfg[d.c]=NUM.includes(d.c)?(+el.value||0):el.value;
  else if(d.mn!==undefined)S.menu[d.mn].n=el.value;
@@ -283,6 +312,8 @@ document.addEventListener("change",e=>{const el=e.target,d=el.dataset,x=tab();
  else if(d.mc!==undefined)S.menu[d.mc].c=el.value;
  else if(d.ma!==undefined)S.menu[d.ma].a=el.checked?1:0;
  else if(d.rp!==undefined)RP[d.rp]=el.value;
+ else if(d.epm!==undefined&&ER)ER.w.pays[d.epm].m=el.value;
+ else if(d.epa!==undefined&&ER)ER.w.pays[d.epa].a=Math.max(0,Math.round(+el.value||0));
  else return;
  save();R()});
 R();

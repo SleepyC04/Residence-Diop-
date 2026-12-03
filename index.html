@@ -97,6 +97,7 @@ Object.assign(L.fr,{saved:"Enregistré"});Object.assign(L.en,{saved:"Saved"});
 Object.assign(L.fr,{pastdate:"date passée"});Object.assign(L.en,{pastdate:"past date"});
 Object.assign(L.fr,{na:"+ Client mensuel",acct:"Client mensuel",sec_room:"Chambres",sec_bar:"Bar / Comptoir (ouvert et payé dans la journée)",sec_acct:"Clients mensuels / long terme",clientname:"Nom du client",tvaAcct:"TVA sur les clients mensuels"});
 Object.assign(L.en,{na:"+ Monthly client",acct:"Monthly client",sec_room:"Rooms",sec_bar:"Bar / Counter (opened and paid same day)",sec_acct:"Monthly / long-term clients",clientname:"Client name",tvaAcct:"VAT on monthly clients"});
+Object.assign(L.fr,{ctype:"Type de client"});Object.assign(L.en,{ctype:"Client type"});
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -128,7 +129,7 @@ function vTabs(){
 function vTab(){
  const x=tab();if(!x){V="tabs";return vTabs()}
  const c=calc(x),paid=x.pays.reduce((a,p)=>a+p.a,0),left=Math.max(0,c.tot-paid);
- let h=`<button class="btn s" data-a="back">${t("back")}</button><div class="card"><b>${t(x.type)}</b><label>${t(x.type==="acct"?"clientname":"lbl")}</label><input data-f="label" value="${esc(x.label)}">`;
+ let h=`<button class="btn s" data-a="back">${t("back")}</button><div class="card"><b>${t(x.type)}</b>${SES&&SES.role==="admin"?`<label>${t("ctype")}</label><select data-ty="1">${["room","bar","acct"].map(k=>`<option value="${k}"${x.type===k?" selected":""}>${t(k)}</option>`).join("")}</select>`:""}<label>${t(x.type==="acct"?"clientname":"lbl")}</label><input data-f="label" value="${esc(x.label)}">`;
  if(x.type==="room")h+=`<label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}"><div class="two"><div><label>${t("pers")}</label><input data-f="persons" type="number" inputmode="numeric" value="${x.persons}"></div><div><label>${t("nights")}</label><input data-f="nights" type="number" inputmode="numeric" value="${x.nights}"></div></div><label>${t("arr")}</label><input data-f="ar" type="date" value="${x.ar||iso(new Date())}"><label>${t("rate")}</label><input data-f="rate" type="number" inputmode="numeric" value="${x.rate}">`;
  h+=`</div><div class="card" style="padding:8px 12px${ADT?";border-color:#e8a317;background:rgba(232,163,23,.15)":""}"><label style="margin:0 0 4px">${t("itemsdate")}${ADT?" ⚠ "+t("pastdate"):""}</label><input type="date" data-adt="1" value="${ADT||iso(new Date())}"></div>`+menuGrid()+`<div class="card">`+
  tabRows(c)+
@@ -336,8 +337,9 @@ document.addEventListener("click",async e=>{
  else if(a==="pr"){window.print();return}
  save();R()});
 document.addEventListener("change",e=>{const el=e.target,d=el.dataset,x=tab();
- if((d.c!==undefined||d.mn!==undefined||d.mp!==undefined||d.mt!==undefined||d.cn!==undefined||d.mc!==undefined||d.ma!==undefined||d.ef!==undefined||d.epm!==undefined||d.epa!==undefined)&&!(SES&&SES.role==="admin"))return;
+ if((d.c!==undefined||d.mn!==undefined||d.mp!==undefined||d.mt!==undefined||d.cn!==undefined||d.mc!==undefined||d.ma!==undefined||d.ef!==undefined||d.epm!==undefined||d.epa!==undefined||d.ty!==undefined)&&!(SES&&SES.role==="admin"))return;
  if(d.ef!==undefined&&ER){if(d.ef==="reason")ER.reason=el.value;else ER.w[d.ef]=el.value;return}
+ if(d.ty!==undefined&&x){x.type=el.value;toast("✓ "+t(x.type));save();R();return}
  if(d.gd!==undefined&&x){const nd=el.value;if(nd&&nd!==d.gd){x.items.forEach(l=>{if(l.d===d.gd)l.d=nd});const out=[];x.items.forEach(l=>{const m=out.find(o=>o.n===l.n&&o.p===l.p&&o.t===l.t&&o.d===l.d);if(m)m.q+=l.q;else out.push(l)});x.items=out;toast("✓ "+dlabel(nd))}save();R();return}
  if(d.adt!==undefined){ADT=el.value===iso(new Date())?"":el.value;R();return}
  if(d.f&&x)x[d.f]=["persons","nights","rate"].includes(d.f)?Math.max(0,+el.value||0):el.value;

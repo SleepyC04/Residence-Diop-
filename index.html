@@ -85,7 +85,7 @@ body>*:not(#rc){display:none!important}
 /* CLOUD: paste your Supabase Project URL and anon key between the quotes */
 const CLOUD={url:"https://iekcjkvuhfscwthmfodz.supabase.co",key:"sb_publishable_ItTgXqzyPj2AjZxDZD02kw_ErnfXGCv"},sb=(CLOUD.url&&window.supabase)?supabase.createClient(CLOUD.url,CLOUD.key):null,KEY="caisse-gn-v2",$=id=>document.getElementById(id),NUM=["rate","tvaRoom","tvaDirect","tvaAcct","ttc","tour","roomRate"];
 let S={cfg:{name:"Mon Hôtel",addr:"Conakry, Guinée",nif:"",cur:"GNF",rate:18,ttc:0,tvaRoom:1,tvaDirect:0,tvaAcct:1,tour:10000,roomRate:500000,till:"",foot:"Merci de votre visite !",lang:"fr"},
-menu:[{n:"Poulet braisé",p:60000,t:1,c:"Plats",a:1},{n:"Poisson grillé",p:75000,t:1,c:"Plats",a:1},{n:"Riz sauce",p:35000,t:1,c:"Plats",a:1},{n:"Eau 1,5 L",p:8000,t:1,c:"Boissons",a:1},{n:"Bière",p:15000,t:1,c:"Boissons",a:1}],cats:["Plats","Boissons"],rooms:[],books:[],tabs:[],rec:[],ctr:{d:"",n:0},seq:0,users:[],cloud:{co:"",coName:"",role:"",name:"",uid:"",lp:"",h:{}}};
+menu:[{n:"Poulet braisé",p:60000,t:1,c:"Plats",a:1},{n:"Poisson grillé",p:75000,t:1,c:"Plats",a:1},{n:"Riz sauce",p:35000,t:1,c:"Plats",a:1},{n:"Eau 1,5 L",p:8000,t:1,c:"Boissons",a:1},{n:"Bière",p:15000,t:1,c:"Boissons",a:1}],cats:["Plats","Boissons"],rooms:[],books:[],closed:[],tabs:[],rec:[],ctr:{d:"",n:0},seq:0,users:[],cloud:{co:"",coName:"",role:"",name:"",uid:"",lp:"",h:{}}};
 const DEF=JSON.stringify(S);try{const x=localStorage.getItem(KEY);if(x){const o=JSON.parse(x),d=S.cfg;S=Object.assign(S,o);S.cfg=Object.assign({},d,o.cfg)}}catch(e){}
 let ST;function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){store();if(sb&&S.cloud.co){clearTimeout(ST);ST=setTimeout(sync,1500)}}
@@ -99,8 +99,8 @@ Object.assign(L.fr,{rep:"Rapports",from:"Du",to:"Au",d7:"7 derniers jours",d30:"
 Object.assign(L.en,{rep:"Reports",from:"From",to:"To",d7:"Last 7 days",d30:"Last 30 days",thism:"This month",closed:"Closed receipts",openowed:"Open tabs (still owed)",owed:"TOTAL OWED",printrep:"Print report",sales:"Sales excl. VAT",tot:"Total",other:"Other",cats:"Categories",newcat:"New category",addc:"Add",avail:"Available today",printmenu:"Print menu",mhelp:"Group items by category and move them with ▲▼. Untick “Available” to remove an item from today’s menu without deleting it.",incl:"Prices include VAT"});
 Object.assign(L.fr,{edit:"Modifier",voidl:"ANNULÉ",voidbtn:"Annuler le reçu",voidwarn:"Le reçu garde son numéro mais ne compte plus dans les rapports. L’action est enregistrée et ne peut pas être annulée.",reason:"Motif (obligatoire)",voidconf:"Confirmer l’annulation",save:"Enregistrer",reasonreq:"Indiquez un motif.",paymm:"Les paiements doivent être égaux au total.",nolines:"Gardez au moins un article, ou annulez le reçu.",voidby:"Annulé par",editedby:"Modifié par",edited:"Modifié",status:"Statut"});
 Object.assign(L.en,{edit:"Edit",voidl:"VOID",voidbtn:"Void receipt",voidwarn:"The receipt keeps its number but no longer counts in reports. The action is logged and cannot be undone.",reason:"Reason (required)",voidconf:"Confirm void",save:"Save",reasonreq:"Enter a reason.",paymm:"Payments must equal the total.",nolines:"Keep at least one item, or void the receipt.",voidby:"Voided by",editedby:"Edited by",edited:"Edited",status:"Status"});
-Object.assign(L.fr,{itemsdate:"Date des articles",arr:"Date d’arrivée",stay:"Séjour",billbtn:"Imprimer la note (sans clôturer)",billt:"NOTE (NON PAYÉE)",proforma:"En cours"});
-Object.assign(L.en,{itemsdate:"Date of items",arr:"Arrival date",stay:"Stay",billbtn:"Print bill (don’t close)",billt:"BILL (UNPAID)",proforma:"Open"});
+Object.assign(L.fr,{itemsdate:"Date de travail (articles et paiement)",arr:"Date d’arrivée",stay:"Séjour",billbtn:"Imprimer la note (sans clôturer)",billt:"NOTE (NON PAYÉE)",proforma:"En cours"});
+Object.assign(L.en,{itemsdate:"Working date (items and payment)",arr:"Arrival date",stay:"Stay",billbtn:"Print bill (don’t close)",billt:"BILL (UNPAID)",proforma:"Open"});
 Object.assign(L.fr,{saved:"Enregistré"});Object.assign(L.en,{saved:"Saved"});
 Object.assign(L.fr,{pastdate:"date passée"});Object.assign(L.en,{pastdate:"past date"});
 Object.assign(L.fr,{na:"+ Client mensuel",acct:"Client mensuel",sec_room:"Chambres",sec_bar:"Bar / Comptoir",sub_bar:"ouvert et payé dans la journée",sec_acct:"Clients mensuels / long terme",clientname:"Nom du client",tvaAcct:"TVA sur les clients mensuels"});
@@ -112,12 +112,16 @@ Object.assign(L.fr,{sendwa:"Envoyer par WhatsApp (PDF)",pdfsaved:"PDF enregistr�
 Object.assign(L.en,{sendwa:"Send via WhatsApp (PDF)",pdfsaved:"PDF saved — attach it in WhatsApp",pdferr:"PDF failed"});
 Object.assign(L.fr,{res:"Résa",newbook:"+ Réservation",editbook:"Modifier la réservation",company:"société",st_red:"Réservé, non payé",st_inv:"Facturé, non payé",st_paid:"Payé",checkinb:"Check-in (ouvrir le séjour)",delbook:"Supprimer la réservation",delconf:"Appuyez encore pour confirmer",baddate:"Dates invalides : le départ doit être après l’arrivée.",noroom:"Choisissez au moins une chambre.",conflict:"Déjà occupé ou réservé",noroomscfg:"Ajoutez d’abord vos chambres dans Réglages, ou importez le fichier de réservations.",occ:"Occupation du mois",impt:"Importer des réservations (fichier .json)",imped:"Importé :"});
 Object.assign(L.en,{res:"Bookings",newbook:"+ Booking",editbook:"Edit booking",company:"company",st_red:"Booked, unpaid",st_inv:"Invoiced, unpaid",st_paid:"Paid",checkinb:"Check in (open the stay)",delbook:"Delete booking",delconf:"Tap again to confirm",baddate:"Invalid dates: check-out must be after arrival.",noroom:"Choose at least one room.",conflict:"Already occupied or booked",noroomscfg:"Add your rooms in Settings first, or import the bookings file.",occ:"Occupancy this month",impt:"Import bookings (.json file)",imped:"Imported:"});
+Object.assign(L.fr,{dayclose:"Clôture de journée",dayhelp:"Choisissez une date (n’importe laquelle) et clôturez-la quand tout est saisi. Ensuite, plus aucun article, nuit ou reçu de cette date ne peut être ajouté, modifié ou annulé. Les autres dates restent modifiables.",closeday:"Clôturer cette journée",dayclosed:"Journée clôturée",dayalready:"Déjà clôturée",closedlist:"Journées clôturées",reday:"Rouvrir",dayrec:"reçus ce jour",dayopen:"notes ouvertes avec des articles ce jour"});
+Object.assign(L.en,{dayclose:"Close the day",dayhelp:"Pick a date (any date) and close it once everything is entered. After that, no item, night or receipt of that date can be added, changed or voided. Other dates stay editable.",closeday:"Close this day",dayclosed:"Day closed",dayalready:"Already closed",closedlist:"Closed days",reday:"Reopen",dayrec:"receipts that day",dayopen:"open tabs with items that day"});
+Object.assign(L.fr,{tosettleT:"À encaisser",resv:"Réservé",expx:"Exporter vers Excel (.xlsx)",delhint:"Note supprimée. La réservation reste dans Résa : supprimez-la là-bas si besoin."});
+Object.assign(L.en,{tosettleT:"To settle",resv:"Reserved",expx:"Export to Excel (.xlsx)",delhint:"Tab deleted. The booking stays in Bookings: delete it there if needed."});
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const p2=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
 const MET=["cash","om","momo","card","bank"];
-let V="tabs",CUR=null,SES=null,ERR="",BOOT=!!sb,AUTHED=false,MEM=[],CODE="",SYN=false,iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),RP={from:iso(new Date()),to:iso(new Date())},ER=null,CURR=null,ADT="",FL="",TT=0,BK=null,CF="",RM=iso(new Date()).slice(0,7);
+let V="tabs",CUR=null,SES=null,ERR="",BOOT=!!sb,AUTHED=false,MEM=[],CODE="",SYN=false,iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),RP={from:iso(new Date()),to:iso(new Date())},ER=null,CURR=null,ADT="",FL="",TT=0,BK=null,CF="",RM=iso(new Date()).slice(0,7),CLD="",RDC="";
 const rnd=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
 async function hp(salt,pin){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=0;for(const ch of salt+pin)h=(h*31+ch.charCodeAt(0))|0;return "x"+h}}
 const fld=(id,lab,ty)=>`<label>${t(lab)}</label><input id="${id}" type="${ty||"text"}"${ty==="password"?' inputmode="numeric" autocomplete="off"':""}>`;
@@ -135,15 +139,22 @@ function calc(x){const c=S.cfg,r=c.rate/100,on=x.type==="room"?c.tvaRoom:x.type=
  const ls=lines(x).map(l=>{const tx=!!(l.t&&on&&!l.tour),base=Math.round(l.q*(tx&&c.ttc?l.p/(1+r):l.p)),v=tx?Math.round(base*r):0;ht+=base;tva+=v;return{...l,tx,base,v}});
  return{ls,ht,tva,tot:ht+tva,on:!!on,rate:c.rate}}
 const due=x=>Math.max(0,calc(x).tot-x.pays.reduce((a,p)=>a+p.a,0));
-function nextNo(d){const k=ymd(d);if(S.ctr.d!==k)S.ctr={d:k,n:0};S.ctr.n++;return k+(S.cfg.till?"-"+S.cfg.till:"")+"-"+String(S.ctr.n).padStart(3,"0")}
+function nextNo(d){const pre=ymd(d)+(S.cfg.till?"-"+S.cfg.till:"")+"-";let n=0;S.rec.forEach(r=>{if(r.no.startsWith(pre)){const v=parseInt(r.no.slice(pre.length),10);if(v>n)n=v}});return pre+String(n+1).padStart(3,"0")}
 function vTabs(){
- const nt=x=>x.nm?stayNights(x).length:x.nights;
- const card=x=>`<div class="card row" style="margin:6px 0" data-a="open" data-id="${x.id}"><span><b>${x.type==="room"?esc(rl(x.label)):esc(x.label)}</b>${x.type==="room"&&x.out?` <span class="mut">(${t("tosettle")})</span>`:""}<br><span class="mut">${esc(x.guest)}</span></span><b>${f(calc(x).tot)}</b></div>`;
+ const nt=x=>x.nm?stayNights(x).length:x.nights,paid=x=>x.pays.reduce((a,p)=>a+p.a,0);
+ const amt=x=>{const c=calc(x).tot,p=paid(x);return `<b>${f(c)}</b>`+(p?`<div class="mut" style="font-size:12px">${t("paid")} ${nn(p)} · ${t("left")} ${nn(Math.max(0,c-p))}</div>`:"")};
+ const tAmt=x=>{const c=calc(x).tot,p=paid(x);return `<span style="display:block;color:var(--tx);font-weight:700">${f(c)}</span>`+(p?`<span style="display:block;font-size:12px">${t("left")} ${nn(Math.max(0,c-p))}</span>`:"")};
+ const card=x=>`<div class="card row" style="margin:6px 0" data-a="open" data-id="${x.id}"><span><b>${x.type==="room"?esc(rl(x.label)):esc(x.label)}</b>${x.type==="room"&&x.out?` <span class="mut">(${t("tosettle")})</span>`:""}<br><span class="mut">${esc(x.guest)}</span></span><span style="text-align:right">${amt(x)}</span></div>`;
  let o=`<div class="tri"><button class="btn" data-a="nr">${t("nr")}</button><button class="btn s" data-a="nb">${t("nb")}</button><button class="btn s" data-a="na">${t("na")}</button></div>`;
  for(const ty of ["room","bar","acct"]){const l2=S.tabs.filter(x=>x.type===ty);
-  o+=`<div class="row" style="margin-top:22px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span><span style="font-size:22px;font-weight:700">${t("sec_"+ty)} (${l2.length})</span>${ty==="bar"?`<div class="mut" style="font-size:13px">${t("sub_bar")}</div>`:""}</span><span class="mut">${f(l2.reduce((a,x)=>a+calc(x).tot,0))}</span></div>`;
-  if(ty==="room"&&S.rooms.length){const used=new Set(),occ=r=>S.tabs.find(x=>x.type==="room"&&!x.out&&String(x.label)===String(r.n));
-   o+=`<div class="grid" style="margin:8px 0">`+S.rooms.map((r,i)=>{const x=occ(r);if(x){used.add(x);return `<button class="it" style="border:2px solid var(--ac)" data-a="open" data-id="${x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest)||"—"}</span><span>${dlabel(x.ar)} · ${nt(x)} ${t("nightsw")}</span></button>`}const tdy=iso(new Date()),bk=S.books.find(b=>b.room===String(r.n)&&b.from<=tdy&&tdy<b.to);return `<button class="it" data-a="rin" data-n="${i}"${bk?` style="border:2px solid ${bstat(bk)==="inv"?"#00b050":bstat(bk)==="paid"?"#888":"#c1121f"}"`:""}><b>${esc(rl(r.n))}</b><span>${bk?esc(bk.name):t("roomfree")}</span></button>`}).join("")+`</div>`+l2.filter(x=>!used.has(x)).map(card).join("")}
+  o+=`<div class="row" style="margin-top:22px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span><span style="font-size:22px;font-weight:700">${t("sec_"+ty)} (${l2.length})</span>${ty==="bar"?`<div class="mut" style="font-size:13px">${t("sub_bar")}</div>`:""}</span><span class="mut">${t("left")} ${f(l2.reduce((a,x)=>a+due(x),0))}</span></div>`;
+  if(ty==="room"&&S.rooms.length){const used=new Set(),occ=r=>S.tabs.find(x=>x.type==="room"&&!x.out&&String(x.label)===String(r.n)),tos=r=>S.tabs.find(x=>x.type==="room"&&x.out&&String(x.label)===String(r.n));
+   o+=`<div class="grid" style="margin:8px 0">`+S.rooms.map((r,i)=>{const x=occ(r);
+    if(x){used.add(x);return `<button class="it" style="border:2px solid var(--ac)" data-a="open" data-id="${x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest)||"—"}</span><span style="display:block">${dlabel(x.ar)} · ${nt(x)} ${t("nightsw")}</span>${tAmt(x)}</button>`}
+    const y=tos(r);
+    if(y){used.add(y);return `<button class="it" style="border:2px solid #e8a317" data-a="open" data-id="${y.id}"><b>${esc(rl(r.n))}</b><span style="display:block;color:#b7791f;font-weight:700">${t("tosettleT")}</span><span style="display:block">${esc(y.guest)||"—"}</span>${tAmt(y)}</button>`}
+    const tdy=iso(new Date()),bk=S.books.find(b=>b.room===String(r.n)&&b.from<=tdy&&tdy<b.to);
+    return `<button class="it" data-a="rin" data-n="${i}"${bk?` style="border:2px solid ${bstat(bk)==="inv"?"#00b050":bstat(bk)==="paid"?"#888":"#c1121f"}"`:""}><b>${esc(rl(r.n))}</b><span>${bk?t("resv")+" · "+esc(bk.name):t("roomfree")}</span></button>`}).join("")+`</div>`+l2.filter(x=>!used.has(x)).map(card).join("")}
   else o+=l2.length?l2.map(card).join(""):`<p class="mut" style="margin:4px 0">${t("none")}</p>`}
  return o}
 function vTab(){
@@ -151,7 +162,7 @@ function vTab(){
  const c=calc(x),paid=x.pays.reduce((a,p)=>a+p.a,0),left=Math.max(0,c.tot-paid);
  let h=`<button class="btn s" data-a="back">${t("back")}</button><div class="card"><b>${t(x.type)}</b>${SES&&SES.role==="admin"?`<label>${t("ctype")}</label><select data-ty="1">${["room","bar","acct"].map(k=>`<option value="${k}"${x.type===k?" selected":""}>${t(k)}</option>`).join("")}</select>`:""}<label>${t(x.type==="acct"?"clientname":"lbl")}</label><input data-f="label" value="${esc(x.label)}">`;
  if(x.type==="room")h+=`<label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}"><div class="two"><div><label>${t("pers")}</label><input data-f="persons" type="number" inputmode="numeric" value="${x.persons}"></div><div><label>${t("nights")}</label>${x.nm?`<div style="padding:11px 0;font-weight:700">${stayNights(x).length}</div>`:`<input data-f="nights" type="number" inputmode="numeric" value="${x.nights}">`}</div></div><label>${t("arr")}</label><input data-f="ar" type="date" value="${x.ar||iso(new Date())}">${x.nm?`<label>${t("outd")}</label><input data-f="out" type="date" value="${x.out||""}"><button class="btn s" data-a="cout">${x.out?t("reopen"):t("cout")}</button><p class="mut" style="margin:4px 0">${t("couthint")}</p>`:x.ar?`<button class="btn s" data-a="conv">${t("conv")}</button>`:""}<label>${t("rate")}</label><input data-f="rate" type="number" inputmode="numeric" value="${x.rate}">`;
- h+=`</div><div class="card" style="padding:8px 12px${ADT?";border-color:#e8a317;background:rgba(232,163,23,.15)":""}"><label style="margin:0 0 4px">${t("itemsdate")}${ADT?" ⚠ "+t("pastdate"):""}</label><input type="date" data-adt="1" value="${ADT||iso(new Date())}"></div>`+menuGrid()+`<div class="card">`+
+ h+=`</div><div class="card" style="padding:8px 12px${ADT?";border-color:#e8a317;background:rgba(232,163,23,.15)":""}"><label style="margin:0 0 4px">${t("itemsdate")}${isClosed(ADT||iso(new Date()))?" ⛔ "+t("dayclosed"):ADT?" ⚠ "+t("pastdate"):""}</label><input type="date" data-adt="1" value="${ADT||iso(new Date())}"></div>`+menuGrid()+`<div class="card">`+
  tabRows(c)+
  `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("ht")}</span><span>${f(c.ht)}</span></div>`+(c.on?`<div class="row"><span>${t("tva")} ${c.rate}%</span><span>${f(c.tva)}</span></div>`:"")+`<div class="row tot"><span>${t("net")}</span><span>${f(c.tot)}</span></div></div>`+
  `<div class="card"><b>${t("pay")}</b>`+x.pays.map((p,i)=>`<div class="row"><span>${t(p.m)}</span><span>${f(p.a)} <button class="lgb" data-a="rp" data-i="${i}">×</button></span></div>`).join("")+
@@ -166,9 +177,9 @@ const inp=(k,lab,n)=>`<label>${t(lab)}</label><input data-c="${k}"${n?` type="nu
 const sel=(k,lab,o)=>`<label>${t(lab)}</label><select data-c="${k}">${o.map(([v,l])=>`<option value="${v}"${S.cfg[k]==v?" selected":""}>${t(l)}</option>`).join("")}</select>`;
 const YN=[[1,"yes"],[0,"no"]];
 function vSetL(){
- return `<div class="card"><b>${t("co")}</b>`+inp("name","name")+inp("addr","addr")+inp("nif","nif")+inp("cur","cur")+inp("till","till")+inp("foot","foot")+`</div><div class="card"><b>${t("tx")}</b>`+inp("rate","vat",1)+sel("tvaRoom","tvaRoom",YN)+sel("tvaDirect","tvaDirect",YN)+sel("tvaAcct","tvaAcct",YN)+sel("ttc","ttc",[[0,"ttc0"],[1,"ttc1"]])+inp("tour","tourS",1)+inp("roomRate","rr",1)+`<p class="mut">${t("chk")}</p></div><div class="card"><b>${t("rooms")}</b><p class="mut">${t("roomshelp")}</p>${S.rooms.map((r,i)=>`<div class="mr" style="grid-template-columns:1fr 110px 30px"><input data-rn="${i}" value="${esc(r.n)}"><input data-rr="${i}" type="number" inputmode="numeric" value="${r.r}"><button data-a="delr" data-i="${i}">×</button></div>`).join("")}<button class="btn s" data-a="addr">${t("addroom")}</button></div><div class="card"><b>${t("impt")}</b><input type="file" accept=".json,application/json" data-imp="1"></div><div class="card"><b>${t("menu")}</b>`+
+ return `<div class="card"><b>${t("co")}</b>`+inp("name","name")+inp("addr","addr")+inp("nif","nif")+inp("cur","cur")+inp("till","till")+inp("foot","foot")+`</div><div class="card"><b>${t("tx")}</b>`+inp("rate","vat",1)+sel("tvaRoom","tvaRoom",YN)+sel("tvaDirect","tvaDirect",YN)+sel("tvaAcct","tvaAcct",YN)+sel("ttc","ttc",[[0,"ttc0"],[1,"ttc1"]])+inp("tour","tourS",1)+inp("roomRate","rr",1)+`<p class="mut">${t("chk")}</p></div><div class="card"><b>${t("dayclose")}</b><p class="mut">${t("dayhelp")}</p><input type="date" data-cd="1" value="${cdv()}"><p class="mut">${dayInfo()}</p><button class="btn" data-a="cday">${t("closeday")}</button>${S.closed.length?`<label>${t("closedlist")}</label>`+S.closed.slice().sort((a,b)=>a.d<b.d?1:-1).map(c=>`<div class="row"><span>${dlabel(c.d)} <span class="mut">${esc(c.by)}</span></span><button class="lgb" data-a="reday" data-d="${c.d}">${RDC===c.d?t("delconf"):t("reday")}</button></div>`).join(""):""}</div><div class="card"><b>${t("rooms")}</b><p class="mut">${t("roomshelp")}</p>${S.rooms.map((r,i)=>`<div class="mr" style="grid-template-columns:1fr 110px 30px"><input data-rn="${i}" value="${esc(r.n)}"><input data-rr="${i}" type="number" inputmode="numeric" value="${r.r}"><button data-a="delr" data-i="${i}">×</button></div>`).join("")}<button class="btn s" data-a="addr">${t("addroom")}</button></div><div class="card"><b>${t("impt")}</b><input type="file" accept=".json,application/json" data-imp="1"></div><div class="card"><b>${t("menu")}</b>`+
  menuEd()+`</div><div class="card"><b>${t("users")}</b>`+S.users.map((u,i)=>`<div class="mr" style="grid-template-columns:1fr 90px 44px 30px"><span>${esc(u.name)}<br><span class="mut">${t(u.role)}</span></span><input id="pu${i}" type="password" inputmode="numeric" placeholder="${t("newpin")}"><button style="color:var(--ac)" data-a="pu" data-i="${i}">OK</button>${u===SES?"<span></span>":`<button data-a="du" data-i="${i}">×</button>`}</div>`).join("")+`<label>${t("name")}</label><input id="nu"><label>${t("role")}</label><select id="nrl"><option value="staff">${t("staff")}</option><option value="admin">${t("admin")}</option></select>`+fld("np","pin","password")+`<button class="btn s" data-a="au">${t("adduser")}</button>${errh()}<p class="mut">${t("sec")}</p></div>`}
-const menuDoc=()=>({menu:S.menu,cats:S.cats,rooms:S.rooms});
+const menuDoc=()=>({menu:S.menu,cats:S.cats,rooms:S.rooms,closed:S.closed});
 function catList(){const a=S.cats.slice();S.menu.forEach(m=>{const c=m.c||"";if(c&&!a.includes(c))a.push(c)});if(S.menu.some(m=>!m.c))a.push("");return a}
 function menuGrid(){let o="";const x=tab(),dt=ADT||iso(new Date());
  for(const c of catList()){const its=S.menu.map((m,i)=>[m,i]).filter(([m])=>(m.c||"")===c&&m.a!==0);if(!its.length)continue;
@@ -195,14 +206,14 @@ function repData(){const a=RP.from.replace(/-/g,""),b=RP.to.replace(/-/g,"");
  const rs=S.rec.filter(r=>{const k=ymd(new Date(r.ts));return k>=a&&k<=b&&!r.void}).slice().reverse();
  let ht=0,tva=0,tour=0,tot=0;const by={};
  rs.forEach(r=>{const q=r.snap;ht+=q.ht;tva+=q.tva;tot+=q.tot;q.ls.forEach(l=>{if(l.tour)tour+=l.base});r.pays.forEach(p=>{by[p.m]=(by[p.m]||0)+p.a})});
- const op=S.tabs.map(x=>({x,due:due(x)}));
+ const op=S.tabs.map(x=>({x,due:due(x),tot:calc(x).tot}));
  return{rs,ht,tva,tour,tot,by,op,owed:op.reduce((z,q)=>z+q.due,0)}}
 const sumRows=d=>`<div class="row"><span>${t("sales")}</span><span>${f(d.ht-d.tour)}</span></div><div class="row"><span>${t("tva")}</span><span>${f(d.tva)}</span></div><div class="row"><span>${t("tour")}</span><span>${f(d.tour)}</span></div><div class="row tot"><span>${t("tot")}</span><span>${f(d.tot)}</span></div>`+Object.keys(d.by).map(m=>`<div class="row mut"><span>${t(m)}</span><span>${f(d.by[m])}</span></div>`).join("");
 function vRep(){const d=repData();
  return `<div class="card"><b>${t("rep")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div></div>`+
- `<div class="card"><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}</div><div class="card"><b>${t("openowed")} (${d.op.length})</b>`+(d.op.map(q=>`<div class="row"><span>${t(q.x.type)} ${esc(q.x.label)}</span><span>${f(q.due)}</span></div>`).join("")||`<p class="mut">${t("none")}</p>`)+`<div class="row tot"><span>${t("owed")}</span><span>${f(d.owed)}</span></div></div><button class="btn" data-a="rpr">${t("printrep")}</button><button class="btn s" data-a="rex">${t("exp")}</button>`}
+ `<div class="card"><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}</div><div class="card"><b>${t("openowed")} (${d.op.length})</b>`+(d.op.map(q=>`<div class="row"><span>${q.x.type==="room"?esc(rl(q.x.label)):t(q.x.type)+" "+esc(q.x.label)}</span><span>${f(q.due)}</span></div>`+(q.tot!==q.due?`<div class="mut" style="font-size:12px;text-align:right">${t("tot")} ${nn(q.tot)} · ${t("paid")} ${nn(q.tot-q.due)}</div>`:"")).join("")||`<p class="mut">${t("none")}</p>`)+`<div class="row tot"><span>${t("owed")}</span><span>${f(d.owed)}</span></div></div><button class="btn" data-a="rpr">${t("printrep")}</button><button class="btn s" data-a="rex">${t("expx")}</button>`}
 function repHtml(){const d=repData();
- showHtml(`<div class="c"><b>${esc(S.cfg.name)}</b><br>${t("rep")} ${RP.from} → ${RP.to}</div><hr><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}<hr><table><tr><th>N°</th><th>${t("room")} / ${t("bar")}</th><th class="r">${t("tot")}</th></tr>`+d.rs.map(r=>`<tr><td>${r.no}</td><td>${t(r.type)} ${esc(r.label)}</td><td class="r">${nn(r.snap.tot)}</td></tr>`).join("")+`</table><hr><b>${t("openowed")} (${d.op.length})</b>`+d.op.map(q=>`<div class="row"><span>${t(q.x.type)} ${esc(q.x.label)}</span><span>${nn(q.due)}</span></div>`).join("")+`<div class="net"><span>${t("owed")}</span><span>${f(d.owed)}</span></div>`,1)}
+ showHtml(`<div class="c"><b>${esc(S.cfg.name)}</b><br>${t("rep")} ${RP.from} → ${RP.to}</div><hr><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}<hr><table><tr><th>N°</th><th>${t("room")} / ${t("bar")}</th><th class="r">${t("tot")}</th></tr>`+d.rs.map(r=>`<tr><td>${r.no}</td><td>${t(r.type)} ${esc(r.label)}</td><td class="r">${nn(r.snap.tot)}</td></tr>`).join("")+`</table><hr><b>${t("openowed")} (${d.op.length})</b>`+d.op.map(q=>`<div class="row"><span>${t(q.x.type)} ${esc(q.x.label)}</span><span>${nn(q.due)}</span></div>`+(q.tot!==q.due?`<div style="font-size:11px;text-align:right">${t("tot")} ${nn(q.tot)} · ${t("paid")} ${nn(q.tot-q.due)}</div>`:"")).join("")+`<div class="net"><span>${t("owed")}</span><span>${f(d.owed)}</span></div>`,1)}
 function ecalc(w){const r=w.snap.rate/100;let ht=0,tva=0;
  const ls=w.snap.ls.map(l=>{const ub=l.ub!==undefined?l.ub:(l.q?l.base/l.q:0),base=Math.round(l.q*ub),v=l.tx?Math.round(base*r):0;ht+=base;tva+=v;return{...l,ub,base,v}});
  return{ls,ht,tva,tot:ht+tva}}
@@ -301,6 +312,45 @@ function vBook(){const B=BK;if(!B){V="res";return vRes()}
  return `<button class="btn s" data-a="bback">${t("back")}</button><div class="card"><b>${t(B.id?"editbook":"newbook")}</b><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}"><div class="two"><div><label>${t("arr")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("outd")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><label>${t("status")}</label><select data-bk="st"><option value=""${B.st===""?" selected":""}>${t("st_red")}</option><option value="inv"${B.st==="inv"?" selected":""}>${t("st_inv")}</option><option value="paid"${B.st==="paid"?" selected":""}>${t("st_paid")}</option></select>`+
  (B.id?`<label>${t("room")}</label><select data-bk="room">${S.rooms.map(r=>`<option value="${esc(r.n)}"${String(r.n)===B.room?" selected":""}>${esc(rl(r.n))}</option>`).join("")}</select>`:`<label>${t("rooms")}</label>`+S.rooms.map(r=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:4px 12px 4px 0;color:var(--tx);font-size:15px"><input type="checkbox" style="width:auto" data-bkr="${esc(r.n)}"${B.rooms.includes(String(r.n))?" checked":""}> ${esc(rl(r.n))}</label>`).join(""))+
  `<button class="btn" data-a="bsave">${t("save")}</button>`+(B.id?`<button class="btn s" data-a="bci">${t("checkinb")}</button><button class="btn s" style="color:var(--rd)" data-a="bdel">${B.cd?t("delconf"):t("delbook")}</button>`:"")+`${errh()}</div>`}
+const isClosed=d=>!!d&&S.closed.some(c=>c.d===d);
+function stayGuard(x,mut){const key=()=>lines(x).filter(l=>l.d&&l.ix===undefined&&isClosed(l.d)).map(l=>l.d+":"+l.q+":"+l.p).join("|"),sv={ar:x.ar,out:x.out,persons:x.persons,rate:x.rate},k0=key();mut();if(key()!==k0){Object.assign(x,sv);toast("⛔ "+t("dayclosed"));return false}return true}
+const cdv=()=>CLD||iso(new Date(Date.now()-864e5));
+function dayInfo(){const d0=cdv();return S.rec.filter(r=>!r.void&&iso(new Date(r.ts))===d0).length+" "+t("dayrec")+" · "+S.tabs.filter(x=>x.items.some(l=>l.d===d0)).length+" "+t("dayopen")}
+function crc32(u){let c,r=-1;for(let i=0;i<u.length;i++){c=(r^u[i])&255;for(let k=0;k<8;k++)c=c&1?(c>>>1)^0xEDB88320:c>>>1;r=(r>>>8)^c}return(r^-1)>>>0}
+function zipStore(files){const en=new TextEncoder(),parts=[],cen=[];let off=0;
+ const w16=(a,v)=>a.push(v&255,(v>>8)&255),w32=(a,v)=>a.push(v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255);
+ files.forEach(fl=>{const nm=en.encode(fl.name),crc=crc32(fl.data),h=[];w32(h,0x04034b50);w16(h,20);w16(h,0x0800);w16(h,0);w16(h,0);w16(h,0x21);w32(h,crc);w32(h,fl.data.length);w32(h,fl.data.length);w16(h,nm.length);w16(h,0);
+  parts.push(new Uint8Array(h),nm,fl.data);
+  const c=[];w32(c,0x02014b50);w16(c,20);w16(c,20);w16(c,0x0800);w16(c,0);w16(c,0);w16(c,0x21);w32(c,crc);w32(c,fl.data.length);w32(c,fl.data.length);w16(c,nm.length);w16(c,0);w16(c,0);w16(c,0);w16(c,0);w32(c,0);w32(c,off);cen.push(new Uint8Array(c),nm);
+  off+=h.length+nm.length+fl.data.length});
+ let cs=0;cen.forEach(a=>{cs+=a.length});const e=[];w32(e,0x06054b50);w16(e,0);w16(e,0);w16(e,files.length);w16(e,files.length);w32(e,cs);w32(e,off);w16(e,0);
+ return new Blob([...parts,...cen,new Uint8Array(e)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+const colL=i=>{let z="";i++;while(i>0){const m=(i-1)%26;z=String.fromCharCode(65+m)+z;i=Math.floor((i-1)/26)}return z};
+const xe=z=>String(z).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+function sheetXml(rows,w){return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>'+w.map((x,i)=>`<col min="${i+1}" max="${i+1}" width="${x}" customWidth="1"/>`).join("")+'</cols><sheetData>'+rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((c,ci)=>{if(c===null||c===undefined||c==="")return"";const ref=colL(ci)+(ri+1);let v=c,st=null;if(typeof c==="object"){v=c.v;st=c.s}if(typeof v==="number")return `<c r="${ref}" s="${st??2}"><v>${v}</v></c>`;return `<c r="${ref}" t="inlineStr" s="${st??0}"><is><t xml:space="preserve">${xe(v)}</t></is></c>`}).join("")+`</row>`).join("")+'</sheetData></worksheet>'}
+function xlsxBlob(names,sheets,widths){const en=new TextEncoder(),X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',n=sheets.length,F=[];
+ const add=(nm,txt)=>F.push({name:nm,data:en.encode(txt)});
+ add("[Content_Types].xml",X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")+'</Types>');
+ add("_rels/.rels",X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+ add("xl/workbook.xml",X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+names.map((z,i)=>`<sheet name="${xe(z)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")+'</sheets></workbook>');
+ add("xl/_rels/workbook.xml.rels",X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")+`<Relationship Id="rId${n+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+ add("xl/styles.xml",X+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
+ sheets.forEach((r,i)=>add(`xl/worksheets/sheet${i+1}.xml`,sheetXml(r,widths[i])));
+ return zipStore(F)}
+function buildReportSheets(){
+ const fr=S.cfg.lang==="fr",d=repData(),H=(a,b)=>fr?a:b,B=x=>({v:x,s:1}),BN=x=>({v:x,s:3}),lc=fr?"fr-FR":"en-GB",ord={room:0,bar:1,acct:2};
+ const ops=d.op.slice().sort((a,b)=>ord[a.x.type]-ord[b.x.type]),byT={room:0,bar:0,acct:0};ops.forEach(q=>{byT[q.x.type]+=q.due});
+ const s1=[[B(H("Rapport","Report")),RP.from+" -> "+RP.to],[],[B(H("Reçus clôturés","Closed receipts")),d.rs.length],[H("Ventes HT","Sales excl. VAT"),d.ht-d.tour],[t("tva"),d.tva],[t("tour"),d.tour],[B("Total"),BN(d.tot)]].concat(MET.map(m=>["     "+t(m),d.by[m]||0]),[[],[B(H("Notes ouvertes (reste dû)","Open tabs (still owed)")),ops.length],["     "+t("sec_room"),byT.room],["     "+t("sec_bar"),byT.bar],["     "+t("sec_acct"),byT.acct],[B(H("TOTAL DÛ","TOTAL OWED")),BN(d.owed)]]);
+ const h2=(fr?["N° facture","Date","Heure","Type","Chambre/Table","Client","Articles","Total HT","Taxe touristique","TVA","Total TTC"]:["Invoice no.","Date","Time","Type","Room/Table","Guest","Items","Total excl. VAT","Tourist tax","VAT","Total"]).concat(MET.map(m=>t(m)),[t("status")]).map(B);
+ const rr=d.rs.map(r=>{const dt=new Date(r.ts),q=r.snap;return[r.no,dt.toLocaleDateString(lc),dt.toLocaleTimeString(lc,{hour:"2-digit",minute:"2-digit"}),t(r.type),r.label,r.guest||"",q.ls.map(l=>(l.d?l.d.slice(5).split("-").reverse().join("/")+" ":"")+l.q+"x "+l.n).join(" | "),q.ht,q.ls.filter(l=>l.tour).reduce((a,l)=>a+l.base,0),q.tva,q.tot].concat(MET.map(m=>r.pays.filter(p=>p.m===m).reduce((a,p)=>a+p.a,0)),[r.hist?t("edited"):""])});
+ const tot2=["","","","","","",B("TOTAL")];for(let c=7;c<7+4+MET.length;c++)tot2.push(BN(rr.reduce((a,r)=>a+r[c],0)));
+ const s2=[h2].concat(rr,[tot2]);
+ const h3=(fr?["Type","Chambre / Client","Nom","Total","Payé","Reste dû"]:["Type","Room / Client","Name","Total","Paid","Owed"]).map(B);
+ const s3=[h3].concat(ops.map(q=>[t(q.x.type),q.x.label,q.x.guest||"",q.tot,q.tot-q.due,q.due]),[["","",B("TOTAL"),BN(ops.reduce((a,q)=>a+q.tot,0)),BN(ops.reduce((a,q)=>a+q.tot-q.due,0)),BN(d.owed)]]);
+ const h4=(fr?["Type","Chambre / Client","Date","Désignation","Qté","Montant HT","TVA","Total"]:["Type","Room / Client","Date","Item","Qty","Amount excl. VAT","VAT","Total"]).map(B);
+ const s4=[h4];ops.forEach(q=>{calc(q.x).ls.forEach(l=>{s4.push([t(q.x.type),q.x.label,l.d?dlabel(l.d):"",l.n,l.q,l.base,l.v,l.base+l.v])})});
+ return[[H("Résumé","Summary"),H("Reçus","Receipts"),H("Notes ouvertes","Open tabs"),H("Détail ouvert","Open detail")],[s1,s2,s3,s4],[[34,18],[18,12,8,16,14,20,60,14,14,12,14,12,14,12,12,12,12],[16,22,22,14,14,14],[16,22,12,34,8,16,12,14]]]}
+function exportXlsx(){try{const[nm,sh,w]=buildReportSheets(),bl=xlsxBlob(nm,sh,w),fnm="rapport-"+RP.from+"_"+RP.to+".xlsx",u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=fnm;document.body.appendChild(a);a.click();a.remove();toast("✓ xlsx")}catch(e){toast("✗ xlsx")}}
 function vCloud(){
  if(!sb)return `<p class="mut">${t("neednet")}</p>`;
  if(BOOT)return `<p class="mut">…</p>`;
@@ -337,7 +387,7 @@ async function sync(){
    if(r.error)throw r.error;
    for(const d of r.data){const k=d.kind+"|"+d.id;
     if(d.kind==="cfg"&&d.data){if(h[k]===undefined||cj(cfgDoc())===h[k]){const n=cj(d.data);if(n!==cj(cfgDoc())){S.cfg=Object.assign({},S.cfg,d.data);ch++}h[k]=n}}
-    else if(d.kind==="menu"&&d.data&&d.data.menu){if(h[k]===undefined||!ad||cj(menuDoc())===h[k]){const n=cj(d.data);if(n!==cj(menuDoc())){S.menu=d.data.menu;S.cats=d.data.cats||S.cats;S.rooms=d.data.rooms||S.rooms;ch++}h[k]=n}}
+    else if(d.kind==="menu"&&d.data&&d.data.menu){if(h[k]===undefined||!ad||cj(menuDoc())===h[k]){const n=cj(d.data);if(n!==cj(menuDoc())){S.menu=d.data.menu;S.cats=d.data.cats||S.cats;S.rooms=d.data.rooms||S.rooms;S.closed=d.data.closed||S.closed;ch++}h[k]=n}}
     else if(d.kind==="tab"){const i=S.tabs.findIndex(x=>String(x.id)===d.id);
      if(d.deleted){if(i>=0){S.tabs.splice(i,1);ch++}delete h[k]}
      else if(d.data){const n=cj(d.data);if(i<0){if(h[k]===undefined){S.tabs.push(d.data);h[k]=n;ch++}}else if(h[k]===undefined||cj(S.tabs[i])===h[k]){if(n!==cj(S.tabs[i])){S.tabs[i]=d.data;ch++}h[k]=n}}}
@@ -379,8 +429,8 @@ function show(x){
  showHtml(o,0,x)}
 function closeTab(x){
  if(due(x)>0||!lines(x).length)return;
- const c=S.cfg;if(x.type==="room"&&x.nm&&!x.out)x.out=iso(new Date(Date.now()+864e5));x.snap=calc(x);x.no=nextNo(new Date());x.ts=new Date().toISOString();x.hd={name:c.name,addr:c.addr,nif:c.nif,foot:c.foot};x.by=SES?SES.name:"";
- S.rec.unshift(x);S.tabs=S.tabs.filter(y=>y!==x);V="tabs";save();R();show(x)}
+ const c=S.cfg,wd=ADT||iso(new Date()),nw=new Date(),dd=ADT?new Date(ADT+"T"+p2(nw.getHours())+":"+p2(nw.getMinutes())+":00"):nw;if(isClosed(wd)){toast("⛔ "+t("dayclosed"));return}if(x.type==="room"&&x.nm&&!x.out)x.out=nextDay(wd);x.snap=calc(x);x.no=nextNo(dd);x.ts=dd.toISOString();x.at=nw.toISOString();x.hd={name:c.name,addr:c.addr,nif:c.nif,foot:c.foot};x.by=SES?SES.name:"";
+ S.rec.unshift(x);S.tabs=S.tabs.filter(y=>y!==x);ADT="";V="tabs";save();R();show(x)}
 async function exportCsv(list,nm){const fnm=(nm||"ventes-"+ymd(new Date()))+".csv";
  const fr=S.cfg.lang==="fr",sep=fr?";":",",q=v=>{v=String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const head=(fr?["N° facture","Date","Heure","Type","Chambre/Table","Client","Articles","Total HT","Taxe touristique","TVA","Total TTC"]:["Invoice no.","Date","Time","Type","Room/Table","Guest","Items","Total excl. VAT","Tourist tax","VAT","Total"]).concat(MET.map(m=>t(m)),[t("status")]);
@@ -392,16 +442,17 @@ document.addEventListener("click",async e=>{
  const n=e.target.closest("nav [data-v]");if(n){ERR="";ADT="";V=n.dataset.v;R();if(V==="set"&&sb)loadMem();window.scrollTo(0,0);return}
  const b=e.target.closest("[data-a]");if(!b)return;FL=b.dataset.a+"|"+(b.dataset.i||"")+"|"+(b.dataset.u||"");setTimeout(()=>{FL=""},400);
  const a=b.dataset.a,i=+b.dataset.i,x=tab();
- if(["addm","delm","au","pu","du","mr","mx","ed","vd","esv","vok","em","ep","erp","eap","addr","delr"].includes(a)&&!(SES&&SES.role==="admin"))return;
+ if(["addm","delm","au","pu","du","mr","mx","ed","vd","esv","vok","em","ep","erp","eap","addr","delr","cday","reday"].includes(a)&&!(SES&&SES.role==="admin"))return;
  if(a==="nr"||a==="nb"||a==="na"){const id=sb?"t"+rnd():++S.seq;S.tabs.push({id,type:a==="nr"?"room":a==="na"?"acct":"bar",label:"",guest:"",persons:1,nights:1,rate:S.cfg.roomRate,ar:iso(new Date()),nm:1,items:[],pays:[]});CUR=id;V="tab"}
  else if(a==="open"){CUR=isNaN(+b.dataset.id)?b.dataset.id:+b.dataset.id;V="tab"}
  else if(a==="back"){V="tabs";ADT=""}
- else if(a==="add"){const m=S.menu[i],dt=ADT||iso(new Date()),ex=x.items.find(l=>l.n===m.n&&l.p===m.p&&l.t===m.t&&l.d===dt);ex?ex.q++:x.items.push({n:m.n,p:m.p,t:m.t,q:1,d:dt,e:new Date().toISOString()});toast("✓ "+m.n+" × "+(ex?ex.q:1))}
- else if(a==="p"){x.items[i].q++;toast("✓ "+x.items[i].n+" × "+x.items[i].q)}
- else if(a==="m"){const l0=x.items[i];if(--l0.q<=0){x.items.splice(i,1);toast("✓ "+l0.n+" ✕")}else toast("✓ "+l0.n+" × "+l0.q)}
+ else if(a==="add"){if(isClosed(ADT||iso(new Date()))){toast("⛔ "+t("dayclosed"));return}
+  const m=S.menu[i],dt=ADT||iso(new Date()),ex=x.items.find(l=>l.n===m.n&&l.p===m.p&&l.t===m.t&&l.d===dt);ex?ex.q++:x.items.push({n:m.n,p:m.p,t:m.t,q:1,d:dt,e:new Date().toISOString()});toast("✓ "+m.n+" × "+(ex?ex.q:1))}
+ else if(a==="p"){if(isClosed(x.items[i].d)){toast("⛔ "+t("dayclosed"));return}x.items[i].q++;toast("✓ "+x.items[i].n+" × "+x.items[i].q)}
+ else if(a==="m"){const l0=x.items[i];if(isClosed(l0.d)){toast("⛔ "+t("dayclosed"));return}if(--l0.q<=0){x.items.splice(i,1);toast("✓ "+l0.n+" ✕")}else toast("✓ "+l0.n+" × "+l0.q)}
  else if(a==="ap"){const am=Math.min(Math.round(+$("pa").value),Math.round(due(x)));if(am>0){x.pays.push({m:$("pm").value,a:am});toast("✓ "+t($("pm").value)+" "+nn(am))}}
  else if(a==="rp")x.pays.splice(i,1);
- else if(a==="del"){S.tabs=S.tabs.filter(y=>y!==x);V="tabs"}
+ else if(a==="del"){const hb=x.type==="room"&&x.ar&&S.books.some(b=>b.room===String(x.label)&&x.ar<b.to&&stayEnd(x)>b.from);S.tabs=S.tabs.filter(y=>y!==x);V="tabs";toast(hb?t("delhint"):"✓")}
  else if(a==="close"){closeTab(x);return}
  else if(a==="rc"){show(S.rec[i]);return}
  else if(a==="exp"){exportCsv();return}
@@ -410,8 +461,8 @@ document.addEventListener("click",async e=>{
  else if(a==="cu"||a==="cd"){const j=i+(a==="cu"?-1:1);if(j>=0&&j<S.cats.length){const z=S.cats[i];S.cats[i]=S.cats[j];S.cats[j]=z}}
  else if(a==="cx"){const c=S.cats[i];S.menu.forEach(m=>{if(m.c===c)m.c=""});S.cats.splice(i,1)}
  else if(a==="ac"){const v=$("nc").value.trim();if(v&&!S.cats.includes(v))S.cats.push(v)}
- else if(a==="ed"){if(!CURR)return;const x0=CURR;ER={no:x0.no,mode:"edit",reason:"",w:JSON.parse(JSON.stringify({label:x0.label,guest:x0.guest,pays:x0.pays,snap:x0.snap}))};ER.w.snap.ls.forEach(l=>{if(l.ub===undefined)l.ub=l.q?l.base/l.q:0});$("rc").style.display="none";V="edit";ERR=""}
- else if(a==="vd"){if(!CURR)return;ER={no:CURR.no,mode:"void",reason:""};$("rc").style.display="none";V="edit";ERR=""}
+ else if(a==="ed"){if(!CURR)return;if(isClosed(iso(new Date(CURR.ts)))){toast("⛔ "+t("dayclosed"));return}const x0=CURR;ER={no:x0.no,mode:"edit",reason:"",w:JSON.parse(JSON.stringify({label:x0.label,guest:x0.guest,pays:x0.pays,snap:x0.snap}))};ER.w.snap.ls.forEach(l=>{if(l.ub===undefined)l.ub=l.q?l.base/l.q:0});$("rc").style.display="none";V="edit";ERR=""}
+ else if(a==="vd"){if(!CURR)return;if(isClosed(iso(new Date(CURR.ts)))){toast("⛔ "+t("dayclosed"));return}ER={no:CURR.no,mode:"void",reason:""};$("rc").style.display="none";V="edit";ERR=""}
  else if(a==="ecan"){ER=null;V="rec";ERR=""}
  else if(a==="em"||a==="ep"){const l=ER.w.snap.ls[i];l.q=Math.max(0,l.q+(a==="ep"?1:-1))}
  else if(a==="erp")ER.w.pays.splice(i,1);
@@ -421,6 +472,8 @@ document.addEventListener("click",async e=>{
   else{x0.hist=(x0.hist||[]).concat([{ts:new Date().toISOString(),by:SES.name,act:"edit",why:ER.reason.trim(),was:{tot:x0.snap.tot,pays:x0.pays}}]);x0.label=w.label;x0.guest=w.guest;x0.pays=w.pays.filter(p=>p.a>0);x0.snap={...x0.snap,ls:c.ls.filter(l=>l.q>0),ht:c.ht,tva:c.tva,tot:c.tot};x0.mt=new Date().toISOString();delete x0._s;ER=null;V="rec";ERR="";save();R();show(x0);return}}
  else if(a==="vok"){const x0=S.rec.find(r=>r.no===ER.no);if(!ER.reason.trim())ERR="reasonreq";else{x0.hist=(x0.hist||[]).concat([{ts:new Date().toISOString(),by:SES.name,act:"void",why:ER.reason.trim(),was:{tot:x0.snap.tot,pays:x0.pays}}]);x0.void=1;x0.mt=new Date().toISOString();delete x0._s;ER=null;V="rec";ERR="";save();R();show(x0);return}}
  else if(a==="gadd"){ADT=b.dataset.d===iso(new Date())?"":b.dataset.d;toast("✓ "+t("itemsdate")+" : "+dlabel(b.dataset.d));window.scrollTo(0,0)}
+ else if(a==="cday"){const d0=cdv();if(isClosed(d0))toast("⛔ "+t("dayalready"));else{S.closed.push({d:d0,by:SES.name,at:new Date().toISOString()});RP={from:d0,to:d0};save();R();repHtml();return}}
+ else if(a==="reday"){const d0=b.dataset.d;if(RDC!==d0){RDC=d0}else{S.closed=S.closed.filter(c=>c.d!==d0);RDC="";toast("✓ "+t("reday"))}}
  else if(a==="bnew"){BK={id:"",name:"",room:"",rooms:[],from:iso(new Date()),to:tom(),st:""};V="book";ERR=""}
  else if(a==="bc"){const rm=b.dataset.r,ds=b.dataset.d;
   if(b.dataset.b){const k=S.books.find(z=>z.id===b.dataset.b);BK={...k,cd:0};V="book";ERR=""}
@@ -440,14 +493,14 @@ document.addEventListener("click",async e=>{
  else if(a==="bdel"){if(!BK.cd){BK.cd=1}else{S.books=S.books.filter(z=>z.id!==BK.id);BK=null;V="res"}}
  else if(a==="wa"){if(CURR)sharePdf(CURR);return}
  else if(a==="rin"){const r=S.rooms[+b.dataset.n],tdy=iso(new Date()),bk0=S.books.find(z=>z.room===String(r.n)&&z.from<=tdy&&tdy<z.to),id=sb?"t"+rnd():++S.seq;S.tabs.push({id,type:"room",label:String(r.n),guest:bk0?bk0.name:"",persons:1,nights:1,rate:r.r,ar:iso(new Date()),nm:1,items:[],pays:[]});CUR=id;V="tab";ADT=""}
- else if(a==="cout"){if(x.out)x.out="";else{x.out=iso(new Date());toast("✓ "+t("cout"))}}
+ else if(a==="cout"){stayGuard(x,()=>{x.out=x.out?"":(ADT||iso(new Date()))});if(x.out)toast("✓ "+t("cout"))}
  else if(a==="conv"){x.nm=1;x.out=dep(x)}
  else if(a==="addr")S.rooms.push({n:String(S.rooms.length+1),r:S.cfg.roomRate});
  else if(a==="delr")S.rooms.splice(i,1);
  else if(a==="bill"){const c0=S.cfg;x.billed=1;save();show({...x,pf:1,no:t("proforma"),ts:new Date().toISOString(),hd:{name:c0.name,addr:c0.addr,nif:c0.nif,foot:c0.foot},snap:calc(x),by:SES?SES.name:""});return}
  else if(a==="pm"){printMenu();return}
  else if(a==="rpr"){repHtml();return}
- else if(a==="rex"){exportCsv(repData().rs.slice().reverse(),"ventes-"+RP.from+"_"+RP.to);return}
+ else if(a==="rex"){exportXlsx();return}
  else if(a==="rd"){const n=new Date(),r=b.dataset.r;let st=new Date(n);if(r==="m")st=new Date(n.getFullYear(),n.getMonth(),1);else st.setDate(st.getDate()-(+r>0?+r-1:0));RP={from:iso(st),to:iso(n)}}
  else if(a==="delm")S.menu.splice(i,1);
  else if(a==="lang")S.cfg.lang=S.cfg.lang==="fr"?"en":"fr";
@@ -466,14 +519,15 @@ document.addEventListener("click",async e=>{
 document.addEventListener("change",e=>{const el=e.target,d=el.dataset,x=tab();
  if((d.c!==undefined||d.mn!==undefined||d.mp!==undefined||d.mt!==undefined||d.cn!==undefined||d.mc!==undefined||d.ma!==undefined||d.ef!==undefined||d.epm!==undefined||d.epa!==undefined||d.ty!==undefined||d.rn!==undefined||d.rr!==undefined||d.imp!==undefined)&&!(SES&&SES.role==="admin"))return;
  if(d.ef!==undefined&&ER){if(d.ef==="reason")ER.reason=el.value;else ER.w[d.ef]=el.value;return}
+ if(d.cd!==undefined){CLD=el.value;RDC="";R();return}
  if(d.bm!==undefined){RM=el.value||RM;R();return}
  if(d.bk!==undefined&&BK){BK[d.bk]=el.value;return}
  if(d.bkr!==undefined&&BK){const i=BK.rooms.indexOf(d.bkr);if(el.checked){if(i<0)BK.rooms.push(d.bkr)}else if(i>=0)BK.rooms.splice(i,1);return}
  if(d.imp!==undefined){const fl=el.files[0];if(fl)fl.text().then(tx=>{try{const J=JSON.parse(tx);(J.rooms||[]).forEach(r=>{if(!S.rooms.some(z=>String(z.n)===String(r.n)))S.rooms.push({n:String(r.n),r:r.r||S.cfg.roomRate})});let n=0;(J.books||[]).forEach(b=>{if(!S.books.some(z=>z.room===String(b.room)&&z.from===b.from&&z.to===b.to&&z.name===b.name)){S.books.push({id:"b"+rnd(),room:String(b.room),from:b.from,to:b.to,name:b.name,st:b.st||""});n++}});save();R();toast("✓ "+t("imped")+" "+n)}catch(e){toast("✗ JSON")}});return}
  if(d.ty!==undefined&&x){x.type=el.value;toast("✓ "+t(x.type));save();R();return}
- if(d.gd!==undefined&&x){const nd=el.value;if(nd&&nd!==d.gd){x.items.forEach(l=>{if(l.d===d.gd)l.d=nd});const out=[];x.items.forEach(l=>{const m=out.find(o=>o.n===l.n&&o.p===l.p&&o.t===l.t&&o.d===l.d);if(m)m.q+=l.q;else out.push(l)});x.items=out;toast("✓ "+dlabel(nd))}save();R();return}
+ if(d.gd!==undefined&&x){const nd=el.value;if(nd&&nd!==d.gd&&(isClosed(d.gd)||isClosed(nd))){toast("⛔ "+t("dayclosed"));R();return}if(nd&&nd!==d.gd){x.items.forEach(l=>{if(l.d===d.gd)l.d=nd});const out=[];x.items.forEach(l=>{const m=out.find(o=>o.n===l.n&&o.p===l.p&&o.t===l.t&&o.d===l.d);if(m)m.q+=l.q;else out.push(l)});x.items=out;toast("✓ "+dlabel(nd))}save();R();return}
  if(d.adt!==undefined){ADT=el.value===iso(new Date())?"":el.value;R();return}
- if(d.f&&x)x[d.f]=["persons","nights","rate"].includes(d.f)?Math.max(0,+el.value||0):el.value;
+ if(d.f&&x){const nv=["persons","nights","rate"].includes(d.f)?Math.max(0,+el.value||0):el.value;if(x.type==="room"&&x.nm&&["ar","out","persons","rate"].includes(d.f))stayGuard(x,()=>{x[d.f]=nv});else x[d.f]=nv}
  else if(d.c!==undefined)S.cfg[d.c]=NUM.includes(d.c)?(+el.value||0):el.value;
  else if(d.mn!==undefined)S.menu[d.mn].n=el.value;
  else if(d.mp!==undefined)S.menu[d.mp].p=+el.value||0;

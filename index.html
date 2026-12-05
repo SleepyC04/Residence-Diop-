@@ -76,6 +76,7 @@ body>*:not(#rc){display:none!important}
 </head>
 <body>
 <header><h1 id="ttl"></h1><span><span class="mut" id="sy"></span> <button class="lgb" id="lo" data-a="out"></button> <button class="lgb" id="lg" data-a="lang"></button></span></header>
+<div id="stl" data-a="syncnow" class="mut" style="padding:6px 16px;font-size:12px;border-bottom:1px solid var(--bd);cursor:pointer"></div>
 <main id="app"></main>
 <nav><button data-v="tabs"></button><button data-v="res"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button></nav>
 <div id="tst"></div>
@@ -83,11 +84,13 @@ body>*:not(#rc){display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 /* CLOUD: paste your Supabase Project URL and anon key between the quotes */
-const CLOUD={url:"https://iekcjkvuhfscwthmfodz.supabase.co",key:"sb_publishable_ItTgXqzyPj2AjZxDZD02kw_ErnfXGCv"},sb=(CLOUD.url&&window.supabase)?supabase.createClient(CLOUD.url,CLOUD.key):null,KEY="caisse-gn-v2",$=id=>document.getElementById(id),NUM=["rate","tvaRoom","tvaDirect","tvaAcct","ttc","tour","roomRate"];
+const CLOUD={url:"https://iekcjkvuhfscwthmfodz.supabase.co",key:"sb_publishable_ItTgXqzyPj2AjZxDZD02kw_ErnfXGCv"},sb=(CLOUD.url&&window.supabase)?supabase.createClient(CLOUD.url,CLOUD.key,{global:{fetch:fetchT}}):null,KEY="caisse-gn-v2",$=id=>document.getElementById(id),NUM=["rate","tvaRoom","tvaDirect","tvaAcct","ttc","tour","roomRate"];
 let S={cfg:{name:"Mon Hôtel",addr:"Conakry, Guinée",nif:"",cur:"GNF",rate:18,ttc:0,tvaRoom:1,tvaDirect:0,tvaAcct:1,tour:10000,roomRate:500000,till:"",foot:"Merci de votre visite !",lang:"fr"},
 menu:[{n:"Poulet braisé",p:60000,t:1,c:"Plats",a:1},{n:"Poisson grillé",p:75000,t:1,c:"Plats",a:1},{n:"Riz sauce",p:35000,t:1,c:"Plats",a:1},{n:"Eau 1,5 L",p:8000,t:1,c:"Boissons",a:1},{n:"Bière",p:15000,t:1,c:"Boissons",a:1}],cats:["Plats","Boissons"],rooms:[],books:[],closed:[],tabs:[],rec:[],ctr:{d:"",n:0},seq:0,users:[],cloud:{co:"",coName:"",role:"",name:"",uid:"",lp:"",h:{}}};
 const DEF=JSON.stringify(S);try{const x=localStorage.getItem(KEY);if(x){const o=JSON.parse(x),d=S.cfg;S=Object.assign(S,o);S.cfg=Object.assign({},d,o.cfg)}}catch(e){}
-let ST;function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let ST,LSF=false;
+function fetchT(u,o){const c=new AbortController(),id=setTimeout(()=>c.abort(),25000);return fetch(u,{...(o||{}),signal:(o&&o.signal)||c.signal}).finally(()=>clearTimeout(id))}
+function store(){S.cloud.sv=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(S));LSF=false}catch(e){LSF=true}}
 function save(){store();if(sb&&S.cloud.co){clearTimeout(ST);ST=setTimeout(sync,1500)}}
 const L={fr:{tabs:"Notes",rec:"Reçus",set:"Réglages",nr:"+ Chambre",nb:"+ Bar / Comptoir",none:"Aucune note ouverte.",room:"Chambre",bar:"Bar / Comptoir",back:"← Retour",lbl:"N° chambre / table",guest:"Client",pers:"Personnes",nights:"Nuits",rate:"Prix par nuit (HT)",tour:"Taxe touristique",ht:"Total HT",tva:"TVA",net:"NET À PAYER",pay:"Paiements",paid:"Payé",left:"Reste à payer",addpay:"Ajouter le paiement",close:"Clôturer et imprimer",cancel:"Annuler la note",cash:"Espèces",om:"Orange Money",momo:"MTN MoMo",card:"Carte",bank:"Virement",inv:"FACTURE",qty:"Qté",item:"Désignation",amt:"Montant HT",notax:"* sans TVA",today:"Aujourd’hui",exp:"Exporter vers Excel (.csv)",co:"Entreprise",name:"Nom",addr:"Adresse / téléphone",nif:"NIF",cur:"Devise",till:"Code caisse (optionnel, ex. A)",foot:"Message en bas du reçu",tx:"Taxes",vat:"Taux de TVA (%)",tvaRoom:"TVA sur les notes chambre",tvaDirect:"TVA sur les ventes directes (bar/comptoir)",ttc:"Prix du menu saisis",ttc0:"Hors TVA",ttc1:"TVA incluse",rr:"Prix chambre par défaut (par nuit)",chk:"Vérifiez ces règles avec votre comptable ou la DGI.",menu:"Menu / tarifs",addm:"+ Article",newItem:"Nouvel article",tvaon:"Avec TVA",tvaoff:"Sans TVA",yes:"Oui",no:"Non",tourS:"Taxe touristique (par personne et par nuit)"},
 en:{tabs:"Tabs",rec:"Receipts",set:"Settings",nr:"+ Room",nb:"+ Bar / Counter",none:"No open tabs.",room:"Room",bar:"Bar / Counter",back:"← Back",lbl:"Room no. / table",guest:"Guest",pers:"Persons",nights:"Nights",rate:"Rate per night (excl. VAT)",tour:"Tourist tax",ht:"Total excl. VAT",tva:"VAT",net:"AMOUNT DUE",pay:"Payments",paid:"Paid",left:"Balance due",addpay:"Add payment",close:"Close and print",cancel:"Cancel tab",cash:"Cash",om:"Orange Money",momo:"MTN MoMo",card:"Card",bank:"Bank transfer",inv:"INVOICE",qty:"Qty",item:"Item",amt:"Amount excl. VAT",notax:"* no VAT",today:"Today",exp:"Export to Excel (.csv)",co:"Business",name:"Name",addr:"Address / phone",nif:"Tax ID (NIF)",cur:"Currency",till:"Till code (optional, e.g. A)",foot:"Receipt footer message",tx:"Taxes",vat:"VAT rate (%)",tvaRoom:"VAT on room tabs",tvaDirect:"VAT on direct sales (bar/counter)",ttc:"Menu prices entered",ttc0:"Excl. VAT",ttc1:"Incl. VAT",rr:"Default room rate (per night)",chk:"Check these rules with your accountant or the tax office (DGI).",menu:"Menu / prices",addm:"+ Item",newItem:"New item",tvaon:"With VAT",tvaoff:"No VAT",yes:"Yes",no:"No",tourS:"Tourist tax (per person per night)"}};
@@ -110,8 +113,8 @@ Object.assign(L.fr,{rooms:"Chambres de l’hôtel",roomshelp:"Numéro ou nom de 
 Object.assign(L.en,{rooms:"Hotel rooms",roomshelp:"Room number or name and rate per night (excl. VAT). They show as Free / Occupied tiles on the Tabs screen.",addroom:"+ Room",roomfree:"Free",nightsw:"nights",outd:"Check-out date",cout:"Check out today",reopen:"Undo check-out",couthint:"Leave empty while the guest is staying: one night is added each day. Check out on the departure day, before taking payment.",conv:"Switch to automatic nights",tosettle:"checked out, unpaid"});
 Object.assign(L.fr,{sendwa:"Envoyer par WhatsApp (PDF)",pdfsaved:"PDF enregistré — joignez-le dans WhatsApp",pdferr:"Échec du PDF"});
 Object.assign(L.en,{sendwa:"Send via WhatsApp (PDF)",pdfsaved:"PDF saved — attach it in WhatsApp",pdferr:"PDF failed"});
-Object.assign(L.fr,{res:"Résa",newbook:"+ Réservation",editbook:"Modifier la réservation",company:"société",st_red:"Réservé, non payé",st_inv:"Facturé, non payé",st_paid:"Payé",checkinb:"Check-in (ouvrir le séjour)",delbook:"Supprimer la réservation",delconf:"Appuyez encore pour confirmer",baddate:"Dates invalides : le départ doit être après l’arrivée.",noroom:"Choisissez au moins une chambre.",conflict:"Déjà occupé ou réservé",noroomscfg:"Ajoutez d’abord vos chambres dans Réglages, ou importez le fichier de réservations.",occ:"Occupation du mois",impt:"Importer des réservations (fichier .json)",imped:"Importé :"});
-Object.assign(L.en,{res:"Bookings",newbook:"+ Booking",editbook:"Edit booking",company:"company",st_red:"Booked, unpaid",st_inv:"Invoiced, unpaid",st_paid:"Paid",checkinb:"Check in (open the stay)",delbook:"Delete booking",delconf:"Tap again to confirm",baddate:"Invalid dates: check-out must be after arrival.",noroom:"Choose at least one room.",conflict:"Already occupied or booked",noroomscfg:"Add your rooms in Settings first, or import the bookings file.",occ:"Occupancy this month",impt:"Import bookings (.json file)",imped:"Imported:"});
+Object.assign(L.fr,{res:"Résa",newbook:"+ Réservation",editbook:"Modifier la réservation",company:"société",st_red:"Réservé, non payé",st_inv:"Compte ouvert, non payé",st_paid:"Payé",checkinb:"Check-in (ouvrir le séjour)",delbook:"Supprimer la réservation",delconf:"Appuyez encore pour confirmer",baddate:"Dates invalides : le départ doit être après l’arrivée.",noroom:"Choisissez au moins une chambre.",conflict:"Déjà occupé ou réservé",noroomscfg:"Ajoutez d’abord vos chambres dans Réglages, ou importez le fichier de réservations.",occ:"Occupation du mois",impt:"Importer des réservations (fichier .json)",imped:"Importé :"});
+Object.assign(L.en,{res:"Bookings",newbook:"+ Booking",editbook:"Edit booking",company:"company",st_red:"Booked, unpaid",st_inv:"Account open, unpaid",st_paid:"Paid",checkinb:"Check in (open the stay)",delbook:"Delete booking",delconf:"Tap again to confirm",baddate:"Invalid dates: check-out must be after arrival.",noroom:"Choose at least one room.",conflict:"Already occupied or booked",noroomscfg:"Add your rooms in Settings first, or import the bookings file.",occ:"Occupancy this month",impt:"Import bookings (.json file)",imped:"Imported:"});
 Object.assign(L.fr,{dayclose:"Clôture de journée",dayhelp:"Choisissez une date (n’importe laquelle) et clôturez-la quand tout est saisi. Ensuite, plus aucun article, nuit ou reçu de cette date ne peut être ajouté, modifié ou annulé. Les autres dates restent modifiables.",closeday:"Clôturer cette journée",dayclosed:"Journée clôturée",dayalready:"Déjà clôturée",closedlist:"Journées clôturées",reday:"Rouvrir",dayrec:"reçus ce jour",dayopen:"notes ouvertes avec des articles ce jour"});
 Object.assign(L.en,{dayclose:"Close the day",dayhelp:"Pick a date (any date) and close it once everything is entered. After that, no item, night or receipt of that date can be added, changed or voided. Other dates stay editable.",closeday:"Close this day",dayclosed:"Day closed",dayalready:"Already closed",closedlist:"Closed days",reday:"Reopen",dayrec:"receipts that day",dayopen:"open tabs with items that day"});
 Object.assign(L.fr,{tosettleT:"Parti · à encaisser",resv:"Réservé",expx:"Exporter vers Excel (.xlsx)",delhint:"Note supprimée. La réservation reste dans Résa : supprimez-la là-bas si besoin."});
@@ -120,12 +123,14 @@ Object.assign(L.fr,{userate:"Appliquer le tarif de la chambre",tabsupd:"note(s) 
 Object.assign(L.en,{userate:"Apply the room rate",tabsupd:"tab(s) updated"});
 Object.assign(L.fr,{sendmenu:"Envoyer le menu par WhatsApp (PDF)",bookeduntil:"Réservé jusqu’au"});
 Object.assign(L.en,{sendmenu:"Send the menu via WhatsApp (PDF)",bookeduntil:"Booked until"});
+Object.assign(L.fr,{stsaved:"Enregistré sur l’appareil",stsync:"Synchronisation…",stoff:"hors ligne",stpend:"modification(s) en attente d’envoi",stlast:"dernière synchro",sttap:"touchez pour réessayer",stok:"Tout est sauvegardé",stbookerr:"réservations non envoyées (le SQL de migration est peut-être à exécuter)",stlsfail:"Impossible d’enregistrer sur cet appareil (mémoire pleine ou navigation privée)",upcoming:"Réservations à venir"});
+Object.assign(L.en,{stsaved:"Saved on this device",stsync:"Syncing…",stoff:"offline",stpend:"change(s) waiting to upload",stlast:"last sync",sttap:"tap to retry",stok:"Everything is saved",stbookerr:"bookings not uploaded (the migration SQL may be missing)",stlsfail:"Cannot save on this device (storage full or private browsing)",upcoming:"Upcoming bookings"});
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const p2=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
 const MET=["cash","om","momo","card","bank"];
-let V="tabs",CUR=null,SES=null,ERR="",BOOT=!!sb,AUTHED=false,MEM=[],CODE="",SYN=false,iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),RP={from:iso(new Date()),to:iso(new Date())},ER=null,CURR=null,ADT="",FL="",TT=0,BK=null,CF="",RM=iso(new Date()).slice(0,7),CLD="",RDC="",MSG="",WK="";
+let V="tabs",CUR=null,SES=null,ERR="",BOOT=!!sb,AUTHED=false,MEM=[],CODE="",SYN=false,iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),RP={from:iso(new Date()),to:iso(new Date())},ER=null,CURR=null,ADT="",FL="",TT=0,BK=null,CF="",RM=iso(new Date()).slice(0,7),CLD="",RDC="",MSG="",WK="",SYNT=0,SERR="";
 const rnd=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
 async function hp(salt,pin){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=0;for(const ch of salt+pin)h=(h*31+ch.charCodeAt(0))|0;return "x"+h}}
 const fld=(id,lab,ty)=>`<label>${t(lab)}</label><input id="${id}" type="${ty||"text"}"${ty==="password"?' inputmode="numeric" autocomplete="off"':""}>`;
@@ -295,13 +300,13 @@ const nextDay=d=>iso(new Date(new Date(d+"T12:00:00").getTime()+864e5));
 const stayEnd=x=>x.nm?(x.out||tom()):dep(x);
 function bstat(b){const rk={red:0,inv:1,paid:2};let st=b.st||"red";const ov=(ar,en)=>ar&&ar<b.to&&en>b.from;
  const tb=S.tabs.find(x=>x.type==="room"&&String(x.label)===b.room&&ov(x.ar,stayEnd(x)));
- if(tb&&tb.billed&&rk.inv>rk[st])st="inv";
+ if(tb&&rk.inv>rk[st])st="inv";
  if(S.rec.some(r=>!r.void&&r.type==="room"&&String(r.label)===b.room&&ov(r.ar,r.nm?r.out:dep(r))))st="paid";
  return st}
 function cellInfo(room,ds){const rm=String(room),bk=S.books.find(b=>b.room===rm&&b.from<=ds&&ds<b.to);
  if(bk)return{name:bk.name,st:bstat(bk),bid:bk.id};
  const tb=S.tabs.find(x=>x.type==="room"&&String(x.label)===rm&&x.ar&&x.ar<=ds&&ds<stayEnd(x));
- if(tb)return{name:tb.guest||rl(rm),st:tb.billed?"inv":"red",tid:tb.id};
+ if(tb)return{name:tb.guest||rl(rm),st:"inv",tid:tb.id};
  const rc=S.rec.find(r=>!r.void&&r.type==="room"&&String(r.label)===rm&&r.ar&&r.ar<=ds&&ds<(r.nm?r.out:dep(r)));
  if(rc)return{name:rc.guest||rl(rm),st:"paid",rno:rc.no};
  return null}
@@ -314,7 +319,7 @@ function vRes(){
   const cells=S.rooms.map(r=>{const c=cellInfo(r.n,ds);if(!c)return `<td data-a="bc" data-r="${esc(r.n)}" data-d="${ds}"></td>`;n++;return `<td class="bk ${c.st}" data-a="bc" data-r="${esc(r.n)}" data-d="${ds}"${c.bid?` data-b="${c.bid}"`:""}${c.tid!==undefined?` data-t="${c.tid}"`:""}${c.rno?` data-n="${esc(c.rno)}"`:""}>${esc(c.name)}</td>`}).join("");
   tot+=n;rows+=`<tr><td class="st${ds===today?" td":""}">${new Date(ds+"T12:00:00").toLocaleDateString(lc,{weekday:"short"})} ${p2(d)}</td>${cells}<td><b>${n}</b></td></tr>`}
  o+=`<div class="gw"><table class="gt"><tr><th class="st">${RM}</th>${S.rooms.map(r=>`<th>${esc(sh(r.n))}</th>`).join("")}<th>Σ</th></tr>${rows}</table></div>`;
- const cap=S.rooms.length*dim;return o+`<div class="card"><b>${t("occ")}</b> : ${tot} / ${cap} (${Math.round(100*tot/cap)}%)</div>`}
+ const cap=S.rooms.length*dim;return o+`<div class="card"><b>${t("occ")}</b> : ${tot} / ${cap} (${Math.round(100*tot/cap)}%)</div>`+bkList(today)}
 function vBook(){const B=BK;if(!B){V="res";return vRes()}
  return `<button class="btn s" data-a="bback">${t("back")}</button><div class="card"><b>${t(B.id?"editbook":"newbook")}</b><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}"><div class="two"><div><label>${t("arr")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("outd")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><label>${t("status")}</label><select data-bk="st"><option value=""${B.st===""?" selected":""}>${t("st_red")}</option><option value="inv"${B.st==="inv"?" selected":""}>${t("st_inv")}</option><option value="paid"${B.st==="paid"?" selected":""}>${t("st_paid")}</option></select>`+
  (B.id?`<label>${t("room")}</label><select data-bk="room">${S.rooms.map(r=>`<option value="${esc(r.n)}"${String(r.n)===B.room?" selected":""}>${esc(rl(r.n))}</option>`).join("")}</select>`:`<label>${t("rooms")}</label>`+S.rooms.map(r=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:4px 12px 4px 0;color:var(--tx);font-size:15px"><input type="checkbox" style="width:auto" data-bkr="${esc(r.n)}"${B.rooms.includes(String(r.n))?" checked":""}> ${esc(rl(r.n))}</label>`).join(""))+
@@ -390,6 +395,24 @@ async function shareMenu(){
   const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank"),700);toast(t("pdfsaved"))
  }catch(e){if(e&&e.name==="AbortError")return;toast("✗ "+t("pdferr"))}}
+function pend(){const h=S.cloud.h,ad=SES&&SES.role==="admin";let n=0;
+ if(ad){if(h["cfg|cfg"]!==cj(cfgDoc()))n++;if(h["menu|menu"]!==cj(menuDoc()))n++}
+ S.tabs.forEach(x=>{if(h["tab|"+x.id]!==cj(x))n++});S.books.forEach(b=>{if(h["book|"+b.id]!==cj(b))n++});
+ Object.keys(h).forEach(k=>{if(k.startsWith("tab|")&&!S.tabs.some(x=>"tab|"+x.id===k))n++;if(k.startsWith("book|")&&!S.books.some(b=>"book|"+b.id===k))n++});
+ return n+S.rec.filter(x=>!x._s).length}
+function updSt(){const e=$("stl");if(!e)return;if(!SES){e.textContent="";return}
+ const lc=S.cfg.lang==="fr"?"fr-FR":"en-GB",fm=z=>z?new Date(z).toLocaleDateString(lc)+" "+new Date(z).toLocaleTimeString(lc,{hour:"2-digit",minute:"2-digit"}):"—";
+ let tx,col="var(--mut)";
+ if(LSF){tx="⛔ "+t("stlsfail");col="#c1121f"}
+ else if(!sb||!S.cloud.co){tx="💾 "+t("stsaved")+" "+fm(S.cloud.sv)}
+ else{const p=pend();
+  if(SYN&&Date.now()-SYNT<40000)tx="⟳ "+t("stsync");
+  else if(!navigator.onLine){tx="✈ "+t("stoff")+" · "+t("stsaved")+" "+fm(S.cloud.sv)+" · "+p+" "+t("stpend");col="#b7791f"}
+  else if(p>0||SERR){tx="⚠ "+p+" "+t("stpend")+" · "+t("stlast")+" "+fm(S.cloud.ls)+(SERR?" · "+SERR:"")+" — "+t("sttap");col="#c1121f"}
+  else{tx="✓ "+t("stok")+" · "+t("stlast")+" "+fm(S.cloud.ls);col="var(--ac)"}}
+ e.textContent=tx;e.style.color=col}
+function bkList(today){const l=S.books.filter(b=>b.to>=today).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0);
+ return `<div class="card"><b>${t("upcoming")} (${l.length})</b>`+(l.slice(0,60).map(b=>`<div class="row" data-a="bedit" data-b="${b.id}"><span><b>${esc(b.name)}</b><br><span class="mut">${esc(rl(b.room))} · ${dlabel(b.from)} → ${dlabel(b.to)}</span></span><i class="lg ${bstat(b)}"></i></div>`).join("")||`<p class="mut">${t("none")}</p>`)+`</div>`}
 function vCloud(){
  if(!sb)return `<p class="mut">${t("neednet")}</p>`;
  if(BOOT)return `<p class="mut">…</p>`;
@@ -410,15 +433,15 @@ async function afterAuth(){try{
  let m=null,er=false;try{const r=await sb.from("members").select("role,name,company_id,companies(name)").eq("user_id",ss.user.id).limit(1);er=!!r.error;m=r.data&&r.data[0]}catch(e){er=true}
  if(!m&&er&&S.cloud.co&&S.cloud.uid===ss.user.id){SES=cs;return}
  if(!m){AUTHED=true;SES=null;return}
- if(S.cloud.co&&S.cloud.co!==m.company_id)wipe();
+ if(S.cloud.co&&S.cloud.co!==m.company_id){try{localStorage.setItem(KEY+"-prev",JSON.stringify(S))}catch(e){}wipe()}
  Object.assign(S.cloud,{co:m.company_id,coName:m.companies?m.companies.name:"",role:m.role,name:m.name,uid:ss.user.id});
  SES={name:m.name,role:m.role,uid:ss.user.id};AUTHED=false;ERR="";
  if(!S.cfg.till)S.cfg.till=String.fromCharCode(65+Math.random()*26|0)+String.fromCharCode(65+Math.random()*26|0);
  V="tabs";store();sync()}finally{BOOT=false}}
 async function sync(){
- if(!sb||!S.cloud.co||SYN||!SES)return;
- if(!navigator.onLine){setSy("✈");return}
- SYN=true;setSy("☁ …");let ch=0;
+ if(!sb||!S.cloud.co||!SES)return;if(SYN&&Date.now()-SYNT<40000)return;
+ if(!navigator.onLine){setSy("✈");updSt();return}
+ SYN=true;SYNT=Date.now();SERR="";setSy("☁ …");updSt();let ch=0;
  try{
   const co=S.cloud.co,ad=SES.role==="admin",h=S.cloud.h;let lp=S.cloud.lp||"1970-01-01T00:00:00Z";
   for(let pg=0;pg<20;pg++){
@@ -445,13 +468,13 @@ async function sync(){
   if(up.length){const r=await sb.from("docs").upsert(up.map(u=>u.row),{onConflict:"company_id,kind,id"});if(r.error)throw r.error;up.forEach(u=>{if(u.j===null)delete h[u.k];else h[u.k]=u.j})}
   const ub=[];S.books.forEach(b=>{const j=cj(b),k="book|"+b.id;if(h[k]!==j)ub.push({row:{company_id:co,kind:"book",id:b.id,data:b,deleted:false},k,j})});
   Object.keys(h).filter(k=>k.startsWith("book|")&&!S.books.some(b=>"book|"+b.id===k)).forEach(k=>ub.push({row:{company_id:co,kind:"book",id:k.slice(5),data:null,deleted:true},k,j:null}));
-  if(ub.length){try{const r2=await sb.from("docs").upsert(ub.map(u=>u.row),{onConflict:"company_id,kind,id"});if(!r2.error)ub.forEach(u=>{if(u.j===null)delete h[u.k];else h[u.k]=u.j})}catch(e){}}
+  if(ub.length){try{const r2=await sb.from("docs").upsert(ub.map(u=>u.row),{onConflict:"company_id,kind,id"});if(r2.error)SERR=t("stbookerr")+": "+(r2.error.message||"");else ub.forEach(u=>{if(u.j===null)delete h[u.k];else h[u.k]=u.j})}catch(e){SERR=String(e&&e.message||e)}}
   const nr=S.rec.filter(x=>!x._s&&!x.mt),er=S.rec.filter(x=>!x._s&&x.mt);
   if(er.length){const r=await sb.from("docs").upsert(er.map(x=>({company_id:co,kind:"rec",id:x.no,data:x})),{onConflict:"company_id,kind,id"});if(r.error)throw r.error;er.forEach(x=>x._s=1)}
   if(nr.length){const r=await sb.from("docs").upsert(nr.map(x=>({company_id:co,kind:"rec",id:x.no,data:x})),{onConflict:"company_id,kind,id",ignoreDuplicates:true});if(r.error)throw r.error;nr.forEach(x=>x._s=1)}
-  store();setSy("☁ ✓")
- }catch(e){setSy("☁ !")}
- SYN=false;
+  if(!SERR)S.cloud.ls=new Date().toISOString();store();setSy(SERR?"☁ !":"☁ ✓")
+ }catch(e){SERR=String(e&&(e.message||e.details)||e);setSy("☁ !")}
+ SYN=false;updSt();
  if(ch){const a=document.activeElement;if(!a||!/INPUT|SELECT/.test(a.tagName))R()}}
 function R(){
  $("ttl").textContent=S.cfg.name;$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";$("edb").textContent=t("edit");$("wab").textContent=t("sendwa");$("vdb").textContent=t("voidbtn");
@@ -459,7 +482,8 @@ function R(){
  $("lo").textContent=SES?SES.name+" ⏻":"";$("lo").style.display=SES?"":"none";document.querySelector("nav").style.display=SES?"":"none";
  document.querySelectorAll("nav button").forEach(b=>{b.textContent=t(b.dataset.v);b.style.display=(b.dataset.v==="set"||b.dataset.v==="rep")&&!ad?"none":"";b.classList.toggle("on",b.dataset.v===V||(V==="tab"&&b.dataset.v==="tabs")||(V==="edit"&&b.dataset.v==="rec")||(V==="book"&&b.dataset.v==="res"))});
  $("app").innerHTML=!SES?vLogin():V==="tabs"?vTabs():V==="tab"?vTab():V==="rec"?vRec():V==="edit"?vEdit():V==="res"?vRes():V==="book"?vBook():V==="rep"?vRep():vSet();
- if(FL){const e=[...document.querySelectorAll("[data-a]")].find(z=>z.dataset.a+"|"+(z.dataset.i||"")+"|"+(z.dataset.u||"")===FL);if(e)e.classList.add("fl");FL=""}}
+ if(FL){const e=[...document.querySelectorAll("[data-a]")].find(z=>z.dataset.a+"|"+(z.dataset.i||"")+"|"+(z.dataset.u||"")===FL);if(e)e.classList.add("fl");FL=""}
+ updSt()}
 function show(x){
  const h=x.hd,s=x.snap,lc=S.cfg.lang==="fr"?"fr-FR":"en-GB",d=new Date(x.ts);
  let o=`<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif?"<br>NIF : "+esc(h.nif):""}</div><hr><div class="c">${x.pf?t("billt"):t("inv")}<div class="rn">${x.pf?"":"N° "}${x.no}</div></div><div class="row"><span>${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc,{hour:"2-digit",minute:"2-digit"})}</span></div><div>${t(x.type)} ${esc(x.label)}</div>${x.type==="room"&&x.ar?`<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm?(x.out||iso(new Date())):dep(x))}</div>`:""}${x.guest?`<div>${t("guest")} : ${esc(x.guest)}</div>`:""}${x.by?`<div>${t("by")} : ${esc(x.by)}</div>`:""}<hr><table><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
@@ -496,8 +520,8 @@ document.addEventListener("click",async e=>{
  else if(a==="rc"){show(S.rec[i]);return}
  else if(a==="exp"){exportCsv();return}
  else if(a==="addm")S.menu.push({n:t("newItem"),p:0,t:1,c:b.dataset.c||"",a:1});
- else if(a==="iu"||a==="id"){const c=S.menu[i].c||"",dd=a==="iu"?-1:1;let j=i+dd;while(j>=0&&j<S.menu.length&&(S.menu[j].c||"")!==c)j+=dd;if(j>=0&&j<S.menu.length){const z=S.menu[i];S.menu[i]=S.menu[j];S.menu[j]=z}}
- else if(a==="cu"||a==="cd"){const j=i+(a==="cu"?-1:1);if(j>=0&&j<S.cats.length){const z=S.cats[i];S.cats[i]=S.cats[j];S.cats[j]=z}}
+ else if(a==="iu"||a==="id"){const c=S.menu[i].c||"",dd=a==="iu"?-1:1;let j=i+dd;while(j>=0&&j<S.menu.length&&(S.menu[j].c||"")!==c)j+=dd;if(j>=0&&j<S.menu.length){const z=S.menu[i];S.menu[i]=S.menu[j];S.menu[j]=z;toast("✓ "+t("saved"))}}
+ else if(a==="cu"||a==="cd"){const j=i+(a==="cu"?-1:1);if(j>=0&&j<S.cats.length){const z=S.cats[i];S.cats[i]=S.cats[j];S.cats[j]=z;toast("✓ "+t("saved"))}}
  else if(a==="cx"){const c=S.cats[i];S.menu.forEach(m=>{if(m.c===c)m.c=""});S.cats.splice(i,1)}
  else if(a==="ac"){const v=$("nc").value.trim();if(v&&!S.cats.includes(v))S.cats.push(v)}
  else if(a==="ed"){if(!CURR)return;if(isClosed(iso(new Date(CURR.ts)))){toast("⛔ "+t("dayclosed"));return}const x0=CURR;ER={no:x0.no,mode:"edit",reason:"",w:JSON.parse(JSON.stringify({label:x0.label,guest:x0.guest,pays:x0.pays,snap:x0.snap}))};ER.w.snap.ls.forEach(l=>{if(l.ub===undefined)l.ub=l.q?l.base/l.q:0});$("rc").style.display="none";V="edit";ERR=""}
@@ -530,6 +554,8 @@ document.addEventListener("click",async e=>{
   if(ex){CUR=ex.id}else{const rr=S.rooms.find(z=>String(z.n)===String(B.room)),id=sb?"t"+rnd():++S.seq;S.tabs.push({id,type:"room",label:String(B.room),guest:B.name,persons:1,nights:1,rate:rr?rr.r:S.cfg.roomRate,ar:B.from<=tdy?B.from:tdy,nm:1,items:[],pays:[]});CUR=id}
   BK=null;V="tab";ADT=""}
  else if(a==="bdel"){if(!BK.cd){BK.cd=1}else{S.books=S.books.filter(z=>z.id!==BK.id);BK=null;V="res"}}
+ else if(a==="syncnow"){SYNT=0;SYN=false;toast("⟳ "+t("stsync"));sync();return}
+ else if(a==="bedit"){const k=S.books.find(z=>z.id===b.dataset.b);if(k){BK={...k,cd:0};V="book";ERR=""}}
  else if(a==="wa"){if(WK==="menu")shareMenu();else if(CURR)sharePdf(CURR);return}
  else if(a==="rrate"){const rm=S.rooms.find(z=>String(z.n)===String(x.label));if(rm&&stayGuard(x,()=>{x.rate=rm.r}))toast("✓ "+nn(rm.r))}
  else if(a==="rin"){const r=S.rooms[+b.dataset.n],tdy=iso(new Date()),bk0=S.books.find(z=>z.room===String(r.n)&&z.from<=tdy&&tdy<z.to),id=sb?"t"+rnd():++S.seq;S.tabs.push({id,type:"room",label:String(r.n),guest:bk0?bk0.name:"",persons:1,nights:1,rate:r.r,ar:iso(new Date()),nm:1,items:[],pays:[]});CUR=id;V="tab";ADT=""}
@@ -584,6 +610,7 @@ document.addEventListener("change",e=>{const el=e.target,d=el.dataset,x=tab();
  else return;
  save();R();toast(MSG||("✓ "+t("saved")));MSG=""});
 R();
+setInterval(updSt,5000);
 if(sb){afterAuth().catch(()=>{}).finally(()=>{BOOT=false;R()});setInterval(sync,20000);addEventListener("online",sync);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()})}
 try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 </script>

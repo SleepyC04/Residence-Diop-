@@ -199,6 +199,8 @@ Object.assign(L.fr,{pricesec:"Prix convenu avec le client",pernight:"par nuit",e
 Object.assign(L.en,{pricesec:"Price agreed with the client",pernight:"per night",editprice:"Change the price (in the booking)"});
 Object.assign(L.fr,{acctopened:"Compte ouvert, prix appliqué"});
 Object.assign(L.en,{acctopened:"Account opened, price applied"});
+Object.assign(L.fr,{baronly:"Bar seulement",barfull:"Accès complet",barhelp:"« Bar seulement » : cette personne ne voit que le bar/comptoir et le rapport imprimable (sans export Excel).",roomsdone:"Chambres"});
+Object.assign(L.en,{baronly:"Bar only",barfull:"Full access",barhelp:"“Bar only”: this person only sees the bar/counter and the printable report (no Excel export).",roomsdone:"Rooms"});
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -213,6 +215,8 @@ function vLogin(){if(CLOUD.url)return vCloud();
  if(!S.users.length)return `<div class="card"><b>${t("setup")}</b>${fld("un","name")}${fld("p1","pin","password")}${fld("p2","pin2","password")}<button class="btn" data-a="mk">${t("create")}</button>${errh()}</div>`;
  return `<div class="card"><b>${t("login")}</b><label>${t("user")}</label><select id="un">${S.users.map(u=>`<option value="${u.id}">${esc(u.name)} (${t(u.role)})</option>`).join("")}</select>${fld("p1","pin","password")}<button class="btn" data-a="in">${t("enter")}</button>${errh()}</div>`}
 const tab=()=>S.tabs.find(x=>x.id===CUR);
+const isBar=()=>!!SES&&SES.role!=="admin"&&(SES.role==="bar"||(S.cfg.barIds||[]).includes(SES.uid));
+const BARA=["nb","open","back","add","p","m","ap","rp","del","close","bill","cl","pr","wa","out","lang","syncnow","gadd","rd","rpr"];
 function lines(x){const c=S.cfg,a=[];
  if(x.type==="room"){
   if(x.nm){stayNights(x).forEach(d=>{a.push({n:rl(x.label),q:1,p:x.rate,t:1,d});a.push({n:t("tour"),q:x.persons,p:c.tour,t:0,tour:1,d})})}
@@ -228,17 +232,11 @@ function vTabs(){
  const amt=x=>{const c=calc(x).tot,p=paid(x);return `<b>${f(c)}</b>`+(p?`<div class="mut" style="font-size:12px">${t("paid")} ${nn(p)} · ${t("left")} ${nn(Math.max(0,c-p))}</div>`:"")};
  const tAmt=x=>{const c=calc(x).tot,p=paid(x);return `<span style="display:block;color:var(--tx);font-weight:700">${f(c)}</span>`+(p?`<span style="display:block;font-size:12px">${t("left")} ${nn(Math.max(0,c-p))}</span>`:"")};
  const card=x=>`<div class="card row" style="margin:6px 0" data-a="open" data-id="${x.id}"><span><b>${x.type==="room"?esc(rl(x.label)):esc(x.label)}</b>${x.type==="room"&&x.out&&x.out<=iso(new Date())?` <span class="mut">(${t("tosettle")})</span>`:""}<br><span class="mut">${esc(x.guest)}</span></span><span style="text-align:right">${amt(x)}</span></div>`;
- let o=`<div class="tri"><button class="btn" data-a="nr">${t("nr")}</button><button class="btn s" data-a="nb">${t("nb")}</button><button class="btn s" data-a="na">${t("na")}</button></div>`;
- for(const ty of ["room","bar","acct"]){const l2=S.tabs.filter(x=>x.type===ty);
+  const bo=isBar();
+ let o=bo?`<button class="btn" data-a="nb">${t("nb")}</button>`:`<div class="two"><button class="btn" data-a="nb">${t("nb")}</button><button class="btn s" data-a="na">${t("na")}</button></div>`;
+ for(const ty of (bo?["bar"]:["bar","acct"])){const l2=S.tabs.filter(x=>x.type===ty);
   o+=`<div class="row" style="margin-top:22px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span><span style="font-size:22px;font-weight:700">${t("sec_"+ty)} (${l2.length})</span>${ty==="bar"?`<div class="mut" style="font-size:13px">${t("sub_bar")}</div>`:""}</span><span class="mut">${t("left")} ${f(l2.reduce((a,x)=>a+due(x),0))}</span></div>`;
-  if(ty==="room"&&S.rooms.length){const used=new Set(),tdy0=iso(new Date()),occ=r=>S.tabs.find(x=>x.type==="room"&&(!x.out||x.out>tdy0)&&String(x.label)===String(r.n)),tos=r=>S.tabs.find(x=>x.type==="room"&&x.out&&x.out<=tdy0&&String(x.label)===String(r.n));
-   o+=`<div class="grid" style="margin:8px 0">`+S.rooms.map((r,i)=>{const x=occ(r);
-    if(x){used.add(x);return `<button class="it" style="border:2px solid var(--ac)" data-a="open" data-id="${x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest)||"—"}</span><span style="display:block">${x.out&&x.out>tdy0?t("bookeduntil")+" "+dlabel(x.out):dlabel(x.ar)+" · "+nt(x)+" "+t("nightsw")}</span>${tAmt(x)}</button>`}
-    const y=tos(r);
-    if(y){used.add(y);return `<button class="it" style="border:2px solid #e8a317" data-a="open" data-id="${y.id}"><b>${esc(rl(r.n))}</b><span style="display:block;color:#b7791f;font-weight:700">${t("tosettleT")}</span><span style="display:block">${esc(y.guest)||"—"}</span>${tAmt(y)}</button>`}
-    const tdy=iso(new Date()),bk=S.books.find(b=>b.room===String(r.n)&&b.from<=tdy&&tdy<b.to);
-    return `<button class="it" data-a="rin" data-n="${i}"${bk?` style="border:2px solid ${bstat(bk)==="inv"?"#00b050":bstat(bk)==="paid"?"#888":"#c1121f"}"`:""}><b>${esc(rl(r.n))}</b><span>${bk?t("resv")+" · "+esc(bk.name):t("roomfree")}</span></button>`}).join("")+`</div>`+l2.filter(x=>!used.has(x)).map(card).join("")}
-  else o+=l2.length?l2.map(card).join(""):`<p class="mut" style="margin:4px 0">${t("none")}</p>`}
+  o+=l2.length?l2.map(card).join(""):`<p class="mut" style="margin:4px 0">${t("none")}</p>`}
  return o}
 function vTab(){
  const x=tab();if(!x){V="tabs";return vTabs()}
@@ -261,7 +259,7 @@ const sel=(k,lab,o)=>`<label>${t(lab)}</label><select data-c="${k}">${o.map(([v,
 const YN=[[1,"yes"],[0,"no"]];
 function vSetL(){
  return `<div class="card"><b>${t("co")}</b>`+inp("name","name")+inp("addr","addr")+inp("nif","nif")+inp("cur","cur")+inp("till","till")+inp("foot","foot")+`</div><div class="card"><b>${t("tx")}</b>`+inp("rate","vat",1)+sel("tvaRoom","tvaRoom",YN)+sel("tvaDirect","tvaDirect",YN)+sel("tvaAcct","tvaAcct",YN)+sel("ttc","ttc",[[0,"ttc0"],[1,"ttc1"]])+inp("tour","tourS",1)+inp("roomRate","rr",1)+inp("cardFee","cardfeeS",1)+`<p class="mut">${t("chk")}</p></div><div class="card"><b>${t("dayclose")}</b><p class="mut">${t("dayhelp")}</p><input type="date" data-cd="1" value="${cdv()}"><p class="mut">${dayInfo()}</p><button class="btn" data-a="cday">${t("closeday")}</button>${S.closed.length?`<label>${t("closedlist")}</label>`+S.closed.slice().sort((a,b)=>a.d<b.d?1:-1).map(c=>`<div class="row"><span>${dlabel(c.d)} <span class="mut">${esc(c.by)}</span></span><button class="lgb" data-a="reday" data-d="${c.d}">${RDC===c.d?t("delconf"):t("reday")}</button></div>`).join(""):""}</div><div class="card"><b>${t("tariffs")}</b><p class="mut">${t("tarifhelp")}</p>${S.tariffs.map((z,i)=>`<div class="mr" style="grid-template-columns:1fr 110px 30px"><input data-tn="${i}" value="${esc(z.n)}"><input data-tv="${i}" type="number" inputmode="numeric" value="${z.t}"><button data-a="delt" data-i="${i}">×</button></div><div class="mut" style="font-size:12px;margin:-2px 0 8px">${calcTxt(netFromTtc(z.t,1),1)}</div>`).join("")}<button class="btn s" data-a="addt">${t("addtarif")}</button></div><div class="card"><b>${t("rooms")}</b><p class="mut">${t("roomshelp")}</p>${S.rooms.map((r,i)=>`<div class="mr" style="grid-template-columns:1fr 110px 30px"><input data-rn="${i}" value="${esc(r.n)}"><input data-rr="${i}" type="number" inputmode="numeric" value="${r.r}"><button data-a="delr" data-i="${i}">×</button></div>`+(S.tariffs.length?`<div class="mr" style="grid-template-columns:1fr"><select data-rt="${i}"><option value="">${t("tarifpick")}</option>${S.tariffs.map(z=>`<option value="${z.t}"${r.ttc===z.t?" selected":""}>${esc(z.n)} · ${nn(z.t)} TTC</option>`).join("")}</select></div>`:"")+`<div class="mut" style="font-size:12px;margin:-2px 0 8px">${calcTxt(r.r,1)}</div>`).join("")}<button class="btn s" data-a="addr">${t("addroom")}</button></div><div class="card"><b>${t("impt")}</b><input type="file" accept=".json,application/json" data-imp="1"></div><div class="card"><b>${t("menu")}</b>`+
- menuEd()+`</div><div class="card"><b>${t("users")}</b>`+S.users.map((u,i)=>`<div class="mr" style="grid-template-columns:1fr 90px 44px 30px"><span>${esc(u.name)}<br><span class="mut">${t(u.role)}</span></span><input id="pu${i}" type="password" inputmode="numeric" placeholder="${t("newpin")}"><button style="color:var(--ac)" data-a="pu" data-i="${i}">OK</button>${u===SES?"<span></span>":`<button data-a="du" data-i="${i}">×</button>`}</div>`).join("")+`<label>${t("name")}</label><input id="nu"><label>${t("role")}</label><select id="nrl"><option value="staff">${t("staff")}</option><option value="admin">${t("admin")}</option></select>`+fld("np","pin","password")+`<button class="btn s" data-a="au">${t("adduser")}</button>${errh()}<p class="mut">${t("sec")}</p></div>`}
+ menuEd()+`</div><div class="card"><b>${t("users")}</b>`+S.users.map((u,i)=>`<div class="mr" style="grid-template-columns:1fr 90px 44px 30px"><span>${esc(u.name)}<br><span class="mut">${t(u.role)}</span></span><input id="pu${i}" type="password" inputmode="numeric" placeholder="${t("newpin")}"><button style="color:var(--ac)" data-a="pu" data-i="${i}">OK</button>${u===SES?"<span></span>":`<button data-a="du" data-i="${i}">×</button>`}</div>`).join("")+`<label>${t("name")}</label><input id="nu"><label>${t("role")}</label><select id="nrl"><option value="staff">${t("staff")}</option><option value="bar">${t("baronly")}</option><option value="admin">${t("admin")}</option></select>`+fld("np","pin","password")+`<button class="btn s" data-a="au">${t("adduser")}</button>${errh()}<p class="mut">${t("sec")}</p></div>`}
 const menuDoc=()=>({menu:S.menu,cats:S.cats,rooms:S.rooms,closed:S.closed,tariffs:S.tariffs});
 function catList(){const a=S.cats.slice();S.menu.forEach(m=>{const c=m.c||"";if(c&&!a.includes(c))a.push(c)});if(S.menu.some(m=>!m.c))a.push("");return a}
 function menuGrid(){let o="";const x=tab(),dt=ADT||iso(new Date());
@@ -286,10 +284,10 @@ function printMenu(){const c=S.cfg;let o=`<div style="font-family:Georgia,serif;
   o+=`<div style="font-weight:700;font-size:16px;margin-top:14px;text-transform:uppercase">${esc(k||t("other"))}</div>`+its.map(m=>`<div class="row"><span>${esc(m.n)}</span><span>${nn(fp(m))}</span></div>`).join("")}
  showHtml(o+`<hr><div class="c">${esc(c.cur)}${c.tvaDirect?" · "+t("incl"):""}</div></div>`,0,null,"menu")}
 function repData(){const a=RP.from.replace(/-/g,""),b=RP.to.replace(/-/g,"");
- const rs=S.rec.filter(r=>{const k=ymd(new Date(r.ts));return k>=a&&k<=b&&!r.void}).slice().reverse();
+ const rs=S.rec.filter(r=>{const k=ymd(new Date(r.ts));return k>=a&&k<=b&&!r.void&&(!isBar()||r.type==="bar")}).slice().reverse();
  let ht=0,tva=0,tour=0,tot=0,fee=0;const by={},bt={room:0,bar:0,acct:0};
  rs.forEach(r=>{const q=r.snap;bt[r.type]=(bt[r.type]||0)+q.tot;ht+=q.ht;tva+=q.tva;tot+=q.tot;q.ls.forEach(l=>{if(l.tour)tour+=l.base;if(l.fee)fee+=l.base});r.pays.forEach(p=>{by[p.m]=(by[p.m]||0)+p.a})});
- const op=S.tabs.map(x=>({x,due:due(x),tot:calc(x).tot}));
+ const op=S.tabs.filter(x=>!isBar()||x.type==="bar").map(x=>({x,due:due(x),tot:calc(x).tot}));
  return{rs,ht,tva,tour,fee,tot,by,bt,op,owed:op.reduce((z,q)=>z+q.due,0)}}
 const sumRows=d=>`<div class="row"><span>${t("sales")}</span><span>${f(d.ht-d.tour-d.fee)}</span></div><div class="row"><span>${t("tva")}</span><span>${f(d.tva)}</span></div><div class="row"><span>${t("tour")}</span><span>${f(d.tour)}</span></div>${d.fee?`<div class="row"><span>${t("cardfee")}</span><span>${f(d.fee)}</span></div>`:""}<div class="row tot"><span>${t("tot")}</span><span>${f(d.tot)}</span></div>`+["room","bar","acct"].filter(k=>d.bt[k]).map(k=>`<div class="row mut"><span>${t("sec_"+k)}</span><span>${f(d.bt[k])}</span></div>`).join("")+(Object.keys(d.by).length?`<hr style="border:0;border-top:1px solid var(--bd);margin:4px 0">`:"")+Object.keys(d.by).map(m=>`<div class="row mut"><span>${t(m)}</span><span>${f(d.by[m])}</span></div>`).join("");
 const opRow=q=>`<div class="row"><span>${q.x.type==="room"?esc(rl(q.x.label)):esc(q.x.label)}</span><span>${f(q.due)}</span></div>`+(q.tot!==q.due?`<div class="mut" style="font-size:12px;text-align:right">${t("tot")} ${nn(q.tot)} · ${t("paid")} ${nn(q.tot-q.due)}</div>`:"");
@@ -297,7 +295,7 @@ const opRowP=q=>`<div class="row"><span>${q.x.type==="room"?esc(rl(q.x.label)):e
 const grpOp=(ops,fmt)=>["room","bar","acct"].map(ty=>{const l=ops.filter(q=>q.x.type===ty);return l.length?`<div class="row" style="margin-top:10px;border-bottom:1px solid var(--bd)"><b>${t("sec_"+ty)} (${l.length})</b><b>${f(l.reduce((a,q)=>a+q.due,0))}</b></div>`+l.map(fmt).join(""):""}).join("");
 function vRep(){const d=repData();
  return `<div class="card"><b>${t("rep")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div></div>`+
- `<div class="card"><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}</div><div class="card"><b>${t("openowed")} (${d.op.length})</b>`+(grpOp(d.op,opRow)||`<p class="mut">${t("none")}</p>`)+`<div class="row tot"><span>${t("owed")}</span><span>${f(d.owed)}</span></div></div><button class="btn" data-a="rpr">${t("printrep")}</button><button class="btn s" data-a="rex">${t("expx")}</button>`}
+ `<div class="card"><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}</div><div class="card"><b>${t("openowed")} (${d.op.length})</b>`+(grpOp(d.op,opRow)||`<p class="mut">${t("none")}</p>`)+`<div class="row tot"><span>${t("owed")}</span><span>${f(d.owed)}</span></div></div><button class="btn" data-a="rpr">${t("printrep")}</button>${isBar()?"":`<button class="btn s" data-a="rex">${t("expx")}</button>`}`}
 function repHtml(){const d=repData();
  showHtml(`<div class="c"><b>${esc(S.cfg.name)}</b><br>${t("rep")} ${RP.from} → ${RP.to}</div><hr><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}<hr><table><tr><th>N°</th><th>${t("room")} / ${t("bar")}</th><th class="r">${t("tot")}</th></tr>`+d.rs.map(r=>`<tr><td>${r.no}</td><td>${t(r.type)} ${esc(r.label)}</td><td class="r">${nn(r.snap.tot)}</td></tr>`).join("")+`</table><hr><b>${t("openowed")} (${d.op.length})</b>`+grpOp(d.op,opRowP)+`<div class="net"><span>${t("owed")}</span><span>${f(d.owed)}</span></div>`,1)}
 function ecalc(w){const r=w.snap.rate/100;let ht=0,tva=0;
@@ -388,6 +386,21 @@ function cellInfo(room,ds){const rm=String(room),bk=S.books.find(b=>b.room===rm&
  return null}
 const shn=n=>/^\d+$/.test(String(n))?String(n):String(n).replace(/^(House|Maison)\s*/i,"H").slice(0,8);
 const prevDay=d=>iso(new Date(new Date(d+"T12:00:00").getTime()-864e5));
+function roomTiles(){
+ const tdy0=iso(new Date()),nt=x=>x.nm?stayNights(x).length:x.nights,paid=x=>x.pays.reduce((a,p)=>a+p.a,0),
+ tAmt=x=>{const c=calc(x).tot,p=paid(x);return `<span style="display:block;color:var(--tx);font-weight:700">${f(c)}</span>`+(p?`<span style="display:block;font-size:12px">${t("left")} ${nn(Math.max(0,c-p))}</span>`:"")},
+ used=new Set(),rt=S.tabs.filter(x=>x.type==="room"),
+ occ=r=>rt.find(x=>(!x.out||x.out>tdy0)&&String(x.label)===String(r.n)),
+ tos=r=>rt.find(x=>x.out&&x.out<=tdy0&&String(x.label)===String(r.n));
+ let o=`<div class="row" style="margin-top:14px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span style="font-size:22px;font-weight:700">${t("sec_room")}</span><span class="mut">${t("left")} ${f(rt.reduce((a,x)=>a+due(x),0))}</span></div><div class="grid" style="margin:8px 0">`+S.rooms.map((r,i)=>{
+  const x=occ(r);
+  if(x){used.add(x);return `<button class="it" style="border:2px solid var(--ac)" data-a="open" data-id="${x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest)||"—"}</span><span style="display:block">${x.out&&x.out>tdy0?t("bookeduntil")+" "+dlabel(x.out):dlabel(x.ar)+" · "+nt(x)+" "+t("nightsw")}</span>${tAmt(x)}</button>`}
+  const y=tos(r);
+  if(y){used.add(y);return `<button class="it" style="border:2px solid #e8a317" data-a="open" data-id="${y.id}"><b>${esc(rl(r.n))}</b><span style="display:block;color:#b7791f;font-weight:700">${t("tosettleT")}</span><span style="display:block">${esc(y.guest)||"—"}</span>${tAmt(y)}</button>`}
+  const bk=S.books.find(z=>z.room===String(r.n)&&z.from<=tdy0&&tdy0<z.to);
+  if(bk)return `<button class="it" style="border:2px solid ${bstat(bk)==="inv"?"#00b050":bstat(bk)==="paid"?"#888":"#c1121f"}" data-a="bedit" data-b="${bk.id}"><b>${esc(rl(r.n))}</b><span>${t("resv")} · ${esc(bk.name)}</span></button>`;
+  return `<button class="it" data-a="rfree" data-n="${i}"><b>${esc(rl(r.n))}</b><span>${t("roomfree")}</span></button>`}).join("")+`</div>`;
+ return o+rt.filter(x=>!used.has(x)).map(x=>`<div class="card row" style="margin:6px 0" data-a="open" data-id="${x.id}"><span><b>${esc(rl(x.label))}</b><br><span class="mut">${esc(x.guest)}</span></span><b>${f(calc(x).tot)}</b></div>`).join("")}
 function vRes(){
  if(!S.rooms.length)return `<p class="mut">${t("noroomscfg")}</p>`;
  const lc=S.cfg.lang==="fr"?"fr-FR":"en-GB",[Y,Mo]=RM.split("-").map(Number),dim=new Date(Y,Mo,0).getDate(),today=iso(new Date());
@@ -395,7 +408,7 @@ function vRes(){
  const key=c=>c?(c.bid?"b"+c.bid:c.tid!==undefined?"t"+c.tid:"r"+c.rno):"";
  const MX=S.rooms.map(r=>{const a=[];for(let d=0;d<=dim+1;d++)a.push(cellInfo(r.n,dsOf(d)));return a});
  const mn=new Date(Y,Mo-1,1).toLocaleDateString(lc,{month:"long",year:"numeric"});
- let o=`<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase()+mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="two" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button><button class="btn" data-a="bnew">${t("newbook")}</button></div><div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span></div>`;
+ let o=`<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase()+mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="two" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button><button class="btn" data-a="bnew">${t("newbook")}</button></div>${roomTiles()}<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span></div>`;
  let tot=0,rows="";
  for(let d=1;d<=dim;d++){const ds=dsOf(d),dt=new Date(ds+"T12:00:00"),wd=dt.getDay();let n=0;
   const cells=S.rooms.map((r,ri)=>{const c=MX[ri][d],base=`data-a="bc" data-r="${esc(r.n)}" data-d="${ds}"`;
@@ -457,7 +470,7 @@ function buildReportSheets(){
  const h4=(fr?["Type","Chambre / Client","Date","Désignation","Qté","Montant HT","TVA","Total"]:["Type","Room / Client","Date","Item","Qty","Amount excl. VAT","VAT","Total"]).map(B);
  const s4=[h4];ops.forEach(q=>{calc(q.x).ls.forEach(l=>{s4.push([t(q.x.type),q.x.label,l.d?dlabel(l.d):"",l.n,l.q,l.base,l.v,l.base+l.v])})});
  return[[H("Résumé","Summary"),H("Reçus","Receipts"),H("Notes ouvertes","Open tabs"),H("Détail ouvert","Open detail")],[s1,s2,s3,s4],[[34,18],[18,12,8,16,14,20,60,14,14,12,14,12,14,12,12,12,12],[16,22,22,14,14,14],[16,22,12,34,8,16,12,14]]]}
-function exportXlsx(){try{const[nm,sh,w]=buildReportSheets(),bl=xlsxBlob(nm,sh,w),fnm="rapport-"+RP.from+"_"+RP.to+".xlsx",u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=fnm;document.body.appendChild(a);a.click();a.remove();toast("✓ xlsx")}catch(e){toast("✗ xlsx")}}
+function exportXlsx(){if(isBar())return;try{const[nm,sh,w]=buildReportSheets(),bl=xlsxBlob(nm,sh,w),fnm="rapport-"+RP.from+"_"+RP.to+".xlsx",u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=fnm;document.body.appendChild(a);a.click();a.remove();toast("✓ xlsx")}catch(e){toast("✗ xlsx")}}
 const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278].concat(Array(10).fill(556),[278,278,584,584,584,556,1015],[667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611],[278,278,278,469,556,333],[556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500],[334,260,334,584]);
 const hw=(z,sz,b)=>{let w=0;for(const ch of String(z).normalize("NFD").replace(/[\u0300-\u036f]/g,"")){const c=ch.charCodeAt(0);w+=(c>=32&&c<=126)?HW[c-32]:556}return w*sz/1000*(b?1.06:1)};
 const MAPW={8217:146,8216:145,8211:150,8212:151,8230:133,8364:128,160:32,8594:62,339:156,338:140,8220:147,8221:148,8226:149};
@@ -516,7 +529,7 @@ function vCloud(){
  if(BOOT)return `<p class="mut">…</p>`;
  if(AUTHED)return `<div class="card"><b>${t("setupco")}</b>${fld("cn","cname")}${fld("un","yname")}<button class="btn" data-a="cc">${t("create")}</button></div><div class="card"><b>${t("join")}</b>${fld("jc","code")}${fld("un2","yname")}<button class="btn s" data-a="jc">${t("joinb")}</button>${errh()}</div>`;
  return `<div class="card"><b>${t("login")}</b><label>${t("email")}</label><input id="em" type="email" autocomplete="username" autocapitalize="off"><label>${t("pw")}</label><input id="pw" type="password" autocomplete="current-password"><button class="btn" data-a="li">${t("enter")}</button><button class="btn s" data-a="su">${t("signup")}</button>${errh()}</div>`}
-function vMembers(){return `<div class="card"><b>${t("users")}</b>${CODE?`<p>${t("code")} : <b>${esc(CODE)}</b></p>`:""}`+MEM.map(m=>`<div class="row"><span>${esc(m.name)}<br><span class="mut">${t(m.role)}</span></span>${m.user_id===SES.uid?"":`<span><button class="lgb" data-a="mr" data-u="${m.user_id}" data-r="${m.role==="admin"?"staff":"admin"}">→ ${t(m.role==="admin"?"staff":"admin")}</button> <button class="lgb" data-a="mx" data-u="${m.user_id}">×</button></span>`}</div>`).join("")+errh()+`<p class="mut">${t("cinfo")}</p></div>`}
+function vMembers(){return `<div class="card"><b>${t("users")}</b>${CODE?`<p>${t("code")} : <b>${esc(CODE)}</b></p>`:""}`+MEM.map(m=>`<div class="row"><span>${esc(m.name)}<br><span class="mut">${t(m.role)}${m.role!=="admin"&&(S.cfg.barIds||[]).includes(m.user_id)?" · "+t("baronly"):""}</span></span>${m.user_id===SES.uid?"":`<span>${m.role!=="admin"?`<button class="lgb" data-a="mb" data-u="${m.user_id}">${(S.cfg.barIds||[]).includes(m.user_id)?t("barfull"):t("baronly")}</button> `:""}<button class="lgb" data-a="mr" data-u="${m.user_id}" data-r="${m.role==="admin"?"staff":"admin"}">→ ${t(m.role==="admin"?"staff":"admin")}</button> <button class="lgb" data-a="mx" data-u="${m.user_id}">×</button></span>`}</div>`).join("")+errh()+`<p class="mut">${t("barhelp")}</p><p class="mut">${t("cinfo")}</p></div>`}
 function vSet(){const h=vSetL();return CLOUD.url?h.split(`<div class="card"><b>${t("users")}</b>`)[0]+vMembers():h}
 async function loadMem(){if(!sb||!S.cloud.co||!navigator.onLine)return;try{const r=await sb.from("members").select("user_id,name,role").eq("company_id",S.cloud.co);if(r.data)MEM=r.data;const c=await sb.rpc("company_code",{c:S.cloud.co});if(c.data)CODE=c.data}catch(e){}R()}
 const cj=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,b)=>(a[b]=v[b],a),{}):v);
@@ -576,9 +589,9 @@ async function sync(){
  if(ch){const a=document.activeElement;if(!a||!/INPUT|SELECT/.test(a.tagName))R()}}
 function R(){if(reconcilePrices())store();
  $("ttl").textContent=S.cfg.name;$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";$("edb").textContent=t("edit");$("wab").textContent=t("sendwa");$("vdb").textContent=t("voidbtn");
- const ad=SES&&SES.role==="admin";if((V==="set"||V==="rep"||V==="edit")&&!ad)V="tabs";
+ const ad=SES&&SES.role==="admin",bar=isBar();if((V==="set"||V==="edit")&&!ad)V="tabs";if(V==="rep"&&!ad&&!bar)V="tabs";if(bar){if(!["tabs","tab","rep"].includes(V))V="tabs";if(V==="tab"){const q=tab();if(!q||q.type!=="bar")V="tabs"}}
  $("lo").textContent=SES?SES.name+" ⏻":"";$("lo").style.display=SES?"":"none";document.querySelector("nav").style.display=SES?"":"none";
- document.querySelectorAll("nav button").forEach(b=>{b.textContent=t(b.dataset.v);b.style.display=(b.dataset.v==="set"||b.dataset.v==="rep")&&!ad?"none":"";b.classList.toggle("on",b.dataset.v===V||(V==="tab"&&b.dataset.v==="tabs")||(V==="edit"&&b.dataset.v==="rec")||(V==="book"&&b.dataset.v==="res"))});
+ document.querySelectorAll("nav button").forEach(b=>{b.textContent=t(b.dataset.v);b.style.display=((b.dataset.v==="set"&&!ad)||(b.dataset.v==="rep"&&!ad&&!bar)||(bar&&(b.dataset.v==="res"||b.dataset.v==="rec")))?"none":"";b.classList.toggle("on",b.dataset.v===V||(V==="tab"&&b.dataset.v===((tab()&&tab().type==="room")?"res":"tabs"))||(V==="edit"&&b.dataset.v==="rec")||(V==="book"&&b.dataset.v==="res"))});
  $("app").innerHTML=!SES?vLogin():V==="tabs"?vTabs():V==="tab"?vTab():V==="rec"?vRec():V==="edit"?vEdit():V==="res"?vRes():V==="book"?vBook():V==="rep"?vRep():vSet();
  if(FL){const e=[...document.querySelectorAll("[data-a]")].find(z=>z.dataset.a+"|"+(z.dataset.i||"")+"|"+(z.dataset.u||"")===FL);if(e)e.classList.add("fl");FL=""}
  updSt();updFee()}
@@ -591,8 +604,8 @@ function show(x){
 function closeTab(x){
  if(due(x)>0||!lines(x).length)return;
  const c=S.cfg,wd=ADT||iso(new Date()),nw=new Date(),dd=ADT?new Date(ADT+"T"+p2(nw.getHours())+":"+p2(nw.getMinutes())+":00"):nw;if(isClosed(wd)){toast("⛔ "+t("dayclosed"));return}if(x.type==="room"&&x.nm&&!x.out)x.out=nextDay(wd);x.snap=calc(x);x.no=nextNo(dd);x.ts=dd.toISOString();x.at=nw.toISOString();x.hd={name:c.name,addr:c.addr,nif:c.nif,foot:c.foot};x.by=SES?SES.name:"";
- S.rec.unshift(x);S.tabs=S.tabs.filter(y=>y!==x);ADT="";V="tabs";save();R();show(x)}
-async function exportCsv(list,nm){const fnm=(nm||"ventes-"+ymd(new Date()))+".csv";
+ S.rec.unshift(x);S.tabs=S.tabs.filter(y=>y!==x);ADT="";V=x.type==="room"?"res":"tabs";save();R();show(x)}
+async function exportCsv(list,nm){if(isBar())return;const fnm=(nm||"ventes-"+ymd(new Date()))+".csv";
  const fr=S.cfg.lang==="fr",sep=fr?";":",",q=v=>{v=String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const head=(fr?["N° facture","Date","Heure","Type","Chambre/Table","Client","Articles","Total HT","Taxe touristique","TVA","Total TTC"]:["Invoice no.","Date","Time","Type","Room/Table","Guest","Items","Total excl. VAT","Tourist tax","VAT","Total"]).concat(MET.map(m=>t(m)),[t("status")]);
  const rows=(list||S.rec).slice().reverse().map(r=>{const d=new Date(r.ts),s=r.snap,z=r.void?0:1;return[r.no,d.toLocaleDateString(fr?"fr-FR":"en-GB"),d.toLocaleTimeString(fr?"fr-FR":"en-GB",{hour:"2-digit",minute:"2-digit"}),t(r.type),r.label,r.guest,s.ls.map(l=>(l.d?l.d.slice(5).split("-").reverse().join("/")+" ":"")+l.q+"x "+l.n).join(" | "),z*s.ht,z*s.ls.filter(l=>l.tour).reduce((a,l)=>a+l.base,0),z*s.tva,z*s.tot].concat(MET.map(m=>z*r.pays.filter(p=>p.m===m).reduce((a,p)=>a+p.a,0)),[r.void?t("voidl")+": "+((r.hist||[]).slice(-1)[0]||{}).why:r.hist?t("edited"):""])});
@@ -603,17 +616,18 @@ document.addEventListener("click",async e=>{
  const n=e.target.closest("nav [data-v]");if(n){ERR="";ADT="";V=n.dataset.v;R();if(V==="set"&&sb)loadMem();window.scrollTo(0,0);return}
  const b=e.target.closest("[data-a]");if(!b)return;FL=b.dataset.a+"|"+(b.dataset.i||"")+"|"+(b.dataset.u||"");setTimeout(()=>{FL=""},400);
  const a=b.dataset.a,i=+b.dataset.i,x=tab();
- if(["addm","delm","au","pu","du","mr","mx","ed","vd","esv","vok","em","ep","erp","eap","addr","delr","cday","reday","addt","delt"].includes(a)&&!(SES&&SES.role==="admin"))return;
+ if(isBar()){if(!BARA.includes(a))return;if(a==="open"){const tb=S.tabs.find(z=>String(z.id)===String(b.dataset.id));if(!tb||tb.type!=="bar")return}}
+ if(["addm","delm","au","pu","du","mr","mx","ed","vd","esv","vok","em","ep","erp","eap","addr","delr","cday","reday","addt","delt","mb"].includes(a)&&!(SES&&SES.role==="admin"))return;
  if(a==="nr"||a==="nb"||a==="na"){const id=sb?"t"+rnd():++S.seq;S.tabs.push({id,type:a==="nr"?"room":a==="na"?"acct":"bar",label:"",guest:"",persons:1,nights:1,rate:S.cfg.roomRate,ttc:0,ar:iso(new Date()),nm:1,items:[],pays:[]});CUR=id;V="tab"}
  else if(a==="open"){CUR=isNaN(+b.dataset.id)?b.dataset.id:+b.dataset.id;V="tab"}
- else if(a==="back"){V="tabs";ADT=""}
+ else if(a==="back"){V=(x&&x.type==="room")?"res":"tabs";ADT=""}
  else if(a==="add"){if(isClosed(ADT||iso(new Date()))){toast("⛔ "+t("dayclosed"));return}
   const m=S.menu[i],dt=ADT||iso(new Date()),ex=x.items.find(l=>l.n===m.n&&l.p===m.p&&l.t===m.t&&l.d===dt);ex?ex.q++:x.items.push({n:m.n,p:m.p,t:m.t,q:1,d:dt,e:new Date().toISOString()});toast("✓ "+m.n+" × "+(ex?ex.q:1))}
  else if(a==="p"){if(isClosed(x.items[i].d)){toast("⛔ "+t("dayclosed"));return}x.items[i].q++;toast("✓ "+x.items[i].n+" × "+x.items[i].q)}
  else if(a==="m"){const l0=x.items[i];if(isClosed(l0.d)){toast("⛔ "+t("dayclosed"));return}if(--l0.q<=0){x.items.splice(i,1);toast("✓ "+l0.n+" ✕")}else toast("✓ "+l0.n+" × "+l0.q)}
  else if(a==="ap"){const m=$("pm").value,am=Math.min(Math.round(+$("pa").value),Math.round(due(x)));if(am>0){const fee=m==="card"&&S.cfg.cardFee>0?Math.round(am*S.cfg.cardFee/100):0;if(fee)x.fee=(x.fee||0)+fee;x.pays.push(fee?{m,a:am+fee,fee}:{m,a:am});toast("✓ "+t(m)+" "+nn(am+fee))}}
  else if(a==="rp"){const pp=x.pays[i];if(pp&&pp.fee)x.fee=Math.max(0,(x.fee||0)-pp.fee);x.pays.splice(i,1)}
- else if(a==="del"){const hb=x.type==="room"&&x.ar&&S.books.some(b=>b.room===String(x.label)&&x.ar<b.to&&stayEnd(x)>b.from);S.tabs=S.tabs.filter(y=>y!==x);V="tabs";toast(hb?t("delhint"):"✓")}
+ else if(a==="del"){const hb=x.type==="room"&&x.ar&&S.books.some(b=>b.room===String(x.label)&&x.ar<b.to&&stayEnd(x)>b.from);S.tabs=S.tabs.filter(y=>y!==x);V=x.type==="room"?"res":"tabs";toast(hb?t("delhint"):"✓")}
  else if(a==="close"){closeTab(x);return}
  else if(a==="rc"){show(S.rec[i]);return}
  else if(a==="exp"){exportCsv();return}
@@ -639,6 +653,8 @@ document.addEventListener("click",async e=>{
  else if(a==="mtoday")RM=iso(new Date()).slice(0,7);
  else if(a==="bks"){BK.st=b.dataset.v}
  else if(a==="bkt"){const rm=b.dataset.r,i2=BK.rooms.indexOf(rm);if(i2<0)BK.rooms.push(rm);else BK.rooms.splice(i2,1)}
+ else if(a==="rfree"){const r=S.rooms[+b.dataset.n];BK={id:"",name:"",room:String(r.n),rooms:[String(r.n)],from:iso(new Date()),to:tom(),st:"inv",ttc:0,persons:1};V="book";ERR=""}
+ else if(a==="mb"){const u=b.dataset.u,l=S.cfg.barIds||[];S.cfg.barIds=l.includes(u)?l.filter(z=>z!==u):l.concat([u]);toast("✓ "+t("saved"))}
  else if(a==="bnew"){BK={id:"",name:"",room:"",rooms:[],from:iso(new Date()),to:tom(),st:"",ttc:0,persons:1};V="book";ERR=""}
  else if(a==="bc"){const rm=b.dataset.r,ds=b.dataset.d;
   if(b.dataset.b){const k=S.books.find(z=>z.id===b.dataset.b);BK={...k,cd:0};V="book";ERR=""}
@@ -692,7 +708,7 @@ document.addEventListener("change",e=>{const el=e.target,d=el.dataset,x=tab();
  if((d.c!==undefined||d.mn!==undefined||d.mp!==undefined||d.mt!==undefined||d.cn!==undefined||d.mc!==undefined||d.ma!==undefined||d.ef!==undefined||d.epm!==undefined||d.epa!==undefined||d.ty!==undefined||d.rn!==undefined||d.rr!==undefined||d.imp!==undefined||d.rt!==undefined||d.tn!==undefined||d.tv!==undefined)&&!(SES&&SES.role==="admin"))return;
  if(d.ef!==undefined&&ER){if(d.ef==="reason")ER.reason=el.value;else ER.w[d.ef]=el.value;return}
  if(d.tt!==undefined&&x){const v=+el.value;if(v)stayGuard(x,()=>{x.ttc=v;x.rate=netFromTtc(v,x.persons)});save();R();return}
- if(d.cd!==undefined){CLD=el.value;RDC="";R();return}
+ if(d.cd!==undefined){if(!(SES&&SES.role==="admin"))return;CLD=el.value;RDC="";R();return}
  if(d.bm!==undefined){RM=el.value||RM;R();return}
  if(d.bk!==undefined&&BK){const k=d.bk;
   if(k==="tariff"){const v=+el.value;if(v)BK.ttc=v;R();return}

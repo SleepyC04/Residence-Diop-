@@ -197,6 +197,8 @@ Object.assign(L.fr,{cardfee:"Frais carte",cardfeeS:"Frais carte Visa (%)",bycard
 Object.assign(L.en,{cardfee:"Card fee",cardfeeS:"Card (Visa) fee (%)",bycard:"to pay by card"});
 Object.assign(L.fr,{pricesec:"Prix convenu avec le client",pernight:"par nuit",editprice:"Modifier le prix (dans la réservation)"});
 Object.assign(L.en,{pricesec:"Price agreed with the client",pernight:"per night",editprice:"Change the price (in the booking)"});
+Object.assign(L.fr,{acctopened:"Compte ouvert, prix appliqué"});
+Object.assign(L.en,{acctopened:"Account opened, price applied"});
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -404,6 +406,11 @@ function vRes(){
  o+=`<div class="gw"><table class="gt"><tr><th class="st"></th>${S.rooms.map(r=>`<th>${esc(shn(r.n))}</th>`).join("")}<th>Σ</th></tr>${rows}</table></div>`;
  const cap=S.rooms.length*dim,pct=Math.round(100*tot/cap);
  return o+`<div class="card"><div class="row"><b>${t("occ")}</b><b>${pct}%</b></div><div class="bar"><i style="width:${pct}%"></i></div><div class="mut" style="margin-top:6px">${tot} / ${cap}</div></div>`+bkList(today)}
+function openAccount(room,B){const tdy=iso(new Date()),lb=String(room);if(B.from>tdy)return false;
+ if(S.tabs.some(x=>x.type==="room"&&String(x.label)===lb&&(!x.out||x.out>tdy)))return false;
+ const rr=S.rooms.find(z=>String(z.n)===lb),tt=B.ttc||(rr&&rr.ttc)||0,pp=B.persons||1,id=sb?"t"+rnd():++S.seq;
+ S.tabs.push({id,type:"room",label:lb,guest:B.name,persons:pp,nights:1,rate:tt?netFromTtc(tt,pp):(rr?rr.r:S.cfg.roomRate),ttc:tt,pbk:B.ttc?1:0,ar:B.from,nm:1,items:[],pays:[]});return true}
+function reconcilePrices(){let n=0;S.tabs.forEach(x=>{if(x.type!=="room"||x.pbk||!x.ar)return;const en=stayEnd(x),b=S.books.find(z=>z.ttc&&z.room===String(x.label)&&x.ar<z.to&&en>z.from);if(b&&stayGuard(x,()=>{x.ttc=b.ttc;x.persons=b.persons||x.persons||1;x.rate=netFromTtc(b.ttc,x.persons);x.pbk=1},1))n++});return n}
 function priceToTab(room,B){if(!B.ttc)return;S.tabs.forEach(x=>{if(x.type==="room"&&String(x.label)===String(room)&&x.ar<B.to&&stayEnd(x)>B.from){stayGuard(x,()=>{x.ttc=B.ttc;x.persons=B.persons||x.persons||1;x.rate=netFromTtc(B.ttc,x.persons);x.pbk=1},1)}})}
 function bkCalc(B){const p=B.persons||1,tt=B.ttc||0;if(!tt)return"";const N=netFromTtc(tt,p),n=B.from&&B.to&&B.to>B.from?Math.round((new Date(B.to+"T12:00:00")-new Date(B.from+"T12:00:00"))/864e5):0;return calcTxt(N,p)+(n>0?`<br>${n} × ${nn(tt)} = <b>${nn(n*tt)} TTC</b>`:"")}
 function vBook(){const B=BK;if(!B){V="res";return vRes()}
@@ -567,7 +574,7 @@ async function sync(){
  }catch(e){SERR=String(e&&(e.message||e.details)||e);setSy("☁ !")}
  SYN=false;updSt();
  if(ch){const a=document.activeElement;if(!a||!/INPUT|SELECT/.test(a.tagName))R()}}
-function R(){
+function R(){if(reconcilePrices())store();
  $("ttl").textContent=S.cfg.name;$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";$("edb").textContent=t("edit");$("wab").textContent=t("sendwa");$("vdb").textContent=t("voidbtn");
  const ad=SES&&SES.role==="admin";if((V==="set"||V==="rep"||V==="edit")&&!ad)V="tabs";
  $("lo").textContent=SES?SES.name+" ⏻":"";$("lo").style.display=SES?"":"none";document.querySelector("nav").style.display=SES?"":"none";
@@ -644,7 +651,7 @@ document.addEventListener("click",async e=>{
   else{let bad="";rms.forEach(rm=>{for(let dd=B.from,k=0;dd<B.to&&!bad&&k<400;dd=nextDay(dd),k++){const c=cellInfo(rm,dd);if(c&&c.bid!==B.id&&!(B.tid!==undefined&&c.tid===B.tid))bad=rl(rm)+" "+dlabel(dd)}});
    if(bad){ERR="conflict";CF=bad}
    else{if(B.id){const b0=S.books.find(z=>z.id===B.id);if(b0)Object.assign(b0,{room:String(B.room),from:B.from,to:B.to,name:B.name.trim(),st:B.st,ttc:B.ttc||0,persons:B.persons||1})}else rms.forEach(rm=>S.books.push({id:"b"+rnd(),room:String(rm),from:B.from,to:B.to,name:B.name.trim(),st:B.st,ttc:B.ttc||0,persons:B.persons||1}));
-    RM=B.from.slice(0,7);rms.forEach(rm=>priceToTab(rm,B));if(B.tid!==undefined){CUR=B.tid;V="tab"}else V="res";BK=null;ERR="";CF="";window.scrollTo(0,0);toast("✓ "+t("save"))}}}
+    RM=B.from.slice(0,7);rms.forEach(rm=>priceToTab(rm,B));let opn=0;if(B.st==="inv"&&B.tid===undefined)rms.forEach(rm=>{if(openAccount(rm,B))opn++});if(B.tid!==undefined){CUR=B.tid;V="tab"}else V="res";BK=null;ERR="";CF="";window.scrollTo(0,0);toast("✓ "+t(opn?"acctopened":"save"))}}}
  else if(a==="bci"){const B=BK,tdy=iso(new Date()),ex=S.tabs.find(z=>z.type==="room"&&(!z.out||z.out>tdy)&&String(z.label)===String(B.room));
   if(ex){CUR=ex.id}else{const rr=S.rooms.find(z=>String(z.n)===String(B.room)),id=sb?"t"+rnd():++S.seq;S.tabs.push({id,type:"room",label:String(B.room),guest:B.name,persons:B.persons||1,nights:1,rate:(B.ttc||(rr&&rr.ttc))?netFromTtc(B.ttc||rr.ttc,B.persons||1):(rr?rr.r:S.cfg.roomRate),ttc:B.ttc||(rr&&rr.ttc)||0,pbk:B.ttc?1:0,ar:B.from<=tdy?B.from:tdy,nm:1,items:[],pays:[]});CUR=id}
   BK=null;V="tab";ADT=""}
@@ -654,7 +661,7 @@ document.addEventListener("click",async e=>{
  else if(a==="wa"){if(WK==="menu")shareMenu();else if(CURR)sharePdf(CURR);return}
  else if(a==="tabprice"){const lb=String(x.label),en=stayEnd(x),k=S.books.find(z=>z.room===lb&&x.ar<z.to&&en>z.from);if(k)BK={...k,cd:0,tid:x.id};else BK={id:"",name:x.guest||"",room:lb,rooms:[lb],from:x.ar,to:en,st:"",ttc:x.ttc||0,persons:x.persons||1,tid:x.id};V="book";ERR=""}
  else if(a==="rrate"){const rm=S.rooms.find(z=>String(z.n)===String(x.label));if(rm&&stayGuard(x,()=>{x.ttc=rm.ttc||0;x.rate=rm.ttc?netFromTtc(rm.ttc,x.persons):rm.r}))toast("✓ "+nn(x.rate))}
- else if(a==="rin"){const r=S.rooms[+b.dataset.n],tdy=iso(new Date()),bk0=S.books.find(z=>z.room===String(r.n)&&z.from<=tdy&&tdy<z.to),id=sb?"t"+rnd():++S.seq;S.tabs.push({id,type:"room",label:String(r.n),guest:bk0?bk0.name:"",persons:1,nights:1,rate:r.r,ttc:r.ttc||0,ar:iso(new Date()),nm:1,items:[],pays:[]});CUR=id;V="tab";ADT=""}
+ else if(a==="rin"){const r=S.rooms[+b.dataset.n],tdy=iso(new Date()),bk0=S.books.find(z=>z.room===String(r.n)&&z.from<=tdy&&tdy<z.to),id=sb?"t"+rnd():++S.seq;S.tabs.push({id,type:"room",label:String(r.n),guest:bk0?bk0.name:"",persons:(bk0&&bk0.persons)||1,nights:1,rate:(bk0&&bk0.ttc)?netFromTtc(bk0.ttc,bk0.persons||1):r.r,ttc:(bk0&&bk0.ttc)||r.ttc||0,pbk:(bk0&&bk0.ttc)?1:0,ar:iso(new Date()),nm:1,items:[],pays:[]});CUR=id;V="tab";ADT=""}
  else if(a==="cout"){stayGuard(x,()=>{const td=iso(new Date());x.out=(x.out&&x.out<=td)?"":(ADT||td)});if(x.out)toast("✓ "+t("cout"))}
  else if(a==="conv"){x.nm=1;x.out=dep(x)}
  else if(a==="addt")S.tariffs.push({n:t("tarifnew"),t:S.cfg.roomRate});

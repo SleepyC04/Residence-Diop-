@@ -1,5 +1,36 @@
-const C="caisse-v2",U=["./","index.html","manifest.json","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(U.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
-self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
-self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||new URL(e.request.url).hostname.endsWith("supabase.co"))return;
-e.respondWith(fetch(e.request).then(r=>{const k=r.clone();caches.open(C).then(c=>c.put(e.request,k)).catch(()=>{});return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match("index.html"))))});
+// Colony by BigAnt Solutions - service worker
+// Always tries the network first so updates appear right away.
+// Falls back to the saved copy only when offline.
+const CACHE = "colony-v11";
+
+self.addEventListener("install", () => { self.skipWaiting(); });
+
+self.addEventListener("activate", e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.hostname.endsWith("supabase.co")) return; // never cache database/login calls
+  e.respondWith(
+    fetch(req, { cache: "no-store" })
+      .then(res => {
+        if (res && (res.ok || res.type === "opaque")) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() =>
+        caches.match(req, { ignoreSearch: true }).then(m =>
+          m || (req.mode === "navigate" ? caches.match("./index.html") || caches.match("./") : undefined)
+        )
+      )
+  );
+});

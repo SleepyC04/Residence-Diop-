@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="BigAnt Solutions">
 <meta property="og:description" content="Gestion de caisse, ventes et réservations pour votre entreprise">
 <meta property="og:type" content="website">
-<title>Colony by BigAnt Solutions</title>
+<title>Colony</title>
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a66;--ac:#0a7a4b;--acx:#fff;--bd:#e2e0d9;--rd:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#222221;--tx:#f1f0ec;--mut:#a5a39c;--ac:#3fbf86;--acx:#0b1f16;--bd:#38372f;--rd:#ff8a80;color-scheme:dark}}
@@ -576,7 +576,7 @@ function updSt(){const e=$("stl");if(!e)return;if(!SES){e.textContent="";return}
   else if(!navigator.onLine){tx="✈ "+t("stoff")+" · "+t("stsaved")+" "+fm(S.cloud.sv)+" · "+p+" "+t("stpend");col="#b7791f"}
   else if(p>0||SERR){tx="⚠ "+p+" "+t("stpend")+" · "+t("stlast")+" "+fm(S.cloud.ls)+(SERR?" · "+SERR:"")+" — "+t("sttap");col="#c1121f"}
   else{tx="✓ "+t("stok")+" · "+t("stlast")+" "+fm(S.cloud.ls);col="var(--ac)"}}
- e.textContent=tx+" · v11";e.style.color=col}
+ e.textContent=tx+" · v12";e.style.color=col}
 function bkList(today){const l=S.books.filter(b=>b.to>=today).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0),nt=b=>Math.round((new Date(b.to+"T12:00:00")-new Date(b.from+"T12:00:00"))/864e5);
  return `<div class="card"><b>${t("upcoming")} (${l.length})</b>`+(l.slice(0,60).map(b=>`<div class="bkr ${bstat(b)}" data-a="bedit" data-b="${b.id}"><span><b>${esc(b.name)}</b><br><span class="mut">${esc(rl(b.room))} · ${dlabel(b.from)} → ${dlabel(b.to)}</span></span><span class="mut" style="text-align:right">${nt(b)} ${t("nightsw")}${b.ttc?`<br><b style="color:var(--tx)">${nn(nt(b)*b.ttc)} TTC</b>`:""}</span></div>`).join("")||`<p class="mut">${t("none")}</p>`)+`</div>`}
 function netFromTtc(T,p){const rt=S.cfg.tvaRoom?S.cfg.rate/100:0,Tn=T-p*S.cfg.tour;if(Tn<=0)return 0;const n=Math.round(Tn/(1+rt));let best=n,bd=1e9;for(const d of[0,1,-1,2,-2]){const m=n+d,df=Math.abs(m+Math.round(m*rt)-Tn);if(df<bd){bd=df;best=m}}return best}
@@ -655,7 +655,7 @@ async function sync(){
  }catch(e){SERR=String(e&&(e.message||e.details)||e);setSy("☁ !")}
  SYN=false;updSt();
  if(ch){const a=document.activeElement;if(!a||!/INPUT|SELECT/.test(a.tagName))R()}}
-function R(){const nm0=SES?((S.cfg.name||"").trim()||"Colony"):"Colony by BigAnt Solutions";document.title=nm0;
+function R(){document.title="Colony";
  if(reconcileOut()+reconcilePrices()+reconcileRec())store();
  $("ttl").textContent=SES?S.cfg.name:"Colony";$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";$("edb").textContent=t("edit");$("wab").textContent=t("sendwa");$("vdb").textContent=t("voidbtn");
  const ad=SES&&SES.role==="admin",bar=isBar(),acc=isAcc();if((V==="set"||V==="edit")&&!ad)V="tabs";if(V==="rep"&&!ad&&!bar&&!acc)V="tabs";if(acc&&!["rec","rep"].includes(V))V="rep";if(bar){if(!["tabs","tab","rep"].includes(V))V="tabs";if(V==="tab"&&!tab())V="tabs"}

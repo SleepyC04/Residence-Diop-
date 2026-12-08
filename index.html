@@ -155,7 +155,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--ac);outli
 <header><h1 id="ttl"></h1><span><span class="mut" id="sy"></span> <button class="lgb" id="lo" data-a="out"></button> <button class="lgb" id="lg" data-a="lang"></button></span></header>
 <div id="stl" data-a="syncnow" class="mut" style="padding:6px 16px;font-size:12px;border-bottom:1px solid var(--bd);cursor:pointer"></div>
 <main id="app"></main>
-<div id="brandf" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 16px 28px;font-family:"Space Grotesk",system-ui,sans-serif"><svg viewBox="0 0 100 100" width="20" height="20" aria-hidden="true" style="flex:none"><g fill="var(--ac)"><circle cx="71.9" cy="76.0" r="4.5"/><circle cx="51.7" cy="84.0" r="5.1"/><circle cx="30.8" cy="78.1" r="5.7"/><circle cx="17.8" cy="60.9" r="6.3"/><circle cx="17.8" cy="39.1" r="6.9"/><circle cx="30.8" cy="21.9" r="7.5"/><circle cx="51.7" cy="16.0" r="8.1"/><circle cx="71.9" cy="24.0" r="8.7"/></g><g fill="none" stroke="var(--ac)" stroke-width="3" stroke-linecap="round"><path d="M77.5 19 L85.5 11.5"/><path d="M79.5 25.5 L89.5 23"/></g></svg><span style="font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ac)">Colony</span><span style="font-size:9px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</span></div>
+<div id="brandf" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 16px 28px;font-family:"Space Grotesk",system-ui,sans-serif"><svg viewBox="0 0 100 100" width="20" height="20" aria-hidden="true" style="flex:none"><g fill="var(--ac)"><circle cx="71.9" cy="76.0" r="4.5"/><circle cx="51.7" cy="84.0" r="5.1"/><circle cx="30.8" cy="78.1" r="5.7"/><circle cx="17.8" cy="60.9" r="6.3"/><circle cx="17.8" cy="39.1" r="6.9"/><circle cx="30.8" cy="21.9" r="7.5"/><circle cx="51.7" cy="16.0" r="8.1"/><circle cx="71.9" cy="24.0" r="8.7"/></g><g fill="none" stroke="var(--ac)" stroke-width="3" stroke-linecap="round"><path d="M77.5 19 L85.5 11.5"/><path d="M79.5 25.5 L89.5 23"/></g></svg><span style="font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ac)">Colony</span><span id="brandby" style="font-size:9px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</span></div>
 <nav><button data-v="tabs"></button><button data-v="res"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button></nav>
 <div id="tst"></div>
 <div id="rc"><div class="p"><div id="rb"></div><button class="btn no" data-a="wa" id="wab" style="background:#25D366;color:#0b1f16"></button><button class="btn s no" data-a="ed" id="edb"></button><button class="btn s no" data-a="vd" id="vdb" style="color:#b00020"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="cl" id="clb"></button></div></div>
@@ -581,7 +581,7 @@ function updSt(){const e=$("stl");if(!e)return;if(!SES){e.textContent="";return}
   else if(!navigator.onLine){tx="✈ "+t("stoff")+" · "+t("stsaved")+" "+fm(S.cloud.sv)+" · "+p+" "+t("stpend");col="#b7791f"}
   else if(p>0||SERR){tx="⚠ "+p+" "+t("stpend")+" · "+t("stlast")+" "+fm(S.cloud.ls)+(SERR?" · "+SERR:"")+" — "+t("sttap");col="#c1121f"}
   else{tx="✓ "+t("stok")+" · "+t("stlast")+" "+fm(S.cloud.ls);col="var(--ac)"}}
- e.textContent=tx+" · v14";e.style.color=col}
+ e.textContent=tx+" · v15";e.style.color=col}
 function bkList(today){const l=S.books.filter(b=>b.to>=today).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0),nt=b=>Math.round((new Date(b.to+"T12:00:00")-new Date(b.from+"T12:00:00"))/864e5);
  return `<div class="card"><b>${t("upcoming")} (${l.length})</b>`+(l.slice(0,60).map(b=>`<div class="bkr ${bstat(b)}" data-a="bedit" data-b="${b.id}"><span><b>${esc(b.name)}</b><br><span class="mut">${esc(rl(b.room))} · ${dlabel(b.from)} → ${dlabel(b.to)}</span></span><span class="mut" style="text-align:right">${nt(b)} ${t("nightsw")}${b.ttc?`<br><b style="color:var(--tx)">${nn(nt(b)*b.ttc)} TTC</b>`:""}</span></div>`).join("")||`<p class="mut">${t("none")}</p>`)+`</div>`}
 function netFromTtc(T,p){const rt=S.cfg.tvaRoom?S.cfg.rate/100:0,Tn=T-p*S.cfg.tour;if(Tn<=0)return 0;const n=Math.round(Tn/(1+rt));let best=n,bd=1e9;for(const d of[0,1,-1,2,-2]){const m=n+d,df=Math.abs(m+Math.round(m*rt)-Tn);if(df<bd){bd=df;best=m}}return best}
@@ -660,7 +660,7 @@ async function sync(){
  }catch(e){SERR=String(e&&(e.message||e.details)||e);setSy("☁ !")}
  SYN=false;updSt();
  if(ch){const a=document.activeElement;if(!a||!/INPUT|SELECT/.test(a.tagName))R()}}
-function R(){document.title="Colony";
+function R(){document.title="Colony";{const by=document.getElementById("brandby");if(by)by.style.display=SES?"none":""}
  if(reconcileOut()+reconcilePrices()+reconcileRec())store();
  $("ttl").textContent=SES?S.cfg.name:"Colony";$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";$("edb").textContent=t("edit");$("wab").textContent=t("sendwa");$("vdb").textContent=t("voidbtn");
  const ad=SES&&SES.role==="admin",bar=isBar(),acc=isAcc();if((V==="set"||V==="edit")&&!ad)V="tabs";if(V==="rep"&&!ad&&!bar&&!acc)V="tabs";if(acc&&!["rec","rep"].includes(V))V="rep";if(bar){if(!["tabs","tab","rep"].includes(V))V="tabs";if(V==="tab"&&!tab())V="tabs"}

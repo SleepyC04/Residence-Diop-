@@ -439,6 +439,17 @@ function openAccount(room,B){const tdy=iso(new Date()),lb=String(room);if(B.from
  if(S.tabs.some(x=>x.type==="room"&&String(x.label)===lb&&(!x.out||x.out>tdy)))return false;
  const rr=S.rooms.find(z=>String(z.n)===lb),tt=B.ttc||(rr&&rr.ttc)||0,pp=B.persons||1,id=sb?"t"+rnd():++S.seq;
  S.tabs.push({id,type:"room",label:lb,guest:B.name,persons:pp,nights:1,rate:tt?netFromTtc(tt,pp):(rr?rr.r:S.cfg.roomRate),ttc:tt,pbk:B.ttc?1:0,ar:B.from,out:B.to>B.from?B.to:"",fx:1,nm:1,items:[],pays:[]});return true}
+function cutBooking(room,ar,newOut){S.books.forEach(b=>{if(b.room===String(room)&&b.from<=ar&&ar<b.to&&b.to>newOut&&newOut>b.from)b.to=newOut})}
+function fixStayAfterEdit(r){
+ if(r.type!=="room"||!r.ar||r.void||!r.snap)return false;let ch=false;
+ const adv=(d,n)=>{for(let i=0;i<n;i++)d=nextDay(d);return d},
+ cnt=o=>r.snap.ls.filter(l=>!l.tour&&l.t&&l.n===rl(o.label)&&l.q>0).reduce((a,l)=>a+l.q,0),
+ one=o=>{if(!o.ar||!o.out)return;const n=cnt(o),old=Math.round((new Date(o.out+"T12:00:00")-new Date(o.ar+"T12:00:00"))/864e5);
+  if(n>0&&n<old){const no=adv(o.ar,n);o.out=no;cutBooking(o.label,o.ar,no);ch=true}};
+ if(r.nm)one(r);
+ else{const n=cnt(r);if(n>0&&n<(r.nights||0)){r.nights=n;cutBooking(r.label,r.ar,dep(r));ch=true}}
+ (r.also||[]).forEach(one);return ch}
+function reconcileRec(){let n=0;S.rec.forEach(r=>{if(r.hist&&r.hist.some(h=>h.act==="edit")&&fixStayAfterEdit(r)){r.mt=new Date().toISOString();delete r._s;n++}});return n}
 function reconcileOut(){let n=0;S.tabs.forEach(x=>{if(x.type!=="room"||!x.nm||x.out||!x.ar||x.fx)return;x.fx=1;const b=S.books.find(z=>z.room===String(x.label)&&z.from<=x.ar&&x.ar<z.to);if(b&&b.to>x.ar&&stayGuard(x,()=>{x.out=b.to},1))n++;else if(b)n+=0});return n}
 function reconcilePrices(){let n=0;S.tabs.forEach(x=>{if(x.type!=="room"||x.pbk||!x.ar)return;const en=stayEnd(x),b=S.books.find(z=>z.ttc&&z.room===String(x.label)&&x.ar<z.to&&en>z.from);if(b&&stayGuard(x,()=>{x.ttc=b.ttc;x.persons=b.persons||x.persons||1;x.rate=netFromTtc(b.ttc,x.persons);x.pbk=1},1))n++});return n}
 function priceToTab(room,B){if(!B.ttc)return;S.tabs.forEach(x=>{if(x.type==="room"&&String(x.label)===String(room)&&x.ar<B.to&&stayEnd(x)>B.from){stayGuard(x,()=>{x.ttc=B.ttc;x.persons=B.persons||x.persons||1;x.rate=netFromTtc(B.ttc,x.persons);x.pbk=1},1)}})}
@@ -535,7 +546,7 @@ function updSt(){const e=$("stl");if(!e)return;if(!SES){e.textContent="";return}
   else if(!navigator.onLine){tx="✈ "+t("stoff")+" · "+t("stsaved")+" "+fm(S.cloud.sv)+" · "+p+" "+t("stpend");col="#b7791f"}
   else if(p>0||SERR){tx="⚠ "+p+" "+t("stpend")+" · "+t("stlast")+" "+fm(S.cloud.ls)+(SERR?" · "+SERR:"")+" — "+t("sttap");col="#c1121f"}
   else{tx="✓ "+t("stok")+" · "+t("stlast")+" "+fm(S.cloud.ls);col="var(--ac)"}}
- e.textContent=tx+" · v4";e.style.color=col}
+ e.textContent=tx+" · v5";e.style.color=col}
 function bkList(today){const l=S.books.filter(b=>b.to>=today).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0),nt=b=>Math.round((new Date(b.to+"T12:00:00")-new Date(b.from+"T12:00:00"))/864e5);
  return `<div class="card"><b>${t("upcoming")} (${l.length})</b>`+(l.slice(0,60).map(b=>`<div class="bkr ${bstat(b)}" data-a="bedit" data-b="${b.id}"><span><b>${esc(b.name)}</b><br><span class="mut">${esc(rl(b.room))} · ${dlabel(b.from)} → ${dlabel(b.to)}</span></span><span class="mut" style="text-align:right">${nt(b)} ${t("nightsw")}${b.ttc?`<br><b style="color:var(--tx)">${nn(nt(b)*b.ttc)} TTC</b>`:""}</span></div>`).join("")||`<p class="mut">${t("none")}</p>`)+`</div>`}
 function netFromTtc(T,p){const rt=S.cfg.tvaRoom?S.cfg.rate/100:0,Tn=T-p*S.cfg.tour;if(Tn<=0)return 0;const n=Math.round(Tn/(1+rt));let best=n,bd=1e9;for(const d of[0,1,-1,2,-2]){const m=n+d,df=Math.abs(m+Math.round(m*rt)-Tn);if(df<bd){bd=df;best=m}}return best}
@@ -604,7 +615,7 @@ async function sync(){
  }catch(e){SERR=String(e&&(e.message||e.details)||e);setSy("☁ !")}
  SYN=false;updSt();
  if(ch){const a=document.activeElement;if(!a||!/INPUT|SELECT/.test(a.tagName))R()}}
-function R(){if(reconcileOut()+reconcilePrices())store();
+function R(){if(reconcileOut()+reconcilePrices()+reconcileRec())store();
  $("ttl").textContent=S.cfg.name;$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";$("edb").textContent=t("edit");$("wab").textContent=t("sendwa");$("vdb").textContent=t("voidbtn");
  const ad=SES&&SES.role==="admin",bar=isBar();if((V==="set"||V==="edit")&&!ad)V="tabs";if(V==="rep"&&!ad&&!bar)V="tabs";if(bar){if(!["tabs","tab","rep"].includes(V))V="tabs";if(V==="tab"){const q=tab();if(!q||q.type!=="bar")V="tabs"}}
  $("lo").textContent=SES?SES.name+" ⏻":"";$("lo").style.display=SES?"":"none";document.querySelector("nav").style.display=SES?"":"none";
@@ -661,7 +672,7 @@ document.addEventListener("click",async e=>{
  else if(a==="eap"){const c=ecalc(ER.w),lf=c.tot-ER.w.pays.reduce((z,p)=>z+p.a,0);ER.w.pays.push({m:"cash",a:Math.max(0,lf)})}
  else if(a==="esv"){const x0=S.rec.find(r=>r.no===ER.no),w=ER.w,c=ecalc(w);
   if(!ER.reason.trim())ERR="reasonreq";else if(!c.ls.some(l=>l.q>0))ERR="nolines";else if(w.pays.reduce((z,p)=>z+p.a,0)!==c.tot)ERR="paymm";
-  else{x0.hist=(x0.hist||[]).concat([{ts:new Date().toISOString(),by:SES.name,act:"edit",why:ER.reason.trim(),was:{tot:x0.snap.tot,pays:x0.pays}}]);x0.label=w.label;x0.guest=w.guest;x0.pays=w.pays.filter(p=>p.a>0);x0.snap={...x0.snap,ls:c.ls.filter(l=>l.q>0),ht:c.ht,tva:c.tva,tot:c.tot};x0.mt=new Date().toISOString();delete x0._s;ER=null;V="rec";ERR="";save();R();show(x0);return}}
+  else{x0.hist=(x0.hist||[]).concat([{ts:new Date().toISOString(),by:SES.name,act:"edit",why:ER.reason.trim(),was:{tot:x0.snap.tot,pays:x0.pays}}]);x0.label=w.label;x0.guest=w.guest;x0.pays=w.pays.filter(p=>p.a>0);x0.snap={...x0.snap,ls:c.ls.filter(l=>l.q>0),ht:c.ht,tva:c.tva,tot:c.tot};fixStayAfterEdit(x0);x0.mt=new Date().toISOString();delete x0._s;ER=null;V="rec";ERR="";save();R();show(x0);return}}
  else if(a==="vok"){const x0=S.rec.find(r=>r.no===ER.no);if(!ER.reason.trim())ERR="reasonreq";else{x0.hist=(x0.hist||[]).concat([{ts:new Date().toISOString(),by:SES.name,act:"void",why:ER.reason.trim(),was:{tot:x0.snap.tot,pays:x0.pays}}]);x0.void=1;x0.mt=new Date().toISOString();delete x0._s;ER=null;V="rec";ERR="";save();R();show(x0);return}}
  else if(a==="gadd"){ADT=b.dataset.d===iso(new Date())?"":b.dataset.d;toast("✓ "+t("itemsdate")+" : "+dlabel(b.dataset.d));window.scrollTo(0,0)}
  else if(a==="cday"){const d0=cdv();if(isClosed(d0))toast("⛔ "+t("dayalready"));else{S.closed.push({d:d0,by:SES.name,at:new Date().toISOString()});RP={from:d0,to:d0};save();R();repHtml();return}}

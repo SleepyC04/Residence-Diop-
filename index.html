@@ -200,6 +200,8 @@ Object.assign(L.en,{pricesec:"Price agreed with the client",pernight:"per night"
 Object.assign(L.fr,{acctopened:"Compte ouvert, prix appliqué"});
 Object.assign(L.en,{acctopened:"Account opened, price applied"});
 Object.assign(L.fr,{baronly:"Bar seulement",barfull:"Accès complet",barhelp:"« Bar seulement » : cette personne ne voit que le bar/comptoir et le rapport imprimable (sans export Excel).",roomsdone:"Chambres"});
+Object.assign(L.fr,{join:"Joindre une chambre à cette facture",joined:"Chambres sur cette facture",unjoin:"Séparer",joinedto:"Cette chambre est sur la facture de",openbill:"Ouvrir la facture",joinnone:"Aucune autre chambre occupée à joindre.",unjoinpay:"Retirez d’abord les paiements avant de séparer les chambres.",joinhelp:"Les nuits, la taxe et les consommations de l’autre chambre s’ajoutent ici : une seule facture, un seul paiement.",jclose:"Fermer"});
+Object.assign(L.en,{join:"Add another room to this bill",joined:"Rooms on this bill",unjoin:"Separate",joinedto:"This room is on the bill of",openbill:"Open the bill",joinnone:"No other occupied room to add.",unjoinpay:"Remove the payments first before separating the rooms.",joinhelp:"The other room’s nights, tax and items are added here: one bill, one payment.",jclose:"Close"});
 Object.assign(L.en,{baronly:"Bar only",barfull:"Full access",barhelp:"“Bar only”: this person only sees the bar/counter and the printable report (no Excel export).",roomsdone:"Rooms"});
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
@@ -217,12 +219,19 @@ function vLogin(){if(CLOUD.url)return vCloud();
 const tab=()=>S.tabs.find(x=>x.id===CUR);
 const isBar=()=>!!SES&&SES.role!=="admin"&&(SES.role==="bar"||(S.cfg.barIds||[]).includes(SES.uid));
 const BARA=["nb","open","back","add","p","m","ap","rp","del","close","bill","cl","pr","wa","out","lang","syncnow","gadd","rd","rpr"];
+const rlab=r=>String(r.label)+(r.also&&r.also.length?" + "+r.also.map(a=>a.label).join(" + "):"");
+function ownLines(y){const c=S.cfg,a=[],pre=rl(y.label)+" · ";
+ if(y.nm){stayNights(y).forEach(d=>{a.push({n:rl(y.label),q:1,p:y.rate,t:1,d});a.push({n:pre+t("tour"),q:y.persons,p:c.tour,t:0,tour:1,d})})}
+ else{a.push({n:rl(y.label),q:y.nights,p:y.rate,t:1});a.push({n:pre+t("tour")+" ("+y.persons+" × "+y.nights+")",q:y.persons*y.nights,p:c.tour,t:0,tour:1})}
+ return a.concat(y.items.map(l=>({...l,n:pre+l.n})))}
+const isJoined=x=>!!x.into&&S.tabs.some(z=>z.id===x.into);
+const joinedLines=x=>x.type==="room"&&!x.into?S.tabs.filter(y=>y.into===x.id).flatMap(ownLines):[];
 function lines(x){const c=S.cfg,a=[];
  if(x.type==="room"){
   if(x.nm){stayNights(x).forEach(d=>{a.push({n:rl(x.label),q:1,p:x.rate,t:1,d});a.push({n:t("tour"),q:x.persons,p:c.tour,t:0,tour:1,d})})}
   else{a.push({n:rl(x.label),q:x.nights,p:x.rate,t:1});a.push({n:t("tour")+" ("+x.persons+" × "+x.nights+")",q:x.persons*x.nights,p:c.tour,t:0,tour:1})}}
- return a.concat(x.items.map((l,ix)=>({...l,ix})),x.fee>0?[{n:t("cardfee")+" "+S.cfg.cardFee+"%",q:1,p:x.fee,t:0,fee:1}]:[])}
-function calc(x){const c=S.cfg,r=c.rate/100,on=x.type==="room"?c.tvaRoom:x.type==="acct"?c.tvaAcct:c.tvaDirect;let ht=0,tva=0;
+ return a.concat(joinedLines(x),x.items.map((l,ix)=>({...l,ix})),x.fee>0?[{n:t("cardfee")+" "+S.cfg.cardFee+"%",q:1,p:x.fee,t:0,fee:1}]:[])}
+function calc(x){if(isJoined(x))return{ls:[],ht:0,tva:0,tot:0,on:false,rate:S.cfg.rate};const c=S.cfg,r=c.rate/100,on=x.type==="room"?c.tvaRoom:x.type==="acct"?c.tvaAcct:c.tvaDirect;let ht=0,tva=0;
  const ls=lines(x).map(l=>{const tx=!!(l.t&&on&&!l.tour),base=Math.round(l.q*(tx&&c.ttc?l.p/(1+r):l.p)),v=tx?Math.round(base*r):0;ht+=base;tva+=v;return{...l,tx,base,v}});
  return{ls,ht,tva,tot:ht+tva,on:!!on,rate:c.rate}}
 const due=x=>Math.max(0,calc(x).tot-x.pays.reduce((a,p)=>a+p.a,0));
@@ -230,7 +239,7 @@ function nextNo(d){const pre=ymd(d)+(S.cfg.till?"-"+S.cfg.till:"")+"-";let n=0;S
 function vTabs(){
  const nt=x=>x.nm?stayNights(x).length:x.nights,paid=x=>x.pays.reduce((a,p)=>a+p.a,0);
  const amt=x=>{const c=calc(x).tot,p=paid(x);return `<b>${f(c)}</b>`+(p?`<div class="mut" style="font-size:12px">${t("paid")} ${nn(p)} · ${t("left")} ${nn(Math.max(0,c-p))}</div>`:"")};
- const tAmt=x=>{const c=calc(x).tot,p=paid(x);return `<span style="display:block;color:var(--tx);font-weight:700">${f(c)}</span>`+(p?`<span style="display:block;font-size:12px">${t("left")} ${nn(Math.max(0,c-p))}</span>`:"")};
+ const tAmt=x=>{if(isJoined(x)){const p0=S.tabs.find(z=>z.id===x.into);return `<span style="display:block;font-size:12px">↳ ${esc(rl(p0.label))}</span>`}const jn=S.tabs.filter(z=>z.into===x.id),c=calc(x).tot,p=paid(x);return (jn.length?`<span style="display:block;font-size:12px">+ ${jn.map(z=>esc(rl(z.label))).join(", ")}</span>`:"")+`<span style="display:block;color:var(--tx);font-weight:700">${f(c)}</span>`+(p?`<span style="display:block;font-size:12px">${t("left")} ${nn(Math.max(0,c-p))}</span>`:"")};
  const card=x=>`<div class="card row" style="margin:6px 0" data-a="open" data-id="${x.id}"><span><b>${x.type==="room"?esc(rl(x.label)):esc(x.label)}</b>${x.type==="room"&&x.out&&x.out<=iso(new Date())?` <span class="mut">(${t("tosettle")})</span>`:""}<br><span class="mut">${esc(x.guest)}</span></span><span style="text-align:right">${amt(x)}</span></div>`;
   const bo=isBar();
  let o=bo?`<button class="btn" data-a="nb">${t("nb")}</button>`:`<div class="two"><button class="btn" data-a="nb">${t("nb")}</button><button class="btn s" data-a="na">${t("na")}</button></div>`;
@@ -238,12 +247,19 @@ function vTabs(){
   o+=`<div class="row" style="margin-top:22px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span><span style="font-size:22px;font-weight:700">${t("sec_"+ty)} (${l2.length})</span>${ty==="bar"?`<div class="mut" style="font-size:13px">${t("sub_bar")}</div>`:""}</span><span class="mut">${t("left")} ${f(l2.reduce((a,x)=>a+due(x),0))}</span></div>`;
   o+=l2.length?l2.map(card).join(""):`<p class="mut" style="margin:4px 0">${t("none")}</p>`}
  return o}
+let JP=false;
+function joinCard(x){if(x.type!=="room")return"";const js=S.tabs.filter(y=>y.into===x.id),
+ cand=S.tabs.filter(y=>y.type==="room"&&y.id!==x.id&&!isJoined(y)&&!S.tabs.some(z=>z.into===y.id));
+ return `<div class="card"><b>${t("joined")}</b>`+js.map(y=>`<div class="row"><span>${esc(rl(y.label))} <span class="mut">${esc(y.guest)}</span></span><button class="lgb" data-a="unjoin" data-id="${y.id}">${t("unjoin")}</button></div>`).join("")+
+ (JP?(cand.length?cand.map(y=>`<button class="btn s" data-a="join" data-id="${y.id}">${esc(rl(y.label))} · ${esc(y.guest)||"—"}</button>`).join(""):`<p class="mut">${t("joinnone")}</p>`):"")+
+ `<button class="btn s" data-a="jpick">${JP?t("jclose"):"+ "+t("join")}</button><p class="mut" style="font-size:13px">${t("joinhelp")}</p></div>`}
 function vTab(){
  const x=tab();if(!x){V="tabs";return vTabs()}
+ if(isJoined(x)){const p=S.tabs.find(z=>z.id===x.into);return `<button class="btn s" data-a="back">${t("back")}</button><div class="card"><b>${esc(rl(x.label))}</b> · ${esc(x.guest)||"—"}<p>${t("joinedto")} <b>${esc(rl(p.label))}</b> ${esc(p.guest)}</p><button class="btn" data-a="open" data-id="${p.id}">${t("openbill")}</button><button class="btn s" data-a="unjoin" data-id="${x.id}">${t("unjoin")}</button></div>`}
  const c=calc(x),paid=x.pays.reduce((a,p)=>a+p.a,0),left=Math.max(0,c.tot-paid);
  let h=`<button class="btn s" data-a="back">${t("back")}</button><div class="card"><b>${t(x.type)}</b>${SES&&SES.role==="admin"?`<label>${t("ctype")}</label><select data-ty="1">${["room","bar","acct"].map(k=>`<option value="${k}"${x.type===k?" selected":""}>${t(k)}</option>`).join("")}</select>`:""}<label>${t(x.type==="acct"?"clientname":"lbl")}</label><input data-f="label" value="${esc(x.label)}">`;
  if(x.type==="room")h+=`<label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}"><div class="two"><div><label>${t("pers")}</label><input data-f="persons" type="number" inputmode="numeric" value="${x.persons}"></div><div><label>${t("nights")}</label>${x.nm?`<div style="padding:11px 0;font-weight:700">${stayNights(x).length}</div>`:`<input data-f="nights" type="number" inputmode="numeric" value="${x.nights}">`}</div></div><label>${t("arr")}</label><input data-f="ar" type="date" value="${x.ar||iso(new Date())}">${x.nm?`<label>${t("outd")}</label><input data-f="out" type="date" value="${x.out||""}"><button class="btn s" data-a="cout">${x.out&&x.out<=iso(new Date())?t("reopen"):t("cout")}</button><p class="mut" style="margin:4px 0">${t("couthint")}</p>`:x.ar?`<button class="btn s" data-a="conv">${t("conv")}</button>`:""}<label>${t("pricesec")}</label><div class="pbox"><b>${x.ttc?nn(x.ttc)+" TTC":nn(x.rate)+" HT"} ${t("pernight")}</b><div class="mut" style="font-size:13px;margin-top:4px">${calcTxt(x.rate,x.persons)}</div><button class="btn s" data-a="tabprice" style="margin-top:10px">${t("editprice")}</button></div>`;
- h+=`</div><div class="card" style="padding:8px 12px${ADT?";border-color:#e8a317;background:rgba(232,163,23,.15)":""}"><label style="margin:0 0 4px">${t("itemsdate")}${isClosed(ADT||iso(new Date()))?" ⛔ "+t("dayclosed"):ADT?" ⚠ "+t("pastdate"):""}</label><input type="date" data-adt="1" value="${ADT||iso(new Date())}"></div>`+menuGrid()+`<div class="card">`+
+ h+=`</div><div class="card" style="padding:8px 12px${ADT?";border-color:#e8a317;background:rgba(232,163,23,.15)":""}"><label style="margin:0 0 4px">${t("itemsdate")}${isClosed(ADT||iso(new Date()))?" ⛔ "+t("dayclosed"):ADT?" ⚠ "+t("pastdate"):""}</label><input type="date" data-adt="1" value="${ADT||iso(new Date())}"></div>`+joinCard(x)+menuGrid()+`<div class="card">`+
  tabRows(c)+
  `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("ht")}</span><span>${f(c.ht)}</span></div>`+(c.on?`<div class="row"><span>${t("tva")} ${c.rate}%</span><span>${f(c.tva)}</span></div>`:"")+`<div class="row tot"><span>${t("net")}</span><span>${f(c.tot)}</span></div></div>`+
  `<div class="card"><b>${t("pay")}</b>`+x.pays.map((p,i)=>`<div class="row"><span>${t(p.m)}</span><span>${f(p.a)} <button class="lgb" data-a="rp" data-i="${i}">×</button></span></div>`).join("")+
@@ -253,7 +269,7 @@ function vTab(){
  return h+`<button class="btn s" data-a="back">${t("back")}</button>`}
 function vRec(){const k=ymd(new Date()),td=S.rec.filter(r=>r.no.startsWith(k)&&!r.void);
  return `<div class="card"><div class="mut">${t("today")} : ${td.length} · ${f(td.reduce((a,r)=>a+r.snap.tot,0))}</div><button class="btn" data-a="exp">${t("exp")}</button></div>`+
- S.rec.slice(0,100).map((r,i)=>`<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void?` <span style="color:var(--rd)">${t("voidl")}</span>`:r.hist?` <span class="mut">✎</span>`:""}<br><span class="mut">${t(r.type)} ${esc(r.label)}</span></span><b${r.void?` style="text-decoration:line-through"`:""}>${f(r.snap.tot)}</b></div>`).join("")}
+ S.rec.slice(0,100).map((r,i)=>`<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void?` <span style="color:var(--rd)">${t("voidl")}</span>`:r.hist?` <span class="mut">✎</span>`:""}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void?` style="text-decoration:line-through"`:""}>${f(r.snap.tot)}</b></div>`).join("")}
 const inp=(k,lab,n)=>`<label>${t(lab)}</label><input data-c="${k}"${n?` type="number" inputmode="decimal"`:""} value="${esc(S.cfg[k])}">`;
 const sel=(k,lab,o)=>`<label>${t(lab)}</label><select data-c="${k}">${o.map(([v,l])=>`<option value="${v}"${S.cfg[k]==v?" selected":""}>${t(l)}</option>`).join("")}</select>`;
 const YN=[[1,"yes"],[0,"no"]];
@@ -297,7 +313,7 @@ function vRep(){const d=repData();
  return `<div class="card"><b>${t("rep")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div></div>`+
  `<div class="card"><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}</div><div class="card"><b>${t("openowed")} (${d.op.length})</b>`+(grpOp(d.op,opRow)||`<p class="mut">${t("none")}</p>`)+`<div class="row tot"><span>${t("owed")}</span><span>${f(d.owed)}</span></div></div><button class="btn" data-a="rpr">${t("printrep")}</button>${isBar()?"":`<button class="btn s" data-a="rex">${t("expx")}</button>`}`}
 function repHtml(){const d=repData();
- showHtml(`<div class="c"><b>${esc(S.cfg.name)}</b><br>${t("rep")} ${RP.from} → ${RP.to}</div><hr><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}<hr><table><tr><th>N°</th><th>${t("room")} / ${t("bar")}</th><th class="r">${t("tot")}</th></tr>`+d.rs.map(r=>`<tr><td>${r.no}</td><td>${t(r.type)} ${esc(r.label)}</td><td class="r">${nn(r.snap.tot)}</td></tr>`).join("")+`</table><hr><b>${t("openowed")} (${d.op.length})</b>`+grpOp(d.op,opRowP)+`<div class="net"><span>${t("owed")}</span><span>${f(d.owed)}</span></div>`,1)}
+ showHtml(`<div class="c"><b>${esc(S.cfg.name)}</b><br>${t("rep")} ${RP.from} → ${RP.to}</div><hr><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}<hr><table><tr><th>N°</th><th>${t("room")} / ${t("bar")}</th><th class="r">${t("tot")}</th></tr>`+d.rs.map(r=>`<tr><td>${r.no}</td><td>${t(r.type)} ${esc(rlab(r))}</td><td class="r">${nn(r.snap.tot)}</td></tr>`).join("")+`</table><hr><b>${t("openowed")} (${d.op.length})</b>`+grpOp(d.op,opRowP)+`<div class="net"><span>${t("owed")}</span><span>${f(d.owed)}</span></div>`,1)}
 function ecalc(w){const r=w.snap.rate/100;let ht=0,tva=0;
  const ls=w.snap.ls.map(l=>{const ub=l.ub!==undefined?l.ub:(l.q?l.base/l.q:0),base=Math.round(l.q*ub),v=l.tx?Math.round(base*r):0;ht+=base;tva+=v;return{...l,ub,base,v}});
  return{ls,ht,tva,tot:ht+tva}}
@@ -335,7 +351,7 @@ function buildInvoicePdf(x){
  T(h.name,0,1,16,"c");nl(16);T(h.addr,0,0,10,"c");nl(13);if(h.nif){T("NIF : "+h.nif,0,0,10,"c");nl(13)}
  hr();T(x.pf?t("billt"):t("inv"),0,0,11,"c");nl(16);T((x.pf?"":"N° ")+x.no,0,1,14,"c");nl(20);
  T(d.toLocaleDateString(lc),M);T(d.toLocaleTimeString(lc,{hour:"2-digit",minute:"2-digit"}),R,0,10,"r");nl();
- T(t(x.type)+" "+x.label,M,1);nl();
+ T(t(x.type)+" "+rlab(x),M,1);nl();
  if(x.type==="room"&&x.ar){T(t("stay")+" : "+dlabel(x.ar)+" -> "+dlabel(x.nm?(x.out||iso(new Date())):dep(x)),M);nl()}
  if(x.guest){T(t("guest")+" : "+x.guest,M);nl()}
  if(x.by){T(t("by")+" : "+x.by,M);nl()}
@@ -375,28 +391,28 @@ const stayEnd=x=>x.nm?(x.out||tom()):dep(x);
 function bstat(b){const rk={red:0,inv:1,paid:2};let st=b.st||"red";const ov=(ar,en)=>ar&&ar<b.to&&en>b.from;
  const tb=S.tabs.find(x=>x.type==="room"&&String(x.label)===b.room&&ov(x.ar,stayEnd(x)));
  if(tb&&rk.inv>rk[st])st="inv";
- if(S.rec.some(r=>!r.void&&r.type==="room"&&String(r.label)===b.room&&ov(r.ar,r.nm?r.out:dep(r))))st="paid";
+ if(S.rec.some(r=>!r.void&&r.type==="room"&&((String(r.label)===b.room&&ov(r.ar,r.nm?r.out:dep(r)))||(r.also||[]).some(a=>String(a.label)===b.room&&ov(a.ar,a.out)))))st="paid";
  return st}
 function cellInfo(room,ds){const rm=String(room),bk=S.books.find(b=>b.room===rm&&b.from<=ds&&ds<b.to);
  if(bk)return{name:bk.name,st:bstat(bk),bid:bk.id};
  const tb=S.tabs.find(x=>x.type==="room"&&String(x.label)===rm&&x.ar&&x.ar<=ds&&ds<stayEnd(x));
- if(tb)return{name:tb.guest||rl(rm),st:"inv",tid:tb.id};
- const rc=S.rec.find(r=>!r.void&&r.type==="room"&&String(r.label)===rm&&r.ar&&r.ar<=ds&&ds<(r.nm?r.out:dep(r)));
+ if(tb)return{name:tb.guest||rl(rm),st:"inv",tid:tb.into||tb.id};
+ const rc=S.rec.find(r=>!r.void&&r.type==="room"&&((String(r.label)===rm&&r.ar&&r.ar<=ds&&ds<(r.nm?r.out:dep(r)))||(r.also||[]).some(a=>String(a.label)===rm&&a.ar&&a.ar<=ds&&ds<a.out)));
  if(rc)return{name:rc.guest||rl(rm),st:"paid",rno:rc.no};
  return null}
 const shn=n=>/^\d+$/.test(String(n))?String(n):String(n).replace(/^(House|Maison)\s*/i,"H").slice(0,8);
 const prevDay=d=>iso(new Date(new Date(d+"T12:00:00").getTime()-864e5));
 function roomTiles(){
  const tdy0=iso(new Date()),nt=x=>x.nm?stayNights(x).length:x.nights,paid=x=>x.pays.reduce((a,p)=>a+p.a,0),
- tAmt=x=>{const c=calc(x).tot,p=paid(x);return `<span style="display:block;color:var(--tx);font-weight:700">${f(c)}</span>`+(p?`<span style="display:block;font-size:12px">${t("left")} ${nn(Math.max(0,c-p))}</span>`:"")},
+ tAmt=x=>{if(isJoined(x)){const p0=S.tabs.find(z=>z.id===x.into);return `<span style="display:block;font-size:12px">↳ ${esc(rl(p0.label))}</span>`}const jn=S.tabs.filter(z=>z.into===x.id),c=calc(x).tot,p=paid(x);return (jn.length?`<span style="display:block;font-size:12px">+ ${jn.map(z=>esc(rl(z.label))).join(", ")}</span>`:"")+`<span style="display:block;color:var(--tx);font-weight:700">${f(c)}</span>`+(p?`<span style="display:block;font-size:12px">${t("left")} ${nn(Math.max(0,c-p))}</span>`:"")},
  used=new Set(),rt=S.tabs.filter(x=>x.type==="room"),
  occ=r=>rt.find(x=>(!x.out||x.out>tdy0)&&String(x.label)===String(r.n)),
  tos=r=>rt.find(x=>x.out&&x.out<=tdy0&&String(x.label)===String(r.n));
  let o=`<div class="row" style="margin-top:14px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span style="font-size:22px;font-weight:700">${t("sec_room")}</span><span class="mut">${t("left")} ${f(rt.reduce((a,x)=>a+due(x),0))}</span></div><div class="grid" style="margin:8px 0">`+S.rooms.map((r,i)=>{
   const x=occ(r);
-  if(x){used.add(x);return `<button class="it" style="border:2px solid var(--ac)" data-a="open" data-id="${x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest)||"—"}</span><span style="display:block">${x.out&&x.out>tdy0?t("bookeduntil")+" "+dlabel(x.out):dlabel(x.ar)+" · "+nt(x)+" "+t("nightsw")}</span>${tAmt(x)}</button>`}
+  if(x){used.add(x);return `<button class="it" style="border:2px solid var(--ac)" data-a="open" data-id="${x.into||x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest)||"—"}</span><span style="display:block">${x.out&&x.out>tdy0?t("bookeduntil")+" "+dlabel(x.out):dlabel(x.ar)+" · "+nt(x)+" "+t("nightsw")}</span>${tAmt(x)}</button>`}
   const y=tos(r);
-  if(y){used.add(y);return `<button class="it" style="border:2px solid #e8a317" data-a="open" data-id="${y.id}"><b>${esc(rl(r.n))}</b><span style="display:block;color:#b7791f;font-weight:700">${t("tosettleT")}</span><span style="display:block">${esc(y.guest)||"—"}</span>${tAmt(y)}</button>`}
+  if(y){used.add(y);return `<button class="it" style="border:2px solid #e8a317" data-a="open" data-id="${y.into||y.id}"><b>${esc(rl(r.n))}</b><span style="display:block;color:#b7791f;font-weight:700">${t("tosettleT")}</span><span style="display:block">${esc(y.guest)||"—"}</span>${tAmt(y)}</button>`}
   const bk=S.books.find(z=>z.room===String(r.n)&&z.from<=tdy0&&tdy0<z.to);
   if(bk)return `<button class="it" style="border:2px solid ${bstat(bk)==="inv"?"#00b050":bstat(bk)==="paid"?"#888":"#c1121f"}" data-a="bedit" data-b="${bk.id}"><b>${esc(rl(r.n))}</b><span>${t("resv")} · ${esc(bk.name)}</span></button>`;
   return `<button class="it" data-a="rfree" data-n="${i}"><b>${esc(rl(r.n))}</b><span>${t("roomfree")}</span></button>`}).join("")+`</div>`;
@@ -462,7 +478,7 @@ function buildReportSheets(){
  const ops=d.op.slice().sort((a,b)=>ord[a.x.type]-ord[b.x.type]),byT={room:0,bar:0,acct:0};ops.forEach(q=>{byT[q.x.type]+=q.due});
  const s1=[[B(H("Rapport","Report")),RP.from+" -> "+RP.to],[],[B(H("Reçus clôturés","Closed receipts")),d.rs.length],[H("Ventes HT","Sales excl. VAT"),d.ht-d.tour-d.fee],[t("tva"),d.tva],[t("tour"),d.tour],[t("cardfee"),d.fee],[B("Total"),BN(d.tot)]].concat(MET.map(m=>["     "+t(m),d.by[m]||0]),[[],[B(H("Par type","By type"))],["     "+t("sec_room"),d.bt.room],["     "+t("sec_bar"),d.bt.bar],["     "+t("sec_acct"),d.bt.acct],[],[B(H("Notes ouvertes (reste dû)","Open tabs (still owed)")),ops.length],["     "+t("sec_room"),byT.room],["     "+t("sec_bar"),byT.bar],["     "+t("sec_acct"),byT.acct],[B(H("TOTAL DÛ","TOTAL OWED")),BN(d.owed)]]);
  const h2=(fr?["N° facture","Date","Heure","Type","Chambre/Table","Client","Articles","Total HT","Taxe touristique","TVA","Total TTC"]:["Invoice no.","Date","Time","Type","Room/Table","Guest","Items","Total excl. VAT","Tourist tax","VAT","Total"]).concat(MET.map(m=>t(m)),[t("status")]).map(B);
- const rr=d.rs.map(r=>{const dt=new Date(r.ts),q=r.snap;return[r.no,dt.toLocaleDateString(lc),dt.toLocaleTimeString(lc,{hour:"2-digit",minute:"2-digit"}),t(r.type),r.label,r.guest||"",q.ls.map(l=>(l.d?l.d.slice(5).split("-").reverse().join("/")+" ":"")+l.q+"x "+l.n).join(" | "),q.ht,q.ls.filter(l=>l.tour).reduce((a,l)=>a+l.base,0),q.tva,q.tot].concat(MET.map(m=>r.pays.filter(p=>p.m===m).reduce((a,p)=>a+p.a,0)),[r.hist?t("edited"):""])});
+ const rr=d.rs.map(r=>{const dt=new Date(r.ts),q=r.snap;return[r.no,dt.toLocaleDateString(lc),dt.toLocaleTimeString(lc,{hour:"2-digit",minute:"2-digit"}),t(r.type),rlab(r),r.guest||"",q.ls.map(l=>(l.d?l.d.slice(5).split("-").reverse().join("/")+" ":"")+l.q+"x "+l.n).join(" | "),q.ht,q.ls.filter(l=>l.tour).reduce((a,l)=>a+l.base,0),q.tva,q.tot].concat(MET.map(m=>r.pays.filter(p=>p.m===m).reduce((a,p)=>a+p.a,0)),[r.hist?t("edited"):""])});
  const tot2=["","","","","","",B("TOTAL")];for(let c=7;c<7+4+MET.length;c++)tot2.push(BN(rr.reduce((a,r)=>a+r[c],0)));
  const s2=[h2].concat(rr,[tot2]);
  const h3=(fr?["Type","Chambre / Client","Nom","Total","Payé","Reste dû"]:["Type","Room / Client","Name","Total","Paid","Owed"]).map(B);
@@ -519,7 +535,7 @@ function updSt(){const e=$("stl");if(!e)return;if(!SES){e.textContent="";return}
   else if(!navigator.onLine){tx="✈ "+t("stoff")+" · "+t("stsaved")+" "+fm(S.cloud.sv)+" · "+p+" "+t("stpend");col="#b7791f"}
   else if(p>0||SERR){tx="⚠ "+p+" "+t("stpend")+" · "+t("stlast")+" "+fm(S.cloud.ls)+(SERR?" · "+SERR:"")+" — "+t("sttap");col="#c1121f"}
   else{tx="✓ "+t("stok")+" · "+t("stlast")+" "+fm(S.cloud.ls);col="var(--ac)"}}
- e.textContent=tx;e.style.color=col}
+ e.textContent=tx+" · v4";e.style.color=col}
 function bkList(today){const l=S.books.filter(b=>b.to>=today).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0),nt=b=>Math.round((new Date(b.to+"T12:00:00")-new Date(b.from+"T12:00:00"))/864e5);
  return `<div class="card"><b>${t("upcoming")} (${l.length})</b>`+(l.slice(0,60).map(b=>`<div class="bkr ${bstat(b)}" data-a="bedit" data-b="${b.id}"><span><b>${esc(b.name)}</b><br><span class="mut">${esc(rl(b.room))} · ${dlabel(b.from)} → ${dlabel(b.to)}</span></span><span class="mut" style="text-align:right">${nt(b)} ${t("nightsw")}${b.ttc?`<br><b style="color:var(--tx)">${nn(nt(b)*b.ttc)} TTC</b>`:""}</span></div>`).join("")||`<p class="mut">${t("none")}</p>`)+`</div>`}
 function netFromTtc(T,p){const rt=S.cfg.tvaRoom?S.cfg.rate/100:0,Tn=T-p*S.cfg.tour;if(Tn<=0)return 0;const n=Math.round(Tn/(1+rt));let best=n,bd=1e9;for(const d of[0,1,-1,2,-2]){const m=n+d,df=Math.abs(m+Math.round(m*rt)-Tn);if(df<bd){bd=df;best=m}}return best}
@@ -598,18 +614,18 @@ function R(){if(reconcileOut()+reconcilePrices())store();
  updSt();updFee()}
 function show(x){
  const h=x.hd,s=x.snap,lc=S.cfg.lang==="fr"?"fr-FR":"en-GB",d=new Date(x.ts);
- let o=`<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif?"<br>NIF : "+esc(h.nif):""}</div><hr><div class="c">${x.pf?t("billt"):t("inv")}<div class="rn">${x.pf?"":"N° "}${x.no}</div></div><div class="row"><span>${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc,{hour:"2-digit",minute:"2-digit"})}</span></div><div>${t(x.type)} ${esc(x.label)}</div>${x.type==="room"&&x.ar?`<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm?(x.out||iso(new Date())):dep(x))}</div>`:""}${x.guest?`<div>${t("guest")} : ${esc(x.guest)}</div>`:""}${x.by?`<div>${t("by")} : ${esc(x.by)}</div>`:""}<hr><table><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
+ let o=`<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif?"<br>NIF : "+esc(h.nif):""}</div><hr><div class="c">${x.pf?t("billt"):t("inv")}<div class="rn">${x.pf?"":"N° "}${x.no}</div></div><div class="row"><span>${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc,{hour:"2-digit",minute:"2-digit"})}</span></div><div>${t(x.type)} ${esc(rlab(x))}</div>${x.type==="room"&&x.ar?`<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm?(x.out||iso(new Date())):dep(x))}</div>`:""}${x.guest?`<div>${t("guest")} : ${esc(x.guest)}</div>`:""}${x.by?`<div>${t("by")} : ${esc(x.by)}</div>`:""}<hr><table><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
  {const g=grp(s.ls);let last=null;const tr=l=>`<tr><td>${l.q}</td><td>${esc(l.n)}${s.on&&!l.tx?" *":""}</td><td class="r">${nn(l.base)}</td></tr>`;g.a.forEach(l=>{o+=tr(l)});g.b.forEach(l=>{if(l.d&&l.d!==last){o+=`<tr><td colspan="3" style="padding-top:8px"><b>${dlabel(l.d)}</b></td></tr>`;last=l.d}o+=tr(l)});g.c.forEach(l=>{o+=tr(l)})}
  o+=`</table><hr><div class="row"><span>${t("ht")}</span><span>${nn(s.ht)}</span></div>`+(s.on?`<div class="row"><span>${t("tva")} ${s.rate}%</span><span>${nn(s.tva)}</span></div>`:"")+`<div class="net"><span>${t("net")}</span><span>${f(s.tot)}</span></div>`+x.pays.map(p=>`<div class="row"><span>${t(p.m)}</span><span>${nn(p.a)}</span></div>`).join("")+(x.pf?`<div class="row"><b>${t("left")}</b><b>${f(s.tot-x.pays.reduce((a,p)=>a+p.a,0))}</b></div>`:"")+(s.on?`<div style="margin-top:6px">${t("notax")}</div>`:"")+`<hr><div class="c">${esc(h.foot)}</div>`;
  showHtml(o,0,x)}
 function closeTab(x){
  if(due(x)>0||!lines(x).length)return;
- const c=S.cfg,wd=ADT||iso(new Date()),nw=new Date(),dd=ADT?new Date(ADT+"T"+p2(nw.getHours())+":"+p2(nw.getMinutes())+":00"):nw;if(isClosed(wd)){toast("⛔ "+t("dayclosed"));return}if(x.type==="room"&&x.nm&&!x.out)x.out=nextDay(wd);x.snap=calc(x);x.no=nextNo(dd);x.ts=dd.toISOString();x.at=nw.toISOString();x.hd={name:c.name,addr:c.addr,nif:c.nif,foot:c.foot};x.by=SES?SES.name:"";
- S.rec.unshift(x);S.tabs=S.tabs.filter(y=>y!==x);ADT="";V=x.type==="room"?"res":"tabs";save();R();show(x)}
+ const c=S.cfg,wd=ADT||iso(new Date()),nw=new Date(),dd=ADT?new Date(ADT+"T"+p2(nw.getHours())+":"+p2(nw.getMinutes())+":00"):nw;if(isClosed(wd)){toast("⛔ "+t("dayclosed"));return}if(x.type==="room"&&x.nm&&!x.out)x.out=nextDay(wd);const js=S.tabs.filter(y=>y.into===x.id);js.forEach(y=>{if(y.nm&&!y.out)y.out=nextDay(wd)});if(js.length)x.also=js.map(y=>({label:y.label,guest:y.guest,ar:y.ar,out:y.nm?(y.out||""):dep(y)}));x.snap=calc(x);x.no=nextNo(dd);x.ts=dd.toISOString();x.at=nw.toISOString();x.hd={name:c.name,addr:c.addr,nif:c.nif,foot:c.foot};x.by=SES?SES.name:"";
+ S.rec.unshift(x);S.tabs=S.tabs.filter(y=>y!==x&&y.into!==x.id);ADT="";V=x.type==="room"?"res":"tabs";save();R();show(x)}
 async function exportCsv(list,nm){if(isBar())return;const fnm=(nm||"ventes-"+ymd(new Date()))+".csv";
  const fr=S.cfg.lang==="fr",sep=fr?";":",",q=v=>{v=String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const head=(fr?["N° facture","Date","Heure","Type","Chambre/Table","Client","Articles","Total HT","Taxe touristique","TVA","Total TTC"]:["Invoice no.","Date","Time","Type","Room/Table","Guest","Items","Total excl. VAT","Tourist tax","VAT","Total"]).concat(MET.map(m=>t(m)),[t("status")]);
- const rows=(list||S.rec).slice().reverse().map(r=>{const d=new Date(r.ts),s=r.snap,z=r.void?0:1;return[r.no,d.toLocaleDateString(fr?"fr-FR":"en-GB"),d.toLocaleTimeString(fr?"fr-FR":"en-GB",{hour:"2-digit",minute:"2-digit"}),t(r.type),r.label,r.guest,s.ls.map(l=>(l.d?l.d.slice(5).split("-").reverse().join("/")+" ":"")+l.q+"x "+l.n).join(" | "),z*s.ht,z*s.ls.filter(l=>l.tour).reduce((a,l)=>a+l.base,0),z*s.tva,z*s.tot].concat(MET.map(m=>z*r.pays.filter(p=>p.m===m).reduce((a,p)=>a+p.a,0)),[r.void?t("voidl")+": "+((r.hist||[]).slice(-1)[0]||{}).why:r.hist?t("edited"):""])});
+ const rows=(list||S.rec).slice().reverse().map(r=>{const d=new Date(r.ts),s=r.snap,z=r.void?0:1;return[r.no,d.toLocaleDateString(fr?"fr-FR":"en-GB"),d.toLocaleTimeString(fr?"fr-FR":"en-GB",{hour:"2-digit",minute:"2-digit"}),t(r.type),rlab(r),r.guest,s.ls.map(l=>(l.d?l.d.slice(5).split("-").reverse().join("/")+" ":"")+l.q+"x "+l.n).join(" | "),z*s.ht,z*s.ls.filter(l=>l.tour).reduce((a,l)=>a+l.base,0),z*s.tva,z*s.tot].concat(MET.map(m=>z*r.pays.filter(p=>p.m===m).reduce((a,p)=>a+p.a,0)),[r.void?t("voidl")+": "+((r.hist||[]).slice(-1)[0]||{}).why:r.hist?t("edited"):""])});
  const txt="\ufeff"+[head].concat(rows).map(a=>a.map(q).join(sep)).join("\r\n");
  try{const dl=await claude.use("downloads");if(dl)await dl.save({filename:fnm,data:txt});else throw 0}
  catch(e){try{const u=URL.createObjectURL(new Blob([txt],{type:"text/csv"})),a=document.createElement("a");a.href=u;a.download=fnm;document.body.appendChild(a);a.click();a.remove()}catch(e2){}}}
@@ -620,15 +636,15 @@ document.addEventListener("click",async e=>{
  if(isBar()){if(!BARA.includes(a))return;if(a==="open"){const tb=S.tabs.find(z=>String(z.id)===String(b.dataset.id));if(!tb||tb.type!=="bar")return}}
  if(["addm","delm","au","pu","du","mr","mx","ed","vd","esv","vok","em","ep","erp","eap","addr","delr","cday","reday","addt","delt","mb"].includes(a)&&!(SES&&SES.role==="admin"))return;
  if(a==="nr"||a==="nb"||a==="na"){const id=sb?"t"+rnd():++S.seq;S.tabs.push({id,type:a==="nr"?"room":a==="na"?"acct":"bar",label:"",guest:"",persons:1,nights:1,rate:S.cfg.roomRate,ttc:0,ar:iso(new Date()),nm:1,items:[],pays:[]});CUR=id;V="tab"}
- else if(a==="open"){CUR=isNaN(+b.dataset.id)?b.dataset.id:+b.dataset.id;V="tab"}
- else if(a==="back"){V=(x&&x.type==="room")?"res":"tabs";ADT=""}
+ else if(a==="open"){JP=false;CUR=isNaN(+b.dataset.id)?b.dataset.id:+b.dataset.id;V="tab"}
+ else if(a==="back"){JP=false;V=(x&&x.type==="room")?"res":"tabs";ADT=""}
  else if(a==="add"){if(isClosed(ADT||iso(new Date()))){toast("⛔ "+t("dayclosed"));return}
   const m=S.menu[i],dt=ADT||iso(new Date()),ex=x.items.find(l=>l.n===m.n&&l.p===m.p&&l.t===m.t&&l.d===dt);ex?ex.q++:x.items.push({n:m.n,p:m.p,t:m.t,q:1,d:dt,e:new Date().toISOString()});toast("✓ "+m.n+" × "+(ex?ex.q:1))}
  else if(a==="p"){if(isClosed(x.items[i].d)){toast("⛔ "+t("dayclosed"));return}x.items[i].q++;toast("✓ "+x.items[i].n+" × "+x.items[i].q)}
  else if(a==="m"){const l0=x.items[i];if(isClosed(l0.d)){toast("⛔ "+t("dayclosed"));return}if(--l0.q<=0){x.items.splice(i,1);toast("✓ "+l0.n+" ✕")}else toast("✓ "+l0.n+" × "+l0.q)}
  else if(a==="ap"){const m=$("pm").value,am=Math.min(Math.round(+$("pa").value),Math.round(due(x)));if(am>0){const fee=m==="card"&&S.cfg.cardFee>0?Math.round(am*S.cfg.cardFee/100):0;if(fee)x.fee=(x.fee||0)+fee;x.pays.push(fee?{m,a:am+fee,fee}:{m,a:am});toast("✓ "+t(m)+" "+nn(am+fee))}}
  else if(a==="rp"){const pp=x.pays[i];if(pp&&pp.fee)x.fee=Math.max(0,(x.fee||0)-pp.fee);x.pays.splice(i,1)}
- else if(a==="del"){const hb=x.type==="room"&&x.ar&&S.books.some(b=>b.room===String(x.label)&&x.ar<b.to&&stayEnd(x)>b.from);S.tabs=S.tabs.filter(y=>y!==x);V=x.type==="room"?"res":"tabs";toast(hb?t("delhint"):"✓")}
+ else if(a==="del"){const hb=x.type==="room"&&x.ar&&S.books.some(b=>b.room===String(x.label)&&x.ar<b.to&&stayEnd(x)>b.from);S.tabs.forEach(y=>{if(y.into===x.id)delete y.into});S.tabs=S.tabs.filter(y=>y!==x);V=x.type==="room"?"res":"tabs";toast(hb?t("delhint"):"✓")}
  else if(a==="close"){closeTab(x);return}
  else if(a==="rc"){show(S.rec[i]);return}
  else if(a==="exp"){exportCsv();return}
@@ -654,6 +670,9 @@ document.addEventListener("click",async e=>{
  else if(a==="mtoday")RM=iso(new Date()).slice(0,7);
  else if(a==="bks"){BK.st=b.dataset.v}
  else if(a==="bkt"){const rm=b.dataset.r,i2=BK.rooms.indexOf(rm);if(i2<0)BK.rooms.push(rm);else BK.rooms.splice(i2,1)}
+ else if(a==="jpick"){JP=!JP}
+ else if(a==="join"){const y=S.tabs.find(z=>String(z.id)===String(b.dataset.id));if(x&&y&&x.type==="room"&&y.type==="room"&&y!==x&&!isJoined(x)&&!isJoined(y)&&!S.tabs.some(z=>z.into===y.id)){y.into=x.id;x.pays=x.pays.concat(y.pays);y.pays=[];x.fee=(x.fee||0)+(y.fee||0);y.fee=0;JP=false;toast("✓ "+rl(y.label))}}
+ else if(a==="unjoin"){const y=S.tabs.find(z=>String(z.id)===String(b.dataset.id)),p=y&&S.tabs.find(z=>z.id===y.into);if(y){if(p&&p.pays.length){toast(t("unjoinpay"));return}delete y.into}}
  else if(a==="rfree"){const r=S.rooms[+b.dataset.n];BK={id:"",name:"",room:String(r.n),rooms:[String(r.n)],from:iso(new Date()),to:tom(),st:"inv",ttc:0,persons:1};V="book";ERR=""}
  else if(a==="mb"){const u=b.dataset.u,l=S.cfg.barIds||[];S.cfg.barIds=l.includes(u)?l.filter(z=>z!==u):l.concat([u]);toast("✓ "+t("saved"))}
  else if(a==="bnew"){BK={id:"",name:"",room:"",rooms:[],from:iso(new Date()),to:tom(),st:"",ttc:0,persons:1};V="book";ERR=""}

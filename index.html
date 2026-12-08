@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
-<title>Caisse Guinée</title>
+<meta name="apple-mobile-web-app-title" content="Colony">
+<meta name="application-name" content="Colony">
+<meta name="description" content="Colony by BigAnt Solutions - gestion de caisse, ventes et réservations pour votre entreprise">
+<meta property="og:title" content="Colony by BigAnt Solutions">
+<meta property="og:site_name" content="BigAnt Solutions">
+<meta property="og:description" content="Gestion de caisse, ventes et réservations pour votre entreprise">
+<meta property="og:type" content="website">
+<title>Colony by BigAnt Solutions</title>
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a66;--ac:#0a7a4b;--acx:#fff;--bd:#e2e0d9;--rd:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#222221;--tx:#f1f0ec;--mut:#a5a39c;--ac:#3fbf86;--acx:#0b1f16;--bd:#38372f;--rd:#ff8a80;color-scheme:dark}}
@@ -143,6 +150,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--ac);outli
 <header><h1 id="ttl"></h1><span><span class="mut" id="sy"></span> <button class="lgb" id="lo" data-a="out"></button> <button class="lgb" id="lg" data-a="lang"></button></span></header>
 <div id="stl" data-a="syncnow" class="mut" style="padding:6px 16px;font-size:12px;border-bottom:1px solid var(--bd);cursor:pointer"></div>
 <main id="app"></main>
+<div id="brandf" class="mut" style="text-align:center;font-size:12px;padding:18px 16px 28px">Colony <span style="opacity:.8">by BigAnt Solutions</span></div>
 <nav><button data-v="tabs"></button><button data-v="res"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button></nav>
 <div id="tst"></div>
 <div id="rc"><div class="p"><div id="rb"></div><button class="btn no" data-a="wa" id="wab" style="background:#25D366;color:#0b1f16"></button><button class="btn s no" data-a="ed" id="edb"></button><button class="btn s no" data-a="vd" id="vdb" style="color:#b00020"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="cl" id="clb"></button></div></div>
@@ -568,7 +576,7 @@ function updSt(){const e=$("stl");if(!e)return;if(!SES){e.textContent="";return}
   else if(!navigator.onLine){tx="✈ "+t("stoff")+" · "+t("stsaved")+" "+fm(S.cloud.sv)+" · "+p+" "+t("stpend");col="#b7791f"}
   else if(p>0||SERR){tx="⚠ "+p+" "+t("stpend")+" · "+t("stlast")+" "+fm(S.cloud.ls)+(SERR?" · "+SERR:"")+" — "+t("sttap");col="#c1121f"}
   else{tx="✓ "+t("stok")+" · "+t("stlast")+" "+fm(S.cloud.ls);col="var(--ac)"}}
- e.textContent=tx+" · v8";e.style.color=col}
+ e.textContent=tx+" · v11";e.style.color=col}
 function bkList(today){const l=S.books.filter(b=>b.to>=today).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0),nt=b=>Math.round((new Date(b.to+"T12:00:00")-new Date(b.from+"T12:00:00"))/864e5);
  return `<div class="card"><b>${t("upcoming")} (${l.length})</b>`+(l.slice(0,60).map(b=>`<div class="bkr ${bstat(b)}" data-a="bedit" data-b="${b.id}"><span><b>${esc(b.name)}</b><br><span class="mut">${esc(rl(b.room))} · ${dlabel(b.from)} → ${dlabel(b.to)}</span></span><span class="mut" style="text-align:right">${nt(b)} ${t("nightsw")}${b.ttc?`<br><b style="color:var(--tx)">${nn(nt(b)*b.ttc)} TTC</b>`:""}</span></div>`).join("")||`<p class="mut">${t("none")}</p>`)+`</div>`}
 function netFromTtc(T,p){const rt=S.cfg.tvaRoom?S.cfg.rate/100:0,Tn=T-p*S.cfg.tour;if(Tn<=0)return 0;const n=Math.round(Tn/(1+rt));let best=n,bd=1e9;for(const d of[0,1,-1,2,-2]){const m=n+d,df=Math.abs(m+Math.round(m*rt)-Tn);if(df<bd){bd=df;best=m}}return best}
@@ -647,12 +655,13 @@ async function sync(){
  }catch(e){SERR=String(e&&(e.message||e.details)||e);setSy("☁ !")}
  SYN=false;updSt();
  if(ch){const a=document.activeElement;if(!a||!/INPUT|SELECT/.test(a.tagName))R()}}
-function R(){if(reconcileOut()+reconcilePrices()+reconcileRec())store();
- $("ttl").textContent=S.cfg.name;$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";$("edb").textContent=t("edit");$("wab").textContent=t("sendwa");$("vdb").textContent=t("voidbtn");
+function R(){const nm0=SES?((S.cfg.name||"").trim()||"Colony"):"Colony by BigAnt Solutions";document.title=nm0;
+ if(reconcileOut()+reconcilePrices()+reconcileRec())store();
+ $("ttl").textContent=SES?S.cfg.name:"Colony";$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";$("edb").textContent=t("edit");$("wab").textContent=t("sendwa");$("vdb").textContent=t("voidbtn");
  const ad=SES&&SES.role==="admin",bar=isBar(),acc=isAcc();if((V==="set"||V==="edit")&&!ad)V="tabs";if(V==="rep"&&!ad&&!bar&&!acc)V="tabs";if(acc&&!["rec","rep"].includes(V))V="rep";if(bar){if(!["tabs","tab","rep"].includes(V))V="tabs";if(V==="tab"&&!tab())V="tabs"}
  $("lo").textContent=SES?SES.name+" ⏻":"";$("lo").style.display=SES?"":"none";document.querySelector("nav").style.display=SES?"":"none";
  document.querySelectorAll("nav button").forEach(b=>{b.textContent=t(b.dataset.v);b.style.display=((b.dataset.v==="set"&&!ad)||(b.dataset.v==="rep"&&!ad&&!bar&&!acc)||(acc&&(b.dataset.v==="tabs"||b.dataset.v==="res"))||(bar&&(b.dataset.v==="res"||b.dataset.v==="rec")))?"none":"";b.classList.toggle("on",b.dataset.v===V||(V==="tab"&&b.dataset.v===((tab()&&tab().type==="room"&&!isBar())?"res":"tabs"))||(V==="edit"&&b.dataset.v==="rec")||(V==="book"&&b.dataset.v==="res"))});
- $("app").innerHTML=!SES?vLogin():V==="tabs"?vTabs():V==="tab"?vTab():V==="rec"?vRec():V==="edit"?vEdit():V==="res"?vRes():V==="book"?vBook():V==="rep"?vRep():vSet();
+ $("app").innerHTML=(!SES?`<div style="text-align:center;margin:26px 0 8px"><div style="font-size:34px;font-weight:800;color:var(--ac);letter-spacing:.5px">Colony</div><div class="mut" style="font-size:14px">by BigAnt Solutions</div></div>`:"")+(!SES?vLogin():V==="tabs"?vTabs():V==="tab"?vTab():V==="rec"?vRec():V==="edit"?vEdit():V==="res"?vRes():V==="book"?vBook():V==="rep"?vRep():vSet());
  if(FL){const e=[...document.querySelectorAll("[data-a]")].find(z=>z.dataset.a+"|"+(z.dataset.i||"")+"|"+(z.dataset.u||"")===FL);if(e)e.classList.add("fl");FL=""}
  updSt();updFee()}
 function show(x){

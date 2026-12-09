@@ -235,10 +235,12 @@ Object.assign(L.fr,{"refused": "modification(s) refusée(s) par le serveur, remi
 Object.assign(L.en,{"refused": "change(s) refused by the server and put back"});
 Object.assign(L.fr,{"shift": "Clôture de service", "shbtn": "Clôturer mon service", "shbtnad": "Clôturer le service du bar", "shsince": "Depuis le", "shrecs": "reçus bar", "shrec1": "reçu bar", "shhelp": "Comptez l’argent de la caisse et l’argent reçu sur Orange Money et MTN MoMo depuis le début du service, puis entrez les totaux. Tout écart est enregistré à votre nom, avec l’heure.", "shcash": "Espèces comptées (sans la monnaie de départ)", "shom": "Orange Money reçu", "shmomo": "MTN MoMo reçu", "shnote": "Remarque (facultatif)", "shsave": "Enregistrer la clôture", "shdone": "Clôture enregistrée", "shexp": "Attendu", "shcnt": "Compté", "shdiff": "Écart", "shshort": "Manque", "shover": "Surplus", "shok": "Juste", "shnc": "non compté", "shbar": "Ventes bar", "shopen": "Notes bar encore ouvertes", "shsig1": "Signature du barman", "shsig2": "Signature du responsable", "shlist": "Clôtures de service", "shnone": "Aucune clôture sur cette période.", "shview": "Voir", "shcan": "Annuler", "shcanc": "Confirmer l’annulation", "shcanl": "ANNULÉE", "shcanby": "Annulée par", "shx_d": "Date", "shx_t": "Heure", "shx_from": "Début du service", "shx_tot": "Écart total", "shx_st": "Statut", "shnote2": "Remarque", "shx_n": "Reçus bar"});
 Object.assign(L.en,{"shift": "End-of-shift close", "shbtn": "Close my shift", "shbtnad": "Close the bar shift", "shsince": "Since", "shrecs": "bar receipts", "shrec1": "bar receipt", "shhelp": "Count the cash in the till and the money received on Orange Money and MTN MoMo since the start of the shift, then enter the totals. Any difference is recorded under your name, with the time.", "shcash": "Cash counted (without the starting change)", "shom": "Orange Money received", "shmomo": "MTN MoMo received", "shnote": "Note (optional)", "shsave": "Record the close", "shdone": "Close recorded", "shexp": "Expected", "shcnt": "Counted", "shdiff": "Difference", "shshort": "Short", "shover": "Over", "shok": "Balanced", "shnc": "not counted", "shbar": "Bar sales", "shopen": "Bar tabs still open", "shsig1": "Bar staff signature", "shsig2": "Manager signature", "shlist": "Shift closes", "shnone": "No shift closes in this period.", "shview": "View", "shcan": "Cancel", "shcanc": "Confirm cancel", "shcanl": "CANCELLED", "shcanby": "Cancelled by", "shx_d": "Date", "shx_t": "Time", "shx_from": "Shift start", "shx_tot": "Total difference", "shx_st": "Status", "shnote2": "Note", "shx_n": "Bar receipts"});
+Object.assign(L.fr,{"mvbtn": "↪ Revient dans une autre chambre", "mvpick": "Nouvelle chambre à partir du {d}", "mvhelp": "La note reste la même : les nuits déjà passées restent sur {r} ; à partir du retour, elles sont comptées dans la nouvelle chambre, et {r} devient libre.", "mvok": "Confirmer le changement", "mvnone": "Aucune autre chambre n’est libre à partir de cette date.", "mvjoined": "Impossible : cette chambre est jointe à une autre note.", "mvdone": "{r} à partir du {d}", "mvuntil": "jusqu’au"});
+Object.assign(L.en,{"mvbtn": "↪ Comes back to a different room", "mvpick": "New room from {d}", "mvhelp": "It stays one bill: the nights already spent stay on {r}; from the return date they are charged in the new room, and {r} becomes free.", "mvok": "Confirm the change", "mvnone": "No other room is free from that date.", "mvjoined": "Not possible: this room is joined to another bill.", "mvdone": "{r} from {d}", "mvuntil": "until"});
 Object.assign(L.fr,{"updnew": "Nouvelle version de Colony disponible", "updmust": "Mise à jour de Colony nécessaire", "updgo": "Actualiser"});
 Object.assign(L.en,{"updnew": "A new version of Colony is available", "updmust": "Colony needs to be updated", "updgo": "Refresh"});
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV=21;
+const APPV=22;
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -288,14 +290,14 @@ function vTabs(){
   o+=`<div class="row" style="margin-top:22px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span><span style="font-size:22px;font-weight:700">${t("sec_"+ty)} (${l2.length})</span>${ty==="bar"?`<div class="mut" style="font-size:13px">${t("sub_bar")}</div>`:""}</span><span class="mut">${bo&&ty!=="bar"?"":t("left")+" "+f(l2.reduce((a,x)=>a+due(x),0))}</span></div>`;
   o+=l2.length?l2.map(card).join(""):`<p class="mut" style="margin:4px 0">${t("none")}</p>`}
  if(bo)o+=barRooms();return o}
-function barRooms(){const rt=S.tabs.filter(x=>x.type==="room"),tile=x=>`<button class="it" data-a="open" data-id="${x.into||x.id}"><b>${esc(rl(x.label))}</b><span>${esc(x.guest)||"—"}</span></button>`,
+function barRooms(){const rt=S.tabs.filter(x=>x.type==="room"&&!(x.mv&&isJoined(x))),tile=x=>`<button class="it" data-a="open" data-id="${x.into||x.id}"><b>${esc(rl(x.label))}</b><span>${esc(x.guest)||"—"}</span></button>`,
  inR=x=>S.rooms.some(r=>String(r.n)===String(x.label));
  const l=S.rooms.map(r=>rt.find(x=>String(x.label)===String(r.n))).filter(Boolean).concat(rt.filter(x=>!inR(x)));
  return `<div class="row" style="margin-top:22px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span style="font-size:22px;font-weight:700">${t("sec_room")}</span></div>`+(l.length?`<div class="grid" style="margin:8px 0">${l.map(tile).join("")}</div>`:`<p class="mut" style="margin:4px 0">${t("none")}</p>`)}
 let JP=false;
 function joinCard(x){if(x.type!=="room")return"";const js=S.tabs.filter(y=>y.into===x.id),
  cand=S.tabs.filter(y=>y.type==="room"&&y.id!==x.id&&!isJoined(y)&&!S.tabs.some(z=>z.into===y.id));
- return `<div class="card"><b>${t("joined")}</b>`+js.map(y=>`<div class="row"><span>${esc(rl(y.label))} <span class="mut">${esc(y.guest)}</span></span><button class="lgb" data-a="unjoin" data-id="${y.id}">${t("unjoin")}</button></div>`).join("")+
+ return `<div class="card"><b>${t("joined")}</b>`+js.map(y=>y.mv?`<div class="row"><span>${esc(rl(y.label))} <span class="mut">${dlabel(y.ar)} → ${dlabel(y.out)}</span></span></div>`:`<div class="row"><span>${esc(rl(y.label))} <span class="mut">${esc(y.guest)}</span></span><button class="lgb" data-a="unjoin" data-id="${y.id}">${t("unjoin")}</button></div>`).join("")+
  (JP?(cand.length?cand.map(y=>`<button class="btn s" data-a="join" data-id="${y.id}">${esc(rl(y.label))} · ${esc(y.guest)||"—"}</button>`).join(""):`<p class="mut">${t("joinnone")}</p>`):"")+
  `<button class="btn s" data-a="jpick">${JP?t("jclose"):"+ "+t("joinroom")}</button><p class="mut" style="font-size:13px">${t("joinhelp")}</p></div>`}
 function vTabLite(x){const its=x.items.slice().sort((a,b)=>(b.e||"")>(a.e||"")?1:-1),
@@ -467,8 +469,37 @@ function awBusy(x,f,tt){const rm=String(x.label);for(let d=f,k=0;d<tt&&k<800;d=n
 const dshort=d=>d?new Date(d+"T12:00:00").toLocaleDateString(S.cfg.lang==="fr"?"fr-FR":"en-GB",{weekday:"short",day:"numeric",month:"short"}):"";
 const ndays=(f,tt)=>Math.round((new Date(tt+"T12:00:00")-new Date(f+"T12:00:00"))/864e5);
 let AWF=false;
+// A guest who is away can come back to a different room: the old room's tab ends on the day they left and is
+// joined into a new tab for the new room, which carries the absence, so it stays one bill and the guest still
+// shows as away until the return date.
+let MVI=-1,MVR="";
+function mvEnd(x,a){return x.out&&x.out>a.to?x.out:nextDay(a.to)}
+function roomBusy(rm,f,tt,x){for(let d=f,k=0;d<tt&&k<800;d=nextDay(d),k++){
+  if(S.tabs.some(z=>z!==x&&String(z.label)===rm&&tabOcc(z,d))||S.books.some(b=>b.room===rm&&b.from<=d&&d<b.to)||S.rec.some(r=>!r.void&&r.type==="room"&&String(r.label)===rm&&recOcc(r,d)))return dlabel(d)}return ""}
+const mvRooms=(x,a)=>S.rooms.map(r=>String(r.n)).filter(n=>n!==String(x.label)&&!roomBusy(n,a.to,mvEnd(x,a),x));
+const mvRe=(x,a)=>!!x.mvf&&a.from===x.ar&&S.tabs.filter(z=>z.into===x.id).every(z=>z.mv);
+function mvUI(x,i,a){if(isBar()||isJoined(x)||(S.tabs.some(z=>z.into===x.id)&&!mvRe(x,a))||a.to<iso(new Date()))return"";
+ if(MVI!==i)return `<button class="lgb" style="margin-top:6px" data-a="mvs" data-i="${i}">${t("mvbtn")}</button>`;
+ const rs=mvRooms(x,a);if(!rs.includes(MVR))MVR=rs[0]||"";
+ return `<div style="margin-top:8px">`+(rs.length?`<label>${t("mvpick").replace("{d}",dshort(a.to))}</label><select data-mvr="1">${rs.map(n=>`<option value="${esc(n)}"${n===MVR?" selected":""}>${esc(rl(n))}</option>`).join("")}</select><p class="mut" style="font-size:13px;margin:6px 0">${t("mvhelp").replace(/\{r\}/g,esc(rl(x.label)))}</p>`:`<p class="mut">${t("mvnone")}</p>`)+
+ `<div class="two"><button class="btn s" data-a="mvx">${t("awcancel")}</button>${rs.length?`<button class="btn" data-a="mvok" data-i="${i}">${t("mvok")}</button>`:""}</div></div>`}
+function mvApply(x,i,rm){const a=(x.away||[])[i];if(!a||!rm)return{err:"?"};
+ const re=mvRe(x,a);if(isJoined(x)||(S.tabs.some(z=>z.into===x.id)&&!re))return{err:t("mvjoined")};
+ const bz=roomBusy(rm,a.to,mvEnd(x,a),x);if(bz)return{err:t("awconflict")+" "+bz};
+ // already moved once: just change the new room again
+ if(re){S.books.forEach(b=>{if(awOwn(x,b)&&b.to>a.to){b.room=rm;b.tab=x.id}});x.label=rm;S.tabs.forEach(z=>{if(z.into===x.id&&z.mv)z.mv.room=rm});return{id:x.id}}
+ const id=sb?"t"+rnd():++S.seq,later=(x.away||[]).filter(q=>q.from>=a.to),its=x.items.filter(l=>l.d&&l.d>=a.to),end=x.out&&x.out>a.to?x.out:"";
+ if(!stayGuard(x,()=>{x.away=(x.away||[]).filter(q=>q.to<=a.from);if(!x.away.length)delete x.away;x.out=a.from},1))return{err:t("dayclosed")};
+ const z={id,type:"room",label:rm,guest:x.guest,persons:x.persons,nights:1,rate:x.rate,ttc:x.ttc||0,ar:a.from,away:[{from:a.from,to:a.to}].concat(later),out:end,fx:1,nm:1,items:its,pays:x.pays,mvf:{room:String(x.label),d:a.from}};
+ if(x.pbk)z.pbk=1;if(x.fee)z.fee=x.fee;
+ x.items=x.items.filter(l=>!its.includes(l));x.pays=[];x.fee=0;x.into=id;x.mv={room:rm,d:a.to};
+ // her bookings after the return move to the new room (split one that runs across the return date)
+ const tg=[];
+ S.books.forEach(b=>{if(!awOwn(x,b)||b.to<=a.to)return;if(b.from<a.to){const nb={...b,id:"b"+rnd(),from:a.to};b.to=b.from<a.from?a.from:b.from;tg.push(nb)}else tg.push(b)});
+ S.books=S.books.filter(b=>b.to>b.from);tg.forEach(b=>{b.room=rm;b.tab=id;if(!S.books.includes(b))S.books.push(b)});
+ S.tabs.push(z);return{id}}
 function awBlock(x){if(isAcc())return"";
- return `<div style="margin-top:14px"><label style="margin-bottom:2px">${t("away")}</label>`+(x.away||[]).map((a,i)=>`<div style="border-top:1px solid var(--bd);padding:8px 0"><div style="display:flex;align-items:center;gap:8px"><span style="white-space:nowrap">${dshort(a.from)} →</span><input type="date" data-awt="${i}" value="${a.to}" aria-label="${t("awayto")}" style="flex:1;min-width:0"><button class="lgb" data-a="awdel" data-i="${i}" aria-label="×">×</button></div><div class="mut" style="font-size:13px;margin-top:4px">${ndays(a.from,a.to)} ${t("nightsw")} ${t("awaynb")}</div></div>`).join("")+
+ return `<div style="margin-top:14px"><label style="margin-bottom:2px">${t("away")}</label>`+(x.away||[]).map((a,i)=>`<div style="border-top:1px solid var(--bd);padding:8px 0"><div style="display:flex;align-items:center;gap:8px"><span style="white-space:nowrap">${dshort(a.from)} →</span><input type="date" data-awt="${i}" value="${a.to}" aria-label="${t("awayto")}" style="flex:1;min-width:0"><button class="lgb" data-a="awdel" data-i="${i}" aria-label="×">×</button></div><div class="mut" style="font-size:13px;margin-top:4px">${ndays(a.from,a.to)} ${t("nightsw")} ${t("awaynb")}</div>${mvUI(x,i,a)}</div>`).join("")+
  (AWF?`<div class="two"><div><label>${t("awayfrom")}</label><input id="awf" type="date" value="${iso(new Date())}"></div><div><label>${t("awayto")}</label><input id="awt" type="date" value="${nextDay(nextDay(iso(new Date())))}"></div></div>${errh()}<div class="two"><button class="btn s" data-a="awx">${t("awcancel")}</button><button class="btn" data-a="awsave">${t("awaysave")}</button></div>`:`<button class="btn s" data-a="awnew">${t("awayadd")}</button>`)+
  `<p class="mut" style="margin:6px 0 0;font-size:13px">${t("awayhelp")}</p></div>`}
 function stayNights(x){const day=864e5,st=new Date((x.ar||iso(new Date()))+"T12:00:00"),td=new Date(iso(new Date())+"T12:00:00"),end=x.out?new Date(x.out+"T12:00:00"):new Date(td.getTime()+day);
@@ -543,7 +574,7 @@ function roomTiles(){
  tAmt=x=>{if(isJoined(x)){const p0=S.tabs.find(z=>z.id===x.into);return `<span style="display:block;font-size:12px">↳ ${esc(rl(p0.label))}</span>`}const jn=S.tabs.filter(z=>z.into===x.id),c=calc(x).tot,p=paid(x);return (jn.length?`<span style="display:block;font-size:12px">+ ${jn.map(z=>esc(rl(z.label))).join(", ")}</span>`:"")+`<span style="display:block;color:var(--tx);font-weight:700">${f(c)}</span>`+(p?`<span style="display:block;font-size:12px">${t("left")} ${nn(Math.max(0,c-p))}</span>`:"")},
  used=new Set(),rt=S.tabs.filter(x=>x.type==="room"),
  occ=r=>rt.find(x=>(!x.out||x.out>tdy0)&&String(x.label)===String(r.n)&&!awayOn(x,tdy0)),awl=r=>{const q=rt.find(x=>(!x.out||x.out>tdy0)&&String(x.label)===String(r.n)&&awayOn(x,tdy0));return q?`<span style="display:block;font-size:12px;color:var(--aw);font-weight:600">↩ ${esc(q.guest||"—")} · ${dshort(awayNow(q,tdy0).to)}</span>`:""},
- tos=r=>rt.find(x=>x.out&&x.out<=tdy0&&String(x.label)===String(r.n));
+ tos=r=>rt.find(x=>x.out&&x.out<=tdy0&&String(x.label)===String(r.n)&&!(x.mv&&isJoined(x)));
  let o=`<div class="row" style="margin-top:14px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span style="font-size:22px;font-weight:700">${t("sec_room")}</span><span class="mut">${t("left")} ${f(rt.reduce((a,x)=>a+due(x),0))}</span></div><div class="grid" style="margin:8px 0">`+S.rooms.map((r,i)=>{
   const x=occ(r);
   if(x){used.add(x);return `<button class="it" style="border:2px solid var(--ac)" data-a="open" data-id="${x.into||x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest)||"—"}</span><span style="display:block">${x.out&&x.out>tdy0?t("bookeduntil")+" "+dlabel(x.out):dlabel(x.ar)+" · "+nt(x)+" "+t("nightsw")}</span>${tAmt(x)}${awl(r)}</button>`}
@@ -552,7 +583,7 @@ function roomTiles(){
   const bk=S.books.find(z=>z.room===String(r.n)&&z.from<=tdy0&&tdy0<z.to);
   if(bk)return `<button class="it" style="border:2px solid ${bstat(bk)==="inv"?"#00b050":bstat(bk)==="paid"?"#888":"#c1121f"}" data-a="bedit" data-b="${bk.id}"><b>${esc(rl(r.n))}</b><span>${t("resv")} · ${esc(bk.name)}</span>${awl(r)}</button>`;
   return `<button class="it" data-a="rfree" data-n="${i}"><b>${esc(rl(r.n))}</b><span>${t("roomfree")}</span>${awl(r)}</button>`}).join("")+`</div>`;
- const rest=rt.filter(x=>!used.has(x)),awy=rest.filter(x=>awayNow(x,tdy0)),oth=rest.filter(x=>!awy.includes(x));
+ const rest=rt.filter(x=>!used.has(x)),awy=rest.filter(x=>awayNow(x,tdy0)),oth=rest.filter(x=>!awy.includes(x)&&!(x.mv&&isJoined(x)));
  if(awy.length)o+=`<div class="row" style="margin-top:18px;align-items:flex-end;border-bottom:2px solid #e8a317;padding-bottom:3px"><span><span style="font-size:20px;font-weight:700">${t("absents")} (${awy.length})</span><div class="mut" style="font-size:13px">${t("absentsh")}</div></span><span class="mut">${t("left")} ${f(awy.reduce((a,x)=>a+due(x),0))}</span></div><div class="grid" style="margin:8px 0">`+awy.map(x=>`<button class="it" style="border:2px solid #e8a317" data-a="open" data-id="${x.into||x.id}"><b>${esc(rl(x.label))}</b><span style="display:block">${esc(x.guest)||"—"}</span><span style="display:block;color:var(--aw);font-weight:600">${t("backon")} ${dshort(awayNow(x,tdy0).to)}</span><span style="display:block;font-size:12px">${t("left")}</span><span style="display:block;color:var(--tx);font-weight:700;white-space:nowrap">${f(due(x))}</span></button>`).join("")+`</div>`;
  return o+oth.map(x=>`<div class="card row" style="margin:6px 0" data-a="open" data-id="${x.id}"><span><b>${esc(rl(x.label))}</b><br><span class="mut">${esc(x.guest)}</span>${awayNow(x,tdy0)?`<br><span style="font-size:13px;color:var(--aw);font-weight:600">${t("awayuntil")} ${dshort(awayNow(x,tdy0).to)}</span>`:""}</span><b>${f(calc(x).tot)}</b></div>`).join("")}
 function vRes(){
@@ -826,7 +857,7 @@ document.addEventListener("click",async e=>{
  if(a.startsWith("wz")&&!(SES&&SES.role==="admin"))return;
  wzCommit();
  if(a==="nr"||a==="nb"||a==="na"){const id=sb?"t"+rnd():++S.seq;S.tabs.push({id,type:a==="nr"?"room":a==="na"?"acct":"bar",label:"",guest:"",persons:1,nights:1,rate:S.cfg.roomRate,ttc:0,ar:iso(new Date()),nm:1,items:[],pays:[]});CUR=id;V="tab"}
- else if(a==="open"){JP=false;AWF=false;ERR="";ADT="";CUR=isNaN(+b.dataset.id)?b.dataset.id:+b.dataset.id;V="tab"}
+ else if(a==="open"){JP=false;AWF=false;MVI=-1;ERR="";ADT="";CUR=isNaN(+b.dataset.id)?b.dataset.id:+b.dataset.id;V="tab"}
  else if(a==="back"){JP=false;AWF=false;V=(x&&x.type==="room")?"res":"tabs";ADT=""}
  else if(a==="add"){if(isClosed(ADT||iso(new Date()))){toast("⛔ "+t("dayclosed"));return}
   const m=S.menu[i],dt=ADT||iso(new Date()),ex=x.items.find(l=>l.n===m.n&&l.p===m.p&&l.t===m.t&&l.d===dt);ex?ex.q++:x.items.push({n:m.n,p:m.p,t:m.t,q:1,d:dt,e:new Date().toISOString(),by:SES?SES.name:""});toast("✓ "+m.n+" × "+(ex?ex.q:1))}
@@ -876,6 +907,9 @@ document.addEventListener("click",async e=>{
   else if(a==="wzx"){S.menu=[];toast("✓")}
   else if(a==="wzm"){const nm=$("wzmn").value.trim(),c=$("wzmc").value;if(!nm){ERR="reqname"}else{S.menu.push({n:nm,p:Math.max(0,+$("wzmp").value||0),t:1,c,a:1});WZC=c;ERR="";toast("✓ "+nm+" "+t("wzadded"))}save();R();const f=$("wzmn");if(f)f.focus();return}
   else if(a==="wzw"){const m=t("wzmsg").replace("{b}",S.cfg.name||"Colony").replace("{u}",location.origin+location.pathname).replace("{c}",CODE);window.open("https://wa.me/?text="+encodeURIComponent(m),"_blank");return}}
+ else if(a==="mvs"){MVI=i;MVR="";ERR=""}
+ else if(a==="mvx"){MVI=-1}
+ else if(a==="mvok"&&x&&x.type==="room"){const sel=document.querySelector("[data-mvr]"),rm=(sel&&sel.value)||MVR,a0=(x.away||[])[i],r=mvApply(x,i,rm);if(r.err){toast("⛔ "+r.err);return}MVI=-1;MVR="";CUR=r.id;toast("✓ "+t("mvdone").replace("{r}",rl(rm)).replace("{d}",dshort(a0.to)))}
  else if(a==="awnew"){AWF=true;ERR=""}
  else if(a==="awx"){AWF=false;ERR=""}
  else if(a==="awsave"&&x&&x.type==="room"){const f0=$("awf").value,t0=$("awt").value,L0=x.away||[];
@@ -949,6 +983,7 @@ document.addEventListener("change",e=>{const el=e.target,d=el.dataset,x=tab();
  if(d.ef!==undefined&&ER){if(d.ef==="reason")ER.reason=el.value;else ER.w[d.ef]=el.value;return}
  if(d.tt!==undefined&&x){const v=+el.value;if(v)stayGuard(x,()=>{x.ttc=v;x.rate=netFromTtc(v,x.persons)});save();R();return}
  if(d.cd!==undefined){if(!(SES&&SES.role==="admin"))return;CLD=el.value;RDC="";R();return}
+ if(d.mvr!==undefined){MVR=el.value;return}
  if(d.bm!==undefined){RM=el.value||RM;R();return}
  if(d.bk!==undefined&&BK){const k=d.bk;
   if(k==="tariff"){const v=+el.value;if(v)BK.ttc=v;R();return}

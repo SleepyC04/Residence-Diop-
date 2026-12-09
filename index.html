@@ -169,7 +169,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--ac);outli
 /* CLOUD: paste your Supabase Project URL and anon key between the quotes */
 const CLOUD={url:"https://iekcjkvuhfscwthmfodz.supabase.co",key:"sb_publishable_ItTgXqzyPj2AjZxDZD02kw_ErnfXGCv"},sb=(CLOUD.url&&window.supabase)?supabase.createClient(CLOUD.url,CLOUD.key,{global:{fetch:fetchT}}):null,KEY="caisse-gn-v2",$=id=>document.getElementById(id),NUM=["rate","tvaRoom","tvaDirect","tvaAcct","ttc","tour","roomRate","cardFee"];
 let S={cfg:{name:"Mon Hôtel",addr:"Conakry, Guinée",nif:"",cur:"GNF",rate:18,ttc:0,tvaRoom:1,tvaDirect:0,tvaAcct:1,tour:10000,roomRate:500000,cardFee:3.6,till:"",foot:"Merci de votre visite !",lang:"fr"},
-menu:[{n:"Poulet braisé",p:60000,t:1,c:"Plats",a:1},{n:"Poisson grillé",p:75000,t:1,c:"Plats",a:1},{n:"Riz sauce",p:35000,t:1,c:"Plats",a:1},{n:"Eau 1,5 L",p:8000,t:1,c:"Boissons",a:1},{n:"Bière",p:15000,t:1,c:"Boissons",a:1}],cats:["Plats","Boissons"],rooms:[],books:[],closed:[],tariffs:[],tabs:[],rec:[],trash:[],ctr:{d:"",n:0},seq:0,users:[],cloud:{co:"",coName:"",role:"",name:"",uid:"",lp:"",h:{}}};
+menu:[{n:"Poulet braisé",p:60000,t:1,c:"Plats",a:1},{n:"Poisson grillé",p:75000,t:1,c:"Plats",a:1},{n:"Riz sauce",p:35000,t:1,c:"Plats",a:1},{n:"Eau 1,5 L",p:8000,t:1,c:"Boissons",a:1},{n:"Bière",p:15000,t:1,c:"Boissons",a:1}],cats:["Plats","Boissons"],rooms:[],books:[],closed:[],tariffs:[],tabs:[],rec:[],trash:[],shifts:[],ctr:{d:"",n:0},seq:0,users:[],cloud:{co:"",coName:"",role:"",name:"",uid:"",lp:"",h:{}}};
 const DEF=JSON.stringify(S);try{const x=localStorage.getItem(KEY);if(x){const o=JSON.parse(x),d=S.cfg;S=Object.assign(S,o);S.cfg=Object.assign({},d,o.cfg)}}catch(e){}
 let ST,LSF=false;
 function fetchT(u,o){const c=new AbortController(),id=setTimeout(()=>c.abort(),25000);return fetch(u,{...(o||{}),signal:(o&&o.signal)||c.signal}).finally(()=>clearTimeout(id))}
@@ -233,10 +233,12 @@ Object.assign(L.fr,{"absents": "Clients absents", "absentsh": "Chambre libre · 
 Object.assign(L.en,{"absents": "Guests away", "absentsh": "Room free · bill stays open", "backon": "Back"});
 Object.assign(L.fr,{"refused": "modification(s) refusée(s) par le serveur, remise(s) comme avant"});
 Object.assign(L.en,{"refused": "change(s) refused by the server and put back"});
+Object.assign(L.fr,{"shift": "Clôture de service", "shbtn": "Clôturer mon service", "shbtnad": "Clôturer le service du bar", "shsince": "Depuis le", "shrecs": "reçus bar", "shrec1": "reçu bar", "shhelp": "Comptez l’argent de la caisse et l’argent reçu sur Orange Money et MTN MoMo depuis le début du service, puis entrez les totaux. Tout écart est enregistré à votre nom, avec l’heure.", "shcash": "Espèces comptées (sans la monnaie de départ)", "shom": "Orange Money reçu", "shmomo": "MTN MoMo reçu", "shnote": "Remarque (facultatif)", "shsave": "Enregistrer la clôture", "shdone": "Clôture enregistrée", "shexp": "Attendu", "shcnt": "Compté", "shdiff": "Écart", "shshort": "Manque", "shover": "Surplus", "shok": "Juste", "shnc": "non compté", "shbar": "Ventes bar", "shopen": "Notes bar encore ouvertes", "shsig1": "Signature du barman", "shsig2": "Signature du responsable", "shlist": "Clôtures de service", "shnone": "Aucune clôture sur cette période.", "shview": "Voir", "shcan": "Annuler", "shcanc": "Confirmer l’annulation", "shcanl": "ANNULÉE", "shcanby": "Annulée par", "shx_d": "Date", "shx_t": "Heure", "shx_from": "Début du service", "shx_tot": "Écart total", "shx_st": "Statut", "shnote2": "Remarque", "shx_n": "Reçus bar"});
+Object.assign(L.en,{"shift": "End-of-shift close", "shbtn": "Close my shift", "shbtnad": "Close the bar shift", "shsince": "Since", "shrecs": "bar receipts", "shrec1": "bar receipt", "shhelp": "Count the cash in the till and the money received on Orange Money and MTN MoMo since the start of the shift, then enter the totals. Any difference is recorded under your name, with the time.", "shcash": "Cash counted (without the starting change)", "shom": "Orange Money received", "shmomo": "MTN MoMo received", "shnote": "Note (optional)", "shsave": "Record the close", "shdone": "Close recorded", "shexp": "Expected", "shcnt": "Counted", "shdiff": "Difference", "shshort": "Short", "shover": "Over", "shok": "Balanced", "shnc": "not counted", "shbar": "Bar sales", "shopen": "Bar tabs still open", "shsig1": "Bar staff signature", "shsig2": "Manager signature", "shlist": "Shift closes", "shnone": "No shift closes in this period.", "shview": "View", "shcan": "Cancel", "shcanc": "Confirm cancel", "shcanl": "CANCELLED", "shcanby": "Cancelled by", "shx_d": "Date", "shx_t": "Time", "shx_from": "Shift start", "shx_tot": "Total difference", "shx_st": "Status", "shnote2": "Note", "shx_n": "Bar receipts"});
 Object.assign(L.fr,{"updnew": "Nouvelle version de Colony disponible", "updmust": "Mise à jour de Colony nécessaire", "updgo": "Actualiser"});
 Object.assign(L.en,{"updnew": "A new version of Colony is available", "updmust": "Colony needs to be updated", "updgo": "Refresh"});
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV=20;
+const APPV=21;
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -253,11 +255,11 @@ function vLogin(){if(CLOUD.url)return vCloud();
 const tab=()=>S.tabs.find(x=>x.id===CUR);
 const isBar=()=>!!SES&&SES.role!=="admin"&&(SES.role==="bar"||(S.cfg.barIds||[]).includes(SES.uid));
 const isAcc=()=>!!SES&&SES.role!=="admin"&&!isBar()&&(SES.role==="accountant"||(S.cfg.accIds||[]).includes(SES.uid));
-const ACCA=["rc","rd","rpr","rex","exp","cl","pr","wa","out","lang","syncnow"];
+const ACCA=["rc","rd","rpr","rex","exp","cl","pr","wa","out","lang","syncnow","shp"];
 const lvOf=u=>{const m=MEM.find(z=>z.user_id===u);if(m&&m.role==="bar")return"bar";if(m&&m.role==="accountant")return"acc";if(m&&m.role==="admin")return"full";return (S.cfg.barIds||[]).includes(u)?"bar":(S.cfg.accIds||[]).includes(u)?"acc":"full"};
 const accRecs=()=>S.rec.map((r,i)=>[r,i]).filter(([r])=>{const k=ymd(new Date(r.ts));return k>=RP.from.replace(/-/g,"")&&k<=RP.to.replace(/-/g,"")});
-const BARA=["nb","na","open","back","add","p","ap","close","bill","cl","pr","wa","out","lang","syncnow","rd","rpr"];
-const BARX=["add","back","open","nb","na","lang","syncnow","cl","pr","wa"];
+const BARA=["nb","na","open","back","add","p","ap","close","bill","cl","pr","wa","out","lang","syncnow","rd","rpr","shc","shb","shs","shp"];
+const BARX=["add","back","open","nb","na","lang","syncnow","cl","pr","wa","shc","shb","shs","shp"];
 const rlab=r=>String(r.label)+(r.also&&r.also.length?" + "+r.also.map(a=>a.label).join(" + "):"");
 function ownLines(y){const c=S.cfg,a=[],pre=rl(y.label)+" · ";
  if(y.nm){stayNights(y).forEach(d=>{a.push({n:rl(y.label),q:1,p:y.rate,t:1,d});a.push({n:pre+t("tour"),q:y.persons,p:c.tour,t:0,tour:1,d})})}
@@ -396,11 +398,37 @@ const sumRows=d=>`<div class="row"><span>${t("sales")}</span><span>${f(d.ht-d.to
 const opRow=q=>`<div class="row"><span>${q.x.type==="room"?esc(rl(q.x.label)):esc(q.x.label)}</span><span>${f(q.due)}</span></div>`+(q.tot!==q.due?`<div class="mut" style="font-size:12px;text-align:right">${t("tot")} ${nn(q.tot)} · ${t("paid")} ${nn(q.tot-q.due)}</div>`:"");
 const opRowP=q=>`<div class="row"><span>${q.x.type==="room"?esc(rl(q.x.label)):esc(q.x.label)}</span><span>${nn(q.due)}</span></div>`+(q.tot!==q.due?`<div style="font-size:11px;text-align:right">${t("tot")} ${nn(q.tot)} · ${t("paid")} ${nn(q.tot-q.due)}</div>`:"");
 const grpOp=(ops,fmt)=>["room","bar","acct"].map(ty=>{const l=ops.filter(q=>q.x.type===ty);return l.length?`<div class="row" style="margin-top:10px;border-bottom:1px solid var(--bd)"><b>${t("sec_"+ty)} (${l.length})</b><b>${f(l.reduce((a,q)=>a+q.due,0))}</b></div>`+l.map(fmt).join(""):""}).join("");
-function vRep(){const d=repData();
- return `<div class="card"><b>${t("rep")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div></div>`+
- `<div class="card"><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}</div><div class="card"><b>${t("openowed")} (${d.op.length})</b>`+(grpOp(d.op,opRow)||`<p class="mut">${t("none")}</p>`)+`<div class="row tot"><span>${t("owed")}</span><span>${f(d.owed)}</span></div></div><button class="btn" data-a="rpr">${t("printrep")}</button>${isBar()?"":`<button class="btn s" data-a="rex">${t("expx")}</button>`}`}
+function vRep(){const d=repData(),sc=shiftCards();
+ return sc.top+`<div class="card"><b>${t("rep")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div></div>`+
+ `<div class="card"><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}</div><div class="card"><b>${t("openowed")} (${d.op.length})</b>`+(grpOp(d.op,opRow)||`<p class="mut">${t("none")}</p>`)+`<div class="row tot"><span>${t("owed")}</span><span>${f(d.owed)}</span></div></div>`+sc.list+`<button class="btn" data-a="rpr">${t("printrep")}</button>${isBar()?"":`<button class="btn s" data-a="rex">${t("expx")}</button>`}`}
 function repHtml(){const d=repData();
  showHtml(`<div class="c"><b>${esc(S.cfg.name)}</b><br>${t("rep")} ${RP.from} → ${RP.to}</div><hr><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}<hr><table><tr><th>N°</th><th>${t("room")} / ${t("bar")}</th><th class="r">${t("tot")}</th></tr>`+d.rs.map(r=>`<tr><td>${r.no}</td><td>${t(r.type)} ${esc(rlab(r))}</td><td class="r">${nn(r.snap.tot)}</td></tr>`).join("")+`</table><hr><b>${t("openowed")} (${d.op.length})</b>`+grpOp(d.op,opRowP)+`<div class="net"><span>${t("owed")}</span><span>${f(d.owed)}</span></div>`,1)}
+// End-of-shift close: the bar staff count the till and mobile money; any difference is kept under their name
+let SHF={cash:"",om:"",momo:"",note:""},SHX="";
+const SHM=["cash","om","momo"];
+function shiftFrom(){let a="";(S.shifts||[]).forEach(s=>{if(!s.x&&s.at>a)a=s.at});if(a)return a;const d=new Date();if(d.getHours()<6)d.setDate(d.getDate()-1);d.setHours(6,0,0,0);return d.toISOString()}
+function shiftCalc(from,to){const by={},inP=v=>!!v&&v>from&&v<=to;let n=0,tot=0;
+ S.rec.forEach(r=>{if(r.void||r.type!=="bar")return;const rt=r.at||r.ts;if(inP(rt)){n++;tot+=r.snap.tot}(r.pays||[]).forEach(p=>{if(inP(p.ts||rt))by[p.m]=(by[p.m]||0)+p.a})});
+ S.tabs.forEach(x=>{if(x.type!=="bar")return;(x.pays||[]).forEach(p=>{if(inP(p.ts))by[p.m]=(by[p.m]||0)+p.a})});
+ const op=S.tabs.filter(x=>x.type==="bar"&&due(x)>0);
+ return{by,n,tot,opn:op.length,opd:op.reduce((a,x)=>a+due(x),0)}}
+const shDiff=s=>SHM.reduce((a,m)=>a+(s.cnt[m]||0)-(s.exp[m]||0),0);
+const shDT=v=>new Date(v).toLocaleString(S.cfg.lang==="fr"?"fr-FR":"en-GB",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const shLbl=d=>d<0?`<span style="color:var(--rd)">${t("shshort")} ${f(-d)}</span>`:d>0?`<span style="color:#b26a00">${t("shover")} ${f(d)}</span>`:`<span style="color:var(--ac)">${t("shok")} ✓</span>`;
+function vShift(){const fr=shiftFrom(),c=shiftCalc(fr,new Date().toISOString()),inp=(k,lb)=>`<label>${lb}</label><input data-sh="${k}" inputmode="numeric" placeholder="0" value="${esc(SHF[k])}">`;
+ return `<button class="btn s" data-a="shb">${t("back")}</button><div class="card"><b>${t("shift")}</b><p class="mut">${t("shsince")} ${shDT(fr)} · ${c.n} ${t(c.n===1?"shrec1":"shrecs")}</p><p class="mut">${t("shhelp")}</p>`+inp("cash",t("shcash"))+inp("om",t("shom"))+inp("momo",t("shmomo"))+`<label>${t("shnote")}</label><input data-sh="note" value="${esc(SHF.note)}"><button class="btn" data-a="shs">${t("shsave")}</button></div>`}
+function shiftSave(){const at=new Date().toISOString(),fr=shiftFrom(),c=shiftCalc(fr,at),num=v=>Math.round(+String(v||"").replace(/[^\d]/g,""))||0;
+ const s={id:"s"+rnd(),from:fr,at,by:SES?SES.name:"",exp:{},cnt:{},n:c.n,tot:c.tot,opn:c.opn,opd:c.opd,note:String(SHF.note||"").trim()};
+ MET.forEach(m=>{s.exp[m]=c.by[m]||0});SHM.forEach(m=>{s.cnt[m]=num(SHF[m])});
+ S.shifts=S.shifts||[];S.shifts.unshift(s);SHF={cash:"",om:"",momo:"",note:""};return s}
+function shiftHtml(s){const dd=shDiff(s),rows=MET.filter(m=>SHM.includes(m)||s.exp[m]).map(m=>{const cn=SHM.includes(m),e=s.exp[m]||0,k=cn?(s.cnt[m]||0):0,d=k-e;return`<tr><td>${t(m)}</td><td class="r">${nn(e)}</td><td class="r">${cn?nn(k):"—"}</td><td class="r">${cn?(d>0?"+":"")+nn(d):t("shnc")}</td></tr>`}).join("");
+ showHtml((s.x?`<div class="net" style="justify-content:center;color:#b00020">${t("shcanl")}</div>`:"")+`<div class="c"><b>${esc(S.cfg.name)}</b><br>${t("shift")}</div><hr><div class="row"><span>${t("from")}</span><span>${shDT(s.from)}</span></div><div class="row"><span>${t("to")}</span><span>${shDT(s.at)}</span></div><div>${t("by")} : ${esc(s.by)}</div><hr><div class="row"><span>${t("shbar")} (${s.n} ${t(s.n===1?"shrec1":"shrecs")})</span><span>${f(s.tot)}</span></div><hr><table><tr><th></th><th class="r">${t("shexp")}</th><th class="r">${t("shcnt")}</th><th class="r">${t("shdiff")}</th></tr>${rows}</table><div class="net"><span>${t("shdiff")}</span><span>${dd<0?t("shshort")+" "+f(-dd):dd>0?t("shover")+" "+f(dd):t("shok")}</span></div>`+(s.note?`<div>${t("shnote2")} : ${esc(s.note)}</div>`:"")+(s.opn?`<div style="margin-top:6px">${t("shopen")} : ${s.opn} · ${t("left")} ${f(s.opd)}</div>`:"")+(s.x?`<div style="margin-top:6px;font-size:11px">${t("shcanby")} ${esc(s.x.by)} · ${shDT(s.x.at)}</div>`:"")+`<div style="display:flex;gap:16px;margin-top:30px"><div style="flex:1;border-top:1px solid currentColor;padding-top:4px;font-size:11px">${t("shsig1")}</div><div style="flex:1;border-top:1px solid currentColor;padding-top:4px;font-size:11px">${t("shsig2")}</div></div>`,0,null,"")}
+const shInRange=s=>{const k=ymd(new Date(s.at));return k>=RP.from.replace(/-/g,"")&&k<=RP.to.replace(/-/g,"")};
+function shiftCards(){const ad=SES&&SES.role==="admin",bar=isBar();let top="";
+ if(ad||bar){const fr=shiftFrom(),c=shiftCalc(fr,new Date().toISOString());top=`<div class="card"><b>${t("shift")}</b><p class="mut">${t("shsince")} ${shDT(fr)} · ${c.n} ${t(c.n===1?"shrec1":"shrecs")}</p><button class="btn" data-a="shc">${t(bar?"shbtn":"shbtnad")}</button></div>`}
+ const ls=(S.shifts||[]).filter(s=>shInRange(s)&&(!bar||s.by===(SES&&SES.name))).slice().sort((x,y)=>x.at<y.at?1:-1);
+ const list=`<div class="card"><b>${t("shlist")} (${ls.length})</b>`+(ls.length?ls.map(s=>`<div class="row"><span>${shDT(s.at)} · ${esc(s.by)}${s.x?` <span class="mut">(${t("shcanl")})</span>`:""}</span><span>${s.x?"":shLbl(shDiff(s))}</span></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px"><button class="lgb" data-a="shp" data-z="${s.id}">${t("shview")}</button>${ad&&!s.x?`<button class="lgb" data-a="shx" data-z="${s.id}">${SHX===s.id?t("shcanc"):t("shcan")}</button>`:""}</div>`).join(""):`<p class="mut">${t("shnone")}</p>`)+`</div>`;
+ return{top,list}}
 function ecalc(w){const r=w.snap.rate/100;let ht=0,tva=0;
  const ls=w.snap.ls.map(l=>{const ub=l.ub!==undefined?l.ub:(l.q?l.base/l.q:0),base=Math.round(l.q*ub),v=l.tx?Math.round(base*r):0;ht+=base;tva+=v;return{...l,ub,base,v}});
  return{ls,ht,tva,tot:ht+tva}}
@@ -421,7 +449,7 @@ function tabRows(c){const g=grp(c.ls);let o="",last=null;
  g.b.forEach(l=>{if(l.d&&l.d!==last){o+=isBar()?`<div class="row" style="margin-top:8px"><b>${dlabel(l.d)}</b></div>`:`<div class="row" style="margin-top:8px"><input type="date" data-gd="${l.d}" value="${l.d}" style="width:auto;padding:6px 8px;font-weight:700"><button class="lgb" data-a="gadd" data-d="${l.d}">+</button></div>`;last=l.d}o+=row(l)});g.c.forEach(l=>{o+=row(l)});return o}
 document.addEventListener("touchstart",()=>{},{passive:true});
 function updFee(){const e=$("fpv"),x=tab();if(!e||!x||!$("pm"))return;const m=$("pm").value,r=S.cfg.cardFee||0;if(m!=="card"||!r){e.textContent="";return}const am=Math.min(Math.round(+$("pa").value||0),Math.round(due(x))),fee=Math.round(am*r/100);e.textContent="+ "+nn(fee)+" ("+r+"%) → "+nn(am+fee)+" "+t("bycard")}
-document.addEventListener("input",e=>{if(e.target.id==="pa"||e.target.id==="pm")updFee()});
+document.addEventListener("input",e=>{if(e.target.id==="pa"||e.target.id==="pm")updFee();if(e.target.dataset&&e.target.dataset.sh!==undefined)SHF[e.target.dataset.sh]=e.target.value});
 function toast(m){const e=$("tst");e.textContent=m;e.classList.add("on");clearTimeout(TT);TT=setTimeout(()=>e.classList.remove("on"),1400)}
 const awayOn=(x,d)=>!!(x&&x.away&&x.away.some(a=>a.from<=d&&d<a.to));
 const awayNow=(x,d)=>x&&x.away?x.away.find(a=>a.from<=d&&d<a.to):null;
@@ -608,7 +636,9 @@ function buildReportSheets(){
  s3.push(["","",B("TOTAL"),BN(ops.reduce((a,q)=>a+q.tot,0)),BN(ops.reduce((a,q)=>a+q.tot-q.due,0)),BN(d.owed)]);
  const h4=(fr?["Type","Chambre / Client","Date","Désignation","Qté","Montant HT","TVA","Total"]:["Type","Room / Client","Date","Item","Qty","Amount excl. VAT","VAT","Total"]).map(B);
  const s4=[h4];ops.forEach(q=>{calc(q.x).ls.forEach(l=>{s4.push([t(q.x.type),q.x.label,l.d?dlabel(l.d):"",l.n,l.q,l.base,l.v,l.base+l.v])})});
- return[[H("Résumé","Summary"),H("Reçus","Receipts"),H("Notes ouvertes","Open tabs"),H("Détail ouvert","Open detail")],[s1,s2,s3,s4],[[34,18],[18,12,8,16,14,20,60,14,14,12,14,12,14,12,12,12,12],[16,22,22,14,14,14],[16,22,12,34,8,16,12,14]]]}
+ const s5=[[t("shx_d"),t("shx_t"),t("by"),t("shx_from"),t("shx_n"),t("shbar")].concat(...SHM.map(m=>[t(m)+" "+t("shexp"),t(m)+" "+t("shcnt"),t(m)+" "+t("shdiff")]),[t("shx_tot"),t("shnote2"),t("shx_st")]).map(B)];
+ (S.shifts||[]).filter(shInRange).slice().sort((x,y)=>x.at<y.at?-1:1).forEach(z=>{const dt=new Date(z.at);s5.push([dt.toLocaleDateString(lc),dt.toLocaleTimeString(lc,{hour:"2-digit",minute:"2-digit"}),z.by,new Date(z.from).toLocaleString(lc,{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}),z.n,z.tot].concat(...SHM.map(m=>[z.exp[m]||0,z.cnt[m]||0,(z.cnt[m]||0)-(z.exp[m]||0)]),[z.x?0:shDiff(z),z.note||"",z.x?t("shcanl")+" ("+z.x.by+")":""]))});
+ return[[H("Résumé","Summary"),H("Reçus","Receipts"),H("Notes ouvertes","Open tabs"),H("Détail ouvert","Open detail"),H("Clôtures","Shift closes")],[s1,s2,s3,s4,s5],[[34,18],[18,12,8,16,14,20,60,14,14,12,14,12,14,12,12,12,12],[16,22,22,14,14,14],[16,22,12,34,8,16,12,14],[12,8,16,16,10,14,14,14,12,14,14,12,14,14,12,14,30,18]]]}
 function exportXlsx(){if(isBar())return;try{const[nm,sh,w]=buildReportSheets(),bl=xlsxBlob(nm,sh,w),fnm="rapport-"+RP.from+"_"+RP.to+".xlsx",u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=fnm;document.body.appendChild(a);a.click();a.remove();toast("✓ xlsx")}catch(e){toast("✗ xlsx")}}
 const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278].concat(Array(10).fill(556),[278,278,584,584,584,556,1015],[667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611],[278,278,278,469,556,333],[556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500],[334,260,334,584]);
 const hw=(z,sz,b)=>{let w=0;for(const ch of String(z).normalize("NFD").replace(/[\u0300-\u036f]/g,"")){const c=ch.charCodeAt(0);w+=(c>=32&&c<=126)?HW[c-32]:556}return w*sz/1000*(b?1.06:1)};
@@ -714,6 +744,7 @@ async function sync(){
      if(d.deleted){if(i>=0){S.books.splice(i,1);ch++}delete h[k]}
      else if(d.data){const n=cj(d.data);if(i<0){if(h[k]===undefined){S.books.push(d.data);h[k]=n;ch++}}else if(h[k]===undefined||cj(S.books[i])===h[k]){if(n!==cj(S.books[i])){S.books[i]=d.data;ch++}h[k]=n}}}
     else if(d.kind==="trash"&&d.data){const i=S.trash.findIndex(z=>z.id===d.id);if(i<0){S.trash.push(d.data);h[k]=cj(d.data);ch++}else if(h[k]===undefined||cj(S.trash[i])===h[k]){const n=cj(d.data);if(n!==cj(S.trash[i])){S.trash[i]=d.data;ch++}h[k]=n}}
+    else if(d.kind==="shift"&&d.data){S.shifts=S.shifts||[];const i=S.shifts.findIndex(z=>z.id===d.id);if(i<0){S.shifts.push(d.data);h[k]=cj(d.data);ch++}else if(h[k]===undefined||cj(S.shifts[i])===h[k]){const n=cj(d.data);if(n!==cj(S.shifts[i])){S.shifts[i]=d.data;ch++}h[k]=n}}
     else if(d.kind==="rec"&&d.data){const i=S.rec.findIndex(x=>x.no===d.id);if(i<0){S.rec.push({...d.data,_s:1});ch++}else if((d.data.mt||"")>(S.rec[i].mt||"")){S.rec[i]={...d.data,_s:1};ch++}}
    }
    if(r.data.length)lp=r.data[r.data.length-1].updated_at;
@@ -734,6 +765,7 @@ async function sync(){
     if(sv){if(i>=0)S.tabs[i]=sv;else S.tabs.push(sv);h[u.k]=cj(sv)}else if(u.row.deleted)delete h[u.k]}
    else if(kind==="book"){const i=S.books.findIndex(x=>x.id===id);if(sv){if(i>=0)S.books[i]=sv;else S.books.push(sv);h[u.k]=cj(sv)}else if(u.row.deleted)delete h[u.k]}
    else if(kind==="trash"){const i=S.trash.findIndex(z=>z.id===id);if(sv&&i>=0){S.trash[i]=sv;h[u.k]=cj(sv)}}
+   else if(kind==="shift"){const i=(S.shifts||[]).findIndex(z=>z.id===id);if(sv&&i>=0){S.shifts[i]=sv;h[u.k]=cj(sv)}}
    else if(kind==="rec"){const i=S.rec.findIndex(x=>x.no===id);if(sv&&i>=0)S.rec[i]={...sv,_s:1}}};
   // a refused change is put back to the server's copy; something the server has never seen is kept on this device
   // new receipts first: the server only lets the bar close a bill once its receipt is there
@@ -749,6 +781,8 @@ async function sync(){
   for(const u of await push(ub))await refuse(u);ub.forEach(u=>{if(u.ok){if(u.j===null)delete h[u.k];else h[u.k]=u.j}});
   const ut=[];S.trash.forEach(z=>{const j=cj(z),k="trash|"+z.id;if(h[k]!==j)ut.push({row:{company_id:co,kind:"trash",id:z.id,data:z,deleted:false},k,j})});
   for(const u of await push(ut))await refuse(u);ut.forEach(u=>{if(u.ok)h[u.k]=u.j});
+  const us=[];(S.shifts||[]).forEach(z=>{const j=cj(z),k="shift|"+z.id;if(h[k]!==j)us.push({row:{company_id:co,kind:"shift",id:z.id,data:z,deleted:false},k,j})});
+  for(const u of await push(us))await refuse(u);us.forEach(u=>{if(u.ok)h[u.k]=u.j});
   if(ad){const er=S.rec.filter(x=>!x._s&&x.mt).map(x=>({row:{company_id:co,kind:"rec",id:x.no,data:x},x}));
    for(const u of await push(er))await refuse(u);er.forEach(u=>{if(u.ok)u.x._s=1})}
   if(nref)SERR=nref+" "+t("refused");
@@ -759,10 +793,10 @@ async function sync(){
 function R(){document.title="Colony";{const by=document.getElementById("brandby");if(by)by.style.display=SES?"none":""}
  if(!isBar()&&!isAcc()&&(reconcileOut()+reconcilePrices()+(!sb||(SES&&SES.role==="admin")?reconcileRec():0)))store();
  $("ttl").textContent=SES?(S.cfg.name||"Colony"):"Colony";if(window.UPD&&UPD.v)updShow();$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";$("edb").textContent=t("edit");$("wab").textContent=t("sendwa");$("vdb").textContent=t("voidbtn");
- const ad=SES&&SES.role==="admin",bar=isBar(),acc=isAcc();if((V==="set"||V==="edit")&&!ad)V="tabs";if(V==="rep"&&!ad&&!bar&&!acc)V="tabs";if(acc&&!["rec","rep"].includes(V))V="rep";if(ad&&S.cfg.setup==="todo")V="wiz";if(V==="wiz"&&!ad)V="tabs";if(!isHotel()&&(V==="res"||V==="book"))V="tabs";if(bar){if(!["tabs","tab","rep"].includes(V))V="tabs";if(V==="tab"&&!tab())V="tabs"}
+ const ad=SES&&SES.role==="admin",bar=isBar(),acc=isAcc();if((V==="set"||V==="edit")&&!ad)V="tabs";if(V==="rep"&&!ad&&!bar&&!acc)V="tabs";if(acc&&!["rec","rep"].includes(V))V="rep";if(ad&&S.cfg.setup==="todo")V="wiz";if(V==="wiz"&&!ad)V="tabs";if(!isHotel()&&(V==="res"||V==="book"))V="tabs";if(V==="shift"&&!ad&&!bar)V="tabs";if(bar){if(!["tabs","tab","rep","shift"].includes(V))V="tabs";if(V==="tab"&&!tab())V="tabs"}
  $("lo").textContent=SES?SES.name+" ⏻":"";$("lo").style.display=SES?"":"none";document.querySelector("nav").style.display=SES&&V!=="wiz"?"":"none";
- document.querySelectorAll("nav button").forEach(b=>{b.textContent=t(b.dataset.v);b.style.display=((b.dataset.v==="set"&&!ad)||(b.dataset.v==="rep"&&!ad&&!bar&&!acc)||(acc&&(b.dataset.v==="tabs"||b.dataset.v==="res"))||(bar&&(b.dataset.v==="res"||b.dataset.v==="rec"))||(b.dataset.v==="res"&&!isHotel()))?"none":"";b.classList.toggle("on",b.dataset.v===V||(V==="tab"&&b.dataset.v===((tab()&&tab().type==="room"&&!isBar())?"res":"tabs"))||(V==="edit"&&b.dataset.v==="rec")||(V==="book"&&b.dataset.v==="res"))});
- $("app").innerHTML=(!SES?`<div style="display:flex;align-items:center;justify-content:center;gap:21px;margin:30px 0 14px"><svg viewBox="-1.5 -1.4 100 100" width="75" height="75" role="img" aria-label="Colony by BigAnt Solutions" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div style="display:flex;flex-direction:column;gap:6px;font-family:'Space Grotesk',system-ui,sans-serif"><div style="font-size:46px;line-height:.95;font-weight:700;letter-spacing:-.025em;color:var(--ac)">Colony</div><div style="font-size:10.5px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</div></div></div>`:"")+(!SES?vLogin():V==="tabs"?vTabs():V==="tab"?vTab():V==="rec"?vRec():V==="edit"?vEdit():V==="res"?vRes():V==="book"?vBook():V==="rep"?vRep():V==="wiz"?vWiz():vSet());
+ document.querySelectorAll("nav button").forEach(b=>{b.textContent=t(b.dataset.v);b.style.display=((b.dataset.v==="set"&&!ad)||(b.dataset.v==="rep"&&!ad&&!bar&&!acc)||(acc&&(b.dataset.v==="tabs"||b.dataset.v==="res"))||(bar&&(b.dataset.v==="res"||b.dataset.v==="rec"))||(b.dataset.v==="res"&&!isHotel()))?"none":"";b.classList.toggle("on",b.dataset.v===V||(V==="tab"&&b.dataset.v===((tab()&&tab().type==="room"&&!isBar())?"res":"tabs"))||(V==="edit"&&b.dataset.v==="rec")||(V==="shift"&&b.dataset.v==="rep")||(V==="book"&&b.dataset.v==="res"))});
+ $("app").innerHTML=(!SES?`<div style="display:flex;align-items:center;justify-content:center;gap:21px;margin:30px 0 14px"><svg viewBox="-1.5 -1.4 100 100" width="75" height="75" role="img" aria-label="Colony by BigAnt Solutions" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div style="display:flex;flex-direction:column;gap:6px;font-family:'Space Grotesk',system-ui,sans-serif"><div style="font-size:46px;line-height:.95;font-weight:700;letter-spacing:-.025em;color:var(--ac)">Colony</div><div style="font-size:10.5px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</div></div></div>`:"")+(!SES?vLogin():V==="tabs"?vTabs():V==="tab"?vTab():V==="rec"?vRec():V==="edit"?vEdit():V==="res"?vRes():V==="book"?vBook():V==="rep"?vRep():V==="shift"?vShift():V==="wiz"?vWiz():vSet());
  if(FL){const e=[...document.querySelectorAll("[data-a]")].find(z=>z.dataset.a+"|"+(z.dataset.i||"")+"|"+(z.dataset.u||"")===FL);if(e)e.classList.add("fl");FL=""}
  updSt();updFee()}
 function show(x){
@@ -788,7 +822,7 @@ document.addEventListener("click",async e=>{
  const a=b.dataset.a,i=+b.dataset.i,x=tab();
  if(isAcc()&&!ACCA.includes(a))return;
  if(isBar()){if(!BARA.includes(a))return;if(a==="open"&&!S.tabs.some(z=>String(z.id)===String(b.dataset.id)))return;if(x&&x.type!=="bar"&&!BARX.includes(a))return}
- if(["addm","delm","au","pu","du","mr","mx","ed","vd","esv","vok","em","ep","erp","eap","addr","delr","cday","reday","addt","delt","mb","trr","tri"].includes(a)&&!(SES&&SES.role==="admin"))return;
+ if(["addm","delm","au","pu","du","mr","mx","ed","vd","esv","vok","em","ep","erp","eap","addr","delr","cday","reday","addt","delt","mb","trr","tri","shx"].includes(a)&&!(SES&&SES.role==="admin"))return;
  if(a.startsWith("wz")&&!(SES&&SES.role==="admin"))return;
  wzCommit();
  if(a==="nr"||a==="nb"||a==="na"){const id=sb?"t"+rnd():++S.seq;S.tabs.push({id,type:a==="nr"?"room":a==="na"?"acct":"bar",label:"",guest:"",persons:1,nights:1,rate:S.cfg.roomRate,ttc:0,ar:iso(new Date()),nm:1,items:[],pays:[]});CUR=id;V="tab"}
@@ -798,7 +832,7 @@ document.addEventListener("click",async e=>{
   const m=S.menu[i],dt=ADT||iso(new Date()),ex=x.items.find(l=>l.n===m.n&&l.p===m.p&&l.t===m.t&&l.d===dt);ex?ex.q++:x.items.push({n:m.n,p:m.p,t:m.t,q:1,d:dt,e:new Date().toISOString(),by:SES?SES.name:""});toast("✓ "+m.n+" × "+(ex?ex.q:1))}
  else if(a==="p"){if(isClosed(x.items[i].d)){toast("⛔ "+t("dayclosed"));return}x.items[i].q++;toast("✓ "+x.items[i].n+" × "+x.items[i].q)}
  else if(a==="m"){const l0=x.items[i];if(isClosed(l0.d)){toast("⛔ "+t("dayclosed"));return}logDel("item",{tid:x.id,label:x.label,guest:x.guest,ttype:x.type,item:{...l0,q:1}});if(--l0.q<=0){x.items.splice(i,1);toast("✓ "+l0.n+" ✕")}else toast("✓ "+l0.n+" × "+l0.q)}
- else if(a==="ap"){const m=$("pm").value,am=Math.min(Math.round(+$("pa").value),Math.round(due(x)));if(am>0){const fee=m==="card"&&S.cfg.cardFee>0?Math.round(am*S.cfg.cardFee/100):0;if(fee)x.fee=(x.fee||0)+fee;x.pays.push(fee?{m,a:am+fee,fee}:{m,a:am});toast("✓ "+t(m)+" "+nn(am+fee))}}
+ else if(a==="ap"){const m=$("pm").value,am=Math.min(Math.round(+$("pa").value),Math.round(due(x)));if(am>0){const fee=m==="card"&&S.cfg.cardFee>0?Math.round(am*S.cfg.cardFee/100):0;if(fee)x.fee=(x.fee||0)+fee;const pt=new Date().toISOString(),pb=SES?SES.name:"";x.pays.push(fee?{m,a:am+fee,fee,ts:pt,by:pb}:{m,a:am,ts:pt,by:pb});toast("✓ "+t(m)+" "+nn(am+fee))}}
  else if(a==="rp"){const pp=x.pays[i];if(pp)logDel("pay",{tid:x.id,label:x.label,guest:x.guest,ttype:x.type,pay:{...pp}});if(pp&&pp.fee)x.fee=Math.max(0,(x.fee||0)-pp.fee);x.pays.splice(i,1)}
  else if(a==="del"){logDel("tab",{tab:JSON.parse(JSON.stringify(x))});const hb=x.type==="room"&&x.ar&&S.books.some(b=>b.room===String(x.label)&&x.ar<b.to&&stayEnd(x)>b.from);S.tabs.forEach(y=>{if(y.into===x.id)delete y.into});S.tabs=S.tabs.filter(y=>y!==x);V=x.type==="room"?"res":"tabs";toast(hb?t("delhint"):"✓")}
  else if(a==="close"){closeTab(x);return}
@@ -885,6 +919,11 @@ document.addEventListener("click",async e=>{
  else if(a==="pm"){printMenu();return}
  else if(a==="pmwa"){shareMenu();return}
  else if(a==="rpr"){repHtml();return}
+ else if(a==="shc"){SHF={cash:"",om:"",momo:"",note:""};V="shift";window.scrollTo(0,0)}
+ else if(a==="shb"){V="rep"}
+ else if(a==="shs"){const s=shiftSave();save();V="rep";R();shiftHtml(s);toast("✓ "+t("shdone"));return}
+ else if(a==="shp"){const s=(S.shifts||[]).find(z=>z.id===b.dataset.z);if(s)shiftHtml(s);return}
+ else if(a==="shx"){const id=b.dataset.z,s=(S.shifts||[]).find(z=>z.id===id);if(s&&!s.x){if(SHX!==id)SHX=id;else{s.x={by:SES.name,at:new Date().toISOString()};SHX="";toast("✓ "+t("shcanl"))}}}
  else if(a==="rex"){exportXlsx();return}
  else if(a==="rd"){const n=new Date(),r=b.dataset.r;let st=new Date(n);if(r==="m")st=new Date(n.getFullYear(),n.getMonth(),1);else st.setDate(st.getDate()-(+r>0?+r-1:0));RP={from:iso(st),to:iso(n)}}
  else if(a==="delm")S.menu.splice(i,1);

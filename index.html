@@ -19,8 +19,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
 <title>Colony</title>
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a66;--ac:#0a7a4b;--acx:#fff;--bd:#e2e0d9;--rd:#b3261e;--aw:#7a4f00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#222221;--tx:#f1f0ec;--mut:#a5a39c;--ac:#3fbf86;--acx:#0b1f16;--bd:#38372f;--rd:#ff8a80;--aw:#f2c46d;color-scheme:dark}}
+:root{--ssbg:rgba(246,245,241,.5);--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a66;--ac:#0a7a4b;--acx:#fff;--bd:#e2e0d9;--rd:#b3261e;--aw:#7a4f00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ssbg:rgba(22,22,21,.58);--bg:#161615;--card:#222221;--tx:#f1f0ec;--mut:#a5a39c;--ac:#3fbf86;--acx:#0b1f16;--bd:#38372f;--rd:#ff8a80;--aw:#f2c46d;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding-bottom:70px}
 h1{font-size:18px;margin:0}
@@ -65,6 +65,17 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .mut{color:var(--mut);font-size:13px}
 .mr{display:grid;grid-template-columns:1fr 90px 80px 30px;gap:6px;margin:6px 0}
 .mr button{border:0;background:none;color:var(--rd);font-size:20px}
+#ss{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:var(--ssbg);-webkit-backdrop-filter:blur(24px) saturate(1.15);backdrop-filter:blur(24px) saturate(1.15);opacity:0;transition:opacity .45s ease;pointer-events:none;cursor:pointer;text-align:center;-webkit-user-select:none;user-select:none}
+#ss.on{opacity:1;pointer-events:auto}
+#ss[hidden]{display:none}
+#ss .ssl{display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,28px)}
+#ss .ssm{width:clamp(84px,16vw,128px);height:auto;flex:none}
+#ss .ssw{display:flex;flex-direction:column;gap:8px;font-family:'Space Grotesk',system-ui,sans-serif;text-align:left}
+#ss .ssc{font-size:clamp(52px,10vw,84px);line-height:.95;font-weight:700;letter-spacing:-.025em;color:var(--ac)}
+#ss .ssb{font-size:clamp(11px,1.6vw,14px);font-weight:500;letter-spacing:.16em;color:var(--mut)}
+#ss .ssn{font-size:18px;font-weight:600;color:var(--tx)}
+#ss .ssh{position:absolute;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom,0px));font-size:15px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){#ss{transition:none}}
 #rc{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 #rc .p{background:#fff;color:#000;border-radius:12px;padding:16px;width:100%;max-width:340px;max-height:90vh;overflow:auto;font:13px/1.5 ui-monospace,Menlo,monospace}
 #rc .row{padding:1px 0}
@@ -185,6 +196,7 @@ main.v-cig .btn.s[data-a=cgb],main.v-cgf .btn.s[data-a=cgb],main.v-cgop .btn.s[d
 <nav><button data-v="tabs"></button><button data-v="res"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="cig"></button><button data-v="set"></button></nav>
 <div id="tst"></div>
 <div id="upd" role="status" aria-live="polite"><span id="updt"></span><button id="updb" type="button"></button><button id="updx" type="button" aria-label="×">×</button></div>
+<div id="ss" hidden><div class="ssl"><svg viewBox="-1.5 -1.4 100 100" class="ssm" role="img" aria-label="Colony by BigAnt Solutions"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div class="ssw"><div class="ssc">Colony</div><div class="ssb">BY BIGANT SOLUTIONS</div></div></div><div id="ssn" class="ssn"></div><div id="ssh" class="ssh"></div></div>
 <div id="rc"><div class="p"><div id="rb"></div><button class="btn no" data-a="wa" id="wab" style="background:#25D366;color:#0b1f16"></button><button class="btn s no" data-a="ed" id="edb"></button><button class="btn s no" data-a="vd" id="vdb" style="color:#b00020"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="cl" id="clb"></button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -237,10 +249,12 @@ Object.assign(L.fr,{cardfee:"Frais carte",cardfeeS:"Frais carte Visa (%)",bycard
 Object.assign(L.en,{cardfee:"Card fee",cardfeeS:"Card (Visa) fee (%)",bycard:"to pay by card"});
 Object.assign(L.fr,{pricesec:"Prix convenu avec le client",pernight:"par nuit",editprice:"Modifier le prix (dans la réservation)"});
 Object.assign(L.en,{pricesec:"Price agreed with the client",pernight:"per night",editprice:"Change the price (in the booking)"});
+Object.assign(L.fr,{sshint:"Touchez l’écran pour continuer"});
 Object.assign(L.fr,{acctopened:"Compte ouvert, prix appliqué"});
 Object.assign(L.fr,{cgbank:"Banque",cgnew:"+ Dépense",cgtrb:"⇄ Transfert",cgprevm:"Mois dernier",cgpos:"Position de caisse",cgat:"au",cgbeg:"Début",cgin:"Entrées",cgout:"Sorties",cgtrs:"Transferts",cgec:"Écarts de clôture",cgnet:"Mouvement",cgtot:"Total trésorerie",cgnostart:"Saisissez le solde de départ de chaque caisse pour voir ce qu’il y reste. En attendant, Cigale montre les mouvements de la période.",cgstartb:"Solde de départ",cgfromst:"Soldes comptés à partir du {d}.",cgbycat:"Sorties par rubrique",cgnone:"Aucune dépense sur cette période.",cgtotexp:"Total des sorties",cglist:"Dépenses et transferts",cgtr1:"Transfert",cgcanc:"Annulée",cgexp1:"Dépense",cgtrnew:"Nouveau transfert",cgnewt:"Nouvelle dépense",cgdate:"Date",cgamt:"Montant",cgfrom:"De",cgto:"Vers",cgtrhelp:"De l’argent déplacé d’une caisse à l’autre, par exemple des espèces déposées à la banque. Ce n’est pas une dépense.",cgcat:"Rubrique",cgpick:"— Choisir —",cgpayee:"Payé à",cgmeth:"Payé avec",cgref:"N° de facture ou de reçu",cgnote:"Note",cgby:"Saisie par",cgwas:"avant :",cgwhy:"Raison de l’annulation",cgxok:"Confirmer l’annulation",cgxexp:"Annuler cette dépense",cgxtr:"Annuler ce transfert",cgbaddate:"Date invalide : elle ne peut pas être dans le futur.",cgamtq:"Saisissez le montant.",cgcatq:"Choisissez la rubrique.",cgsame:"Choisissez deux caisses différentes.",cgwhyq:"Indiquez la raison de l’annulation.",cgstartt:"Solde de départ",cgstarthelp:"Ce qu’il y avait dans chaque caisse au début du jour choisi. Cigale part de là pour calculer ce qui reste.",cgstartd:"Au début du"});
 Object.assign(L.fr,{cig:"Cigale",cigsoon:"Bientôt disponible",cigtag:"Colony compte ce qui entre, Cigale compte ce qui sort.",cigl1:"Dépenses par rubrique : achats, salaires, carburant, entretien… avec le justificatif",cigl2:"Position de caisse : espèces, Orange Money et MTN MoMo, reliée à la clôture du bar",cigl3:"Rapports du jour, de la semaine et du mois, et compte de résultat (SIG)",cigl4:"Export pour votre comptable",cigopt:"Module en option, sur abonnement."});
 Object.assign(L.fr,{bkmoved:"Note déplacée : {a} → {b}",bkmvbill:"Ce client est déjà installé : changez-le de chambre depuis sa note (« ↪ Changer de chambre »)."});
+Object.assign(L.en,{sshint:"Tap the screen to continue"});
 Object.assign(L.en,{acctopened:"Account opened, price applied"});
 Object.assign(L.en,{cgbank:"Bank",cgnew:"+ Expense",cgtrb:"⇄ Transfer",cgprevm:"Last month",cgpos:"Cash position",cgat:"at",cgbeg:"Start",cgin:"In",cgout:"Out",cgtrs:"Transfers",cgec:"Shift-close differences",cgnet:"Movement",cgtot:"Total cash",cgnostart:"Enter each till’s starting balance to see what is left in it. Until then, Cigale shows the period’s movements.",cgstartb:"Starting balance",cgfromst:"Balances counted from {d}.",cgbycat:"Money out by heading",cgnone:"No expenses in this period.",cgtotexp:"Total money out",cglist:"Expenses and transfers",cgtr1:"Transfer",cgcanc:"Cancelled",cgexp1:"Expense",cgtrnew:"New transfer",cgnewt:"New expense",cgdate:"Date",cgamt:"Amount",cgfrom:"From",cgto:"To",cgtrhelp:"Money moved from one till to another, such as cash paid into the bank. It is not an expense.",cgcat:"Heading",cgpick:"— Choose —",cgpayee:"Paid to",cgmeth:"Paid with",cgref:"Invoice or receipt no.",cgnote:"Note",cgby:"Entered by",cgwas:"was:",cgwhy:"Reason for cancelling",cgxok:"Confirm cancellation",cgxexp:"Cancel this expense",cgxtr:"Cancel this transfer",cgbaddate:"Invalid date: it cannot be in the future.",cgamtq:"Enter the amount.",cgcatq:"Choose the heading.",cgsame:"Choose two different tills.",cgwhyq:"Give the reason for cancelling.",cgstartt:"Starting balance",cgstarthelp:"What was in each till at the start of the chosen day. Cigale counts from there to work out what is left.",cgstartd:"At the start of"});
 Object.assign(L.en,{cig:"Cigale",cigsoon:"Coming soon",cigtag:"Colony counts what comes in, Cigale counts what goes out.",cigl1:"Expenses by heading: purchases, wages, fuel, upkeep… with the receipt",cigl2:"Cash position: cash, Orange Money and MTN MoMo, linked to the bar’s shift close",cigl3:"Daily, weekly and monthly reports, and a profit and loss statement",cigl4:"Export for your accountant",cigopt:"Optional add-on, by subscription."});
@@ -606,6 +620,17 @@ function tabRows(c){const g=grp(c.ls);let o="",last=null;
  g.b.forEach(l=>{if(l.d&&l.d!==last){o+=isBar()?`<div class="row" style="margin-top:8px"><b>${dlabel(l.d)}</b></div>`:`<div class="row" style="margin-top:8px"><input type="date" data-gd="${l.d}" value="${l.d}" style="width:auto;padding:6px 8px;font-weight:700"><button class="lgb" data-a="gadd" data-d="${l.d}">+</button></div>`;last=l.d}o+=row(l)});g.c.forEach(l=>{o+=row(l)});return o}
 document.addEventListener("touchstart",()=>{},{passive:true});
 function updFee(){const e=$("fpv"),x=tab();if(!e||!x||!$("pm"))return;const m=$("pm").value,r=S.cfg.cardFee||0;if(m!=="card"||!r){e.textContent="";return}const am=Math.min(Math.round(+$("pa").value||0),Math.round(due(x))),fee=Math.round(am*r/100);e.textContent="+ "+nn(fee)+" ("+r+"%) → "+nn(am+fee)+" "+t("bycard")}
+// After 2 minutes without a touch the screen rests: the logo over a blurred view. One touch brings it back exactly as it was.
+let IDLE_MS=120000,IDT=0,IDL=Date.now(),SSON=false;
+function idleArm(){IDL=Date.now();clearTimeout(IDT);if(SES&&!SSON)IDT=setTimeout(ssShow,IDLE_MS)}
+function ssShow(){if(!SES||SSON)return;const e=$("ss");if(!e)return;$("ssn").textContent=S.cfg.name||"";$("ssh").textContent=t("sshint");
+ try{const a=document.activeElement;if(a&&a.blur)a.blur()}catch(x){}e.hidden=false;void e.offsetWidth;e.classList.add("on");SSON=true}
+function ssHide(){const e=$("ss");SSON=false;if(e){e.classList.remove("on");setTimeout(()=>{if(!SSON)e.hidden=true},260)}idleArm()}
+$("ss").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();ssHide()});
+document.addEventListener("keydown",e=>{if(SSON){e.preventDefault();ssHide()}},true);
+["pointerdown","keydown","wheel","touchstart","input"].forEach(ev=>document.addEventListener(ev,()=>{if(!SSON)idleArm()},{passive:true,capture:true}));
+window.addEventListener("scroll",()=>{if(!SSON)idleArm()},{passive:true});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;if(SES&&!SSON&&Date.now()-IDL>=IDLE_MS)ssShow();else if(!SSON)idleArm()});
 document.addEventListener("input",e=>{if(e.target.id==="pa"||e.target.id==="pm")updFee();if(e.target.dataset&&e.target.dataset.sh!==undefined)SHF[e.target.dataset.sh]=e.target.value;
  const dg=e.target.dataset||{};if(dg.cg!==undefined&&CE){CE[dg.cg]=e.target.value;if(dg.cg==="cat"){const hn=$("cghint");if(hn)hn.textContent=cgH(e.target.value)}}if(dg.co!==undefined&&CO)CO[dg.co]=e.target.value});
 function toast(m){const e=$("tst");e.textContent=m;e.classList.add("on");clearTimeout(TT);TT=setTimeout(()=>e.classList.remove("on"),1400)}

@@ -1,7 +1,7 @@
 // Colony by BigAnt Solutions - service worker
 // Always tries the network first so updates appear right away.
 // Falls back to the saved copy only when offline.
-const CACHE = "colony-v11";
+const CACHE = "colony-v12";
 
 self.addEventListener("install", () => { self.skipWaiting(); });
 

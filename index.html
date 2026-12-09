@@ -235,7 +235,9 @@ Object.assign(L.en,{cardfee:"Card fee",cardfeeS:"Card (Visa) fee (%)",bycard:"to
 Object.assign(L.fr,{pricesec:"Prix convenu avec le client",pernight:"par nuit",editprice:"Modifier le prix (dans la réservation)"});
 Object.assign(L.en,{pricesec:"Price agreed with the client",pernight:"per night",editprice:"Change the price (in the booking)"});
 Object.assign(L.fr,{acctopened:"Compte ouvert, prix appliqué"});
+Object.assign(L.fr,{bkmoved:"Note déplacée : {a} → {b}",bkmvbill:"Ce client est déjà installé : changez-le de chambre depuis sa note (« ↪ Changer de chambre »)."});
 Object.assign(L.en,{acctopened:"Account opened, price applied"});
+Object.assign(L.en,{bkmoved:"Bill moved: {a} → {b}",bkmvbill:"This guest is already checked in: move them from their bill (“↪ Change room”)."});
 Object.assign(L.fr,{baronly:"Bar seulement",barfull:"Accès complet",barhelp:"« Bar seulement » : cette personne ne voit que le bar/comptoir et le rapport imprimable (sans export Excel).",roomsdone:"Chambres"});
 Object.assign(L.fr,{joinroom:"Joindre une chambre à cette facture",joined:"Chambres sur cette facture",unjoin:"Séparer",joinedto:"Cette chambre est sur la facture de",openbill:"Ouvrir la facture",joinnone:"Aucune autre chambre occupée à joindre.",unjoinpay:"Retirez d’abord les paiements avant de séparer les chambres.",joinhelp:"Les nuits, la taxe et les consommations de l’autre chambre s’ajoutent ici : une seule facture, un seul paiement.",jclose:"Fermer"});
 Object.assign(L.fr,{entered:"Repas saisis",trash:"Suppressions (corbeille)",trashhelp:"Tout ce qui est supprimé est gardé ici : l’administrateur peut le reconstruire.",trdel:"Compte supprimé",tritem:"Article retiré",trpay:"Paiement retiré",trrest:"Reconstruire",trput:"Remettre",trdone:"Rétabli",trgone:"compte supprimé : reconstruisez-le d’abord",trby:"par",trnone:"Aucune suppression.",trlines:"lignes",sttrasherr:"Erreur corbeille"});
@@ -261,7 +263,7 @@ Object.assign(L.en,{"crbtn": "↪ Change room", "crwhen": "Change", "crtoday": "
 Object.assign(L.fr,{"updnew": "Nouvelle version de Colony disponible", "updmust": "Mise à jour de Colony nécessaire", "updgo": "Actualiser"});
 Object.assign(L.en,{"updnew": "A new version of Colony is available", "updmust": "Colony needs to be updated", "updgo": "Refresh"});
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV=24;
+const APPV=25;
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -656,7 +658,7 @@ function vRes(){
 function openAccount(room,B){const tdy=iso(new Date()),lb=String(room);if(B.from>tdy)return false;
  if(S.tabs.some(x=>x.type==="room"&&String(x.label)===lb&&(!x.out||x.out>tdy)&&!awayOn(x,tdy)))return false;
  const rr=S.rooms.find(z=>String(z.n)===lb),tt=B.ttc||(rr&&rr.ttc)||0,pp=B.persons||1,id=sb?"t"+rnd():++S.seq;
- S.tabs.push({id,type:"room",label:lb,guest:B.name,persons:pp,nights:1,rate:tt?netFromTtc(tt,pp):(rr?rr.r:S.cfg.roomRate),ttc:tt,pbk:B.ttc?1:0,ar:B.from,out:B.to>B.from?B.to:"",fx:1,nm:1,items:[],pays:[]});return true}
+ S.tabs.push({id,type:"room",label:lb,guest:String(B.name||"").trim(),persons:pp,nights:1,rate:tt?netFromTtc(tt,pp):(rr?rr.r:S.cfg.roomRate),ttc:tt,pbk:B.ttc?1:0,ar:B.from,out:B.to>B.from?B.to:"",fx:1,nm:1,items:[],pays:[]});return true}
 function cutBooking(room,ar,newOut){S.books.forEach(b=>{if(b.room===String(room)&&b.from<=ar&&ar<b.to&&b.to>newOut&&newOut>b.from)b.to=newOut})}
 function fixStayAfterEdit(r){
  if(r.type!=="room"||!r.ar||r.void||!r.snap)return false;let ch=false;
@@ -983,11 +985,20 @@ document.addEventListener("click",async e=>{
   if(!B.name.trim())ERR="reqname";else if(!B.from||!B.to||B.to<=B.from)ERR="baddate";else if(!rms.length)ERR="noroom";
   else{let bad="";rms.forEach(rm=>{for(let dd=B.from,k=0;dd<B.to&&!bad&&k<400;dd=nextDay(dd),k++){const c=cellInfo(rm,dd);if(c&&c.st!=="away"&&c.bid!==B.id&&!(B.tid!==undefined&&c.tid===B.tid))bad=rl(rm)+" "+dlabel(dd)}});
    if(bad){ERR="conflict";CF=bad}
-   else{if(B.id){const b0=S.books.find(z=>z.id===B.id);if(b0){const ot=b0.to,rmo=b0.room;S.tabs.forEach(z=>{if(z.type==="room"&&z.nm&&String(z.label)===rmo&&z.ar&&z.ar>=b0.from&&z.ar<ot&&(!z.out||z.out===ot)&&B.to!==ot)stayGuard(z,()=>{z.out=B.to},1)})}
+   else{
+    // A guest already in the room: their open bill follows the booking to the new room (no second bill is opened).
+    const b0=B.id?S.books.find(z=>z.id===B.id):null,nr=String(B.room),tdy=iso(new Date()),
+     own=b0&&b0.from<=tdy?S.tabs.find(z=>z.type==="room"&&String(z.label)===b0.room&&!(z.out&&z.out<=tdy)&&stayBk(z,b0)):null,
+     fit=!!own&&crCan(own)&&!!own.ar&&b0.from<=own.ar&&own.ar<b0.to,mv=!!own&&nr!==b0.room;
+    let mbz="";if(mv&&!fit)mbz="!";else if(mv){const f=crFrom(own,"all"),pe=own.nm&&(!own.out||own.out===b0.to)&&B.to!==b0.to?B.to:crEnd(own,f);mbz=roomBusy(nr,f,pe>f?pe:nextDay(f),own)}
+    if(mbz==="!")ERR="bkmvbill";else if(mbz){ERR="conflict";CF=rl(nr)+" "+mbz}
+    else{const rmo=b0?b0.room:"";
+   if(B.id){if(b0){const ot=b0.to,on=String(b0.name||"").trim().toLowerCase();S.tabs.forEach(z=>{if(z.type==="room"&&z.nm&&String(z.label)===rmo&&z.ar&&z.ar>=b0.from&&z.ar<ot&&(!z.out||z.out===ot)&&B.to!==ot)stayGuard(z,()=>{z.out=B.to},1)});
+    if(fit){if(mv)crApply(own,nr,"all");const ng=B.name.trim();if(ng&&String(own.guest||"").trim().toLowerCase()===on)own.guest=ng}}
    if(b0)Object.assign(b0,{room:String(B.room),from:B.from,to:B.to,name:B.name.trim(),st:B.st,ttc:B.ttc||0,persons:B.persons||1})}else rms.forEach(rm=>S.books.push({id:"b"+rnd(),room:String(rm),from:B.from,to:B.to,name:B.name.trim(),st:B.st,ttc:B.ttc||0,persons:B.persons||1}));
-    RM=B.from.slice(0,7);rms.forEach(rm=>priceToTab(rm,B));let opn=0;if(B.st==="inv"&&B.tid===undefined)rms.forEach(rm=>{if(openAccount(rm,B))opn++});if(B.tid!==undefined){CUR=B.tid;V="tab"}else V="res";BK=null;ERR="";CF="";window.scrollTo(0,0);toast("✓ "+t(opn?"acctopened":"save"))}}}
+    RM=B.from.slice(0,7);rms.forEach(rm=>priceToTab(rm,B));let opn=0;if(B.st==="inv"&&B.tid===undefined&&!fit)rms.forEach(rm=>{if(openAccount(rm,B))opn++});if(B.tid!==undefined){CUR=B.tid;V="tab"}else V="res";BK=null;ERR="";CF="";window.scrollTo(0,0);toast(fit&&mv?"✓ "+t("bkmoved").replace("{a}",rl(rmo)).replace("{b}",rl(nr)):"✓ "+t(opn?"acctopened":"save"))}}}}
  else if(a==="bci"){const B=BK,tdy=iso(new Date()),ex=S.tabs.find(z=>z.type==="room"&&(!z.out||z.out>tdy)&&String(z.label)===String(B.room)&&!awayOn(z,tdy));
-  if(ex){CUR=ex.id}else{const rr=S.rooms.find(z=>String(z.n)===String(B.room)),id=sb?"t"+rnd():++S.seq;S.tabs.push({id,type:"room",label:String(B.room),guest:B.name,persons:B.persons||1,nights:1,rate:(B.ttc||(rr&&rr.ttc))?netFromTtc(B.ttc||rr.ttc,B.persons||1):(rr?rr.r:S.cfg.roomRate),ttc:B.ttc||(rr&&rr.ttc)||0,pbk:B.ttc?1:0,ar:B.from<=tdy?B.from:tdy,out:B.to>(B.from<=tdy?B.from:tdy)?B.to:"",fx:1,nm:1,items:[],pays:[]});CUR=id}
+  if(ex){CUR=ex.id}else{const rr=S.rooms.find(z=>String(z.n)===String(B.room)),id=sb?"t"+rnd():++S.seq;S.tabs.push({id,type:"room",label:String(B.room),guest:String(B.name||"").trim(),persons:B.persons||1,nights:1,rate:(B.ttc||(rr&&rr.ttc))?netFromTtc(B.ttc||rr.ttc,B.persons||1):(rr?rr.r:S.cfg.roomRate),ttc:B.ttc||(rr&&rr.ttc)||0,pbk:B.ttc?1:0,ar:B.from<=tdy?B.from:tdy,out:B.to>(B.from<=tdy?B.from:tdy)?B.to:"",fx:1,nm:1,items:[],pays:[]});CUR=id}
   BK=null;V="tab";ADT=""}
  else if(a==="bdel"){if(!BK.cd){BK.cd=1}else{S.books=S.books.filter(z=>z.id!==BK.id);BK=null;V="res"}}
  else if(a==="syncnow"){SYNT=0;SYN=false;toast("⟳ "+t("stsync"));sync();return}

@@ -142,6 +142,10 @@ nav button.on::after{content:"";position:absolute;left:24%;right:24%;top:0;heigh
 #rc .row>span:last-child{white-space:nowrap;padding-left:10px}
 nav{z-index:30}
 #tst{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+#upd{position:fixed;left:12px;right:12px;bottom:calc(62px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;z-index:7;display:none;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:14px;background:var(--tx);color:var(--bg);box-shadow:0 6px 24px rgba(0,0,0,.28)}
+#upd span{flex:1;font-weight:600;font-size:14px;line-height:1.3}
+#upd #updb{border:0;border-radius:10px;padding:10px 14px;background:var(--ac);color:var(--acx);font:700 14px inherit;min-height:44px;white-space:nowrap}
+#upd #updx{border:0;background:none;color:inherit;font-size:22px;line-height:1;min-width:44px;min-height:44px;opacity:.8}
 body{padding-bottom:96px}
 .gw{max-height:58vh}
 .it{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;min-height:76px}
@@ -158,6 +162,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--ac);outli
 <div id="brandf" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 16px 28px;font-family:'Space Grotesk',system-ui,sans-serif"><svg viewBox="-1.5 -1.4 100 100" width="20" height="20" aria-hidden="true" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><span style="font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ac)">Colony</span><span id="brandby" style="font-size:9px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</span></div>
 <nav><button data-v="tabs"></button><button data-v="res"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button></nav>
 <div id="tst"></div>
+<div id="upd" role="status" aria-live="polite"><span id="updt"></span><button id="updb" type="button"></button><button id="updx" type="button" aria-label="×">×</button></div>
 <div id="rc"><div class="p"><div id="rb"></div><button class="btn no" data-a="wa" id="wab" style="background:#25D366;color:#0b1f16"></button><button class="btn s no" data-a="ed" id="edb"></button><button class="btn s no" data-a="vd" id="vdb" style="color:#b00020"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="cl" id="clb"></button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -228,6 +233,10 @@ Object.assign(L.fr,{"absents": "Clients absents", "absentsh": "Chambre libre · 
 Object.assign(L.en,{"absents": "Guests away", "absentsh": "Room free · bill stays open", "backon": "Back"});
 Object.assign(L.fr,{"refused": "modification(s) refusée(s) par le serveur, remise(s) comme avant"});
 Object.assign(L.en,{"refused": "change(s) refused by the server and put back"});
+Object.assign(L.fr,{"updnew": "Nouvelle version de Colony disponible", "updmust": "Mise à jour de Colony nécessaire", "updgo": "Actualiser"});
+Object.assign(L.en,{"updnew": "A new version of Colony is available", "updmust": "Colony needs to be updated", "updgo": "Refresh"});
+// Release: raise APPV here and "v" in version.json together, in the same commit
+const APPV=20;
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -648,7 +657,7 @@ function updSt(){const e=$("stl");if(!e)return;if(!SES){e.textContent="";return}
   else if(!navigator.onLine){tx="✈ "+t("stoff")+" · "+t("stsaved")+" "+fm(S.cloud.sv)+" · "+p+" "+t("stpend");col="#b7791f"}
   else if(p>0||SERR){tx="⚠ "+p+" "+t("stpend")+" · "+t("stlast")+" "+fm(S.cloud.ls)+(SERR?" · "+SERR:"")+" — "+t("sttap");col="#c1121f"}
   else{tx="✓ "+t("stok")+" · "+t("stlast")+" "+fm(S.cloud.ls);col="var(--ac)"}}
- e.textContent=tx+" · v19";e.style.color=col}
+ e.textContent=tx+" · v"+APPV;e.style.color=col}
 function bkList(today){const l=S.books.filter(b=>b.to>=today).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0),nt=b=>Math.round((new Date(b.to+"T12:00:00")-new Date(b.from+"T12:00:00"))/864e5);
  return `<div class="card"><b>${t("upcoming")} (${l.length})</b>`+(l.slice(0,60).map(b=>`<div class="bkr ${bstat(b)}" data-a="bedit" data-b="${b.id}"><span><b>${esc(b.name)}</b><br><span class="mut">${esc(rl(b.room))} · ${dlabel(b.from)} → ${dlabel(b.to)}</span></span><span class="mut" style="text-align:right">${nt(b)} ${t("nightsw")}${b.ttc?`<br><b style="color:var(--tx)">${nn(nt(b)*b.ttc)} TTC</b>`:""}</span></div>`).join("")||`<p class="mut">${t("none")}</p>`)+`</div>`}
 function netFromTtc(T,p){const rt=S.cfg.tvaRoom?S.cfg.rate/100:0,Tn=T-p*S.cfg.tour;if(Tn<=0)return 0;const n=Math.round(Tn/(1+rt));let best=n,bd=1e9;for(const d of[0,1,-1,2,-2]){const m=n+d,df=Math.abs(m+Math.round(m*rt)-Tn);if(df<bd){bd=df;best=m}}return best}
@@ -749,7 +758,7 @@ async function sync(){
  if(ch){const a=document.activeElement;if(!a||!/INPUT|SELECT/.test(a.tagName))R()}}
 function R(){document.title="Colony";{const by=document.getElementById("brandby");if(by)by.style.display=SES?"none":""}
  if(!isBar()&&!isAcc()&&(reconcileOut()+reconcilePrices()+(!sb||(SES&&SES.role==="admin")?reconcileRec():0)))store();
- $("ttl").textContent=SES?(S.cfg.name||"Colony"):"Colony";$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";$("edb").textContent=t("edit");$("wab").textContent=t("sendwa");$("vdb").textContent=t("voidbtn");
+ $("ttl").textContent=SES?(S.cfg.name||"Colony"):"Colony";if(window.UPD&&UPD.v)updShow();$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";$("edb").textContent=t("edit");$("wab").textContent=t("sendwa");$("vdb").textContent=t("voidbtn");
  const ad=SES&&SES.role==="admin",bar=isBar(),acc=isAcc();if((V==="set"||V==="edit")&&!ad)V="tabs";if(V==="rep"&&!ad&&!bar&&!acc)V="tabs";if(acc&&!["rec","rep"].includes(V))V="rep";if(ad&&S.cfg.setup==="todo")V="wiz";if(V==="wiz"&&!ad)V="tabs";if(!isHotel()&&(V==="res"||V==="book"))V="tabs";if(bar){if(!["tabs","tab","rep"].includes(V))V="tabs";if(V==="tab"&&!tab())V="tabs"}
  $("lo").textContent=SES?SES.name+" ⏻":"";$("lo").style.display=SES?"":"none";document.querySelector("nav").style.display=SES&&V!=="wiz"?"":"none";
  document.querySelectorAll("nav button").forEach(b=>{b.textContent=t(b.dataset.v);b.style.display=((b.dataset.v==="set"&&!ad)||(b.dataset.v==="rep"&&!ad&&!bar&&!acc)||(acc&&(b.dataset.v==="tabs"||b.dataset.v==="res"))||(bar&&(b.dataset.v==="res"||b.dataset.v==="rec"))||(b.dataset.v==="res"&&!isHotel()))?"none":"";b.classList.toggle("on",b.dataset.v===V||(V==="tab"&&b.dataset.v===((tab()&&tab().type==="room"&&!isBar())?"res":"tabs"))||(V==="edit"&&b.dataset.v==="rec")||(V==="book"&&b.dataset.v==="res"))});
@@ -942,6 +951,17 @@ R();
 setInterval(updSt,5000);
 if(sb){afterAuth().catch(()=>{}).finally(()=>{BOOT=false;R()});setInterval(sync,20000);addEventListener("online",sync);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()})}
 try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+// New-version message: version.json says the newest release; staff tap to load it (their data stays on the device)
+var UPD={v:0,must:false,at:0,hide:0};
+function updShow(){const e=$("upd");if(!e||!UPD.v)return;if(!UPD.must&&Date.now()<UPD.hide){e.style.display="none";return}
+ $("updt").textContent=t(UPD.must?"updmust":"updnew");$("updb").textContent=t("updgo");$("updx").style.display=UPD.must?"none":"";e.style.display="flex"}
+async function updCheck(force){if(!navigator.onLine)return;const now=Date.now();if(!force&&now-UPD.at<120000)return;UPD.at=now;
+ try{const r=await fetch("version.json",{cache:"no-store"});if(!r.ok)return;const j=await r.json(),v=+j.v||0;
+  if(v>APPV){UPD.v=v;UPD.must=(+j.min||0)>APPV;updShow()}}catch(e){}}
+$("updb").addEventListener("click",()=>{try{store()}catch(e){}location.replace(location.pathname+"?v="+UPD.v)});
+$("updx").addEventListener("click",()=>{UPD.hide=Date.now()+30*60000;$("upd").style.display="none"});
+setTimeout(()=>updCheck(1),4000);setInterval(()=>updCheck(1),600000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)updCheck()});addEventListener("online",()=>updCheck(1));
 </script>
 </body>
 </html>

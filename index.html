@@ -226,6 +226,8 @@ Object.assign(L.fr,{"away": "Absences (le client part et revient)", "awayadd": "
 Object.assign(L.en,{"away": "Absences (guest leaves and comes back)", "awayadd": "+ Absence: guest leaves and comes back", "awayfrom": "Leaves on", "awayto": "Returns on", "awaysave": "Save absence", "awcancel": "Cancel", "awaynb": "not charged · room free", "awayhelp": "While the guest is away, nights aren’t charged and the room can be given to another guest. The bill stays open and the stay resumes on the return date.", "awayuntil": "Away · back", "awaybanner": "Guest away · room free · back", "awbefore": "The absence must start after arrival.", "awafter": "The return must be before the check-out date.", "awoverlap": "This overlaps another absence.", "awconflict": "Not possible: the room is occupied or booked on", "awsaved": "Absence saved", "st_away": "Guest away (room free)"});
 Object.assign(L.fr,{"absents": "Clients absents", "absentsh": "Chambre libre · la note reste ouverte", "backon": "Retour"});
 Object.assign(L.en,{"absents": "Guests away", "absentsh": "Room free · bill stays open", "backon": "Back"});
+Object.assign(L.fr,{"refused": "modification(s) refusée(s) par le serveur, remise(s) comme avant"});
+Object.assign(L.en,{"refused": "change(s) refused by the server and put back"});
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -243,7 +245,7 @@ const tab=()=>S.tabs.find(x=>x.id===CUR);
 const isBar=()=>!!SES&&SES.role!=="admin"&&(SES.role==="bar"||(S.cfg.barIds||[]).includes(SES.uid));
 const isAcc=()=>!!SES&&SES.role!=="admin"&&!isBar()&&(SES.role==="accountant"||(S.cfg.accIds||[]).includes(SES.uid));
 const ACCA=["rc","rd","rpr","rex","exp","cl","pr","wa","out","lang","syncnow"];
-const lvOf=u=>(S.cfg.barIds||[]).includes(u)?"bar":(S.cfg.accIds||[]).includes(u)?"acc":"full";
+const lvOf=u=>{const m=MEM.find(z=>z.user_id===u);if(m&&m.role==="bar")return"bar";if(m&&m.role==="accountant")return"acc";if(m&&m.role==="admin")return"full";return (S.cfg.barIds||[]).includes(u)?"bar":(S.cfg.accIds||[]).includes(u)?"acc":"full"};
 const accRecs=()=>S.rec.map((r,i)=>[r,i]).filter(([r])=>{const k=ymd(new Date(r.ts));return k>=RP.from.replace(/-/g,"")&&k<=RP.to.replace(/-/g,"")});
 const BARA=["nb","na","open","back","add","p","ap","close","bill","cl","pr","wa","out","lang","syncnow","rd","rpr"];
 const BARX=["add","back","open","nb","na","lang","syncnow","cl","pr","wa"];
@@ -646,7 +648,7 @@ function updSt(){const e=$("stl");if(!e)return;if(!SES){e.textContent="";return}
   else if(!navigator.onLine){tx="✈ "+t("stoff")+" · "+t("stsaved")+" "+fm(S.cloud.sv)+" · "+p+" "+t("stpend");col="#b7791f"}
   else if(p>0||SERR){tx="⚠ "+p+" "+t("stpend")+" · "+t("stlast")+" "+fm(S.cloud.ls)+(SERR?" · "+SERR:"")+" — "+t("sttap");col="#c1121f"}
   else{tx="✓ "+t("stok")+" · "+t("stlast")+" "+fm(S.cloud.ls);col="var(--ac)"}}
- e.textContent=tx+" · v18";e.style.color=col}
+ e.textContent=tx+" · v19";e.style.color=col}
 function bkList(today){const l=S.books.filter(b=>b.to>=today).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0),nt=b=>Math.round((new Date(b.to+"T12:00:00")-new Date(b.from+"T12:00:00"))/864e5);
  return `<div class="card"><b>${t("upcoming")} (${l.length})</b>`+(l.slice(0,60).map(b=>`<div class="bkr ${bstat(b)}" data-a="bedit" data-b="${b.id}"><span><b>${esc(b.name)}</b><br><span class="mut">${esc(rl(b.room))} · ${dlabel(b.from)} → ${dlabel(b.to)}</span></span><span class="mut" style="text-align:right">${nt(b)} ${t("nightsw")}${b.ttc?`<br><b style="color:var(--tx)">${nn(nt(b)*b.ttc)} TTC</b>`:""}</span></div>`).join("")||`<p class="mut">${t("none")}</p>`)+`</div>`}
 function netFromTtc(T,p){const rt=S.cfg.tvaRoom?S.cfg.rate/100:0,Tn=T-p*S.cfg.tour;if(Tn<=0)return 0;const n=Math.round(Tn/(1+rt));let best=n,bd=1e9;for(const d of[0,1,-1,2,-2]){const m=n+d,df=Math.abs(m+Math.round(m*rt)-Tn);if(df<bd){bd=df;best=m}}return best}
@@ -657,7 +659,7 @@ function vCloud(){
  if(BOOT)return `<p class="mut">…</p>`;
  if(AUTHED)return `<div class="card"><b>${t("setupco")}</b>${fld("cn","cname")}${fld("un","yname")}<button class="btn" data-a="cc">${t("create")}</button></div><div class="card"><b>${t("join")}</b>${fld("jc","code")}${fld("un2","yname")}<button class="btn s" data-a="jc">${t("joinb")}</button>${errh()}</div>`;
  return `<div class="card"><b>${t("login")}</b><label>${t("email")}</label><input id="em" type="email" autocomplete="username" autocapitalize="off"><label>${t("pw")}</label><input id="pw" type="password" autocomplete="current-password"><button class="btn" data-a="li">${t("enter")}</button><button class="btn s" data-a="su">${t("signup")}</button>${errh()}</div>`}
-function vMembers(){return `<div class="card"><b>${t("users")}</b>${CODE?`<p>${t("code")} : <b>${esc(CODE)}</b></p>`:""}`+MEM.map(m=>`<div class="row"><span>${esc(m.name)}<br><span class="mut">${t(m.role)}${m.role!=="admin"&&lvOf(m.user_id)==="bar"?" · "+t("baronly"):""}${m.role!=="admin"&&lvOf(m.user_id)==="acc"?" · "+t("accountant"):""}</span></span>${m.user_id===SES.uid?"":`<span>${m.role!=="admin"?`<select data-lv="${m.user_id}" style="width:auto;padding:4px 6px;font-size:13px"><option value="full"${lvOf(m.user_id)==="full"?" selected":""}>${t("barfull")}</option><option value="bar"${lvOf(m.user_id)==="bar"?" selected":""}>${t("baronly")}</option><option value="acc"${lvOf(m.user_id)==="acc"?" selected":""}>${t("accountant")}</option></select> `:""}<button class="lgb" data-a="mr" data-u="${m.user_id}" data-r="${m.role==="admin"?"staff":"admin"}">→ ${t(m.role==="admin"?"staff":"admin")}</button> <button class="lgb" data-a="mx" data-u="${m.user_id}">×</button></span>`}</div>`).join("")+errh()+`<p class="mut">${t("barhelp")}</p><p class="mut">${t("acchelp")}</p><p class="mut">${t("cinfo")}</p></div>`}
+function vMembers(){return `<div class="card"><b>${t("users")}</b>${CODE?`<p>${t("code")} : <b>${esc(CODE)}</b></p>`:""}`+MEM.map(m=>`<div class="row"><span>${esc(m.name)}<br><span class="mut">${t(m.role==="bar"||m.role==="accountant"?"staff":m.role)}${m.role!=="admin"&&lvOf(m.user_id)==="bar"?" · "+t("baronly"):""}${m.role!=="admin"&&lvOf(m.user_id)==="acc"?" · "+t("accountant"):""}</span></span>${m.user_id===SES.uid?"":`<span>${m.role!=="admin"?`<select data-lv="${m.user_id}" style="width:auto;padding:4px 6px;font-size:13px"><option value="full"${lvOf(m.user_id)==="full"?" selected":""}>${t("barfull")}</option><option value="bar"${lvOf(m.user_id)==="bar"?" selected":""}>${t("baronly")}</option><option value="acc"${lvOf(m.user_id)==="acc"?" selected":""}>${t("accountant")}</option></select> `:""}<button class="lgb" data-a="mr" data-u="${m.user_id}" data-r="${m.role==="admin"?"staff":"admin"}">→ ${t(m.role==="admin"?"staff":"admin")}</button> <button class="lgb" data-a="mx" data-u="${m.user_id}">×</button></span>`}</div>`).join("")+errh()+`<p class="mut">${t("barhelp")}</p><p class="mut">${t("acchelp")}</p><p class="mut">${t("cinfo")}</p></div>`}
 function trashCard(){if(!(SES&&SES.role==="admin"))return"";
  const l=(S.trash||[]).slice().sort((a,b)=>a.at<b.at?1:-1).slice(0,60),lc=S.cfg.lang==="fr"?"fr-FR":"en-GB",nmT=z=>esc(z.ttype==="room"?rl(z.label):z.label)+(z.guest?" · "+esc(z.guest):"");
  const row=z=>{let tx,bt="";
@@ -708,25 +710,45 @@ async function sync(){
    if(r.data.length)lp=r.data[r.data.length-1].updated_at;
    if(r.data.length<1000)break}
   S.cloud.lp=lp;if(ch)S.rec.sort((a,b)=>a.ts<b.ts?1:-1);
+  if(isAcc()){S.cloud.ls=new Date().toISOString();store();setSy("☁ ✓");SYN=false;updSt();if(ch)R();return}
+  let nref=0;const OC={onConflict:"company_id,kind,id"},deny=e=>!!e&&(e.code==="42501"||/row-level security|^bar:/.test(e.message||""));
+  const push=async(list,opt)=>{const bad=[];if(!list.length)return bad;const r=await sb.from("docs").upsert(list.map(u=>u.row),opt||OC);
+   if(!r.error){list.forEach(u=>u.ok=1);return bad}if(!deny(r.error))throw r.error;
+   for(const u of list){const r1=await sb.from("docs").upsert([u.row],opt||OC);if(!r1.error)u.ok=1;else if(deny(r1.error))bad.push(u);else throw r1.error}return bad};
+  const mergeItems=(sv,lc)=>{const m=JSON.parse(JSON.stringify(sv)),ky=l=>l.e||[l.n,l.p,l.d||""].join("|");m.items=m.items||[];
+   (lc.items||[]).forEach(l=>{const j=m.items.findIndex(z=>ky(z)===ky(l));if(j<0)m.items.push({...l});else if((l.q||0)>(m.items[j].q||0))m.items[j].q=l.q});return m};
+  const refuse=async u=>{const kind=u.row.kind,id=u.row.id;nref++;ch++;
+   const q=await sb.from("docs").select("data,deleted").eq("company_id",co).eq("kind",kind).eq("id",id).maybeSingle();if(q.error)throw q.error;
+   const sv=q.data&&!q.data.deleted?q.data.data:null;
+   if(kind==="tab"){const i=S.tabs.findIndex(x=>String(x.id)===id),lc=i>=0?S.tabs[i]:null;
+    if(lc&&sv&&isBar()&&sv.type!=="bar"){const mg=mergeItems(sv,lc),r2=await sb.from("docs").upsert([{...u.row,data:mg,deleted:false}],OC);if(!r2.error){S.tabs[i]=mg;h[u.k]=cj(mg);nref--;return}}
+    if(sv){if(i>=0)S.tabs[i]=sv;else S.tabs.push(sv);h[u.k]=cj(sv)}else if(u.row.deleted)delete h[u.k]}
+   else if(kind==="book"){const i=S.books.findIndex(x=>x.id===id);if(sv){if(i>=0)S.books[i]=sv;else S.books.push(sv);h[u.k]=cj(sv)}else if(u.row.deleted)delete h[u.k]}
+   else if(kind==="trash"){const i=S.trash.findIndex(z=>z.id===id);if(sv&&i>=0){S.trash[i]=sv;h[u.k]=cj(sv)}}
+   else if(kind==="rec"){const i=S.rec.findIndex(x=>x.no===id);if(sv&&i>=0)S.rec[i]={...sv,_s:1}}};
+  // a refused change is put back to the server's copy; something the server has never seen is kept on this device
+  // new receipts first: the server only lets the bar close a bill once its receipt is there
+  const nr=S.rec.filter(x=>!x._s&&!x.mt).map(x=>({row:{company_id:co,kind:"rec",id:x.no,data:x},x}));
+  for(const u of await push(nr,{onConflict:"company_id,kind,id",ignoreDuplicates:true}))await refuse(u);nr.forEach(u=>{if(u.ok)u.x._s=1});
   const up=[],add=(kind,id,d)=>{const j=cj(d),k=kind+"|"+id;if(h[k]!==j)up.push({row:{company_id:co,kind,id,data:d,deleted:false},k,j})};
   if(ad){add("cfg","cfg",cfgDoc());add("menu","menu",menuDoc())}
   S.tabs.forEach(x=>add("tab",String(x.id),x));
   Object.keys(h).filter(k=>k.startsWith("tab|")&&!S.tabs.some(x=>"tab|"+x.id===k)).forEach(k=>up.push({row:{company_id:co,kind:"tab",id:k.slice(4),data:null,deleted:true},k,j:null}));
-  if(up.length){const r=await sb.from("docs").upsert(up.map(u=>u.row),{onConflict:"company_id,kind,id"});if(r.error)throw r.error;up.forEach(u=>{if(u.j===null)delete h[u.k];else h[u.k]=u.j})}
+  for(const u of await push(up))await refuse(u);up.forEach(u=>{if(u.ok){if(u.j===null)delete h[u.k];else h[u.k]=u.j}});
   const ub=[];S.books.forEach(b=>{const j=cj(b),k="book|"+b.id;if(h[k]!==j)ub.push({row:{company_id:co,kind:"book",id:b.id,data:b,deleted:false},k,j})});
   Object.keys(h).filter(k=>k.startsWith("book|")&&!S.books.some(b=>"book|"+b.id===k)).forEach(k=>ub.push({row:{company_id:co,kind:"book",id:k.slice(5),data:null,deleted:true},k,j:null}));
-  if(ub.length){try{const r2=await sb.from("docs").upsert(ub.map(u=>u.row),{onConflict:"company_id,kind,id"});if(r2.error)SERR=t("stbookerr")+": "+(r2.error.message||"");else ub.forEach(u=>{if(u.j===null)delete h[u.k];else h[u.k]=u.j})}catch(e){SERR=String(e&&e.message||e)}}
+  for(const u of await push(ub))await refuse(u);ub.forEach(u=>{if(u.ok){if(u.j===null)delete h[u.k];else h[u.k]=u.j}});
   const ut=[];S.trash.forEach(z=>{const j=cj(z),k="trash|"+z.id;if(h[k]!==j)ut.push({row:{company_id:co,kind:"trash",id:z.id,data:z,deleted:false},k,j})});
-  if(ut.length){try{const r3=await sb.from("docs").upsert(ut.map(u=>u.row),{onConflict:"company_id,kind,id"});if(r3.error)SERR=t("sttrasherr")+": "+(r3.error.message||"");else ut.forEach(u=>{h[u.k]=u.j})}catch(e){SERR=String(e&&e.message||e)}}
-  const nr=S.rec.filter(x=>!x._s&&!x.mt),er=S.rec.filter(x=>!x._s&&x.mt);
-  if(er.length){const r=await sb.from("docs").upsert(er.map(x=>({company_id:co,kind:"rec",id:x.no,data:x})),{onConflict:"company_id,kind,id"});if(r.error)throw r.error;er.forEach(x=>x._s=1)}
-  if(nr.length){const r=await sb.from("docs").upsert(nr.map(x=>({company_id:co,kind:"rec",id:x.no,data:x})),{onConflict:"company_id,kind,id",ignoreDuplicates:true});if(r.error)throw r.error;nr.forEach(x=>x._s=1)}
+  for(const u of await push(ut))await refuse(u);ut.forEach(u=>{if(u.ok)h[u.k]=u.j});
+  if(ad){const er=S.rec.filter(x=>!x._s&&x.mt).map(x=>({row:{company_id:co,kind:"rec",id:x.no,data:x},x}));
+   for(const u of await push(er))await refuse(u);er.forEach(u=>{if(u.ok)u.x._s=1})}
+  if(nref)SERR=nref+" "+t("refused");
   if(!SERR)S.cloud.ls=new Date().toISOString();store();setSy(SERR?"☁ !":"☁ ✓")
  }catch(e){SERR=String(e&&(e.message||e.details)||e);setSy("☁ !")}
  SYN=false;updSt();
  if(ch){const a=document.activeElement;if(!a||!/INPUT|SELECT/.test(a.tagName))R()}}
 function R(){document.title="Colony";{const by=document.getElementById("brandby");if(by)by.style.display=SES?"none":""}
- if(reconcileOut()+reconcilePrices()+reconcileRec())store();
+ if(!isBar()&&!isAcc()&&(reconcileOut()+reconcilePrices()+(!sb||(SES&&SES.role==="admin")?reconcileRec():0)))store();
  $("ttl").textContent=SES?(S.cfg.name||"Colony"):"Colony";$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";$("edb").textContent=t("edit");$("wab").textContent=t("sendwa");$("vdb").textContent=t("voidbtn");
  const ad=SES&&SES.role==="admin",bar=isBar(),acc=isAcc();if((V==="set"||V==="edit")&&!ad)V="tabs";if(V==="rep"&&!ad&&!bar&&!acc)V="tabs";if(acc&&!["rec","rep"].includes(V))V="rep";if(ad&&S.cfg.setup==="todo")V="wiz";if(V==="wiz"&&!ad)V="tabs";if(!isHotel()&&(V==="res"||V==="book"))V="tabs";if(bar){if(!["tabs","tab","rep"].includes(V))V="tabs";if(V==="tab"&&!tab())V="tabs"}
  $("lo").textContent=SES?SES.name+" ⏻":"";$("lo").style.display=SES?"":"none";document.querySelector("nav").style.display=SES&&V!=="wiz"?"":"none";
@@ -872,7 +894,8 @@ document.addEventListener("click",async e=>{
  save();R()});
 document.addEventListener("change",e=>{const el=e.target,d=el.dataset,x=tab();
  if(isAcc()&&d.rp===undefined)return;
- if(d.lv!==undefined){if(!(SES&&SES.role==="admin"))return;const u=d.lv,v=el.value;S.cfg.barIds=(S.cfg.barIds||[]).filter(z=>z!==u);S.cfg.accIds=(S.cfg.accIds||[]).filter(z=>z!==u);if(v==="bar")S.cfg.barIds.push(u);if(v==="acc")S.cfg.accIds.push(u);toast("✓ "+t("saved"));save();R();return}
+ if(d.lv!==undefined){if(!(SES&&SES.role==="admin"))return;const u=d.lv,v=el.value,nr=v==="bar"?"bar":v==="acc"?"accountant":"staff";S.cfg.barIds=(S.cfg.barIds||[]).filter(z=>z!==u);S.cfg.accIds=(S.cfg.accIds||[]).filter(z=>z!==u);if(v==="bar")S.cfg.barIds.push(u);if(v==="acc")S.cfg.accIds.push(u);
+  if(sb)sb.rpc("set_member",{uid:u,newrole:nr}).then(r=>{if(!r.error){const m=MEM.find(z=>z.user_id===u);if(m)m.role=nr;R()}});toast("✓ "+t("saved"));save();R();return}
  if(isBar()&&V==="tab"){const ok=x&&(x.type==="bar"?(d.f==="label"||d.f==="guest"):(x.type==="acct"&&d.f==="label"&&!String(x.label||"").trim()));if(!ok)return}
  if((d.c!==undefined||d.mn!==undefined||d.mp!==undefined||d.mt!==undefined||d.cn!==undefined||d.mc!==undefined||d.ma!==undefined||d.ef!==undefined||d.epm!==undefined||d.epa!==undefined||d.ty!==undefined||d.rn!==undefined||d.rr!==undefined||d.imp!==undefined||d.rt!==undefined||d.tn!==undefined||d.tv!==undefined)&&!(SES&&SES.role==="admin"))return;
  if(d.ef!==undefined&&ER){if(d.ef==="reason")ER.reason=el.value;else ER.w[d.ef]=el.value;return}

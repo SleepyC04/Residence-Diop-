@@ -263,7 +263,7 @@ Object.assign(L.en,{"crbtn": "↪ Change room", "crwhen": "Change", "crtoday": "
 Object.assign(L.fr,{"updnew": "Nouvelle version de Colony disponible", "updmust": "Mise à jour de Colony nécessaire", "updgo": "Actualiser"});
 Object.assign(L.en,{"updnew": "A new version of Colony is available", "updmust": "Colony needs to be updated", "updgo": "Refresh"});
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV=25;
+const APPV=26;
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -417,11 +417,12 @@ function repData(){const a=RP.from.replace(/-/g,""),b=RP.to.replace(/-/g,"");
  const rs=S.rec.filter(r=>{const k=ymd(new Date(r.ts));return k>=a&&k<=b&&!r.void&&(!isBar()||r.type==="bar")}).slice().reverse();
  let ht=0,tva=0,tour=0,tot=0,fee=0;const by={},bt={room:0,bar:0,acct:0};
  rs.forEach(r=>{const q=r.snap;bt[r.type]=(bt[r.type]||0)+q.tot;ht+=q.ht;tva+=q.tva;tot+=q.tot;q.ls.forEach(l=>{if(l.tour)tour+=l.base;if(l.fee)fee+=l.base});r.pays.forEach(p=>{by[p.m]=(by[p.m]||0)+p.a})});
- const op=S.tabs.filter(x=>!isBar()||x.type==="bar").map(x=>({x,due:due(x),tot:calc(x).tot}));
+ const op=S.tabs.filter(x=>(!isBar()||x.type==="bar")&&!isJoined(x)).map(x=>({x,due:due(x),tot:calc(x).tot}));
  return{rs,ht,tva,tour,fee,tot,by,bt,op,owed:op.reduce((z,q)=>z+q.due,0)}}
 const sumRows=d=>`<div class="row"><span>${t("sales")}</span><span>${f(d.ht-d.tour-d.fee)}</span></div><div class="row"><span>${t("tva")}</span><span>${f(d.tva)}</span></div><div class="row"><span>${t("tour")}</span><span>${f(d.tour)}</span></div>${d.fee?`<div class="row"><span>${t("cardfee")}</span><span>${f(d.fee)}</span></div>`:""}<div class="row tot"><span>${t("tot")}</span><span>${f(d.tot)}</span></div>`+["room","bar","acct"].filter(k=>d.bt[k]).map(k=>`<div class="row mut"><span>${t("sec_"+k)}</span><span>${f(d.bt[k])}</span></div>`).join("")+(Object.keys(d.by).length?`<hr style="border:0;border-top:1px solid var(--bd);margin:4px 0">`:"")+Object.keys(d.by).map(m=>`<div class="row mut"><span>${t(m)}</span><span>${f(d.by[m])}</span></div>`).join("");
-const opRow=q=>`<div class="row"><span>${q.x.type==="room"?esc(rl(q.x.label)):esc(q.x.label)}</span><span>${f(q.due)}</span></div>`+(q.tot!==q.due?`<div class="mut" style="font-size:12px;text-align:right">${t("tot")} ${nn(q.tot)} · ${t("paid")} ${nn(q.tot-q.due)}</div>`:"");
-const opRowP=q=>`<div class="row"><span>${q.x.type==="room"?esc(rl(q.x.label)):esc(q.x.label)}</span><span>${nn(q.due)}</span></div>`+(q.tot!==q.due?`<div style="font-size:11px;text-align:right">${t("tot")} ${nn(q.tot)} · ${t("paid")} ${nn(q.tot-q.due)}</div>`:"");
+const opJn=x=>S.tabs.filter(z=>z.into===x.id&&!z.mv).map(z=>String(z.label)),opLb=x=>(x.type==="room"?rl(x.label):String(x.label))+opJn(x).map(n=>" + "+n).join("");
+const opRow=q=>`<div class="row"><span>${esc(opLb(q.x))}</span><span>${f(q.due)}</span></div>`+(q.tot!==q.due?`<div class="mut" style="font-size:12px;text-align:right">${t("tot")} ${nn(q.tot)} · ${t("paid")} ${nn(q.tot-q.due)}</div>`:"");
+const opRowP=q=>`<div class="row"><span>${esc(opLb(q.x))}</span><span>${nn(q.due)}</span></div>`+(q.tot!==q.due?`<div style="font-size:11px;text-align:right">${t("tot")} ${nn(q.tot)} · ${t("paid")} ${nn(q.tot-q.due)}</div>`:"");
 const grpOp=(ops,fmt)=>["room","bar","acct"].map(ty=>{const l=ops.filter(q=>q.x.type===ty);return l.length?`<div class="row" style="margin-top:10px;border-bottom:1px solid var(--bd)"><b>${t("sec_"+ty)} (${l.length})</b><b>${f(l.reduce((a,q)=>a+q.due,0))}</b></div>`+l.map(fmt).join(""):""}).join("");
 function vRep(){const d=repData(),sc=shiftCards();
  return sc.top+`<div class="card"><b>${t("rep")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div></div>`+
@@ -714,7 +715,7 @@ function buildReportSheets(){
  const tot2=["","","","","","",B("TOTAL")];for(let c=7;c<7+4+MET.length;c++)tot2.push(BN(rr.reduce((a,r)=>a+r[c],0)));
  const s2=[h2].concat(rr,[tot2]);
  const h3=(fr?["Type","Chambre / Client","Nom","Total","Payé","Reste dû"]:["Type","Room / Client","Name","Total","Paid","Owed"]).map(B);
- const s3=[h3];["room","bar","acct"].forEach(ty=>{const l=ops.filter(q=>q.x.type===ty);if(!l.length)return;l.forEach(q=>{s3.push([t(q.x.type),q.x.label,q.x.guest||"",q.tot,q.tot-q.due,q.due])});s3.push(["","",B(t("sec_"+ty)),BN(l.reduce((a,q)=>a+q.tot,0)),BN(l.reduce((a,q)=>a+q.tot-q.due,0)),BN(l.reduce((a,q)=>a+q.due,0))],[])});
+ const s3=[h3];["room","bar","acct"].forEach(ty=>{const l=ops.filter(q=>q.x.type===ty);if(!l.length)return;l.forEach(q=>{s3.push([t(q.x.type),[q.x.label].concat(opJn(q.x)).join(" + "),q.x.guest||"",q.tot,q.tot-q.due,q.due])});s3.push(["","",B(t("sec_"+ty)),BN(l.reduce((a,q)=>a+q.tot,0)),BN(l.reduce((a,q)=>a+q.tot-q.due,0)),BN(l.reduce((a,q)=>a+q.due,0))],[])});
  s3.push(["","",B("TOTAL"),BN(ops.reduce((a,q)=>a+q.tot,0)),BN(ops.reduce((a,q)=>a+q.tot-q.due,0)),BN(d.owed)]);
  const h4=(fr?["Type","Chambre / Client","Date","Désignation","Qté","Montant HT","TVA","Total"]:["Type","Room / Client","Date","Item","Qty","Amount excl. VAT","VAT","Total"]).map(B);
  const s4=[h4];ops.forEach(q=>{calc(q.x).ls.forEach(l=>{s4.push([t(q.x.type),q.x.label,l.d?dlabel(l.d):"",l.n,l.q,l.base,l.v,l.base+l.v])})});

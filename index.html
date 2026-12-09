@@ -153,6 +153,25 @@ body{padding-bottom:96px}
 .pbox{border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--bg)}
 .bkr>span:last-child{white-space:nowrap}.bkr>span:first-child{min-width:0}
 button:focus{outline:none}button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+/* ---- tablets and computers: use the width ---- */
+@media(min-width:760px) and (min-height:600px){
+main{max-width:1240px;padding:18px 28px 32px}
+header,#stl{padding-left:max(28px,calc((100vw - 1240px)/2 + 28px))!important;padding-right:max(28px,calc((100vw - 1240px)/2 + 28px))!important}
+main .btn.s[data-a=back],main .btn.s[data-a=bback],main .btn.s[data-a=shb],main .btn.s[data-a=ecan]{width:auto;display:inline-flex;min-height:42px;padding:8px 18px;margin:0 0 4px}
+nav{padding-left:max(0px,calc((100vw - 980px)/2));padding-right:max(0px,calc((100vw - 980px)/2))}
+.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+main.v-tabs,main.v-rec,main.v-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:12px;align-content:start}
+main.v-tabs>*,main.v-rec>*,main.v-res>*{grid-column:1/-1;min-width:0}
+main.v-tabs>.card.row,main.v-rec>.card.row,main.v-res>.card.row{grid-column:auto;margin:6px 0}
+main.v-rec>.card:first-child{max-width:560px}
+main.v-rep,main.v-set{column-count:2;column-gap:20px}
+main.v-rep>*,main.v-set>*{break-inside:avoid;-webkit-column-break-inside:avoid}
+main.v-rep>:first-child,main.v-set>:first-child{margin-top:0}
+main.v-book,main.v-shift,main.v-wiz,main.v-edit,main.v-login{max-width:720px}
+.tw{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,38%,440px);gap:24px;align-items:start;margin-top:12px}
+.tw>.tr{position:sticky;top:72px;max-height:calc(100vh - 160px);overflow:auto;padding:0 2px 8px}
+.tw>.tr>.card:first-child,.tw>.tl>.card:first-child{margin-top:0}
+}
 </style>
 </head>
 <body>
@@ -240,7 +259,7 @@ Object.assign(L.en,{"mvbtn": "↪ Comes back to a different room", "mvpick": "Ne
 Object.assign(L.fr,{"updnew": "Nouvelle version de Colony disponible", "updmust": "Mise à jour de Colony nécessaire", "updgo": "Actualiser"});
 Object.assign(L.en,{"updnew": "A new version of Colony is available", "updmust": "Colony needs to be updated", "updgo": "Refresh"});
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV=22;
+const APPV=23;
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -302,23 +321,23 @@ function joinCard(x){if(x.type!=="room")return"";const js=S.tabs.filter(y=>y.int
  `<button class="btn s" data-a="jpick">${JP?t("jclose"):"+ "+t("joinroom")}</button><p class="mut" style="font-size:13px">${t("joinhelp")}</p></div>`}
 function vTabLite(x){const its=x.items.slice().sort((a,b)=>(b.e||"")>(a.e||"")?1:-1),
  nm=x.type==="acct"&&!String(x.label||"").trim()?`<label>${t("clientname")}</label><input data-f="label" value="">`:"";
- return `<button class="btn s" data-a="back">${t("back")}</button><div class="card"><b>${x.type==="room"?esc(rl(x.label)):esc(x.label)||t(x.type)}</b>${x.guest?" · "+esc(x.guest):""}<div class="mut">${t(x.type)}</div>${nm}</div>`+menuGrid()+
- `<div class="card"><b>${t("entered")}</b>`+(its.length?its.map(l=>`<div class="row"><span>${esc(l.n)}</span><span>× ${l.q} <span class="mut">${dlabel(l.d)}</span></span></div>`).join(""):`<p class="mut">${t("none")}</p>`)+`</div><button class="btn s" data-a="back">${t("back")}</button>`}
+ return `<button class="btn s" data-a="back">${t("back")}</button><div class="card"><b>${x.type==="room"?esc(rl(x.label)):esc(x.label)||t(x.type)}</b>${x.guest?" · "+esc(x.guest):""}<div class="mut">${t(x.type)}</div>${nm}</div>`+`<div class="tw"><div class="tl">`+menuGrid()+`</div><div class="tr">`+
+ `<div class="card"><b>${t("entered")}</b>`+(its.length?its.map(l=>`<div class="row"><span>${esc(l.n)}</span><span>× ${l.q} <span class="mut">${dlabel(l.d)}</span></span></div>`).join(""):`<p class="mut">${t("none")}</p>`)+`</div></div></div><button class="btn s" data-a="back">${t("back")}</button>`}
 function vTab(){
  const x=tab();if(!x){V="tabs";return vTabs()}
  if(isBar()&&x.type!=="bar")return vTabLite(x);
  if(isJoined(x)){const p=S.tabs.find(z=>z.id===x.into);return `<button class="btn s" data-a="back">${t("back")}</button><div class="card"><b>${esc(rl(x.label))}</b> · ${esc(x.guest)||"—"}<p>${t("joinedto")} <b>${esc(rl(p.label))}</b> ${esc(p.guest)}</p><button class="btn" data-a="open" data-id="${p.id}">${t("openbill")}</button><button class="btn s" data-a="unjoin" data-id="${x.id}">${t("unjoin")}</button></div>`}
  const c=calc(x),paid=x.pays.reduce((a,p)=>a+p.a,0),left=Math.max(0,c.tot-paid);
- let h=`<button class="btn s" data-a="back">${t("back")}</button><div class="card"><b>${t(x.type)}</b>${SES&&SES.role==="admin"?`<label>${t("ctype")}</label><select data-ty="1">${["room","bar","acct"].map(k=>`<option value="${k}"${x.type===k?" selected":""}>${t(k)}</option>`).join("")}</select>`:""}<label>${t(x.type==="acct"?"clientname":"lbl")}</label><input data-f="label" value="${esc(x.label)}">`;
+ let h=`<button class="btn s" data-a="back">${t("back")}</button><div class="tw"><div class="tl"><div class="card"><b>${t(x.type)}</b>${SES&&SES.role==="admin"?`<label>${t("ctype")}</label><select data-ty="1">${["room","bar","acct"].map(k=>`<option value="${k}"${x.type===k?" selected":""}>${t(k)}</option>`).join("")}</select>`:""}<label>${t(x.type==="acct"?"clientname":"lbl")}</label><input data-f="label" value="${esc(x.label)}">`;
  if(x.type==="room")h+=(awayNow(x,iso(new Date()))?`<div style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(232,163,23,.15);color:var(--aw);font-weight:600">${t("awaybanner")} ${dshort(awayNow(x,iso(new Date())).to)}</div>`:"")+`<label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}"><div class="two"><div><label>${t("pers")}</label><input data-f="persons" type="number" inputmode="numeric" value="${x.persons}"></div><div><label>${t("nights")}</label>${x.nm?`<div style="padding:11px 0;font-weight:700">${stayNights(x).length}</div>`:`<input data-f="nights" type="number" inputmode="numeric" value="${x.nights}">`}</div></div><label>${t("arr")}</label><input data-f="ar" type="date" value="${x.ar||iso(new Date())}">${x.nm?`<label>${t("outd")}</label><input data-f="out" type="date" value="${x.out||""}"><button class="btn s" data-a="cout">${x.out&&x.out<=iso(new Date())?t("reopen"):t("cout")}</button><p class="mut" style="margin:4px 0">${t("couthint")}</p>${awBlock(x)}`:x.ar?`<button class="btn s" data-a="conv">${t("conv")}</button>`:""}<label>${t("pricesec")}</label><div class="pbox"><b>${x.ttc?nn(x.ttc)+" TTC":nn(x.rate)+" HT"} ${t("pernight")}</b><div class="mut" style="font-size:13px;margin-top:4px">${calcTxt(x.rate,x.persons)}</div><button class="btn s" data-a="tabprice" style="margin-top:10px">${t("editprice")}</button></div>`;
- h+=`</div>`+(isBar()?"":`<div class="card" style="padding:8px 12px${ADT?";border-color:#e8a317;background:rgba(232,163,23,.15)":""}"><label style="margin:0 0 4px">${t("itemsdate")}${isClosed(ADT||iso(new Date()))?" ⛔ "+t("dayclosed"):ADT?" ⚠ "+t("pastdate"):""}</label><input type="date" data-adt="1" value="${ADT||iso(new Date())}"></div>`)+joinCard(x)+menuGrid()+`<div class="card">`+
+ h+=`</div>`+(isBar()?"":`<div class="card" style="padding:8px 12px${ADT?";border-color:#e8a317;background:rgba(232,163,23,.15)":""}"><label style="margin:0 0 4px">${t("itemsdate")}${isClosed(ADT||iso(new Date()))?" ⛔ "+t("dayclosed"):ADT?" ⚠ "+t("pastdate"):""}</label><input type="date" data-adt="1" value="${ADT||iso(new Date())}"></div>`)+joinCard(x)+menuGrid()+`</div><div class="tr"><div class="card">`+
  tabRows(c)+
  `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("ht")}</span><span>${f(c.ht)}</span></div>`+(c.on?`<div class="row"><span>${t("tva")} ${c.rate}%</span><span>${f(c.tva)}</span></div>`:"")+`<div class="row tot"><span>${t("net")}</span><span>${f(c.tot)}</span></div></div>`+
  `<div class="card"><b>${t("pay")}</b>`+x.pays.map((p,i)=>`<div class="row"><span>${t(p.m)}</span><span>${f(p.a)} ${isBar()?"":`<button class="lgb" data-a="rp" data-i="${i}">×</button>`}</span></div>`).join("")+
  `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div>`+
  (left>0?`<div class="two"><select id="pm">${MET.map(m=>`<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><div class="mut" id="fpv" style="margin:6px 0"></div><button class="btn s" data-a="ap">${t("addpay")}</button>`:"")+
  `<button class="btn s" data-a="bill">${t("billbtn")}</button><button class="btn" data-a="close"${left>0||!c.ls.length?" disabled":""}>${t("close")}</button>`+(x.pays.length||isBar()?"":`<button class="btn s" data-a="del">${t("cancel")}</button>`)+`</div>`;
- return h+`<button class="btn s" data-a="back">${t("back")}</button>`}
+ return h+`</div></div><button class="btn s" data-a="back">${t("back")}</button>`}
 function vRec(){if(isAcc()){const L2=accRecs(),ok=L2.filter(([r])=>!r.void);
  return `<div class="card"><b>${t("rec")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div><div class="mut" style="margin-top:8px">${ok.length} · ${f(ok.reduce((a,[r])=>a+r.snap.tot,0))}</div><button class="btn" data-a="exp">${t("exp")}</button></div>`+
  L2.map(([r,i])=>`<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void?` <span style="color:var(--rd)">${t("voidl")}</span>`:r.hist?` <span class="mut">✎</span>`:""}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void?` style="text-decoration:line-through"`:""}>${f(r.snap.tot)}</b></div>`).join("")}
@@ -827,6 +846,7 @@ function R(){document.title="Colony";{const by=document.getElementById("brandby"
  const ad=SES&&SES.role==="admin",bar=isBar(),acc=isAcc();if((V==="set"||V==="edit")&&!ad)V="tabs";if(V==="rep"&&!ad&&!bar&&!acc)V="tabs";if(acc&&!["rec","rep"].includes(V))V="rep";if(ad&&S.cfg.setup==="todo")V="wiz";if(V==="wiz"&&!ad)V="tabs";if(!isHotel()&&(V==="res"||V==="book"))V="tabs";if(V==="shift"&&!ad&&!bar)V="tabs";if(bar){if(!["tabs","tab","rep","shift"].includes(V))V="tabs";if(V==="tab"&&!tab())V="tabs"}
  $("lo").textContent=SES?SES.name+" ⏻":"";$("lo").style.display=SES?"":"none";document.querySelector("nav").style.display=SES&&V!=="wiz"?"":"none";
  document.querySelectorAll("nav button").forEach(b=>{b.textContent=t(b.dataset.v);b.style.display=((b.dataset.v==="set"&&!ad)||(b.dataset.v==="rep"&&!ad&&!bar&&!acc)||(acc&&(b.dataset.v==="tabs"||b.dataset.v==="res"))||(bar&&(b.dataset.v==="res"||b.dataset.v==="rec"))||(b.dataset.v==="res"&&!isHotel()))?"none":"";b.classList.toggle("on",b.dataset.v===V||(V==="tab"&&b.dataset.v===((tab()&&tab().type==="room"&&!isBar())?"res":"tabs"))||(V==="edit"&&b.dataset.v==="rec")||(V==="shift"&&b.dataset.v==="rep")||(V==="book"&&b.dataset.v==="res"))});
+ $("app").className=SES?"v-"+V:"v-login";
  $("app").innerHTML=(!SES?`<div style="display:flex;align-items:center;justify-content:center;gap:21px;margin:30px 0 14px"><svg viewBox="-1.5 -1.4 100 100" width="75" height="75" role="img" aria-label="Colony by BigAnt Solutions" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div style="display:flex;flex-direction:column;gap:6px;font-family:'Space Grotesk',system-ui,sans-serif"><div style="font-size:46px;line-height:.95;font-weight:700;letter-spacing:-.025em;color:var(--ac)">Colony</div><div style="font-size:10.5px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</div></div></div>`:"")+(!SES?vLogin():V==="tabs"?vTabs():V==="tab"?vTab():V==="rec"?vRec():V==="edit"?vEdit():V==="res"?vRes():V==="book"?vBook():V==="rep"?vRep():V==="shift"?vShift():V==="wiz"?vWiz():vSet());
  if(FL){const e=[...document.querySelectorAll("[data-a]")].find(z=>z.dataset.a+"|"+(z.dataset.i||"")+"|"+(z.dataset.u||"")===FL);if(e)e.classList.add("fl");FL=""}
  updSt();updFee()}

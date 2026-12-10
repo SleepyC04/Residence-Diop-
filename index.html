@@ -830,7 +830,6 @@ function cigSave(){const c=CE,amt=cgNum(c.amt),td=iso(new Date()),tr=c.ty==="tr"
  const inv=c.ty==="inv",inn=c.ty==="in",tva=Math.max(0,cgNum(c.tva));if(tva>amt){ERR="cgtvaq";return false}
  if(tr){if(c.m===c.m2){ERR="cgsame";return false}}else if(inv){if(!String(c.payee||"").trim()){ERR="cgsupq";return false}}else if(!c.cat){ERR="cgcatq";return false}
  const ex=c.id?(S.exps||[]).find(z=>z.id===c.id):null;if(ex&&ex.x)return false;
- if(isClosed(c.d)||(ex&&isClosed(ex.d))){ERR="dayclosed";return false}
  const v=tr?{ty:"tr",d:c.d,amt,m:c.m,m2:c.m2,note:String(c.note||"").trim()}:{d:c.d,amt,cat:c.cat,m:c.m,payee:String(c.payee||"").trim(),ref:String(c.ref||"").trim(),note:String(c.note||"").trim()};
  if(inv){Object.assign(v,{ty:"inv",ech:c.ech||""});delete v.m}
  if(inn){v.ty="in"}
@@ -856,7 +855,7 @@ function cigClick(a,b){const ad=SES&&SES.role==="admin",td=iso(new Date());
  if(a==="cgn"||a==="cgt"||a==="cgin"){CE={id:"",ty:a==="cgt"?"tr":a==="cgin"?"in":"",tva:"",d:td,amt:"",cat:"",m:"cash",m2:"bank",payee:"",ref:"",note:"",fee:"",cx:0,why:""};CGBK=V;ERR="";V="cgf";window.scrollTo(0,0);return true}
  if(a==="cgs"){if(!CE)return false;if(cigSave())window.scrollTo(0,0);return true}
  if(a==="cgx"){const e=CE&&(S.exps||[]).find(z=>z.id===CE.id);if(!e||e.x)return false;if(!CE.cx){CE.cx=1;ERR="";return true}
-  if(!String(CE.why||"").trim()){ERR="cgwhyq";return true}if(isClosed(e.d)){ERR="dayclosed";return true}
+  if(!String(CE.why||"").trim()){ERR="cgwhyq";return true}
   e.x={by:SES.name,at:new Date().toISOString(),why:String(CE.why).trim()};CE=null;V=CGBK||"cig";ERR="";toast("✓ "+t("cgcanc"));return true}
  if(a==="cgxn"){if(CE){CE.cx=0;CE.why=""}ERR="";return true}
  if(a==="cgac"){const c=cgA();CA={b1:c.b1||"",n1:c.n1||"",b2on:c.b2on?"1":"0",b2:c.b2||"",n2:c.n2||"",momo:c.momo===0?"0":"1",cb:c.cb||"bank",cc:c.cc!==undefined?String(c.cc):"0",ct:c.ct!==undefined?String(c.ct):"18",svb:c.svb||"bank2"};[0,1,2,3,4].forEach(i=>{const z=(c.sv||[])[i]||{};CA["sn"+i]=z.n||"";CA["st"+i]=z.t?String(z.t):""});CGBK=V;ERR="";V="cgacc";window.scrollTo(0,0);return true}

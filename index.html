@@ -61,6 +61,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .bk.mt{background:repeating-linear-gradient(135deg,rgba(120,120,120,.30) 0 5px,rgba(120,120,120,.08) 5px 10px);color:var(--mut);font-weight:600}.lg.mt{background:repeating-linear-gradient(135deg,#888 0 3px,transparent 3px 6px);outline:1px solid #888}
 .it.mtt{border:2px dashed var(--mut);background:repeating-linear-gradient(135deg,rgba(120,120,120,.13) 0 6px,transparent 6px 12px),var(--card);color:var(--mut)}.it.mtt b{color:var(--tx)}
 .seg.sw{grid-template-columns:1fr 1fr;margin:0 0 14px}.seg.sw button{min-height:40px;font-size:14px}.seg.sw button.on{border-color:var(--ac);color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.cfm{margin-top:10px;padding:12px 14px;border:2px solid var(--ac);border-radius:14px;background:rgba(0,176,80,.08)}.cfm>b{font-size:18px}.cfm.del{border-color:var(--rd);background:rgba(220,38,38,.08)}.cfm .btn{margin-top:0}.btn.dg{background:var(--rd);border-color:var(--rd);color:var(--acx)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tri .btn{font-size:13px;padding:12px 4px}
 .tot{font-weight:700;font-size:18px}
@@ -321,6 +322,8 @@ Object.assign(L.en,{sec_next:"Coming up",sub_next:"Arrivals, returns and departu
 Object.assign(L.en,{bkn_title:"A booking has changed",bkn_titlen:"{n} changes to bookings",bkn_new:"New booking",bkn_mod:"Booking changed",bkn_del:"Booking deleted",bkn_by:"by",bkn_go:"View"});
 Object.assign(L.fr,{mt_lbl:"Maintenance",mt_new:"Bloquer une chambre",mt_edit:"Chambre bloquée",mt_help:"Pendant ces dates, la chambre ne peut pas être réservée et aucun client ne peut y être installé.",mt_from:"Bloquée à partir du",mt_to:"Libre à nouveau le",mt_why:"Raison (facultatif)",mt_whyph:"Peinture, plomberie, climatisation…",mt_go:"Bloquer",mt_end:"Travaux terminés : libérer la chambre aujourd’hui",mt_del:"Supprimer le blocage",mt_free:"Libre le",mt_nights:"nuits en maintenance",mt_list:"Chambres bloquées",mt_sw_bk:"Réservation",mt_saved:"Chambre bloquée",mt_ended:"Chambre libérée"});
 Object.assign(L.en,{mt_lbl:"Maintenance",mt_new:"Block a room",mt_edit:"Blocked room",mt_help:"During these dates the room can’t be booked and no guest can be put in it.",mt_from:"Blocked from",mt_to:"Free again on",mt_why:"Reason (optional)",mt_whyph:"Painting, plumbing, air conditioning…",mt_go:"Block",mt_end:"Work finished: free the room today",mt_del:"Remove the block",mt_free:"Free on",mt_nights:"nights under maintenance",mt_list:"Blocked rooms",mt_sw_bk:"Booking",mt_saved:"Room blocked",mt_ended:"Room is free again"});
+Object.assign(L.fr,{cf_close_t:"Clôturer cette note ?",cf_close_d:"Un reçu sera créé et imprimé. Ensuite, seul un administrateur pourra le corriger.",cf_close_y:"Oui, clôturer",cf_del_t:"Annuler cette note ?",cf_del_d:"La note et tout ce qu’elle contient seront supprimés. Seul un administrateur pourra la récupérer (Réglages › Suppressions).",cf_del_y:"Oui, annuler la note",cf_no:"Non, revenir"});
+Object.assign(L.en,{cf_close_t:"Close this bill?",cf_close_d:"A receipt will be made and printed. After that, only an admin can correct it.",cf_close_y:"Yes, close it",cf_del_t:"Cancel this bill?",cf_del_d:"The bill and everything on it will be deleted. Only an admin can bring it back (Settings › Deletions).",cf_del_y:"Yes, cancel the bill",cf_no:"No, go back"});
 Object.assign(L.en,{sshint:"Tap the screen to continue"});
 Object.assign(L.en,{acctopened:"Account opened, price applied"});
 Object.assign(L.en,{cgbank:"Bank",cgnew:"+ Expense",cgtrb:"⇄ Transfer",cgprevm:"Last month",cgpos:"Cash position",cgat:"at",cgbeg:"Start",cgin:"In",cgout:"Out",cgtrs:"Transfers",cgec:"Shift-close differences",cgnet:"Movement",cgtot:"Total cash",cgnostart:"Enter each till’s starting balance to see what is left in it. Until then, Cigale shows the period’s movements.",cgstartb:"Starting balance",cgfromst:"Balances counted from {d}.",cgbycat:"Money out by heading",cgnone:"No expenses in this period.",cgtotexp:"Total money out",cglist:"Expenses and transfers",cgtr1:"Transfer",cgcanc:"Cancelled",cgexp1:"Expense",cgtrnew:"New transfer",cgnewt:"New expense",cgdate:"Date",cgamt:"Amount",cgfrom:"From",cgto:"To",cgtrhelp:"Money moved from one till to another, such as cash paid into the bank. It is not an expense.",cgcat:"Heading",cgpick:"— Choose —",cgpayee:"Paid to",cgmeth:"Paid with",cgref:"Invoice or receipt no.",cgnote:"Note",cgby:"Entered by",cgwas:"was:",cgwhy:"Reason for cancelling",cgxok:"Confirm cancellation",cgxexp:"Cancel this expense",cgxtr:"Cancel this transfer",cgbaddate:"Invalid date: it cannot be in the future.",cgamtq:"Enter the amount.",cgcatq:"Choose the heading.",cgsame:"Choose two different tills.",cgwhyq:"Give the reason for cancelling.",cgstartt:"Starting balance",cgstarthelp:"What was in each till at the start of the chosen day. Cigale counts from there to work out what is left.",cgstartd:"At the start of"});
@@ -357,7 +360,7 @@ const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," ")
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const p2=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
 const MET=["cash","om","momo","card","bank"];
-let V="tabs",CUR=null,SES=null,ERR="",BOOT=!!sb,AUTHED=false,MEM=[],CODE="",SYN=false,iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),RP={from:iso(new Date()),to:iso(new Date())},ER=null,CURR=null,ADT="",FL="",TT=0,BK=null,BL=null,CF="",RM=iso(new Date()).slice(0,7),CLD="",RDC="",MSG="",WK="",SYNT=0,SERR="";
+let V="tabs",CUR=null,SES=null,ERR="",BOOT=!!sb,AUTHED=false,MEM=[],CODE="",SYN=false,iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),RP={from:iso(new Date()),to:iso(new Date())},ER=null,CURR=null,ADT="",FL="",TT=0,BK=null,BL=null,CFM=null,CF="",RM=iso(new Date()).slice(0,7),CLD="",RDC="",MSG="",WK="",SYNT=0,SERR="";
 const rnd=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
 async function hp(salt,pin){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=0;for(const ch of salt+pin)h=(h*31+ch.charCodeAt(0))|0;return "x"+h}}
 const fld=(id,lab,ty)=>`<label>${t(lab)}</label><input id="${id}" type="${ty||"text"}"${ty==="password"?' inputmode="numeric" autocomplete="off"':""}>`;
@@ -426,6 +429,11 @@ function vTabLite(x){const its=x.items.slice().sort((a,b)=>(b.e||"")>(a.e||"")?1
  nm=x.type==="acct"&&!String(x.label||"").trim()?`<label>${t("clientname")}</label><input data-f="label" value="">`:"";
  return `<button class="btn s" data-a="back">${t("back")}</button><div class="card"><b>${x.type==="room"?esc(rl(x.label)):esc(x.label)||t(x.type)}</b>${x.guest?" · "+esc(x.guest):""}<div class="mut">${t(x.type)}</div>${nm}</div>`+`<div class="tw"><div class="tl">`+menuGrid()+`</div><div class="tr">`+
  `<div class="card"><b>${t("entered")}</b>`+(its.length?its.map(l=>`<div class="row"><span>${esc(l.n)}</span><span>× ${l.q} <span class="mut">${dlabel(l.d)}</span></span></div>`).join(""):`<p class="mut">${t("none")}</p>`)+`</div></div></div><button class="btn s" data-a="back">${t("back")}</button>`}
+// Closing or cancelling a bill takes a second, deliberate tap on a box that says what will happen
+const cfmOn=x=>!!CFM&&CFM.id===x.id;
+function cfmBox(x,c){const cl=CFM.a==="close",who=esc(x.type==="room"?rl(x.label):x.label||"")+(x.guest?" · "+esc(x.guest):"");
+ return `<div class="cfm${cl?"":" del"}"><b>${t(cl?"cf_close_t":"cf_del_t")}</b><div style="margin:4px 0 2px">${who} — <b>${f(c.tot)}</b></div><p class="mut" style="margin:0 0 10px">${t(cl?"cf_close_d":"cf_del_d")}</p>`+
+ `<div class="two"><button class="btn s" data-a="cfmx">${t("cf_no")}</button><button class="btn${cl?"":" dg"}" data-a="${cl?"close":"del"}" data-ok="1">${t(cl?"cf_close_y":"cf_del_y")}</button></div></div>`}
 function vTab(){
  const x=tab();if(!x){V="tabs";return vTabs()}
  if(isBar()&&x.type!=="bar")return vTabLite(x);
@@ -439,7 +447,7 @@ function vTab(){
  `<div class="card"><b>${t("pay")}</b>`+x.pays.map((p,i)=>`<div class="row"><span>${t(p.m)}</span><span>${f(p.a)} ${isBar()?"":`<button class="lgb" data-a="rp" data-i="${i}">×</button>`}</span></div>`).join("")+
  `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div>`+
  (left>0?`<div class="two"><select id="pm">${MET.map(m=>`<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><div class="mut" id="fpv" style="margin:6px 0"></div><button class="btn s" data-a="ap">${t("addpay")}</button>`:"")+
- `<button class="btn s" data-a="bill">${t("billbtn")}</button><button class="btn" data-a="close"${left>0||!c.ls.length?" disabled":""}>${t("close")}</button>`+(x.pays.length||isBar()?"":`<button class="btn s" data-a="del">${t("cancel")}</button>`)+`</div>`;
+ `<button class="btn s" data-a="bill">${t("billbtn")}</button>`+(cfmOn(x)?cfmBox(x,c):`<button class="btn" data-a="close"${left>0||!c.ls.length?" disabled":""}>${t("close")}</button>`+(x.pays.length||isBar()?"":`<button class="btn s" data-a="del">${t("cancel")}</button>`))+`</div>`;
  return h+`</div></div><button class="btn s" data-a="back">${t("back")}</button>`}
 function vRec(){if(isAcc()){const L2=accRecs(),ok=L2.filter(([r])=>!r.void);
  return `<div class="card"><b>${t("rec")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div><div class="mut" style="margin-top:8px">${ok.length} · ${f(ok.reduce((a,[r])=>a+r.snap.tot,0))}</div><button class="btn" data-a="exp">${t("exp")}</button></div>`+
@@ -1441,9 +1449,10 @@ async function exportCsv(list,nm){if(isBar())return;const fnm=(nm||"ventes-"+ymd
  try{const dl=await claude.use("downloads");if(dl)await dl.save({filename:fnm,data:txt});else throw 0}
  catch(e){try{const u=URL.createObjectURL(new Blob([txt],{type:"text/csv"})),a=document.createElement("a");a.href=u;a.download=fnm;document.body.appendChild(a);a.click();a.remove()}catch(e2){}}}
 document.addEventListener("click",async e=>{
- const n=e.target.closest("nav [data-v]");if(n){ERR="";ADT="";V=n.dataset.v;R();if(V==="set"&&sb)loadMem();window.scrollTo(0,0);return}
+ const n=e.target.closest("nav [data-v]");if(n){CFM=null;ERR="";ADT="";V=n.dataset.v;R();if(V==="set"&&sb)loadMem();window.scrollTo(0,0);return}
  const b=e.target.closest("[data-a]");if(!b)return;FL=b.dataset.a+"|"+(b.dataset.i||"")+"|"+(b.dataset.u||"");setTimeout(()=>{FL=""},400);
  const a=b.dataset.a,i=+b.dataset.i,x=tab();
+ if(CFM&&a!=="close"&&a!=="del"&&a!=="cfmx")CFM=null;
  if(isAcc()&&!ACCA.includes(a))return;
  if(isBar()){if(!BARA.includes(a))return;if(a==="open"&&!S.tabs.some(z=>String(z.id)===String(b.dataset.id)))return;if(x&&x.type!=="bar"&&!BARX.includes(a))return}
  if(["addm","delm","au","pu","du","mr","mx","ed","vd","esv","vok","em","ep","erp","eap","addr","delr","cday","reday","addt","delt","mb","trr","tri","shx","blnew","blsave","blend","bldel","bltog","bktog","blt"].includes(a)&&!(SES&&SES.role==="admin"))return;
@@ -1459,8 +1468,12 @@ document.addEventListener("click",async e=>{
  else if(a==="m"){const l0=x.items[i];if(isClosed(l0.d)){toast("⛔ "+t("dayclosed"));return}logDel("item",{tid:x.id,label:x.label,guest:x.guest,ttype:x.type,item:{...l0,q:1}});if(--l0.q<=0){x.items.splice(i,1);toast("✓ "+l0.n+" ✕")}else toast("✓ "+l0.n+" × "+l0.q)}
  else if(a==="ap"){const m=$("pm").value,am=Math.min(Math.round(+$("pa").value),Math.round(due(x)));if(am>0){const fee=m==="card"&&S.cfg.cardFee>0?Math.round(am*S.cfg.cardFee/100):0;if(fee)x.fee=(x.fee||0)+fee;const pt=new Date().toISOString(),pb=SES?SES.name:"";x.pays.push(fee?{m,a:am+fee,fee,ts:pt,by:pb}:{m,a:am,ts:pt,by:pb});toast("✓ "+t(m)+" "+nn(am+fee))}}
  else if(a==="rp"){const pp=x.pays[i];if(pp)logDel("pay",{tid:x.id,label:x.label,guest:x.guest,ttype:x.type,pay:{...pp}});if(pp&&pp.fee)x.fee=Math.max(0,(x.fee||0)-pp.fee);x.pays.splice(i,1)}
- else if(a==="del"){logDel("tab",{tab:JSON.parse(JSON.stringify(x))});const hb=x.type==="room"&&x.ar&&S.books.some(b=>b.room===String(x.label)&&x.ar<b.to&&stayEnd(x)>b.from);S.tabs.forEach(y=>{if(y.into===x.id)delete y.into});S.tabs=S.tabs.filter(y=>y!==x);V=x.type==="room"?"res":"tabs";toast(hb?t("delhint"):"✓")}
- else if(a==="close"){closeTab(x);return}
+ else if(a==="del"&&!(b.dataset.ok&&CFM&&CFM.a==="del"&&CFM.id===x.id)){CFM={a:"del",id:x.id,t:Date.now()};R();return}
+ else if(a==="del"&&Date.now()-CFM.t<600)return;
+ else if(a==="del"){CFM=null;logDel("tab",{tab:JSON.parse(JSON.stringify(x))});const hb=x.type==="room"&&x.ar&&S.books.some(b=>b.room===String(x.label)&&x.ar<b.to&&stayEnd(x)>b.from);S.tabs.forEach(y=>{if(y.into===x.id)delete y.into});S.tabs=S.tabs.filter(y=>y!==x);V=x.type==="room"?"res":"tabs";toast(hb?t("delhint"):"✓")}
+ else if(a==="cfmx"){CFM=null}
+ else if(a==="close"&&!(b.dataset.ok&&CFM&&CFM.a==="close"&&CFM.id===x.id)){if(due(x)>0||!lines(x).length)return;CFM={a:"close",id:x.id,t:Date.now()};R();return}
+ else if(a==="close"){if(Date.now()-CFM.t<600)return;CFM=null;closeTab(x);return}
  else if(a==="rc"){show(S.rec[i]);return}
  else if(a==="exp"){if(isAcc())exportCsv(accRecs().map(z=>z[0]),"recus-"+RP.from+"_"+RP.to);else exportCsv();return}
  else if(a==="addm")S.menu.push({n:t("newItem"),p:0,t:1,c:b.dataset.c||"",a:1});

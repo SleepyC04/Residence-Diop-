@@ -391,12 +391,12 @@ function vTabs(){
  const tAmt=x=>{if(isJoined(x)){const p0=S.tabs.find(z=>z.id===x.into);return `<span style="display:block;font-size:12px">↳ ${esc(rl(p0.label))}</span>`}const jn=S.tabs.filter(z=>z.into===x.id),c=calc(x).tot,p=paid(x);return (jn.length?`<span style="display:block;font-size:12px">+ ${jn.map(z=>esc(rl(z.label))).join(", ")}</span>`:"")+`<span style="display:block;color:var(--tx);font-weight:700">${f(c)}</span>`+(p?`<span style="display:block;font-size:12px">${t("left")} ${nn(Math.max(0,c-p))}</span>`:"")};
  const card=x=>`<div class="card row" style="margin:6px 0" data-a="open" data-id="${x.id}"><span><b>${x.type==="room"?esc(rl(x.label)):esc(x.label)}</b>${x.type==="room"&&x.out&&x.out<=iso(new Date())?` <span class="mut">(${t("tosettle")})</span>`:""}<br><span class="mut">${esc(x.guest)}</span></span><span style="text-align:right">${isBar()&&x.type!=="bar"?"":amt(x)}</span></div>`;
   const bo=isBar();
- let o=(bo?barNext():"")+`<div class="two"><button class="btn" data-a="nb">${t("nb")}</button><button class="btn s" data-a="na">${t("na")}</button></div>`;
+ let o=`<div class="two"><button class="btn" data-a="nb">${t("nb")}</button><button class="btn s" data-a="na">${t("na")}</button></div>`;
  for(const ty of ["bar","acct"]){const l2=S.tabs.filter(x=>x.type===ty);
   o+=`<div class="row" style="margin-top:22px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span><span style="font-size:22px;font-weight:700">${t("sec_"+ty)} (${l2.length})</span>${ty==="bar"?`<div class="mut" style="font-size:13px">${t("sub_bar")}</div>`:""}</span><span class="mut">${bo&&ty!=="bar"?"":t("left")+" "+f(l2.reduce((a,x)=>a+due(x),0))}</span></div>`;
   o+=l2.length?l2.map(card).join(""):`<p class="mut" style="margin:4px 0">${t("none")}</p>`}
- if(bo)o+=barRooms();return o}
-// What the bar should know is coming, before anything else: guests arriving, coming back or leaving, today to the day after tomorrow
+ if(bo)o+=barRooms()+barNext();return o}
+// What the bar should know is coming, at the bottom of its page: guests arriving, coming back or leaving, today to the day after tomorrow
 function barNext(){const D=[0,1,2].map(n=>{const x=new Date();x.setDate(x.getDate()+n);return iso(x)}),d0=D[0],end=D[2],ev=[];
  S.books.forEach(b=>{if(!b.from||b.from<d0||b.from>end)return;
   const inn=S.tabs.some(x=>x.type==="room"&&String(x.label)===String(b.room)&&x.ar&&x.ar<=b.from&&(!x.out||x.out>b.from));if(!inn)ev.push({d:b.from,k:"arr",rm:b.room,n:b.name})});
@@ -405,8 +405,8 @@ function barNext(){const D=[0,1,2].map(n=>{const x=new Date();x.setDate(x.getDat
  const K={arr:0,ret:1,dep:2},lab=d=>d===D[0]?t("nx_tdy"):d===D[1]?t("nx_tmw"):dshort(d);
  const day=d=>{const l=ev.filter(e=>e.d===d).sort((a,b)=>K[a.k]-K[b.k]||String(a.rm).localeCompare(String(b.rm),undefined,{numeric:true}));
   return `<div><div class="nxd">${esc(lab(d))}</div>`+(l.length?l.map(e=>`<div class="nxr"><span class="nxb nx-${e.k}">${t("nx_"+e.k)}</span><span><b>${esc(rl(e.rm))}</b> · ${esc(e.n||"—")}</span></div>`).join(""):`<div class="mut nxr">—</div>`)+`</div>`};
- return `<div class="card nx"><div class="row" style="padding:0 0 4px;flex-wrap:wrap;gap:2px 12px"><b style="font-size:20px">${t("sec_next")}</b><span class="mut" style="font-size:13px">${t("sub_next")}</span></div>`+
-  (ev.length?`<div class="nxg">${D.map(day).join("")}</div>`:`<p class="mut" style="margin:6px 0 0">${t("nx_none")}</p>`)+`</div>`}
+ return `<div class="row" style="margin-top:22px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span><span style="font-size:22px;font-weight:700">${t("sec_next")}</span><div class="mut" style="font-size:13px">${t("sub_next")}</div></span></div>`+
+  `<div class="nx">`+(ev.length?`<div class="nxg">${D.map(day).join("")}</div>`:`<p class="mut" style="margin:6px 0 0">${t("nx_none")}</p>`)+`</div>`}
 function barRooms(){const rt=S.tabs.filter(x=>x.type==="room"&&!(x.mv&&isJoined(x))),tile=x=>`<button class="it" data-a="open" data-id="${x.into||x.id}"><b>${esc(rl(x.label))}</b><span>${esc(x.guest)||"—"}</span></button>`,
  inR=x=>S.rooms.some(r=>String(r.n)===String(x.label));
  const l=S.rooms.map(r=>rt.find(x=>String(x.label)===String(r.n))).filter(Boolean).concat(rt.filter(x=>!inR(x)));

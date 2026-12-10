@@ -818,6 +818,13 @@ function bstat(b){const rk={red:0,inv:1,paid:2};let st=b.st||"red";const ov=(ar,
  if(tb&&rk.inv>rk[st])st="inv";
  if(S.rec.some(r=>!r.void&&r.type==="room"&&((String(r.label)===b.room&&ov(r.ar,r.nm?r.out:dep(r))&&(!r.away||!r.away.length||(()=>{for(let d=b.from,k=0;d<b.to&&k<800;d=nextDay(d),k++)if(recOcc(r,d))return true;return false})()))||(r.also||[]).some(a=>String(a.label)===b.room&&ov(a.ar,a.out)))))st="paid";
  return st}
+// A new name on a room bill follows the guest: onto the rooms they stayed in before a move, and onto their bookings,
+// so the calendar shows it on every night of their stay and nowhere else. Only what still carried the old name changes.
+function guestFollow(x,old){const o=String(old||"").trim().toLowerCase(),nv=String(x.guest||"").trim();if(!nv||o===nv.toLowerCase())return;
+ const same=v=>String(v||"").trim().toLowerCase()===o,parts=[x],seen=new Set([x.id]);
+ for(let i=0;i<parts.length;i++)S.tabs.forEach(z=>{if(z.into===parts[i].id&&z.mv&&!seen.has(z.id)){seen.add(z.id);parts.push(z)}});
+ parts.slice(1).forEach(z=>{if(same(z.guest)||!String(z.guest||"").trim())z.guest=nv});
+ parts.forEach(z=>S.books.forEach(b=>{if(stayBk(z,b)&&same(b.name))b.name=nv}))}
 function cellInfo(room,ds){const rm=String(room),bk=S.books.find(b=>b.room===rm&&b.from<=ds&&ds<b.to);
  if(bk)return{name:bk.name,st:bstat(bk),bid:bk.id};
  const tb=S.tabs.find(x=>String(x.label)===rm&&tabOcc(x,ds));
@@ -1285,7 +1292,7 @@ document.addEventListener("change",e=>{const el=e.target,d=el.dataset,x=tab();
  if(d.ty!==undefined&&x){x.type=el.value;toast("✓ "+t(x.type));save();R();return}
  if(d.gd!==undefined&&x){const nd=el.value;if(nd&&nd!==d.gd&&(isClosed(d.gd)||isClosed(nd))){toast("⛔ "+t("dayclosed"));R();return}if(nd&&nd!==d.gd){x.items.forEach(l=>{if(l.d===d.gd)l.d=nd});const out=[];x.items.forEach(l=>{const m=out.find(o=>o.n===l.n&&o.p===l.p&&o.t===l.t&&o.d===l.d);if(m)m.q+=l.q;else out.push(l)});x.items=out;toast("✓ "+dlabel(nd))}save();R();return}
  if(d.adt!==undefined){ADT=el.value===iso(new Date())?"":el.value;R();return}
- if(d.f&&x){const nv=["persons","nights","rate","ttc"].includes(d.f)?Math.max(0,+el.value||0):el.value;const ap=()=>{x[d.f]=nv;if(d.f==="ttc"||(d.f==="persons"&&x.ttc))x.rate=netFromTtc(x.ttc,x.persons);if(d.f==="rate")x.ttc=0};if(x.type==="room"&&x.nm&&["ar","out","persons","rate","ttc"].includes(d.f))stayGuard(x,ap);else ap()}
+ if(d.f&&x){const nv=["persons","nights","rate","ttc"].includes(d.f)?Math.max(0,+el.value||0):el.value,old=x.guest;const ap=()=>{x[d.f]=nv;if(d.f==="ttc"||(d.f==="persons"&&x.ttc))x.rate=netFromTtc(x.ttc,x.persons);if(d.f==="rate")x.ttc=0};if(x.type==="room"&&x.nm&&["ar","out","persons","rate","ttc"].includes(d.f))stayGuard(x,ap);else ap();if(d.f==="guest"&&x.type==="room"&&!isBar())guestFollow(x,old)}
  else if(d.c!==undefined){S.cfg[d.c]=NUM.includes(d.c)?(+el.value||0):el.value;if(d.c==="veille")setTimeout(idleArm,0)}
  else if(d.mn!==undefined)S.menu[d.mn].n=el.value;
  else if(d.mp!==undefined)S.menu[d.mp].p=+el.value||0;

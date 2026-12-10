@@ -380,20 +380,22 @@ const BARA=["nb","na","open","back","add","p","ap","close","bill","cl","pr","wa"
 const BARX=["add","ap","back","open","nb","na","lang","syncnow","cl","pr","wa","shc","shb","shs","shp"];
 const rlab=r=>String(r.label)+(r.also&&r.also.length?" + "+r.also.map(a=>a.label).join(" + "):"");
 function ownLines(y){const c=S.cfg,a=[],pre=rl(y.label)+" · ";
- if(y.nm){stayNights(y).forEach(d=>{a.push({n:rl(y.label),q:1,p:y.rate,t:1,d});a.push({n:pre+t("tour"),q:y.persons,p:c.tour,t:0,tour:1,d})})}
- else{a.push({n:rl(y.label),q:y.nights,p:y.rate,t:1});a.push({n:pre+t("tour")+" ("+y.persons+" × "+y.nights+")",q:y.persons*y.nights,p:c.tour,t:0,tour:1})}
+ if(y.nm){stayNights(y).forEach(d=>{a.push({n:rl(y.label),q:1,p:y.rate,t:1,rm:1,d});a.push({n:pre+t("tour"),q:y.persons,p:c.tour,t:0,tour:1,d})})}
+ else{a.push({n:rl(y.label),q:y.nights,p:y.rate,t:1,rm:1});a.push({n:pre+t("tour")+" ("+y.persons+" × "+y.nights+")",q:y.persons*y.nights,p:c.tour,t:0,tour:1})}
  return a.concat(y.items.map(l=>({...l,n:pre+l.n})))}
 const isJoined=x=>!!x.into&&S.tabs.some(z=>z.id===x.into);
 const joinedLines=x=>x.type==="room"&&!x.into?S.tabs.filter(y=>y.into===x.id).flatMap(ownLines):[];
 function lines(x){const c=S.cfg,a=[];
  if(x.type==="room"){
-  if(x.nm){stayNights(x).forEach(d=>{a.push({n:rl(x.label),q:1,p:x.rate,t:1,d});a.push({n:t("tour"),q:x.persons,p:c.tour,t:0,tour:1,d})})}
-  else{a.push({n:rl(x.label),q:x.nights,p:x.rate,t:1});a.push({n:t("tour")+" ("+x.persons+" × "+x.nights+")",q:x.persons*x.nights,p:c.tour,t:0,tour:1})}}
+  if(x.nm){stayNights(x).forEach(d=>{a.push({n:rl(x.label),q:1,p:x.rate,t:1,rm:1,d});a.push({n:t("tour"),q:x.persons,p:c.tour,t:0,tour:1,d})})}
+  else{a.push({n:rl(x.label),q:x.nights,p:x.rate,t:1,rm:1});a.push({n:t("tour")+" ("+x.persons+" × "+x.nights+")",q:x.persons*x.nights,p:c.tour,t:0,tour:1})}}
  return a.concat(joinedLines(x),x.items.map((l,ix)=>({...l,ix})),x.fee>0?[{n:t("cardfee")+" "+S.cfg.cardFee+"%",q:1,p:x.fee,t:0,fee:1}]:[])}
 function calc(x){if(isJoined(x))return{ls:[],ht:0,tva:0,tot:0,on:false,rate:S.cfg.rate};const c=S.cfg,r=c.rate/100,on=x.type==="room"?c.tvaRoom:x.type==="acct"?c.tvaAcct:c.tvaDirect;let ht=0,tva=0;
- const ls=lines(x).map(l=>{const tx=!!(l.t&&on&&!l.tour),base=Math.round(l.q*(tx&&c.ttc?l.p/(1+r):l.p)),v=tx?Math.round(base*r):0;ht+=base;tva+=v;return{...l,tx,base,v}});
+ const ls=lines(x).map(l=>{const tx=!!(l.t&&on&&!l.tour),base=Math.round(l.q*(tx&&c.ttc&&!l.rm?l.p/(1+r):l.p)),v=tx?Math.round(base*r):0;ht+=base;tva+=v;return{...l,tx,base,v}});
  return{ls,ht,tva,tot:ht+tva,on:!!on,rate:c.rate}}
 const due=x=>Math.max(0,calc(x).tot-x.pays.reduce((a,p)=>a+p.a,0));
+// Each device numbers its receipts with its own two-letter till code. A new code avoids every code already on a receipt.
+function newTill(){const used=new Set(S.rec.map(r=>String(r.no||"").split("-")[1]));let c="";for(let k=0;k<300;k++){c=String.fromCharCode(65+Math.random()*26|0)+String.fromCharCode(65+Math.random()*26|0);if(!used.has(c)&&c!==S.cfg.till)break}return c}
 function nextNo(d){const pre=ymd(d)+(S.cfg.till?"-"+S.cfg.till:"")+"-";let n=0;S.rec.forEach(r=>{if(r.no.startsWith(pre)){const v=parseInt(r.no.slice(pre.length),10);if(v>n)n=v}});return pre+String(n+1).padStart(3,"0")}
 function vTabs(){
  const nt=x=>x.nm?stayNights(x).length:x.nights,paid=x=>x.pays.reduce((a,p)=>a+p.a,0);
@@ -1356,6 +1358,23 @@ function trashCard(){if(!(SES&&SES.role==="admin"))return"";
  return `<div class="card"><b>${t("trash")}</b><p class="mut">${t("trashhelp")}</p>${l.length?l.map(row).join(""):`<p class="mut">${t("trnone")}</p>`}</div>`}
 function vSet(){const h=vSetL();return CLOUD.url?h.split(`<div class="card"><b>${t("users")}</b>`)[0]+vMembers()+trashCard():h+trashCard()}
 async function loadMem(){if(!sb||!S.cloud.co||!navigator.onLine)return;try{const r=await sb.from("members").select("user_id,name,role").eq("company_id",S.cloud.co);if(r.data)MEM=r.data;const c=await sb.rpc("company_code",{c:S.cloud.co});if(c.data)CODE=c.data}catch(e){}R()}
+// Two devices changed the same bill or booking between syncs: keep both. Items and payments are merged entry by
+// entry (the server's order first, so the bar's "only add" rule still holds), card fees add up, and for any other
+// field a change made on this device wins.
+function mergeList(kf,b,l,r){const bm=new Map(b.map(z=>[kf(z),z])),lm=new Map(l.map(z=>[kf(z),z])),out=[],seen=new Set();
+ r.concat(l).forEach(z=>{const k=kf(z);if(seen.has(k))return;seen.add(k);const bv=bm.get(k),lv=lm.get(k),rv=r.find(q=>kf(q)===k);let v;
+  if(bv===undefined)v=lv!==undefined?lv:rv;
+  else if(lv===undefined)v=rv!==undefined&&cj(rv)!==cj(bv)?rv:undefined;
+  else if(rv===undefined)v=cj(lv)!==cj(bv)?lv:undefined;
+  else v=cj(lv)!==cj(bv)?lv:rv;
+  if(v!==undefined)out.push(v)});return out}
+function merge3(b,l,r){const o={};b=b||{};
+ new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)]).forEach(k=>{const bv=b[k],lv=l[k],rv=r[k];let v;
+  if(k==="items")v=mergeList(z=>z.e||[z.n,z.p,z.d||""].join("|"),bv||[],lv||[],rv||[]);
+  else if(k==="pays")v=mergeList(z=>[z.ts,z.m,z.a].join("|"),bv||[],lv||[],rv||[]);
+  else if(k==="fee")v=(+lv||0)+(+rv||0)-(+bv||0);
+  else v=cj(lv)!==cj(bv)?lv:rv;
+  if(v!==undefined)o[k]=v});return o}
 const cj=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,b)=>(a[b]=v[b],a),{}):v);
 const cfgDoc=()=>{const c={...S.cfg};delete c.lang;delete c.till;return c};
 const setSy=x=>{const e=$("sy");if(e)e.textContent=x};
@@ -1371,14 +1390,14 @@ async function afterAuth(){try{
  if(S.cloud.co&&S.cloud.co!==m.company_id){try{localStorage.setItem(KEY+"-prev",JSON.stringify(S))}catch(e){}wipe()}
  Object.assign(S.cloud,{co:m.company_id,coName:m.companies?m.companies.name:"",add:(m.companies&&m.companies.addons)||[],role:m.role,name:m.name,uid:ss.user.id});
  SES={name:m.name,role:m.role,uid:ss.user.id};AUTHED=false;ERR="";
- if(!S.cfg.till)S.cfg.till=String.fromCharCode(65+Math.random()*26|0)+String.fromCharCode(65+Math.random()*26|0);
+ if(!S.cfg.till)S.cfg.till=newTill();
  V="tabs";store();sync()}finally{BOOT=false}}
 async function sync(){
  if(!sb||!S.cloud.co||!SES)return;if(SYN&&Date.now()-SYNT<40000)return;
  if(!navigator.onLine){setSy("✈");updSt();return}
  SYN=true;SYNT=Date.now();SERR="";setSy("☁ …");updSt();let ch=0;
  try{
-  const co=S.cloud.co,ad=SES.role==="admin",h=S.cloud.h;let lp=S.cloud.lp||"1970-01-01T00:00:00Z";
+  const co=S.cloud.co,ad=SES.role==="admin",h=S.cloud.h,first=!S.cloud.lp;let lp=S.cloud.lp||"1970-01-01T00:00:00Z";
   for(let pg=0;pg<20;pg++){
    const r=await sb.from("docs").select("kind,id,data,deleted,updated_at").eq("company_id",co).gte("updated_at",new Date(Date.parse(lp)-60000).toISOString()).order("updated_at").limit(1000);
    if(r.error)throw r.error;
@@ -1387,10 +1406,10 @@ async function sync(){
     else if(d.kind==="menu"&&d.data&&d.data.menu){if(h[k]===undefined||!ad||cj(menuDoc())===h[k]){const n=cj(d.data);if(n!==cj(menuDoc())){S.menu=d.data.menu;S.cats=d.data.cats||S.cats;S.rooms=d.data.rooms||S.rooms;S.closed=d.data.closed||S.closed;S.tariffs=d.data.tariffs||S.tariffs;ch++}h[k]=n}}
     else if(d.kind==="tab"){const i=S.tabs.findIndex(x=>String(x.id)===d.id);
      if(d.deleted){if(i>=0){S.tabs.splice(i,1);ch++}delete h[k]}
-     else if(d.data){const n=cj(d.data);if(i<0){if(h[k]===undefined){S.tabs.push(d.data);h[k]=n;ch++}}else if(h[k]===undefined||cj(S.tabs[i])===h[k]){if(n!==cj(S.tabs[i])){S.tabs[i]=d.data;ch++}h[k]=n}}}
+     else if(d.data){const n=cj(d.data);if(i<0){if(h[k]===undefined){S.tabs.push(d.data);h[k]=n;ch++}}else if(h[k]===undefined||cj(S.tabs[i])===h[k]){if(n!==cj(S.tabs[i])){S.tabs[i]=d.data;ch++}h[k]=n}else if(n!==h[k]){S.tabs[i]=merge3(JSON.parse(h[k]),S.tabs[i],d.data);h[k]=n;ch++}}}
     else if(d.kind==="book"){const i=S.books.findIndex(x=>x.id===d.id),was=i>=0?S.books[i]:null;
      if(d.deleted){if(i>=0){S.books.splice(i,1);ch++;bkNote("del",was,null)}delete h[k]}
-     else if(d.data){const n=cj(d.data);if(i<0){if(h[k]===undefined){S.books.push(d.data);h[k]=n;ch++;bkNote("new",null,d.data)}}else if(h[k]===undefined||cj(S.books[i])===h[k]){if(n!==cj(S.books[i])){S.books[i]=d.data;ch++;bkNote("mod",was,d.data)}h[k]=n}}}
+     else if(d.data){const n=cj(d.data);if(i<0){if(h[k]===undefined){S.books.push(d.data);h[k]=n;ch++;bkNote("new",null,d.data)}}else if(h[k]===undefined||cj(S.books[i])===h[k]){if(n!==cj(S.books[i])){S.books[i]=d.data;ch++;bkNote("mod",was,d.data)}h[k]=n}else if(n!==h[k]){S.books[i]=merge3(JSON.parse(h[k]),S.books[i],d.data);h[k]=n;ch++;bkNote("mod",was,d.data)}}}
     else if(d.kind==="blk"){S.blks=S.blks||[];const i=S.blks.findIndex(x=>x.id===d.id);
      if(d.deleted){if(i>=0){S.blks.splice(i,1);ch++}delete h[k]}
      else if(d.data){const n=cj(d.data);if(i<0){if(h[k]===undefined){S.blks.push(d.data);h[k]=n;ch++}}else if(h[k]===undefined||cj(S.blks[i])===h[k]){if(n!==cj(S.blks[i])){S.blks[i]=d.data;ch++}h[k]=n}}}
@@ -1404,6 +1423,8 @@ async function sync(){
    if(r.data.length<1000)break}
   try{const ca=await sb.from("companies").select("addons").eq("id",co).maybeSingle();if(ca&&!ca.error&&ca.data&&Array.isArray(ca.data.addons)){const ad0=ca.data.addons;if(cj(ad0)!==cj(S.cloud.add||[])){S.cloud.add=ad0;ch++}}}catch(e){}
   S.cloud.lp=lp;if(ch)S.rec.sort((a,b)=>a.ts<b.ts?1:-1);
+  // a device's first sync: if another device already uses this till code, take a free one before any receipt is made
+  if(first&&S.cfg.till&&!S.rec.some(r=>!r._s)&&S.rec.some(r=>String(r.no||"").split("-")[1]===S.cfg.till)){S.cfg.till=newTill();ch++}
   if(isAcc()){S.cloud.ls=new Date().toISOString();store();setSy("☁ ✓");SYN=false;updSt();if(ch)R();return}
   let nref=0;const OC={onConflict:"company_id,kind,id"},deny=e=>!!e&&(e.code==="42501"||/row-level security|^bar:/.test(e.message||""));
   const push=async(list,opt)=>{const bad=[];if(!list.length)return bad;const r=await sb.from("docs").upsert(list.map(u=>u.row),opt||OC);
@@ -1428,7 +1449,13 @@ async function sync(){
   // a refused change is put back to the server's copy; something the server has never seen is kept on this device
   // new receipts first: the server only lets the bar close a bill once its receipt is there
   const nr=S.rec.filter(x=>!x._s&&!x.mt).map(x=>({row:{company_id:co,kind:"rec",id:x.no,data:x},x}));
-  for(const u of await push(nr,{onConflict:"company_id,kind,id",ignoreDuplicates:true}))await refuse(u);nr.forEach(u=>{if(u.ok)u.x._s=1});
+  for(const u of await push(nr,{onConflict:"company_id,kind,id",ignoreDuplicates:true}))await refuse(u);
+  // the server keeps the first receipt with a given number: if another device's receipt already had ours, this device
+  // takes a new till code, our receipt gets a new number and is sent next time, and the other receipt is kept here too
+  const nok=nr.filter(u=>u.ok);
+  if(nok.length){const q=await sb.from("docs").select("id,data").eq("company_id",co).eq("kind","rec").in("id",nok.map(u=>u.row.id));
+   if(!q.error)nok.forEach(u=>{const sv=(q.data||[]).find(z=>z.id===u.row.id);if(sv&&sv.data&&(sv.data.at||sv.data.ts)!==(u.x.at||u.x.ts)){u.ok=0;S.cfg.till=newTill();u.x.no=nextNo(new Date(u.x.ts));S.rec.push({...sv.data,_s:1});ch++}})}
+  nr.forEach(u=>{if(u.ok)u.x._s=1});
   const up=[],add=(kind,id,d)=>{const j=cj(d),k=kind+"|"+id;if(h[k]!==j)up.push({row:{company_id:co,kind,id,data:d,deleted:false},k,j})};
   if(ad){add("cfg","cfg",cfgDoc());add("menu","menu",menuDoc())}
   S.tabs.forEach(x=>add("tab",String(x.id),x));

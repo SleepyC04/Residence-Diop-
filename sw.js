@@ -29,7 +29,9 @@ self.addEventListener("fetch", e => {
       })
       .catch(() =>
         caches.match(req, { ignoreSearch: true }).then(m =>
-          m || (req.mode === "navigate" ? caches.match("./index.html") || caches.match("./") : undefined)
+          m || (req.mode === "navigate"
+            ? caches.match("./index.html").then(x => x || caches.match("./"))
+            : undefined)
         )
       )
   );

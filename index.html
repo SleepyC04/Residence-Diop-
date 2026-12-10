@@ -100,16 +100,29 @@ html.cg #brandf{--ac:var(--brc)}
 .c{text-align:center}
 .rn{font-size:17px;font-weight:700;letter-spacing:.5px}
 #rc table{width:100%;border-collapse:collapse;font-size:12px}
-#rc th{text-align:left;border-bottom:1px solid #000;padding:2px 0}
-#rc td{padding:3px 0;vertical-align:top}
-#rc .r{text-align:right;white-space:nowrap}
+#rc th{text-align:left;border-bottom:1px solid #000;padding:2px 6px 2px 0}
+#rc td{padding:3px 6px 3px 0;vertical-align:top}
+#rc .r{text-align:right;white-space:nowrap;padding-right:0}
 #rc .net{border-top:2px solid #000;border-bottom:2px solid #000;padding:6px 0;margin:8px 0;font-size:16px;font-weight:700;display:flex;justify-content:space-between}
-@page{margin:4mm}
+@page{margin:6mm}
 @media print{html,body{background:#fff!important;padding:0!important;margin:0!important;height:auto!important}
 body>*:not(#rc){display:none!important}
 #rc{position:static!important;display:block!important;background:none!important;padding:0!important;inset:auto!important}
 #rc .p{max-width:none!important;max-height:none!important;overflow:visible!important;width:100%!important;border-radius:0!important;padding:0!important}
 .no{display:none!important}}
+/* On A4 or Letter the till slip becomes a page: printer-safe margins, a readable font, figures in line */
+@media print and (min-width:120mm){
+#rc .p{max-width:180mm!important;margin:0 auto!important;padding:3mm 0 0!important;font:10.5pt/1.5 -apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif!important;font-variant-numeric:tabular-nums}
+#rc table{font-size:10pt}
+#rc th{padding:5px 10px 5px 0;border-bottom:1.5px solid #000}
+#rc td{padding:3px 10px 3px 0}
+#rc table.lt th:first-child,#rc table.lt td:first-child{width:14mm}
+#rc td:first-child{white-space:nowrap}
+#rc th.r,#rc td.r{padding-right:0}
+#rc tr{break-inside:avoid;page-break-inside:avoid}
+#rc hr{margin:10px 0}
+#rc .rn{font-size:15pt}
+#rc .net{font-size:13pt;break-inside:avoid;page-break-inside:avoid}}
 
 /* ---- polish ---- */
 :root{--r:14px;--sh:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.05)}
@@ -1091,7 +1104,7 @@ function R(){document.title="Colony";{const by=document.getElementById("brandby"
  updSt();updFee()}
 function show(x){
  const h=x.hd,s=x.snap,lc=S.cfg.lang==="fr"?"fr-FR":"en-GB",d=new Date(x.ts);
- let o=`<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif?"<br>NIF : "+esc(h.nif):""}</div><hr><div class="c">${x.pf?t("billt"):t("inv")}<div class="rn">${x.pf?"":"N° "}${x.no}</div></div><div class="row"><span>${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc,{hour:"2-digit",minute:"2-digit"})}</span></div><div>${t(x.type)} ${esc(rlab(x))}</div>${x.type==="room"&&x.ar?`<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm?(x.out||iso(new Date())):dep(x))}</div>`:""}${x.guest?`<div>${t("guest")} : ${esc(x.guest)}</div>`:""}${x.by?`<div>${t("by")} : ${esc(x.by)}</div>`:""}<hr><table><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
+ let o=`<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif?"<br>NIF : "+esc(h.nif):""}</div><hr><div class="c">${x.pf?t("billt"):t("inv")}<div class="rn">${x.pf?"":"N° "}${x.no}</div></div><div class="row"><span>${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc,{hour:"2-digit",minute:"2-digit"})}</span></div><div>${t(x.type)} ${esc(rlab(x))}</div>${x.type==="room"&&x.ar?`<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm?(x.out||iso(new Date())):dep(x))}</div>`:""}${x.guest?`<div>${t("guest")} : ${esc(x.guest)}</div>`:""}${x.by?`<div>${t("by")} : ${esc(x.by)}</div>`:""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
  {const g=grp(s.ls);let last=null;const tr=l=>`<tr><td>${l.q}</td><td>${esc(l.n)}${s.on&&!l.tx?" *":""}</td><td class="r">${nn(l.base)}</td></tr>`;g.a.forEach(l=>{o+=tr(l)});g.b.forEach(l=>{if(l.d&&l.d!==last){o+=`<tr><td colspan="3" style="padding-top:8px"><b>${dlabel(l.d)}</b></td></tr>`;last=l.d}o+=tr(l)});g.c.forEach(l=>{o+=tr(l)})}
  o+=`</table><hr><div class="row"><span>${t("ht")}</span><span>${nn(s.ht)}</span></div>`+(s.on?`<div class="row"><span>${t("tva")} ${s.rate}%</span><span>${nn(s.tva)}</span></div>`:"")+`<div class="net"><span>${t("net")}</span><span>${f(s.tot)}</span></div>`+x.pays.map(p=>`<div class="row"><span>${t(p.m)}</span><span>${nn(p.a)}</span></div>`).join("")+(x.pf?`<div class="row"><b>${t("left")}</b><b>${f(s.tot-x.pays.reduce((a,p)=>a+p.a,0))}</b></div>`:"")+(s.on?`<div style="margin-top:6px">${t("notax")}</div>`:"")+`<hr><div class="c">${esc(h.foot)}</div>`;
  showHtml(o,0,x)}

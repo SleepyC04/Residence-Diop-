@@ -318,7 +318,7 @@ Object.assign(L.en,{"crbtn": "↪ Change room", "crwhen": "Change", "crtoday": "
 Object.assign(L.fr,{"updnew": "Nouvelle version de Colony disponible", "updmust": "Mise à jour de Colony nécessaire", "updgo": "Actualiser"});
 Object.assign(L.en,{"updnew": "A new version of Colony is available", "updmust": "Colony needs to be updated", "updgo": "Refresh"});
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV=30;
+const APPV=31;
 const t=k=>(L[S.cfg.lang]||L.fr)[k]||k;
 const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," "),f=n=>nn(n)+" "+S.cfg.cur;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -335,7 +335,7 @@ function vLogin(){if(CLOUD.url)return vCloud();
 const tab=()=>S.tabs.find(x=>x.id===CUR);
 const isBar=()=>!!SES&&SES.role!=="admin"&&(SES.role==="bar"||(S.cfg.barIds||[]).includes(SES.uid));
 const isAcc=()=>!!SES&&SES.role!=="admin"&&!isBar()&&(SES.role==="accountant"||(S.cfg.accIds||[]).includes(SES.uid));
-const ACCA=["rc","rd","rpr","rex","exp","cl","pr","wa","out","lang","syncnow","shp","cgr","cgb","cgo","cgapp","cgx","cgpr"];
+const ACCA=["rc","rd","rpr","rex","exp","cl","pr","wa","out","lang","syncnow","shp","cgr","cgb","cgo","cgapp","cgxp","cgpr"];
 const lvOf=u=>{const m=MEM.find(z=>z.user_id===u);if(m&&m.role==="bar")return"bar";if(m&&m.role==="accountant")return"acc";if(m&&m.role==="admin")return"full";return (S.cfg.barIds||[]).includes(u)?"bar":(S.cfg.accIds||[]).includes(u)?"acc":"full"};
 const accRecs=()=>S.rec.map((r,i)=>[r,i]).filter(([r])=>{const k=ymd(new Date(r.ts));return k>=RP.from.replace(/-/g,"")&&k<=RP.to.replace(/-/g,"")});
 const BARA=["nb","na","open","back","add","p","ap","close","bill","cl","pr","wa","out","lang","syncnow","rd","rpr","shc","shb","shs","shp"];
@@ -612,7 +612,7 @@ function cgSigCard(){const G=cgSig(CP.from,CP.to),ad=SES&&SES.role==="admin",gl=
  if(cats.length)o+=`<div class="card"><b style="font-size:14px">${t("cggoods")}</b>`+(ad?`<p class="mut" style="font-size:13px;margin:4px 0 8px">${t("cggoodsh")}</p><div class="chips">${cats.map(c=>`<button class="chip${gl.includes(c)?" on":""}" data-a="cgmc" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:`<p class="mut" style="font-size:13px;margin:4px 0 0">${gl.length?gl.map(esc).join(", "):t("cggoodsn")}</p>`)+`</div>`;
  return o}
 function vCigRep(){const L=cigList(CP.from,CP.to);
- return cgHead("cgtrep")+`<div class="cgw"><div>${cgPer()}<button class="btn" data-a="cgx">${t("cgxacc")}</button><button class="btn s" data-a="cgpr">${t("cgprsig")}</button>${cgCatCard(L)}</div><div>${cgSigCard()}</div></div>`}
+ return cgHead("cgtrep")+`<div class="cgw"><div>${cgPer()}<button class="btn" data-a="cgxp">${t("cgxacc")}</button><button class="btn s" data-a="cgpr">${t("cgprsig")}</button>${cgCatCard(L)}</div><div>${cgSigCard()}</div></div>`}
 function cgPrint(){const G=cgSig(CP.from,CP.to),sg=cgSgn;
  showHtml(`<div class="c"><b>${esc(S.cfg.name)}</b>${S.cfg.nif?"<br>NIF "+esc(S.cfg.nif):""}<br>${t("cgsig")}<br>${dlabel(CP.from)} → ${dlabel(CP.to)} · ${esc(S.cfg.cur)}</div><hr><table>`+
   cgSigRows(G).map(([k,v,ty])=>`<tr${ty==="h"||ty==="t"?' style="font-weight:700"':""}><td>${esc(k)}</td><td class="r">${sg(v)}</td><td class="r" style="font-size:11px">${ty==="t"||ty==="h"?cgPc(v,G.ca):""}</td></tr>`).join("")+
@@ -673,7 +673,7 @@ function cigClick(a,b){const ad=SES&&SES.role==="admin",td=iso(new Date());
  if(a==="cgapp"){const g=b.dataset.app==="cigale";if(g===inCig())return true;V=g?(cigOn()?(LASTG||"cig"):"cig"):(LASTC||(isAcc()?"rep":"tabs"));CE=null;CO=null;ERR="";window.scrollTo(0,0);return true}
  if(a==="cgb"){V=CGBK||"cig";CE=null;CO=null;ERR="";window.scrollTo(0,0);return true}
  if(a==="cgo"){const e=(S.exps||[]).find(z=>z.id===b.dataset.z);if(!e)return false;CE={id:e.id,ty:e.ty||"",d:e.d,amt:String(e.amt),cat:e.cat||"",m:e.m||"cash",m2:e.m2||"bank",payee:e.payee||"",ref:e.ref||"",note:e.note||"",cx:0,why:""};CGBK=V;ERR="";V="cgf";window.scrollTo(0,0);return true}
- if(a==="cgx"){if(cigOn())cgExport();return false}
+ if(a==="cgxp"){if(cigOn())cgExport();return false}
  if(a==="cgpr"){if(cigOn())cgPrint();return false}
  if(!ad||!cigOn())return false;
  if(a==="cgmc"){const c=b.dataset.c||"",g=cgGoods().slice(),i=g.indexOf(c);if(i<0)g.push(c);else g.splice(i,1);S.cfg.cgmc=g;toast("✓ "+t("saved"));return true}

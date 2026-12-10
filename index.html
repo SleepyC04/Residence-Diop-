@@ -58,6 +58,9 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .gt th.st{z-index:3}.gt .st.td{color:var(--ac)}
 .bk{font-weight:600}.bk.red{background:rgba(220,38,38,.2);color:#c1121f}.bk.inv{background:rgba(0,176,80,.24);color:#0a7a3b}.bk.paid{background:rgba(120,120,120,.3)}
 .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle}.lg.red{background:#c1121f}.lg.inv{background:#00b050}.lg.paid{background:#777}.bk.away{background:repeating-linear-gradient(135deg,rgba(232,163,23,.22) 0 5px,transparent 5px 10px);color:var(--aw);font-weight:500}.lg.away{background:repeating-linear-gradient(135deg,#e8a317 0 3px,transparent 3px 6px);outline:1px solid #e8a317}
+.bk.mt{background:repeating-linear-gradient(135deg,rgba(120,120,120,.30) 0 5px,rgba(120,120,120,.08) 5px 10px);color:var(--mut);font-weight:600}.lg.mt{background:repeating-linear-gradient(135deg,#888 0 3px,transparent 3px 6px);outline:1px solid #888}
+.it.mtt{border:2px dashed var(--mut);background:repeating-linear-gradient(135deg,rgba(120,120,120,.13) 0 6px,transparent 6px 12px),var(--card);color:var(--mut)}.it.mtt b{color:var(--tx)}
+.seg.sw{grid-template-columns:1fr 1fr;margin:0 0 14px}.seg.sw button{min-height:40px;font-size:14px}.seg.sw button.on{border-color:var(--ac);color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tri .btn{font-size:13px;padding:12px 4px}
 .tot{font-weight:700;font-size:18px}
@@ -176,7 +179,7 @@ nav button.on::after{content:"";position:absolute;left:24%;right:24%;top:0;heigh
 .bar{height:8px;border-radius:6px;background:var(--bd);overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;background:var(--ac);border-radius:6px}
 .bkr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin:8px 0;border:1px solid var(--bd);border-left:4px solid var(--mut);border-radius:12px;cursor:pointer}
-.bkr.red{border-left-color:#c1121f}.bkr.inv{border-left-color:#00b050}.bkr.paid{border-left-color:#777}
+.bkr.mt{border-left-color:#888;background:repeating-linear-gradient(135deg,rgba(120,120,120,.10) 0 6px,transparent 6px 12px)}.bkr.red{border-left-color:#c1121f}.bkr.inv{border-left-color:#00b050}.bkr.paid{border-left-color:#777}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .seg button{min-height:48px;padding:6px 4px;border:1px solid var(--bd);border-radius:12px;background:none;color:var(--tx);font:600 12.5px inherit}
 .seg button.on.red{background:rgba(220,38,38,.14);border-color:#c1121f;color:#c1121f}
@@ -247,7 +250,7 @@ main.v-cig .btn.s[data-a=cgb],main.v-cgf .btn.s[data-a=cgb],main.v-cgop .btn.s[d
 /* CLOUD: paste your Supabase Project URL and anon key between the quotes */
 const CLOUD={url:"https://iekcjkvuhfscwthmfodz.supabase.co",key:"sb_publishable_ItTgXqzyPj2AjZxDZD02kw_ErnfXGCv"},sb=(CLOUD.url&&window.supabase)?supabase.createClient(CLOUD.url,CLOUD.key,{global:{fetch:fetchT}}):null,KEY="caisse-gn-v2",$=id=>document.getElementById(id),NUM=["rate","tvaRoom","tvaDirect","tvaAcct","ttc","tour","roomRate","cardFee","veille"];
 let S={cfg:{name:"Mon Hôtel",addr:"Conakry, Guinée",nif:"",cur:"GNF",rate:18,ttc:0,tvaRoom:1,tvaDirect:0,tvaAcct:1,tour:10000,roomRate:500000,cardFee:3.6,till:"",foot:"Merci de votre visite !",lang:"fr",veille:2},
-menu:[{n:"Poulet braisé",p:60000,t:1,c:"Plats",a:1},{n:"Poisson grillé",p:75000,t:1,c:"Plats",a:1},{n:"Riz sauce",p:35000,t:1,c:"Plats",a:1},{n:"Eau 1,5 L",p:8000,t:1,c:"Boissons",a:1},{n:"Bière",p:15000,t:1,c:"Boissons",a:1}],cats:["Plats","Boissons"],rooms:[],books:[],closed:[],tariffs:[],tabs:[],rec:[],trash:[],shifts:[],exps:[],cig:{},ctr:{d:"",n:0},seq:0,users:[],cloud:{co:"",coName:"",role:"",name:"",uid:"",lp:"",h:{}}};
+menu:[{n:"Poulet braisé",p:60000,t:1,c:"Plats",a:1},{n:"Poisson grillé",p:75000,t:1,c:"Plats",a:1},{n:"Riz sauce",p:35000,t:1,c:"Plats",a:1},{n:"Eau 1,5 L",p:8000,t:1,c:"Boissons",a:1},{n:"Bière",p:15000,t:1,c:"Boissons",a:1}],cats:["Plats","Boissons"],rooms:[],books:[],blks:[],closed:[],tariffs:[],tabs:[],rec:[],trash:[],shifts:[],exps:[],cig:{},ctr:{d:"",n:0},seq:0,users:[],cloud:{co:"",coName:"",role:"",name:"",uid:"",lp:"",h:{}}};
 const DEF=JSON.stringify(S);try{const x=localStorage.getItem(KEY);if(x){const o=JSON.parse(x),d=S.cfg;S=Object.assign(S,o);S.cfg=Object.assign({},d,o.cfg)}}catch(e){}
 let ST,LSF=false;
 function fetchT(u,o){const c=new AbortController(),id=setTimeout(()=>c.abort(),25000);return fetch(u,{...(o||{}),signal:(o&&o.signal)||c.signal}).finally(()=>clearTimeout(id))}
@@ -316,6 +319,8 @@ Object.assign(L.en,{cgtexp:"Expenses",cgtcash:"Cash",cgtrep:"Reports",mods:"Add-
 Object.assign(L.en,{vstitle:"Resting screen",vshelp:"When nobody touches the device, the logo shows over the blurred screen. One touch carries on where you were.",vslab:"Shows",vs0:"Never (off)",vs1:"After 1 minute",vs2:"After 2 minutes",vs5:"After 5 minutes",vs10:"After 10 minutes",vs15:"After 15 minutes",vs30:"After 30 minutes"});
 Object.assign(L.en,{sec_next:"Coming up",sub_next:"Arrivals, returns and departures until the day after tomorrow",nx_arr:"Arriving",nx_ret:"Back",nx_dep:"Leaving",nx_none:"Nobody arrives or leaves before the day after tomorrow.",nx_tdy:"Today",nx_tmw:"Tomorrow"});
 Object.assign(L.en,{bkn_title:"A booking has changed",bkn_titlen:"{n} changes to bookings",bkn_new:"New booking",bkn_mod:"Booking changed",bkn_del:"Booking deleted",bkn_by:"by",bkn_go:"View"});
+Object.assign(L.fr,{mt_lbl:"Maintenance",mt_new:"Bloquer une chambre",mt_edit:"Chambre bloquée",mt_help:"Pendant ces dates, la chambre ne peut pas être réservée et aucun client ne peut y être installé.",mt_from:"Bloquée à partir du",mt_to:"Libre à nouveau le",mt_why:"Raison (facultatif)",mt_whyph:"Peinture, plomberie, climatisation…",mt_go:"Bloquer",mt_end:"Travaux terminés : libérer la chambre aujourd’hui",mt_del:"Supprimer le blocage",mt_free:"Libre le",mt_nights:"nuits en maintenance",mt_list:"Chambres bloquées",mt_sw_bk:"Réservation",mt_saved:"Chambre bloquée",mt_ended:"Chambre libérée"});
+Object.assign(L.en,{mt_lbl:"Maintenance",mt_new:"Block a room",mt_edit:"Blocked room",mt_help:"During these dates the room can’t be booked and no guest can be put in it.",mt_from:"Blocked from",mt_to:"Free again on",mt_why:"Reason (optional)",mt_whyph:"Painting, plumbing, air conditioning…",mt_go:"Block",mt_end:"Work finished: free the room today",mt_del:"Remove the block",mt_free:"Free on",mt_nights:"nights under maintenance",mt_list:"Blocked rooms",mt_sw_bk:"Booking",mt_saved:"Room blocked",mt_ended:"Room is free again"});
 Object.assign(L.en,{sshint:"Tap the screen to continue"});
 Object.assign(L.en,{acctopened:"Account opened, price applied"});
 Object.assign(L.en,{cgbank:"Bank",cgnew:"+ Expense",cgtrb:"⇄ Transfer",cgprevm:"Last month",cgpos:"Cash position",cgat:"at",cgbeg:"Start",cgin:"In",cgout:"Out",cgtrs:"Transfers",cgec:"Shift-close differences",cgnet:"Movement",cgtot:"Total cash",cgnostart:"Enter each till’s starting balance to see what is left in it. Until then, Cigale shows the period’s movements.",cgstartb:"Starting balance",cgfromst:"Balances counted from {d}.",cgbycat:"Money out by heading",cgnone:"No expenses in this period.",cgtotexp:"Total money out",cglist:"Expenses and transfers",cgtr1:"Transfer",cgcanc:"Cancelled",cgexp1:"Expense",cgtrnew:"New transfer",cgnewt:"New expense",cgdate:"Date",cgamt:"Amount",cgfrom:"From",cgto:"To",cgtrhelp:"Money moved from one till to another, such as cash paid into the bank. It is not an expense.",cgcat:"Heading",cgpick:"— Choose —",cgpayee:"Paid to",cgmeth:"Paid with",cgref:"Invoice or receipt no.",cgnote:"Note",cgby:"Entered by",cgwas:"was:",cgwhy:"Reason for cancelling",cgxok:"Confirm cancellation",cgxexp:"Cancel this expense",cgxtr:"Cancel this transfer",cgbaddate:"Invalid date: it cannot be in the future.",cgamtq:"Enter the amount.",cgcatq:"Choose the heading.",cgsame:"Choose two different tills.",cgwhyq:"Give the reason for cancelling.",cgstartt:"Starting balance",cgstarthelp:"What was in each till at the start of the chosen day. Cigale counts from there to work out what is left.",cgstartd:"At the start of"});
@@ -352,7 +357,7 @@ const nn=n=>Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," ")
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const p2=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
 const MET=["cash","om","momo","card","bank"];
-let V="tabs",CUR=null,SES=null,ERR="",BOOT=!!sb,AUTHED=false,MEM=[],CODE="",SYN=false,iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),RP={from:iso(new Date()),to:iso(new Date())},ER=null,CURR=null,ADT="",FL="",TT=0,BK=null,CF="",RM=iso(new Date()).slice(0,7),CLD="",RDC="",MSG="",WK="",SYNT=0,SERR="";
+let V="tabs",CUR=null,SES=null,ERR="",BOOT=!!sb,AUTHED=false,MEM=[],CODE="",SYN=false,iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),RP={from:iso(new Date()),to:iso(new Date())},ER=null,CURR=null,ADT="",FL="",TT=0,BK=null,BL=null,CF="",RM=iso(new Date()).slice(0,7),CLD="",RDC="",MSG="",WK="",SYNT=0,SERR="";
 const rnd=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
 async function hp(salt,pin){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=0;for(const ch of salt+pin)h=(h*31+ch.charCodeAt(0))|0;return "x"+h}}
 const fld=(id,lab,ty)=>`<label>${t(lab)}</label><input id="${id}" type="${ty||"text"}"${ty==="password"?' inputmode="numeric" autocomplete="off"':""}>`;
@@ -977,7 +982,7 @@ function awSplit(x,f,tt){const add=[];S.books=S.books.filter(b=>{if(!awOwn(x,b)|
   if(b.to>tt){b.from=tt;return true}return false});S.books.push(...add)}
 function awMerge(x,f,tt){const A=S.books.find(b=>awOwn(x,b)&&b.to===f),B=S.books.find(b=>awOwn(x,b)&&b.from===tt);if(A&&B&&A!==B){A.to=B.to;S.books=S.books.filter(b=>b!==B)}}
 function awBusy(x,f,tt){const rm=String(x.label);for(let d=f,k=0;d<tt&&k<800;d=nextDay(d),k++){
-  if(S.tabs.some(z=>z!==x&&String(z.label)===rm&&tabOcc(z,d))||S.books.some(b=>b.room===rm&&!awOwn(x,b)&&b.from<=d&&d<b.to)||S.rec.some(r=>!r.void&&r.type==="room"&&String(r.label)===rm&&recOcc(r,d)))return dlabel(d)}return ""}
+  if(S.tabs.some(z=>z!==x&&String(z.label)===rm&&tabOcc(z,d))||S.books.some(b=>b.room===rm&&!awOwn(x,b)&&b.from<=d&&d<b.to)||blkOn(rm,d)||S.rec.some(r=>!r.void&&r.type==="room"&&String(r.label)===rm&&recOcc(r,d)))return dlabel(d)}return ""}
 const dshort=d=>d?new Date(d+"T12:00:00").toLocaleDateString(S.cfg.lang==="fr"?"fr-FR":"en-GB",{weekday:"short",day:"numeric",month:"short"}):"";
 const ndays=(f,tt)=>Math.round((new Date(tt+"T12:00:00")-new Date(f+"T12:00:00"))/864e5);
 let AWF=false;
@@ -987,7 +992,7 @@ let AWF=false;
 let MVI=-1,MVR="";
 function mvEnd(x,a){return x.out&&x.out>a.to?x.out:nextDay(a.to)}
 function roomBusy(rm,f,tt,x){for(let d=f,k=0;d<tt&&k<800;d=nextDay(d),k++){
-  if(S.tabs.some(z=>z!==x&&String(z.label)===rm&&tabOcc(z,d))||S.books.some(b=>b.room===rm&&b.from<=d&&d<b.to)||S.rec.some(r=>!r.void&&r.type==="room"&&String(r.label)===rm&&recOcc(r,d)))return dlabel(d)}return ""}
+  if(S.tabs.some(z=>z!==x&&String(z.label)===rm&&tabOcc(z,d))||S.books.some(b=>b.room===rm&&b.from<=d&&d<b.to)||blkOn(rm,d)||S.rec.some(r=>!r.void&&r.type==="room"&&String(r.label)===rm&&recOcc(r,d)))return dlabel(d)}return ""}
 const mvRooms=(x,a)=>S.rooms.map(r=>String(r.n)).filter(n=>n!==String(x.label)&&!roomBusy(n,a.to,mvEnd(x,a),x));
 const mvRe=(x,a)=>!!x.mvf&&a.from===x.ar&&S.tabs.filter(z=>z.into===x.id).every(z=>z.mv);
 function mvUI(x,i,a){if(isBar()||isJoined(x)||(S.tabs.some(z=>z.into===x.id)&&!mvRe(x,a))||a.to<iso(new Date()))return"";
@@ -1106,12 +1111,16 @@ function guestFollow(x,old){const o=String(old||"").trim().toLowerCase(),nv=Stri
  for(let i=0;i<parts.length;i++)S.tabs.forEach(z=>{if(z.into===parts[i].id&&z.mv&&!seen.has(z.id)){seen.add(z.id);parts.push(z)}});
  parts.slice(1).forEach(z=>{if(same(z.guest)||!String(z.guest||"").trim())z.guest=nv});
  parts.forEach(z=>S.books.forEach(b=>{if(stayBk(z,b)&&same(b.name))b.name=nv}))}
+// A room an admin has taken out of service (repairs, painting…): from = first night blocked, to = the day it is free again.
+// Nobody can book it, check a guest in or move a guest into it on those nights; everyone sees it.
+const blkOn=(rm,d)=>(S.blks||[]).find(m=>m.room===String(rm)&&m.from<=d&&d<m.to);
 function cellInfo(room,ds){const rm=String(room),bk=S.books.find(b=>b.room===rm&&b.from<=ds&&ds<b.to);
  if(bk)return{name:bk.name,st:bstat(bk),bid:bk.id};
  const tb=S.tabs.find(x=>String(x.label)===rm&&tabOcc(x,ds));
  if(tb)return{name:tb.guest||rl(rm),st:"inv",tid:tb.into||tb.id};
  const rc=S.rec.find(r=>!r.void&&r.type==="room"&&((String(r.label)===rm&&recOcc(r,ds))||(r.also||[]).some(a=>String(a.label)===rm&&a.ar&&a.ar<=ds&&ds<a.out)));
  if(rc)return{name:rc.guest||rl(rm),st:"paid",rno:rc.no};
+ const mb=blkOn(rm,ds);if(mb)return{name:mb.why||t("mt_lbl"),st:"mt",mid:mb.id};
  const aw=S.tabs.find(x=>x.type==="room"&&String(x.label)===rm&&x.ar&&x.ar<=ds&&awayOn(x,ds));if(aw)return{name:"↩ "+(aw.guest||rl(rm)),st:"away",aw:aw.id};
  return null}
 const shn=n=>/^\d+$/.test(String(n))?String(n):String(n).replace(/^(House|Maison)\s*/i,"H").slice(0,8);
@@ -1127,6 +1136,8 @@ function roomTiles(){
   if(x){used.add(x);return `<button class="it" style="border:2px solid var(--ac)" data-a="open" data-id="${x.into||x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest)||"—"}</span><span style="display:block">${x.out&&x.out>tdy0?t("bookeduntil")+" "+dlabel(x.out):dlabel(x.ar)+" · "+nt(x)+" "+t("nightsw")}</span>${tAmt(x)}${awl(r)}</button>`}
   const y=tos(r);
   if(y){used.add(y);return `<button class="it" style="border:2px solid #e8a317" data-a="open" data-id="${y.into||y.id}"><b>${esc(rl(r.n))}</b><span style="display:block;color:#b7791f;font-weight:700">${t("tosettleT")}</span><span style="display:block">${esc(y.guest)||"—"}</span>${tAmt(y)}</button>`}
+  const mb=blkOn(r.n,tdy0);
+  if(mb)return `<button class="it mtt" data-a="blopen" data-m="${mb.id}"><b>${esc(rl(r.n))}</b><span style="display:block;font-weight:700">${t("mt_lbl")}</span>${mb.why?`<span style="display:block">${esc(mb.why)}</span>`:""}<span style="display:block;font-size:12px">${t("mt_free")} ${dshort(mb.to)}</span>${awl(r)}</button>`;
   const bk=S.books.find(z=>z.room===String(r.n)&&z.from<=tdy0&&tdy0<z.to);
   if(bk)return `<button class="it" style="border:2px solid ${bstat(bk)==="inv"?"#00b050":bstat(bk)==="paid"?"#888":"#c1121f"}" data-a="bedit" data-b="${bk.id}"><b>${esc(rl(r.n))}</b><span>${t("resv")} · ${esc(bk.name)}</span>${awl(r)}</button>`;
   return `<button class="it" data-a="rfree" data-n="${i}"><b>${esc(rl(r.n))}</b><span>${t("roomfree")}</span>${awl(r)}</button>`}).join("")+`</div>`;
@@ -1137,20 +1148,35 @@ function vRes(){
  if(!S.rooms.length)return `<p class="mut">${t("noroomscfg")}</p>`;
  const lc=S.cfg.lang==="fr"?"fr-FR":"en-GB",[Y,Mo]=RM.split("-").map(Number),dim=new Date(Y,Mo,0).getDate(),today=iso(new Date());
  const dsOf=d=>d===0?prevDay(RM+"-01"):d===dim+1?nextDay(RM+"-"+p2(dim)):RM+"-"+p2(d);
- const key=c=>c?(c.aw!==undefined?"a"+c.aw:c.bid?"b"+c.bid:c.tid!==undefined?"t"+c.tid:"r"+c.rno):"";
+ const key=c=>c?(c.mid?"m"+c.mid:c.aw!==undefined?"a"+c.aw:c.bid?"b"+c.bid:c.tid!==undefined?"t"+c.tid:"r"+c.rno):"";
  const MX=S.rooms.map(r=>{const a=[];for(let d=0;d<=dim+1;d++)a.push(cellInfo(r.n,dsOf(d)));return a});
  const mn=new Date(Y,Mo-1,1).toLocaleDateString(lc,{month:"long",year:"numeric"});
- let o=`<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase()+mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="two" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button><button class="btn" data-a="bnew">${t("newbook")}</button></div>${roomTiles()}<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg away"></i>${t("st_away")}</span></div>`;
- let tot=0,rows="";
+ let o=`<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase()+mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="${SES&&SES.role==="admin"?"tri":"two"}" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button>${SES&&SES.role==="admin"?`<button class="btn s" data-a="blnew">${t("mt_new")}</button>`:""}<button class="btn" data-a="bnew">${t("newbook")}</button></div>${roomTiles()}<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div>`;
+ let tot=0,mtn=0,rows="";
  for(let d=1;d<=dim;d++){const ds=dsOf(d),dt=new Date(ds+"T12:00:00"),wd=dt.getDay();let n=0;
   const cells=S.rooms.map((r,ri)=>{const c=MX[ri][d],base=`data-a="bc" data-r="${esc(r.n)}" data-d="${ds}"`;
-   if(!c)return `<td ${base}></td>`;if(c.st!=="away")n++;
+   if(!c)return `<td ${base}></td>`;if(c.st==="mt")mtn++;else if(c.st!=="away")n++;
    const pv=MX[ri][d-1],nx=MX[ri][d+1],same=(a,b)=>a&&b&&key(a)===key(b)&&a.name===b.name&&a.st===b.st,sp=same(c,pv),sn=same(c,nx),show=true;
-   return `<td class="bk ${c.st}${sp?"":" bs"}${sn?"":" be"}" ${base}${c.bid?` data-b="${c.bid}"`:""}${c.tid!==undefined?` data-t="${c.tid}"`:""}${c.rno?` data-n="${esc(c.rno)}"`:""}>${show?esc(c.name):""}</td>`}).join("");
+   return `<td class="bk ${c.st}${sp?"":" bs"}${sn?"":" be"}" ${base}${c.bid?` data-b="${c.bid}"`:""}${c.tid!==undefined?` data-t="${c.tid}"`:""}${c.rno?` data-n="${esc(c.rno)}"`:""}${c.mid?` data-m="${c.mid}"`:""}>${show?esc(c.name):""}</td>`}).join("");
   tot+=n;rows+=`<tr class="${wd===0||wd===6?"we ":""}${ds===today?"tdy":""}"><td class="st"><div class="dn">${p2(d)}</div><div class="dw">${dt.toLocaleDateString(lc,{weekday:"short"})}</div></td>${cells}<td class="tot">${n}</td></tr>`}
  o+=`<div class="gw"><table class="gt"><tr><th class="st"></th>${S.rooms.map(r=>`<th>${esc(shn(r.n))}</th>`).join("")}<th>Σ</th></tr>${rows}</table></div>`;
- const cap=S.rooms.length*dim,pct=Math.round(100*tot/cap);
- return o+`<div class="card"><div class="row"><b>${t("occ")}</b><b>${pct}%</b></div><div class="bar"><i style="width:${pct}%"></i></div><div class="mut" style="margin-top:6px">${tot} / ${cap}</div></div>`+bkList(today)}
+ // nights a room is blocked are not counted as empty nights
+ const cap=S.rooms.length*dim-mtn,pct=cap>0?Math.round(100*tot/cap):0;
+ return o+`<div class="card"><div class="row"><b>${t("occ")}</b><b>${pct}%</b></div><div class="bar"><i style="width:${pct}%"></i></div><div class="mut" style="margin-top:6px">${tot} / ${cap}${mtn?` · ${mtn} ${t("mt_nights")}`:""}</div></div>`+bkList(today)+blkList(today)}
+function blkList(today){const l=(S.blks||[]).filter(m=>m.to>today&&S.rooms.some(r=>String(r.n)===m.room)).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0);if(!l.length)return"";
+ return `<div class="card"><b>${t("mt_list")} (${l.length})</b>`+l.map(m=>`<div class="bkr mt" data-a="blopen" data-m="${m.id}"><span><b>${esc(rl(m.room))}</b>${m.why?" · "+esc(m.why):""}<br><span class="mut">${dshort(m.from)} → ${t("mt_free")} ${dshort(m.to)}</span></span><span class="mut" style="text-align:right">${ndays(m.from,m.to)} ${t("nightsw")}${m.by?`<br>${esc(m.by)}`:""}</span></div>`).join("")+`</div>`}
+function vBlk(){const B=BL;if(!B){V="res";return vRes()}
+ const tdy=iso(new Date()),n2=B.from&&B.to&&B.to>B.from?ndays(B.from,B.to):0,cur=!!B.id&&B.from<=tdy&&tdy<B.to;
+ return `<button class="btn s" data-a="blback">${t("back")}</button><div class="card">`+(B.id?"":bkSw(1))+`<div class="ttl">${t(B.id?"mt_edit":"mt_new")}</div><p class="mut" style="margin:2px 0 6px">${t("mt_help")}</p>`+
+  (B.id?`<label>${t("room")}</label><select data-bl="room">${S.rooms.map(r=>`<option value="${esc(r.n)}"${String(r.n)===B.room?" selected":""}>${esc(rl(r.n))}</option>`).join("")}</select>`:`<label>${t("rooms")}</label><div class="chips">${S.rooms.map(r=>`<button class="chip${B.rooms.includes(String(r.n))?" on":""}" data-a="blt" data-r="${esc(r.n)}">${esc(shn(r.n))}</button>`).join("")}</div>`)+
+  `<div class="two dts"><div><label>${t("mt_from")}</label><input type="date" data-bl="from" value="${B.from}"></div><div><label>${t("mt_to")}</label><input type="date" data-bl="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${n2} ${t("nightsw")}</div>`+
+  `<label>${t("mt_why")}</label><input data-bl="why" value="${esc(B.why||"")}" placeholder="${t("mt_whyph")}" autocomplete="off">`+
+  `<button class="btn" data-a="blsave" style="margin-top:16px">${t(B.id?"save":"mt_go")}</button>`+(cur?`<button class="btn s" data-a="blend">${t("mt_end")}</button>`:"")+(B.id?`<button class="btn s" style="color:var(--rd)" data-a="bldel">${B.cd?t("delconf"):t("mt_del")}</button>`:"")+`${errh()}</div>`}
+function blOpen(id){const m=(S.blks||[]).find(z=>z.id===id);if(!m)return false;
+ if(!(SES&&SES.role==="admin")){toast(rl(m.room)+" · "+t("mt_lbl")+(m.why?" ("+m.why+")":"")+" · "+t("mt_free")+" "+dshort(m.to));return false}
+ BL={...m,cd:0};BK=null;V="blk";ERR="";CF="";window.scrollTo(0,0);return true}
+// admin only: a new booking can be switched to a maintenance block and back
+const bkSw=m=>SES&&SES.role==="admin"?`<div class="seg sw"><button class="${m?"":"on"}"${m?' data-a="bktog"':""}>${t("mt_sw_bk")}</button><button class="${m?"on":""}"${m?"":' data-a="bltog"'}>${t("mt_lbl")}</button></div>`:"";
 function openAccount(room,B){const tdy=iso(new Date()),lb=String(room);if(B.from>tdy)return false;
  if(S.tabs.some(x=>x.type==="room"&&String(x.label)===lb&&(!x.out||x.out>tdy)&&!awayOn(x,tdy)))return false;
  const rr=S.rooms.find(z=>String(z.n)===lb),tt=B.ttc||(rr&&rr.ttc)||0,pp=B.persons||1,id=sb?"t"+rnd():++S.seq;
@@ -1173,7 +1199,7 @@ function priceToTab(room,B){if(!B.ttc)return;S.tabs.forEach(x=>{if(x.type==="roo
 function bkCalc(B){const p=B.persons||1,tt=B.ttc||0;if(!tt)return"";const N=netFromTtc(tt,p),n=B.from&&B.to&&B.to>B.from?Math.round((new Date(B.to+"T12:00:00")-new Date(B.from+"T12:00:00"))/864e5):0;return calcTxt(N,p)+(n>0?`<br>${n} × ${nn(tt)} = <b>${nn(n*tt)} TTC</b>`:"")}
 function vBook(){const B=BK;if(!B){V="res";return vRes()}
  const nn2=B.from&&B.to&&B.to>B.from?Math.round((new Date(B.to+"T12:00:00")-new Date(B.from+"T12:00:00"))/864e5):0;
- return `<button class="btn s" data-a="bback">${t("back")}</button><div class="card"><div class="ttl">${t(B.id?"editbook":"newbook")}</div><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}" autocomplete="off"><div class="two dts"><div><label>${t("bkin")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("bkout")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${nn2} ${t("nightsw")}</div><label>${t("ttcn")}</label><div class="two"><select data-bk="tariff"><option value="">${t("tarifpick")}</option>${S.tariffs.map(z=>`<option value="${z.t}"${B.ttc===z.t?" selected":""}>${esc(z.n)} · ${nn(z.t)}</option>`).join("")}</select><input data-bk="ttc" type="number" inputmode="numeric" placeholder="${t("ttcph")}" value="${B.ttc||""}"></div><label>${t("pers")}</label><input data-bk="persons" type="number" inputmode="numeric" value="${B.persons||1}"><div class="mut" id="bkcalc" style="margin-top:8px;font-size:13px">${bkCalc(B)}</div><label>${t("status")}</label><div class="seg">${[["","st_red","red"],["inv","st_inv","inv"],["paid","st_paid","paid"]].map(([v,k,c])=>`<button class="${B.st===v?"on ":""}${c}" data-a="bks" data-v="${v}">${t(k)}</button>`).join("")}</div>`+
+ return `<button class="btn s" data-a="bback">${t("back")}</button><div class="card">${!B.id&&B.tid===undefined?bkSw(0):""}<div class="ttl">${t(B.id?"editbook":"newbook")}</div><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}" autocomplete="off"><div class="two dts"><div><label>${t("bkin")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("bkout")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${nn2} ${t("nightsw")}</div><label>${t("ttcn")}</label><div class="two"><select data-bk="tariff"><option value="">${t("tarifpick")}</option>${S.tariffs.map(z=>`<option value="${z.t}"${B.ttc===z.t?" selected":""}>${esc(z.n)} · ${nn(z.t)}</option>`).join("")}</select><input data-bk="ttc" type="number" inputmode="numeric" placeholder="${t("ttcph")}" value="${B.ttc||""}"></div><label>${t("pers")}</label><input data-bk="persons" type="number" inputmode="numeric" value="${B.persons||1}"><div class="mut" id="bkcalc" style="margin-top:8px;font-size:13px">${bkCalc(B)}</div><label>${t("status")}</label><div class="seg">${[["","st_red","red"],["inv","st_inv","inv"],["paid","st_paid","paid"]].map(([v,k,c])=>`<button class="${B.st===v?"on ":""}${c}" data-a="bks" data-v="${v}">${t(k)}</button>`).join("")}</div>`+
  (B.id?`<label>${t("room")}</label><select data-bk="room">${S.rooms.map(r=>`<option value="${esc(r.n)}"${String(r.n)===B.room?" selected":""}>${esc(rl(r.n))}</option>`).join("")}</select>`:`<label>${t("rooms")}</label><div class="chips">${S.rooms.map(r=>`<button class="chip${B.rooms.includes(String(r.n))?" on":""}" data-a="bkt" data-r="${esc(r.n)}">${esc(shn(r.n))}</button>`).join("")}</div>`)+
  `<button class="btn" data-a="bsave" style="margin-top:16px">${t("save")}</button>`+(B.id?`<button class="btn s" data-a="bci">${t("checkinb")}</button><button class="btn s" style="color:var(--rd)" data-a="bdel">${B.cd?t("delconf"):t("delbook")}</button>`:"")+`${errh()}</div><button class="btn s" data-a="bback">${t("back")}</button>`}
 const isClosed=d=>!!d&&S.closed.some(c=>c.d===d);
@@ -1251,7 +1277,7 @@ async function shareMenu(){
   setTimeout(()=>window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank"),700);toast(t("pdfsaved"))
  }catch(e){if(e&&e.name==="AbortError")return;toast("✗ "+t("pdferr"))}}
 function pend(){const h=S.cloud.h,ad=SES&&SES.role==="admin";let n=0;
- if(ad){if(h["cfg|cfg"]!==cj(cfgDoc()))n++;if(h["menu|menu"]!==cj(menuDoc()))n++}
+ if(ad){if(h["cfg|cfg"]!==cj(cfgDoc()))n++;if(h["menu|menu"]!==cj(menuDoc()))n++;(S.blks||[]).forEach(z=>{if(h["blk|"+z.id]!==cj(z))n++});Object.keys(h).forEach(k=>{if(k.startsWith("blk|")&&!(S.blks||[]).some(z=>"blk|"+z.id===k))n++})}
  S.tabs.forEach(x=>{if(h["tab|"+x.id]!==cj(x))n++});S.books.forEach(b=>{if(h["book|"+b.id]!==cj(b))n++});
  Object.keys(h).forEach(k=>{if(k.startsWith("tab|")&&!S.tabs.some(x=>"tab|"+x.id===k))n++;if(k.startsWith("book|")&&!S.books.some(b=>"book|"+b.id===k))n++});
  if(ad&&cigOn()){(S.exps||[]).forEach(e=>{if(h["exp|"+e.id]!==cj(e))n++});if(S.cig&&(S.cig.start||S.cig.acc)&&h["cig|cfg"]!==cj(S.cig))n++}
@@ -1322,6 +1348,9 @@ async function sync(){
     else if(d.kind==="book"){const i=S.books.findIndex(x=>x.id===d.id),was=i>=0?S.books[i]:null;
      if(d.deleted){if(i>=0){S.books.splice(i,1);ch++;bkNote("del",was,null)}delete h[k]}
      else if(d.data){const n=cj(d.data);if(i<0){if(h[k]===undefined){S.books.push(d.data);h[k]=n;ch++;bkNote("new",null,d.data)}}else if(h[k]===undefined||cj(S.books[i])===h[k]){if(n!==cj(S.books[i])){S.books[i]=d.data;ch++;bkNote("mod",was,d.data)}h[k]=n}}}
+    else if(d.kind==="blk"){S.blks=S.blks||[];const i=S.blks.findIndex(x=>x.id===d.id);
+     if(d.deleted){if(i>=0){S.blks.splice(i,1);ch++}delete h[k]}
+     else if(d.data){const n=cj(d.data);if(i<0){if(h[k]===undefined){S.blks.push(d.data);h[k]=n;ch++}}else if(h[k]===undefined||cj(S.blks[i])===h[k]){if(n!==cj(S.blks[i])){S.blks[i]=d.data;ch++}h[k]=n}}}
     else if(d.kind==="trash"&&d.data){const i=S.trash.findIndex(z=>z.id===d.id);if(i<0){S.trash.push(d.data);h[k]=cj(d.data);ch++}else if(h[k]===undefined||cj(S.trash[i])===h[k]){const n=cj(d.data);if(n!==cj(S.trash[i])){S.trash[i]=d.data;ch++}h[k]=n}}
     else if(d.kind==="exp"&&d.data){S.exps=S.exps||[];const i=S.exps.findIndex(z=>z.id===d.id);if(i<0){S.exps.push(d.data);h[k]=cj(d.data);ch++}else if(h[k]===undefined||cj(S.exps[i])===h[k]){const n=cj(d.data);if(n!==cj(S.exps[i])){S.exps[i]=d.data;ch++}h[k]=n}}
     else if(d.kind==="cig"&&d.data){if(h[k]===undefined||cj(S.cig||{})===h[k]){const n=cj(d.data);if(n!==cj(S.cig||{})){S.cig=d.data;ch++}h[k]=n}}
@@ -1346,6 +1375,7 @@ async function sync(){
     if(lc&&sv&&isBar()&&sv.type!=="bar"){const mg=mergeItems(sv,lc),r2=await sb.from("docs").upsert([{...u.row,data:mg,deleted:false}],OC);if(!r2.error){S.tabs[i]=mg;h[u.k]=cj(mg);nref--;return}}
     if(sv){if(i>=0)S.tabs[i]=sv;else S.tabs.push(sv);h[u.k]=cj(sv)}else if(u.row.deleted)delete h[u.k]}
    else if(kind==="book"){const i=S.books.findIndex(x=>x.id===id);if(sv){if(i>=0)S.books[i]=sv;else S.books.push(sv);h[u.k]=cj(sv)}else if(u.row.deleted)delete h[u.k]}
+   else if(kind==="blk"){const i=(S.blks||[]).findIndex(x=>x.id===id);if(sv){if(i>=0)S.blks[i]=sv;else S.blks.push(sv);h[u.k]=cj(sv)}else if(u.row.deleted)delete h[u.k]}
    else if(kind==="trash"){const i=S.trash.findIndex(z=>z.id===id);if(sv&&i>=0){S.trash[i]=sv;h[u.k]=cj(sv)}}
    else if(kind==="exp"){const i=(S.exps||[]).findIndex(z=>z.id===id);if(sv&&i>=0){S.exps[i]=sv;h[u.k]=cj(sv)}}
    else if(kind==="cig"){if(sv){S.cig=sv;h[u.k]=cj(sv)}}
@@ -1363,6 +1393,9 @@ async function sync(){
   const ub=[];S.books.forEach(b=>{const j=cj(b),k="book|"+b.id;if(h[k]!==j)ub.push({row:{company_id:co,kind:"book",id:b.id,data:b,deleted:false},k,j})});
   Object.keys(h).filter(k=>k.startsWith("book|")&&!S.books.some(b=>"book|"+b.id===k)).forEach(k=>ub.push({row:{company_id:co,kind:"book",id:k.slice(5),data:null,deleted:true},k,j:null}));
   for(const u of await push(ub))await refuse(u);ub.forEach(u=>{if(u.ok){if(u.j===null)delete h[u.k];else h[u.k]=u.j}});
+  if(ad){const um=[];(S.blks||[]).forEach(z=>{const j=cj(z),k="blk|"+z.id;if(h[k]!==j)um.push({row:{company_id:co,kind:"blk",id:z.id,data:z,deleted:false},k,j})});
+   Object.keys(h).filter(k=>k.startsWith("blk|")&&!(S.blks||[]).some(z=>"blk|"+z.id===k)).forEach(k=>um.push({row:{company_id:co,kind:"blk",id:k.slice(4),data:null,deleted:true},k,j:null}));
+   for(const u of await push(um))await refuse(u);um.forEach(u=>{if(u.ok){if(u.j===null)delete h[u.k];else h[u.k]=u.j}})}
   const ut=[];S.trash.forEach(z=>{const j=cj(z),k="trash|"+z.id;if(h[k]!==j)ut.push({row:{company_id:co,kind:"trash",id:z.id,data:z,deleted:false},k,j})});
   for(const u of await push(ut))await refuse(u);ut.forEach(u=>{if(u.ok)h[u.k]=u.j});
   if(ad&&cigOn()){const ue=[];(S.exps||[]).forEach(z=>{const j=cj(z),k="exp|"+z.id;if(h[k]!==j)ue.push({row:{company_id:co,kind:"exp",id:z.id,data:z,deleted:false},k,j})});
@@ -1380,14 +1413,14 @@ async function sync(){
 function R(){document.title="Colony";bknShow();{const by=document.getElementById("brandby");if(by)by.style.display=SES?"none":""}
  if(!isBar()&&!isAcc()&&(reconcileOut()+reconcilePrices()+(!sb||(SES&&SES.role==="admin")?reconcileRec():0)))store();
  $("ttl").textContent=SES?(S.cfg.name||"Colony"):"Colony";if(window.UPD&&UPD.v)updShow();$("lg").textContent=S.cfg.lang==="fr"?"EN":"FR";$("prb").textContent=S.cfg.lang==="fr"?"Imprimer":"Print";$("clb").textContent=S.cfg.lang==="fr"?"Fermer":"Close";$("edb").textContent=t("edit");$("wab").textContent=t("sendwa");$("vdb").textContent=t("voidbtn");
- const ad=SES&&SES.role==="admin",bar=isBar(),acc=isAcc();if((V==="set"||V==="edit")&&!ad)V="tabs";if(V==="rep"&&!ad&&!bar&&!acc)V="tabs";if(acc&&!["rec","rep","cgday","cgmon","cig","cgf","cgcash","cgrep"].includes(V))V="rep";if(CGV.includes(V)&&!ad&&!acc)V="tabs";if((V==="cgf"&&!CE)||(V==="cgop"&&(!CO||!ad))||(V==="cgacc"&&(!CA||!ad))||(V==="cgpl"&&(!CPL||!ad))||(["cgday","cgmon","cgpl","cgf","cgop","cgcash","cgrep"].includes(V)&&!cigOn()))V="cig";if(ad&&S.cfg.setup==="todo")V="wiz";if(V==="wiz"&&!ad)V="tabs";if(!isHotel()&&(V==="res"||V==="book"))V="tabs";if(V==="shift"&&!ad&&!bar)V="tabs";if(bar){if(!["tabs","tab","rep","shift"].includes(V))V="tabs";if(V==="tab"&&!tab())V="tabs"}
+ const ad=SES&&SES.role==="admin",bar=isBar(),acc=isAcc();if((V==="set"||V==="edit")&&!ad)V="tabs";if(V==="rep"&&!ad&&!bar&&!acc)V="tabs";if(acc&&!["rec","rep","cgday","cgmon","cig","cgf","cgcash","cgrep"].includes(V))V="rep";if(CGV.includes(V)&&!ad&&!acc)V="tabs";if((V==="cgf"&&!CE)||(V==="cgop"&&(!CO||!ad))||(V==="cgacc"&&(!CA||!ad))||(V==="cgpl"&&(!CPL||!ad))||(["cgday","cgmon","cgpl","cgf","cgop","cgcash","cgrep"].includes(V)&&!cigOn()))V="cig";if(ad&&S.cfg.setup==="todo")V="wiz";if(V==="wiz"&&!ad)V="tabs";if(!isHotel()&&(V==="res"||V==="book"||V==="blk"))V="tabs";if(V==="blk"&&!ad)V="res";if(V==="shift"&&!ad&&!bar)V="tabs";if(bar){if(!["tabs","tab","rep","shift"].includes(V))V="tabs";if(V==="tab"&&!tab())V="tabs"}
  $("lo").textContent=SES?SES.name+" ⏻":"";$("lo").style.display=SES?"":"none";document.querySelector("nav").style.display=SES&&V!=="wiz"?"":"none";
  const gm=inCig()&&!!SES;document.documentElement.classList.toggle("cg",gm);if(SES&&V!=="wiz"){if(gm){if(["cgday","cgmon","cig","cgcash","cgrep"].includes(V))LASTG=V}else if(["tabs","res","rec","rep","set"].includes(V))LASTC=V}
  if(gm&&!cigOn())document.querySelector("nav").style.display="none";
  {const ap=$("apps");if(ap){const sh=!!SES&&cigSee()&&V!=="wiz";ap.style.display=sh?"":"none";if(sh)ap.innerHTML=appsHtml()}}
- document.querySelectorAll("nav button").forEach(b=>{b.textContent=t(b.dataset.l||b.dataset.v);b.style.display=((!!b.dataset.g!==gm)||(gm&&!cigOn())||(b.dataset.v==="set"&&!ad)||(b.dataset.v==="rep"&&!ad&&!bar&&!acc)||(acc&&(b.dataset.v==="tabs"||b.dataset.v==="res"))||(bar&&(b.dataset.v==="res"||b.dataset.v==="rec"))||(b.dataset.v==="res"&&!isHotel())||(!!b.dataset.g&&!ad&&!acc))?"none":"";b.classList.toggle("on",b.dataset.v===V||(V==="tab"&&b.dataset.v===((tab()&&tab().type==="room"&&!isBar())?"res":"tabs"))||(V==="edit"&&b.dataset.v==="rec")||(V==="shift"&&b.dataset.v==="rep")||(V==="book"&&b.dataset.v==="res")||(V==="cgf"&&b.dataset.v===CGBK)||((V==="cgop"||V==="cgacc")&&b.dataset.v==="cgcash")||(V==="cgpl"&&b.dataset.v==="cgmon"))});
+ document.querySelectorAll("nav button").forEach(b=>{b.textContent=t(b.dataset.l||b.dataset.v);b.style.display=((!!b.dataset.g!==gm)||(gm&&!cigOn())||(b.dataset.v==="set"&&!ad)||(b.dataset.v==="rep"&&!ad&&!bar&&!acc)||(acc&&(b.dataset.v==="tabs"||b.dataset.v==="res"))||(bar&&(b.dataset.v==="res"||b.dataset.v==="rec"))||(b.dataset.v==="res"&&!isHotel())||(!!b.dataset.g&&!ad&&!acc))?"none":"";b.classList.toggle("on",b.dataset.v===V||(V==="tab"&&b.dataset.v===((tab()&&tab().type==="room"&&!isBar())?"res":"tabs"))||(V==="edit"&&b.dataset.v==="rec")||(V==="shift"&&b.dataset.v==="rep")||((V==="book"||V==="blk")&&b.dataset.v==="res")||(V==="cgf"&&b.dataset.v===CGBK)||((V==="cgop"||V==="cgacc")&&b.dataset.v==="cgcash")||(V==="cgpl"&&b.dataset.v==="cgmon"))});
  $("app").className=SES?"v-"+V:"v-login";
- $("app").innerHTML=(!SES?`<div style="display:flex;align-items:center;justify-content:center;gap:21px;margin:30px 0 14px"><svg viewBox="-1.5 -1.4 100 100" width="75" height="75" role="img" aria-label="Colony by BigAnt Solutions" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div style="display:flex;flex-direction:column;gap:6px;font-family:'Space Grotesk',system-ui,sans-serif"><div style="font-size:46px;line-height:.95;font-weight:700;letter-spacing:-.025em;color:var(--ac)">Colony</div><div style="font-size:10.5px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</div></div></div>`:"")+(!SES?vLogin():V==="tabs"?vTabs():V==="tab"?vTab():V==="rec"?vRec():V==="edit"?vEdit():V==="res"?vRes():V==="book"?vBook():V==="rep"?vRep():V==="shift"?vShift():V==="wiz"?vWiz():V==="cig"?vCig():V==="cgcash"?vCigCash():V==="cgrep"?vCigRep():V==="cgf"?vCigForm():V==="cgop"?vCigOpen():V==="cgday"?vCigDay():V==="cgmon"?vCigMonth():V==="cgpl"?vCigPlan():V==="cgacc"?vCigAcc():vSet());
+ $("app").innerHTML=(!SES?`<div style="display:flex;align-items:center;justify-content:center;gap:21px;margin:30px 0 14px"><svg viewBox="-1.5 -1.4 100 100" width="75" height="75" role="img" aria-label="Colony by BigAnt Solutions" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div style="display:flex;flex-direction:column;gap:6px;font-family:'Space Grotesk',system-ui,sans-serif"><div style="font-size:46px;line-height:.95;font-weight:700;letter-spacing:-.025em;color:var(--ac)">Colony</div><div style="font-size:10.5px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</div></div></div>`:"")+(!SES?vLogin():V==="tabs"?vTabs():V==="tab"?vTab():V==="rec"?vRec():V==="edit"?vEdit():V==="res"?vRes():V==="book"?vBook():V==="blk"?vBlk():V==="rep"?vRep():V==="shift"?vShift():V==="wiz"?vWiz():V==="cig"?vCig():V==="cgcash"?vCigCash():V==="cgrep"?vCigRep():V==="cgf"?vCigForm():V==="cgop"?vCigOpen():V==="cgday"?vCigDay():V==="cgmon"?vCigMonth():V==="cgpl"?vCigPlan():V==="cgacc"?vCigAcc():vSet());
  if(FL){const e=[...document.querySelectorAll("[data-a]")].find(z=>z.dataset.a+"|"+(z.dataset.i||"")+"|"+(z.dataset.u||"")===FL);if(e)e.classList.add("fl");FL=""}
  updSt();updFee()}
 function show(x){
@@ -1413,7 +1446,7 @@ document.addEventListener("click",async e=>{
  const a=b.dataset.a,i=+b.dataset.i,x=tab();
  if(isAcc()&&!ACCA.includes(a))return;
  if(isBar()){if(!BARA.includes(a))return;if(a==="open"&&!S.tabs.some(z=>String(z.id)===String(b.dataset.id)))return;if(x&&x.type!=="bar"&&!BARX.includes(a))return}
- if(["addm","delm","au","pu","du","mr","mx","ed","vd","esv","vok","em","ep","erp","eap","addr","delr","cday","reday","addt","delt","mb","trr","tri","shx"].includes(a)&&!(SES&&SES.role==="admin"))return;
+ if(["addm","delm","au","pu","du","mr","mx","ed","vd","esv","vok","em","ep","erp","eap","addr","delr","cday","reday","addt","delt","mb","trr","tri","shx","blnew","blsave","blend","bldel","bltog","bktog","blt"].includes(a)&&!(SES&&SES.role==="admin"))return;
  if(a.startsWith("wz")&&!(SES&&SES.role==="admin"))return;
  if(a.startsWith("cg")){if(cigClick(a,b)){save();R()}return}
  wzCommit();
@@ -1488,11 +1521,28 @@ document.addEventListener("click",async e=>{
   if(b.dataset.b){const k=S.books.find(z=>z.id===b.dataset.b);BK={...k,cd:0};V="book";ERR=""}
   else if(b.dataset.t!==undefined){const tb=S.tabs.find(z=>String(z.id)===b.dataset.t);if(tb){CUR=tb.id;V="tab"}}
   else if(b.dataset.n){const rc=S.rec.find(z=>z.no===b.dataset.n);if(rc)show(rc);return}
+  else if(b.dataset.m){if(!blOpen(b.dataset.m))return}
   else{BK={id:"",name:"",room:rm,rooms:[rm],from:ds,to:nextDay(ds),st:"",ttc:0,persons:1};V="book";ERR=""}}
+ else if(a==="blnew"){BL={id:"",room:"",rooms:[],from:iso(new Date()),to:tom(),why:""};BK=null;V="blk";ERR="";CF="";window.scrollTo(0,0)}
+ else if(a==="blopen"){if(!blOpen(b.dataset.m))return}
+ else if(a==="bltog"&&BK){BL={id:"",room:"",rooms:BK.rooms.slice(),from:BK.from,to:BK.to,why:""};BK=null;V="blk";ERR="";CF=""}
+ else if(a==="bktog"&&BL){BK={id:"",name:"",room:BL.rooms[0]||"",rooms:BL.rooms.slice(),from:BL.from,to:BL.to,st:"",ttc:0,persons:1};BL=null;V="book";ERR="";CF=""}
+ else if(a==="blt"&&BL){const rm=b.dataset.r,i2=BL.rooms.indexOf(rm);if(i2<0)BL.rooms.push(rm);else BL.rooms.splice(i2,1)}
+ else if(a==="blback"){BL=null;V="res";ERR="";CF=""}
+ else if(a==="blsave"&&BL){const B=BL,rms=B.id?[B.room]:B.rooms;
+  if(!rms.length)ERR="noroom";else if(!B.from||!B.to||B.to<=B.from)ERR="baddate";
+  else{let bad="";rms.forEach(rm=>{for(let dd=B.from,k=0;dd<B.to&&!bad&&k<800;dd=nextDay(dd),k++){const c=cellInfo(rm,dd);if(c&&c.st!=="away"&&c.mid!==B.id)bad=rl(rm)+" "+dlabel(dd)+" · "+c.name}});
+   if(bad){ERR="conflict";CF=bad}
+   else{S.blks=S.blks||[];const w=String(B.why||"").trim(),by=SES?SES.name:"";
+    if(B.id){const m=S.blks.find(z=>z.id===B.id);if(m)Object.assign(m,{room:String(B.room),from:B.from,to:B.to,why:w,by})}
+    else rms.forEach(rm=>S.blks.push({id:"m"+rnd(),room:String(rm),from:B.from,to:B.to,why:w,by}));
+    RM=B.from.slice(0,7);BL=null;V="res";ERR="";CF="";window.scrollTo(0,0);toast("✓ "+t("mt_saved"))}}}
+ else if(a==="blend"&&BL){const tdy=iso(new Date()),m=(S.blks||[]).find(z=>z.id===BL.id);if(m){if(m.from>=tdy)S.blks=S.blks.filter(z=>z!==m);else Object.assign(m,{to:tdy,by:SES?SES.name:""})}BL=null;V="res";ERR="";toast("✓ "+t("mt_ended"))}
+ else if(a==="bldel"&&BL){if(!BL.cd){BL.cd=1}else{S.blks=(S.blks||[]).filter(z=>z.id!==BL.id);BL=null;V="res";ERR=""}}
  else if(a==="bback"){const bt=BK&&BK.tid;BK=null;if(bt!==undefined){CUR=bt;V="tab"}else V="res";ERR=""}
  else if(a==="bsave"){const B=BK,rms=B.id?[B.room]:B.rooms;
   if(!B.name.trim())ERR="reqname";else if(!B.from||!B.to||B.to<=B.from)ERR="baddate";else if(!rms.length)ERR="noroom";
-  else{let bad="";rms.forEach(rm=>{for(let dd=B.from,k=0;dd<B.to&&!bad&&k<400;dd=nextDay(dd),k++){const c=cellInfo(rm,dd);if(c&&c.st!=="away"&&c.bid!==B.id&&!(B.tid!==undefined&&c.tid===B.tid))bad=rl(rm)+" "+dlabel(dd)}});
+  else{let bad="";rms.forEach(rm=>{for(let dd=B.from,k=0;dd<B.to&&!bad&&k<400;dd=nextDay(dd),k++){const c=cellInfo(rm,dd);if(c&&c.st!=="away"&&c.bid!==B.id&&!(B.tid!==undefined&&c.tid===B.tid))bad=rl(rm)+" "+dlabel(dd)+(c.st==="mt"?" · "+t("mt_lbl"):"")}});
    if(bad){ERR="conflict";CF=bad}
    else{
     // A guest already in the room: their open bill follows the booking to the new room (no second bill is opened).
@@ -1571,6 +1621,7 @@ document.addEventListener("change",e=>{const el=e.target,d=el.dataset,x=tab();
   if(k==="tariff"){const v=+el.value;if(v)BK.ttc=v;R();return}
   if(k==="ttc"||k==="persons"){BK[k]=Math.max(0,+el.value||0);const c=$("bkcalc");if(c)c.innerHTML=bkCalc(BK);return}
   BK[k]=el.value;if(k==="from"&&(!BK.to||BK.to<=BK.from))BK.to=nextDay(BK.from);if(k==="from"||k==="to")R();return}
+ if(d.bl!==undefined&&BL){if(!(SES&&SES.role==="admin"))return;const k=d.bl;BL[k]=el.value;if(k==="from"&&(!BL.to||BL.to<=BL.from))BL.to=nextDay(BL.from);if(k==="from"||k==="to"||k==="room")R();return}
  if(d.bkr!==undefined&&BK){const i=BK.rooms.indexOf(d.bkr);if(el.checked){if(i<0)BK.rooms.push(d.bkr)}else if(i>=0)BK.rooms.splice(i,1);return}
  if(d.imp!==undefined){const fl=el.files[0];if(fl)fl.text().then(tx=>{try{const J=JSON.parse(tx);(J.rooms||[]).forEach(r=>{if(!S.rooms.some(z=>String(z.n)===String(r.n)))S.rooms.push({n:String(r.n),r:r.r||S.cfg.roomRate})});let n=0;(J.books||[]).forEach(b=>{if(!S.books.some(z=>z.room===String(b.room)&&z.from===b.from&&z.to===b.to&&z.name===b.name)){S.books.push({id:"b"+rnd(),room:String(b.room),from:b.from,to:b.to,name:b.name,st:b.st||""});n++}});save();R();toast("✓ "+t("imped")+" "+n)}catch(e){toast("✗ JSON")}});return}
  if(d.ty!==undefined&&x){x.type=el.value;toast("✓ "+t(x.type));save();R();return}

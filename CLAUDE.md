@@ -1,0 +1,62 @@
+# Notes for Claude sessions working on Colony
+
+Colony by BigAnt Solutions: till, bills, bookings and bar for Résidence Diop SARL, to be sold later as a service in Guinea and West Africa. The whole app is `index.html`, served by GitHub Pages from `main`. Sign-in and sync go through Supabase (connection details in `CLOUD` near the top of the script). Database rules live in `supabase/migrations/`.
+
+## The owner's rules
+
+- Every change goes on a preview branch first, and the owner sees it (screenshots or a preview) before it goes live.
+- Nothing is merged or pushed to `main`, and no database migration is applied, until the owner explicitly says so ("push it", "go ahead").
+- Never type passwords or approve purchases for the owner.
+
+## Code layout (since v37)
+
+- One file on purpose: an iPad can never end up with half an old version and half a new one.
+- The script and styles are formatted with Prettier (print width 110). Keep that style, for example by running `prettier --parser babel --print-width 110` on the script part.
+- The script is split into 26 numbered sections, with a contents list at the top. Search for `// 12.` to jump to section 12. Put new code in the section it belongs to.
+- **Branches made before v37 will not merge cleanly**, because almost every line moved in the reformat. Start from the current `main` and apply your changes again.
+
+## Releasing
+
+Follow `README.md`:
+
+1. Raise `const APPV = …;` in `index.html`.
+2. Set `"v"` in `version.json` to the same number, in the same commit.
+
+Always fetch and update `main` first: more than one Claude chat works on this repository.
+
+## Cigale (money-out add-on)
+
+- Cigale is not released. Keep `CIG_REL = false`.
+- The server also gates it: Cigale works only for a company whose `companies.addons` includes `cigale`, and no company has it yet.
+- Records of kind `exp` and `cig` are refused for companies without the add-on, and only admins and accountants can see them.
+- Do not switch Cigale on anywhere until the owner says so.
+
+## Server rules worth knowing
+
+- **Roles:** admin, staff, bar (role name `bar`) and accountant (read only). They are enforced by RLS policies and the `docs_guard`, `docs_guard_new` and `docs_addon_guard` triggers.
+- **Bar:**
+  - On room and long-term (fiche) bills, the bar may add items and, since v36, payments. It can never change or remove either, and can't touch anything else on those bills.
+  - The bar may open bar bills, take payments on them and close them once the receipt exists.
+- **Maintenance blocks:** records of kind `blk`, one per block. Only admins write them.
+
+## How sync behaves (v37)
+
+- If two devices change the same bill or booking between syncs, `merge3` keeps both sets of changes:
+  - items and payments are merged entry by entry;
+  - card fees add up;
+  - when the same field changed on both devices, the device that saves next wins.
+- Receipts are numbered `YYYYMMDD-XX-NNN`, where `XX` is a till code chosen per device so that no other device uses it. If two receipts still get the same number, the second one is renumbered instead of being lost.
+
+## Recent versions
+
+- **v32–v33:** the bar's "Coming up" section; admins get a message when bookings change on another device.
+- **v34:** maintenance blocks for rooms.
+- **v35:** closing or cancelling a bill asks for a second tap.
+- **v36:** the bar sees orders on rooms and fiches with prices (never room nights), takes payment there, and gets the "Service en cours" summary.
+- **v37:** sync and receipt-number fixes; room nights billed correctly when menu prices include VAT; code reformatted into sections.
+
+## On hold (wait for the owner)
+
+- Push notifications and a badge on the app icon for booking changes.
+- A BigAnt console for managing customer companies.
+- Each device keeps every receipt in browser storage (about 5 MB on iPads, at roughly 16 KB a day). Plan before it fills up: keep recent months on the device and fetch older receipts from the server for reports.

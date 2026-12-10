@@ -612,7 +612,10 @@ const CGMCD=/(^|[\s/-])(boissons?|drinks?|bi[eè]res?|beers?|sodas?|vins?|wines?
 const cgGoods=()=>Array.isArray(S.cfg.cgmc)?S.cfg.cgmc:catList().filter(c=>c&&CGMCD.test(c));
 const cgMcat=n=>{const z=String(n||""),m=S.menu.find(q=>q.n===z)||S.menu.find(q=>z.endsWith(" · "+q.n));return m?(m.c||""):null};
 // indicative SYSCOHADA accounts for each heading (the accountant confirms)
-const CGA={avs:"421",marc:"601",ingr:"602",cons:"604",carb:"605",elec:"605",pmat:"605",prest:"605",ans:"605",peq:"605",trsp:"61",loy:"622",entr:"624",tel:"628",recp:"63",hon:"632",ass:"625",bnk:"631",pers:"66",impo:"64",div:"65",tva:"44",invt:"2",emp:"16",ret:"46"};
+// SYSCOHADA accounts, as in Residence Diop's chart of accounts (the accountant confirms)
+const CGA={avs:"421100",marc:"601100",ingr:"602100",cons:"604100",carb:"605300",elec:"605200",pmat:"605600",prest:"605700",ans:"605000",peq:"605800",trsp:"618000",loy:"622200",entr:"624000",tel:"628000",recp:"638300",hon:"632400",ass:"625000",bnk:"631000",pers:"661100",impo:"641000",div:"658800",tva:"444100",invt:"2",emp:"162000",ret:"462000"};
+// treasury and sales accounts
+const CGAT={cash:"571100",om:"552001",momo:"552000",bank:"521200",bank2:"521300"},CGAS={goods:"701000",room:"706100",other:"701100",fee:"707000",tva:"443000",tour:"447800"};
 // sales of the period from closed receipts, split into goods, room nights, other sales, card fees; taxes apart
 function cgSales(from,to){const g=cgGoods(),R={goods:0,room:0,other:0,fee:0,tour:0,tva:0,ttc:0,rows:[]};
  S.rec.forEach(r=>{if(r.void||!r.snap)return;const d=iso(new Date(r.ts));if(d<from||d>to)return;const q=r.snap,w={r,d,goods:0,room:0,other:0,fee:0,tour:0,tva:+q.tva||0,ttc:+q.tot||0};
@@ -658,22 +661,22 @@ function cgSheets(){const fr=cgFr(),H=(a,b)=>fr?a:b,B=x=>({v:x,s:1}),BN=x=>({v:x
  const s1=[[B(S.cfg.name),S.cfg.nif?"NIF "+S.cfg.nif:""],[B(t("cgsig")),per],[H("Montants en ","Amounts in ")+S.cfg.cur],[]];
  cgSigRows(G).forEach(([k,v,ty])=>s1.push(ty==="h"||ty==="t"?[B(k),BN(v),ty==="t"||ty==="h"?cgPc(v,G.ca):""]:[k,v]));
  s1.push([],[B(t("cghc"))],[t("cgtvac"),s.tva],[t("cgtourc"),s.tour]);G.hc.forEach(k=>{if(G.by[k])s1.push([cgN(k),-G.by[k]])});
- s1.push([],[t("cgsignote")],[H("Comptes SYSCOHADA indicatifs, à confirmer par le comptable.","Indicative SYSCOHADA accounts, for the accountant to confirm.")]);
- const s2=[(fr?["N° facture","Date","Type","Chambre/Table","Client","Marchandises HT","Hébergement HT","Autres ventes HT","Frais de carte","Total ventes HT","TVA","Taxe touristique","Total TTC"]:["Invoice no.","Date","Type","Room/Table","Guest","Goods excl. VAT","Rooms excl. VAT","Other sales excl. VAT","Card fees","Total sales excl. VAT","VAT","Tourist tax","Total"]).concat(MET.map(m=>t(m))).map(B)];
+ s1.push([],[t("cgsignote")],[H("Comptes SYSCOHADA du plan comptable de l’entreprise, à confirmer par le comptable.","SYSCOHADA accounts from the company’s chart of accounts, for the accountant to confirm.")]);
+ const s2=[(fr?["N° facture","Date","Type","Chambre/Table","Client","Marchandises HT "+CGAS.goods,"Hébergement HT "+CGAS.room,"Autres ventes HT "+CGAS.other,"Frais de carte "+CGAS.fee,"Total ventes HT","TVA "+CGAS.tva,"Taxe touristique "+CGAS.tour,"Total TTC"]:["Invoice no.","Date","Type","Room/Table","Guest","Goods excl. VAT "+CGAS.goods,"Rooms excl. VAT "+CGAS.room,"Other sales excl. VAT "+CGAS.other,"Card fees "+CGAS.fee,"Total sales excl. VAT","VAT "+CGAS.tva,"Tourist tax "+CGAS.tour,"Total"]).concat(MET.map(m=>t(m)+" "+(CGAT[cgIn(m)]||""))).map(B)];
  s.rows.forEach(w=>{const r=w.r;s2.push([r.no,dlabel(w.d),t(r.type),rlab(r),r.guest||"",w.goods,w.room,w.other,w.fee,w.goods+w.room+w.other+w.fee,w.tva,w.tour,w.ttc].concat(MET.map(m=>(r.pays||[]).filter(p=>p.m===m).reduce((a,p)=>a+(+p.a||0),0))))});
  const t2=["","","","",B("TOTAL")];for(let c=5;c<13+MET.length;c++)t2.push(BN(s2.slice(1).reduce((a,r)=>a+(+r[c]||0),0)));s2.push(t2);
  const E=cgR().filter(e=>e.d>=CP.from&&e.d<=CP.to&&(e.ty!=="tr"||+e.fee>0)).concat(cgAuto(CP.from,CP.to)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:((a.at||"")<(b.at||"")?-1:1));
- const s3=[(fr?["Date","N° facture / reçu","Compte (indicatif)","Rubrique","Groupe","Payé à","Payé avec","Montant","Note","Saisie par","Statut"]:["Date","Invoice / receipt no.","Account (indicative)","Heading","Group","Paid to","Paid with","Amount","Note","Entered by","Status"]).map(B)];
- const feeL=(e,amt,note)=>[dlabel(e.d),e.ref||"",CGA.bnk,cgN("bnk"),cgG("serv"),e.payee||"",cgmL(e.m),e.x?0:amt,note,e.by||"",e.x?t("cgcanc"):""];let tot=0;
+ const s3=[(fr?["Date","N° facture / reçu","Compte","Rubrique","Groupe","Payé à","Payé avec","Montant","Note","Saisie par","Statut"]:["Date","Invoice / receipt no.","Account","Heading","Group","Paid to","Paid with","Amount","Note","Entered by","Status"]).map(B)];
+ const feeL=(e,amt,note)=>[dlabel(e.d),e.ref||"",CGA.bnk,cgN("bnk"),cgG("serv"),e.payee||"",(cgmL(e.m)+" "+(CGAT[e.m]||"")).trim(),e.x?0:amt,note,e.by||"",e.x?t("cgcanc"):""];let tot=0;
  E.forEach(e=>{if(e.auto){s3.push(feeL(e,e.c,t("cgautoc").replace("{p}",cgA().cc).replace("{a}",nn(e.src)).replace("{d}",dlabel(e.sd))),feeL(e,e.tx,t("cgautot").replace("{p}",cgA().ct)));tot+=e.amt;return}
-  if(e.ty!=="tr"){const c=cgC(e.cat);s3.push([dlabel(e.d),e.ref||"",CGA[e.cat]||"",cgN(e.cat),c?cgG(c[1]):"",e.payee||"",cgmL(e.m),e.x?0:(+e.amt||0),e.note||"",e.by||"",e.x?t("cgcanc")+" ("+(e.x.by||"")+", "+nn(+e.amt||0)+") "+(e.x.why||""):""]);if(!e.x)tot+=+e.amt||0}
-  if(+e.fee>0){s3.push(feeL(e,+e.fee,e.ty==="tr"?t("cgtr1")+" "+cgmL(e.m)+" → "+cgmL(e.m2)+" ("+nn(+e.amt||0)+")":t("cgfee1")));if(!e.x)tot+=+e.fee}});
+  if(e.ty!=="tr"){const c=cgC(e.cat);s3.push([dlabel(e.d),e.ref||"",CGA[e.cat]||"",cgN(e.cat),c?cgG(c[1]):"",e.payee||"",(cgmL(e.m)+" "+(CGAT[e.m]||"")).trim(),e.x?0:(+e.amt||0),e.note||"",e.by||"",e.x?t("cgcanc")+" ("+(e.x.by||"")+", "+nn(+e.amt||0)+") "+(e.x.why||""):""]);if(!e.x)tot+=+e.amt||0}
+  if(+e.fee>0){s3.push(feeL(e,+e.fee,e.ty==="tr"?t("cgtr1")+" "+(cgmL(e.m)+" "+(CGAT[e.m]||"")).trim()+" → "+cgmL(e.m2)+" ("+nn(+e.amt||0)+")":t("cgfee1")));if(!e.x)tot+=+e.fee}});
  s3.push(["","","","","","",B("TOTAL"),BN(tot)]);
  const T=cgR().filter(e=>e.ty==="tr"&&e.d>=CP.from&&e.d<=CP.to).sort((a,b)=>a.d<b.d?-1:1);
  const s4=[(fr?["Date","De","Vers","Montant","Frais bancaires","Note","Saisie par","Statut"]:["Date","From","To","Amount","Bank fees","Note","Entered by","Status"]).map(B)];
  T.forEach(e=>s4.push([dlabel(e.d),cgmLN(e.m),cgmLN(e.m2),e.x?0:(+e.amt||0),e.x?0:(+e.fee||0),e.note||"",e.by||"",e.x?t("cgcanc")+" "+(e.x.why||""):""]));
- const P=cigPos(CP.from,CP.to),s5=[(fr?["Caisse","Début","Entrées","Sorties","Transferts","Écarts de clôture","Fin"]:["Till","Start","In","Out","Transfers","Shift-close differences","End"]).map(B)];
- CGM.forEach(m=>{const r=P[m];if(!cgTills().includes(m)&&!(r.in||r.out||r.tr||r.ec||r.fin||r.beg))return;s5.push([cgmLN(m),r.beg===null?"":r.beg,r.in,-r.out,r.tr,r.ec,r.fin===null?"":r.fin])});
+ const P=cigPos(CP.from,CP.to),s5=[(fr?["Caisse","Compte","Début","Entrées","Sorties","Transferts","Écarts de clôture","Fin"]:["Till","Account","Start","In","Out","Transfers","Shift-close differences","End"]).map(B)];
+ CGM.forEach(m=>{const r=P[m];if(!cgTills().includes(m)&&!(r.in||r.out||r.tr||r.ec||r.fin||r.beg))return;s5.push([cgmLN(m),CGAT[m]||"",r.beg===null?"":r.beg,r.in,-r.out,r.tr,r.ec,r.fin===null?"":r.fin])});
  if(!(S.cig||{}).start)s5.push([],[t("cgnostart")]);
  return[[H("Compte de résultat","Profit and loss"),H("Ventes","Sales"),H("Dépenses","Expenses"),H("Transferts","Transfers"),H("Trésorerie","Cash")],[s1,s2,s3,s4,s5],[[46,18,12],[18,12,12,16,20,14,14,14,12,14,12,14,14,12,12,12,12,12],[12,18,10,30,26,22,14,14,30,16,30],[12,16,16,14,30,16,20],[18,14,14,14,14,16,14]]]}
 function cgExport(){try{const[nm,sh,w]=cgSheets(),bl=xlsxBlob(nm,sh,w),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="cigale-comptable-"+CP.from+"_"+CP.to+".xlsx";document.body.appendChild(a);a.click();a.remove();toast("✓ xlsx")}catch(e){toast("✗ xlsx")}}

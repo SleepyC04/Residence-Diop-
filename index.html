@@ -2174,7 +2174,7 @@ Object.assign(L.fr, {
   cggoodsh: "Touchez une rubrique pour la compter dans les ventes de marchandises.",
   cggoodsn: "Aucune rubrique comptée en marchandises.",
   cgsignote:
-    "Ventes : reçus clôturés sur la période, hors TVA et taxe touristique ; les notes encore ouvertes ne sont pas comptées. Dépenses : à la date saisie. Stocks, amortissements et impôt sur le résultat : à voir avec votre comptable.",
+    "Ventes : reçus clôturés sur la période, hors TVA et taxe touristique ; les notes encore ouvertes ne sont pas comptées. Dépenses : factures fournisseurs à leur date (leur paiement les solde), autres dépenses à la date du paiement. Stocks, amortissements et impôt sur le résultat : à voir avec votre comptable.",
   cgprsig: "Imprimer le compte de résultat",
   cgxacc: "Export pour le comptable (.xlsx)",
 });
@@ -2201,7 +2201,7 @@ Object.assign(L.en, {
   cggoodsh: "Tap a heading to count it in sales of goods.",
   cggoodsn: "No heading counted as goods.",
   cgsignote:
-    "Sales: receipts closed in the period, excluding VAT and tourist tax; tabs still open are not counted. Expenses: on the date entered. Stock, depreciation and income tax: to see with your accountant.",
+    "Sales: receipts closed in the period, excluding VAT and tourist tax; tabs still open are not counted. Expenses: supplier invoices on their date (paying them settles them), other expenses on the payment date. Stock, depreciation and income tax: to see with your accountant.",
   cgprsig: "Print the profit and loss",
   cgxacc: "Export for the accountant (.xlsx)",
 });
@@ -2272,6 +2272,50 @@ Object.assign(L.en, {
 });
 Object.assign(L.fr, {
   cgtmon: "Mois",
+  cgsal: "Salaires",
+  cgslnew: "+ Employé",
+  cgsl1: "Employé",
+  cgslnm: "Nom et prénom",
+  cgslnmq: "Saisissez le nom.",
+  cgsljob: "Poste",
+  cgslct: "Contrat",
+  cgslcn: "Déclaré à la CNSS",
+  cgslbase: "Salaire de base",
+  cgslh30: "Heures sup. 30 %",
+  cgslh60: "Heures sup. 60 %",
+  cgslh100: "Heures sup. 100 %",
+  cgslpr: "Primes du mois",
+  cgslmed: "Remb. frais médicaux",
+  cgsladvh:
+    "Les avances sur salaire du mois (rubrique Avances sur salaire, payées à ce nom) sont déduites du net à payer.",
+  cgsloffb: "Ne plus payer (départ)",
+  cgslon: "Payer à nouveau",
+  cgsloff: "Anciens employés",
+  cgslnone: "Ajoutez vos employés avec leur salaire de base.",
+  cgslbr: "Salaire brut",
+  cgsladv: "Avance",
+  cgsltot: "Ce mois",
+  cgslcs: "CNSS salarié",
+  cgslcp: "CNSS employeur",
+  cgslnet: "Salaire net",
+  cgslpay: "Net à payer",
+  cgslemp: "Charges employeur",
+  cgslcost: "Coût total",
+  cgslplh: "Ajoute au mois les salaires nets à payer, et au 15 {m} la CNSS, la RTS, le VF et la TA.",
+  cgslpb: "Ajouter aux prévus",
+  cgslpu: "Mettre à jour les prévus",
+  cgslpln: "Salaires nets",
+  cgslpok: "Prévus à jour",
+  cgslpkept: "déjà payés, inchangés",
+  cgslrates: "Taux et barème",
+  cgslrh:
+    "Repris de l’état de salaire de votre comptable. Ils changent avec la loi de finances : vérifiez-les avec lui.",
+  cgslcap: "Plafond CNSS",
+  cgslal: "Indemnités (vie chère, logement, transport)",
+  cgslstg: "Abattement stagiaire",
+  cgslrq: "Vérifiez les taux (entre 0 et 100) et le plafond.",
+  cgslnote:
+    "Calcul repris de l’état de salaire de votre comptable : brut = base + indemnités + heures sup. + primes ; CNSS sur le brut plafonné ; RTS par tranches ; VF et TA à la charge de l’employeur.",
   cgeom: "Fin du mois",
   cgeom1: "fin du mois",
   cgnow: "Aujourd’hui",
@@ -2336,6 +2380,50 @@ Object.assign(L.fr, {
 });
 Object.assign(L.en, {
   cgtmon: "Month",
+  cgsal: "Salaries",
+  cgslnew: "+ Employee",
+  cgsl1: "Employee",
+  cgslnm: "Full name",
+  cgslnmq: "Enter the name.",
+  cgsljob: "Job",
+  cgslct: "Contract",
+  cgslcn: "Registered with CNSS",
+  cgslbase: "Base salary",
+  cgslh30: "Overtime 30%",
+  cgslh60: "Overtime 60%",
+  cgslh100: "Overtime 100%",
+  cgslpr: "Bonuses this month",
+  cgslmed: "Medical refund",
+  cgsladvh:
+    "Salary advances this month (heading Salary advances, paid to this name) are taken off the net pay.",
+  cgsloffb: "Stop paying (left)",
+  cgslon: "Pay again",
+  cgsloff: "Former staff",
+  cgslnone: "Add your staff with their base salary.",
+  cgslbr: "Gross salary",
+  cgsladv: "Advance",
+  cgsltot: "This month",
+  cgslcs: "Employee CNSS",
+  cgslcp: "Employer CNSS",
+  cgslnet: "Net salary",
+  cgslpay: "Net to pay",
+  cgslemp: "Employer charges",
+  cgslcost: "Total cost",
+  cgslplh: "Adds this month's net salaries to the plan, and CNSS, RTS, VF and TA on 15 {m}.",
+  cgslpb: "Add to planned items",
+  cgslpu: "Update planned items",
+  cgslpln: "Net salaries",
+  cgslpok: "Planned items updated",
+  cgslpkept: "already paid, unchanged",
+  cgslrates: "Rates and bands",
+  cgslrh:
+    "Taken from your accountant's payroll sheet. They change with each finance law: check them with him.",
+  cgslcap: "CNSS ceiling",
+  cgslal: "Allowances (living, housing, transport)",
+  cgslstg: "Trainee deduction",
+  cgslrq: "Check the rates (0 to 100) and the ceiling.",
+  cgslnote:
+    "Calculation from your accountant's payroll sheet: gross = base + allowances + overtime + bonuses; CNSS on capped gross; RTS by bands; VF and TA paid by the employer.",
   cgeom: "End of month",
   cgeom1: "end of month",
   cgnow: "Today",
@@ -4158,7 +4246,7 @@ let CP = { from: iso(new Date()).slice(0, 8) + "01", to: iso(new Date()) },
   LASTC = "",
   LASTG = "";
 const CIG_REL = false;
-const CGV = ["cgday", "cgmon", "cig", "cgcash", "cgrep", "cgf", "cgop", "cgacc", "cgpl"],
+const CGV = ["cgday", "cgmon", "cig", "cgcash", "cgrep", "cgf", "cgop", "cgacc", "cgpl", "cgsal"],
   inCig = () => CGV.includes(V),
   cigSee = () => !!SES && (SES.role === "admin" || isAcc());
 const ANTI = `<svg viewBox="-1.5 -1.4 100 100" width="18" height="18" aria-hidden="true" style="flex:none"><g fill="currentColor"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg>`;
@@ -4283,8 +4371,8 @@ const CGC = [
     "cons",
     "Achats Petits Équipements",
     "Small equipment",
-    "Matelas, télévisions, climatiseurs, chaises, petits appareils",
-    "Mattresses, TVs, air conditioners, chairs, small appliances",
+    "Matelas, télévisions, climatiseurs, chaises, petits appareils (moins de 5 000 000)",
+    "Mattresses, TVs, air conditioners, chairs, small appliances (under 5,000,000)",
   ],
   [
     "trsp",
@@ -4396,8 +4484,8 @@ const CGC = [
     "hc",
     "Investissements",
     "Investments",
-    "Gros matériel, travaux, véhicules",
-    "Large equipment, building works, vehicles",
+    "5 000 000 ou plus et durée de plus de 2 ans : gros matériel, travaux, véhicules. En dessous : une charge.",
+    "5,000,000 or more and lasting over 2 years: large equipment, building works, vehicles. Below that: an expense.",
   ],
   [
     "emp",
@@ -4595,11 +4683,25 @@ function cgAuto(from, to) {
     .filter((e) => e.amt > 0 && (!from || (e.d >= from && e.d <= to)));
 }
 // every expense line of a period as {d,cat,amt}: expenses, their bank fees, fees on transfers, automatic card fees
-function cgOuts(from, to) {
-  const L = [];
-  cgR().forEach((e) => {
+// acc: P&L view (accountant's rule): supplier invoices count on their date, and payments to those
+// suppliers only settle them; without acc, money out counts on the day it is paid
+function cgOuts(from, to, acc) {
+  const L = [],
+    sup = {};
+  if (acc)
+    cgSup().forEach((z) => {
+      sup[z.n.trim().toLowerCase()] = 1;
+    });
+  (acc ? (S.exps || []).filter((e) => e.ty !== "pl") : cgR()).forEach((e) => {
     if (e.x || e.d < from || e.d > to) return;
-    if (!e.ty && +e.amt) {
+    const ps =
+      acc &&
+      sup[
+        String(e.payee || "")
+          .trim()
+          .toLowerCase()
+      ];
+    if ((e.ty === "inv" || (!e.ty && !ps)) && +e.amt) {
       const tv = Math.min(+e.tva || 0, +e.amt);
       L.push({ d: e.d, cat: e.cat, amt: +e.amt - tv, m: e.m });
       if (tv) L.push({ d: e.d, cat: "tvad", amt: tv, m: e.m });
@@ -4881,7 +4983,7 @@ function cgSales(from, to) {
 function cgSig(from, to) {
   const s = cgSales(from, to),
     by = {};
-  cgOuts(from, to).forEach((e) => {
+  cgOuts(from, to, 1).forEach((e) => {
     by[e.cat] = (by[e.cat] || 0) + e.amt;
   });
   let ec = 0;
@@ -4987,7 +5089,7 @@ function vCigRep() {
   const L = cigList(CP.from, CP.to);
   return (
     cgHead("cgtrep") +
-    `<div class="cgw"><div>${cgPer()}<button class="btn" data-a="cgxp">${t("cgxacc")}</button><button class="btn s" data-a="cgxt">${t("cgxtxt")}</button><button class="btn s" data-a="cgpr">${t("cgprsig")}</button>${cgCatCard(cgOuts(CP.from, CP.to))}</div><div>${cgSigCard()}</div></div>`
+    `<div class="cgw"><div>${cgPer()}<button class="btn" data-a="cgxp">${t("cgxacc")}</button><button class="btn s" data-a="cgxt">${t("cgxtxt")}</button><button class="btn s" data-a="cgpr">${t("cgprsig")}</button>${cgCatCard(cgOuts(CP.from, CP.to, 1))}</div><div>${cgSigCard()}</div></div>`
   );
 }
 function cgPrint() {
@@ -5018,12 +5120,15 @@ function cgSheets() {
     H = (a, b) => (fr ? a : b),
     B = (x) => ({ v: x, s: 1 }),
     BN = (x) => ({ v: x, s: 3 }),
+    HD = (x) => ({ v: x, s: 4 }),
+    TL = (x) => ({ v: x, s: 5 }),
+    TN = (x) => ({ v: x, s: 6 }),
     G = cgSig(CP.from, CP.to),
     s = G.s,
     lc = fr ? "fr-FR" : "en-GB",
     per = dlabel(CP.from) + " -> " + dlabel(CP.to);
   const s1 = [
-    [B(S.cfg.name), S.cfg.nif ? "NIF " + S.cfg.nif : ""],
+    [{ v: S.cfg.name, s: 7 }, S.cfg.nif ? "NIF " + S.cfg.nif : ""],
     [B(t("cgsig")), per],
     [H("Montants en ", "Amounts in ") + S.cfg.cur],
     [],
@@ -5037,7 +5142,9 @@ function cgSheets() {
   });
   s1.push(
     [],
-    [t("cgsignote")],
+    ...t("cgsignote")
+      .split(/;\s+|(?<=\.)\s+/)
+      .map((z) => [z.trim()]),
     [
       H(
         "Comptes SYSCOHADA du plan comptable de l’entreprise, à confirmer par le comptable.",
@@ -5079,7 +5186,7 @@ function cgSheets() {
         ]
     )
       .concat(MET.map((m) => t(m) + " " + (CGAT[cgIn(m)] || "")))
-      .map(B),
+      .map(HD),
   ];
   s.rows.forEach((w) => {
     const r = w.r;
@@ -5101,8 +5208,8 @@ function cgSheets() {
       ].concat(MET.map((m) => (r.pays || []).filter((p) => p.m === m).reduce((a, p) => a + (+p.a || 0), 0))),
     );
   });
-  const t2 = ["", "", "", "", B("TOTAL")];
-  for (let c = 5; c < 13 + MET.length; c++) t2.push(BN(s2.slice(1).reduce((a, r) => a + (+r[c] || 0), 0)));
+  const t2 = ["", "", "", "", TL("TOTAL")];
+  for (let c = 5; c < 13 + MET.length; c++) t2.push(TN(s2.slice(1).reduce((a, r) => a + (+r[c] || 0), 0)));
   s2.push(t2);
   const E = cgR()
     .filter((e) => e.d >= CP.from && e.d <= CP.to && (!e.ty || +e.fee > 0))
@@ -5136,7 +5243,7 @@ function cgSheets() {
           "Entered by",
           "Status",
         ]
-    ).map(B),
+    ).map(HD),
   ];
   const feeL = (e, amt, note) => [
     dlabel(e.d),
@@ -5202,7 +5309,7 @@ function cgSheets() {
       if (!e.x) tot += +e.fee;
     }
   });
-  s3.push(["", "", "", "", "", "", B("TOTAL"), BN(tot)]);
+  s3.push(["", "", "", "", "", "", TL("TOTAL"), TN(tot)]);
   const T = cgR()
     .filter((e) => e.ty === "tr" && e.d >= CP.from && e.d <= CP.to)
     .sort((a, b) => (a.d < b.d ? -1 : 1));
@@ -5210,7 +5317,7 @@ function cgSheets() {
     (fr
       ? ["Date", "De", "Vers", "Montant", "Frais bancaires", "Note", "Saisie par", "Statut"]
       : ["Date", "From", "To", "Amount", "Bank fees", "Note", "Entered by", "Status"]
-    ).map(B),
+    ).map(HD),
   ];
   T.forEach((e) =>
     s4.push([
@@ -5229,7 +5336,7 @@ function cgSheets() {
       (fr
         ? ["Caisse", "Compte", "Début", "Entrées", "Sorties", "Transferts", "Écarts de clôture", "Fin"]
         : ["Till", "Account", "Start", "In", "Out", "Transfers", "Shift-close differences", "End"]
-      ).map(B),
+      ).map(HD),
     ];
   CGM.forEach((m) => {
     const r = P[m];
@@ -5474,15 +5581,16 @@ function cgJName(j) {
   );
 }
 function cgJSheets() {
-  const B = (x) => ({ v: x, s: 1 }),
-    BN = (x) => ({ v: x, s: 3 });
+  const HD = (x) => ({ v: x, s: 4 }),
+    TL = (x) => ({ v: x, s: 5 }),
+    TN = (x) => ({ v: x, s: 6 });
   return cgJournals(CP.from, CP.to).map(([j, L]) => {
     const d = L.reduce((a, l) => a + l[8], 0),
       c = L.reduce((a, l) => a + l[9], 0);
     return [
       cgJName(j).slice(0, 31),
-      [CGJH().map(B)].concat(L, [["", "", "", "", "", "", B("TOTAL"), "", BN(d), BN(c)]]),
-      [12, 8, 16, 16, 12, 22, 50, 8, 14, 14],
+      [CGJH().map(HD)].concat(L, [["", "", "", "", "", "", TL("TOTAL"), "", TN(d), TN(c)]]),
+      [12, 9, 16, 12, 12, 22, 52, 8, 15, 15],
     ];
   });
 }
@@ -5510,10 +5618,23 @@ function cgExport() {
   try {
     let [nm, sh, w] = cgSheets();
     const js = cgJSheets();
-    nm = js.map((z) => z[0]).concat(nm);
-    sh = js.map((z) => z[1]).concat(sh);
-    w = js.map((z) => z[2]).concat(w);
-    const bl = xlsxBlob(nm, sh, w),
+    nm = [nm[0]].concat(
+      js.map((z) => z[0]),
+      nm.slice(1),
+    );
+    sh = [sh[0]].concat(
+      js.map((z) => z[1]),
+      sh.slice(1),
+    );
+    w = [w[0]].concat(
+      js.map((z) => z[2]),
+      w.slice(1),
+    );
+    const op = [{}].concat(
+        js.map(() => ({ fz: 1, z: 1 })),
+        [{ fz: 1, z: 1 }, { fz: 1 }, { fz: 1 }, { fz: 1 }],
+      ),
+      bl = xlsxBlob(nm, sh, w, op),
       u = URL.createObjectURL(bl),
       a = document.createElement("a");
     a.href = u;
@@ -5722,7 +5843,7 @@ function cgAhead() {
   const pm = cgPrevMo(mo),
     ld = iso(new Date(+mo.slice(0, 4), +mo.slice(5, 7) - 1, 0)),
     s = cgSales(pm + "-01", ld),
-    ded = cgOuts(pm + "-01", ld)
+    ded = cgOuts(pm + "-01", ld, 1)
       .filter((e) => e.cat === "tvad")
       .reduce((a, e) => a + e.amt, 0),
     paid = cgR()
@@ -5831,7 +5952,7 @@ function vCigMonth() {
   }
   return (
     cgHead("cgtmon") +
-    `<div class="cgw"><div>${ad ? `<button class="btn" data-a="cgpn">${t("cgplnew")}</button>` : ""}${sum}${grp("in", "cgexpin")}${grp("out", "cgexpout")}${grp("tr", "cgexptr")}</div><div>${svc}${avc}${spc}</div></div>`
+    `<div class="cgw"><div>${ad ? `<div class="two"><button class="btn" data-a="cgpn">${t("cgplnew")}</button><button class="btn s" data-a="cgsal">${t("cgsal")}</button></div>` : ""}${sum}${grp("in", "cgexpin")}${grp("out", "cgexpout")}${grp("tr", "cgexptr")}</div><div>${svc}${avc}${spc}</div></div>`
   );
 }
 function vCigPlan() {
@@ -6044,6 +6165,377 @@ function cgPlClick(a, b) {
     ERR = "";
     V = "cgf";
     window.scrollTo(0, 0);
+    return true;
+  }
+  return false;
+}
+// Salaries: staff list, monthly pay calculation (from the accountant's état de salaire), planned items
+const CGSD = { cap: 2500000, cs: 5, cp: 18, vf: 6, ta: 2, al: 25, stg: 1200000, r: [5, 8, 10, 15, 20] };
+const CGSB = [1000000, 3000000, 5000000, 10000000, 20000000];
+let CSL = null;
+const cgSal = () => (S.cig && S.cig.sal) || { cfg: {}, st: [], mo: {} },
+  cgSC = () => Object.assign({}, CGSD, cgSal().cfg || {}),
+  cgSk = (n) =>
+    String(n || "")
+      .trim()
+      .toLowerCase();
+// salary advances paid to one person in a month (heading "avs"), taken off the net pay
+function cgSalAdv(n, mo) {
+  return cgR()
+    .filter(
+      (e) => !e.x && !e.ty && e.cat === "avs" && (e.d || "").slice(0, 7) === mo && cgSk(e.payee) === cgSk(n),
+    )
+    .reduce((a, e) => a + (+e.amt || 0), 0);
+}
+function cgPay(p, v, mo) {
+  const c = cgSC(),
+    K = +p.base || 0,
+    h = K / 173.33,
+    al = Math.round((K * c.al) / 100),
+    hs = Math.round(h * (1.3 * (+v.h30 || 0) + 1.6 * (+v.h60 || 0) + 2 * (+v.h100 || 0))),
+    pr = +v.pr || 0,
+    br = K + al + hs + pr,
+    cb = p.cn ? Math.min(br, c.cap) : 0,
+    cs = Math.round((cb * c.cs) / 100),
+    ab = al > br * 0.25 ? al - br * 0.25 : 0,
+    rb = Math.max(0, p.ct === "STAGE" ? br - c.stg : br - cs - al + ab);
+  let rts = 0;
+  CGSB.forEach((lo, i) => {
+    const hi = CGSB[i + 1] || Infinity;
+    if (rb > lo) rts += ((Math.min(rb, hi) - lo) * (+c.r[i] || 0)) / 100;
+  });
+  rts = Math.round(rts);
+  const med = +v.med || 0,
+    net = br - cs - rts + med,
+    adv = cgSalAdv(p.n, mo),
+    pay = Math.round(net / 1000) * 1000 - adv,
+    cp = Math.round((cb * c.cp) / 100),
+    vb = br - cb * 0.06,
+    vf = Math.round((vb * c.vf) / 100),
+    ta = Math.round((vb * c.ta) / 100);
+  return { K, al, hs, pr, br, cb, cs, rb, rts, med, net, adv, pay, cp, vf, ta, cost: br + cp + vf + ta };
+}
+function cgPayAll(mo) {
+  const s = cgSal(),
+    V0 = (s.mo || {})[mo] || {},
+    T = { br: 0, cs: 0, rts: 0, net: 0, adv: 0, pay: 0, cp: 0, vf: 0, ta: 0, cost: 0 },
+    L = (s.st || [])
+      .filter((p) => !p.off)
+      .map((p) => {
+        const r = cgPay(p, V0[p.id] || {}, mo);
+        Object.keys(T).forEach((k) => (T[k] += r[k]));
+        return [p, r];
+      });
+  return { L, T };
+}
+const cgNextMo = (mo) => {
+  const d = new Date(mo + "-15T12:00:00");
+  d.setMonth(d.getMonth() + 1);
+  return iso(d).slice(0, 7);
+};
+function vCigSal() {
+  const c = CSL,
+    mo = c.mo,
+    s = cgSal(),
+    cf = cgSC(),
+    ad = SES && SES.role === "admin";
+  if (c.ed) {
+    const f = c.ed,
+      inp = (k, lb, ph) =>
+        `<div><label>${lb}</label><input data-sl="${k}" inputmode="numeric" placeholder="${ph || "0"}" value="${esc(f[k] || "")}" autocomplete="off"></div>`;
+    return (
+      `<button class="btn s" data-a="cgslb">${t("back")}</button><div class="card"><div class="ttl">${t(f.id ? "cgsl1" : "cgslnew")}</div>` +
+      `<label>${t("cgslnm")}</label><input data-sl="n" value="${esc(f.n || "")}" autocomplete="off"><label>${t("cgsljob")}</label><input data-sl="job" value="${esc(f.job || "")}" autocomplete="off">` +
+      `<div class="two"><div><label>${t("cgslct")}</label><select data-sl="ct">${["CDI", "CDD", "STAGE"].map((z) => `<option${f.ct === z ? " selected" : ""}>${z}</option>`).join("")}</select></div>` +
+      `<div><label>${t("cgslcn")}</label><select data-sl="cn"><option value="1"${f.cn !== "0" ? " selected" : ""}>${t("yes")}</option><option value="0"${f.cn === "0" ? " selected" : ""}>${t("no")}</option></select></div></div>` +
+      `<div class="two">${inp("base", t("cgslbase") + " (" + esc(S.cfg.cur) + ")")}<div><label>${t("cgmeth")}</label><select data-sl="m">${cgTills()
+        .map(
+          (m) => `<option value="${m}"${m === (f.m || "bank") ? " selected" : ""}>${esc(cgmLN(m))}</option>`,
+        )
+        .join("")}</select></div></div>` +
+      `<div class="ttl" style="margin-top:14px;font-size:16px">${esc(cgMoL(mo))}</div>` +
+      `<div class="two">${inp("h30", t("cgslh30"))}${inp("h60", t("cgslh60"))}</div><div class="two">${inp("h100", t("cgslh100"))}${inp("pr", t("cgslpr"))}</div><div class="two">${inp("med", t("cgslmed"))}<div></div></div>` +
+      `<p class="mut" style="font-size:13px">${t("cgsladvh")}</p>` +
+      errh() +
+      `<button class="btn" data-a="cgsls">${t("save")}</button>` +
+      (f.id
+        ? `<button class="btn s" data-a="cgsloff" style="margin-top:8px;color:var(--rd)">${t(f.off ? "cgslon" : "cgsloffb")}</button>`
+        : "") +
+      `</div>`
+    );
+  }
+  if (c.rt) {
+    const inp = (k, lb) =>
+      `<div><label>${lb}</label><input data-sl="${k}" inputmode="decimal" value="${esc(c.rt[k] ?? "")}" autocomplete="off"></div>`;
+    return (
+      `<button class="btn s" data-a="cgslb">${t("back")}</button><div class="card"><div class="ttl">${t("cgslrates")}</div><p class="mut" style="font-size:14px">${t("cgslrh")}</p>` +
+      `<div class="two">${inp("cs", t("cgslcs") + " %")}${inp("cp", t("cgslcp") + " %")}</div><div class="two">${inp("cap", t("cgslcap"))}${inp("al", t("cgslal") + " %")}</div>` +
+      `<div class="two">${inp("vf", "VF %")}${inp("ta", "TA %")}</div><div class="two">${inp("stg", t("cgslstg"))}<div></div></div>` +
+      `<label>RTS</label>` +
+      CGSB.map(
+        (lo, i) =>
+          `<div class="row"><span>${nn(lo)} – ${CGSB[i + 1] ? nn(CGSB[i + 1]) : "…"}</span><input data-sl="r${i}" inputmode="decimal" style="width:80px;text-align:right" value="${esc(c.rt["r" + i] ?? "")}"> %</div>`,
+      ).join("") +
+      errh() +
+      `<button class="btn" data-a="cgslrs">${t("save")}</button></div>`
+    );
+  }
+  const { L, T } = cgPayAll(mo),
+    gen = (s.mo && s.mo[mo] && s.mo[mo].pl) || null,
+    off = (s.st || []).filter((p) => p.off),
+    row = (k, v, b) =>
+      `<div class="row"${b ? ' style="font-weight:700;border-top:1px solid var(--bd)"' : ""}><span>${k}</span><span>${nn(v)}</span></div>`;
+  return (
+    cgHead("cgsal") +
+    `<div class="card"><div class="row" style="padding-top:0"><button class="lgb" data-a="cgslm" data-v="-1">‹</button><b>${esc(cgMoL(mo))}</b><button class="lgb" data-a="cgslm" data-v="1">›</button></div></div>` +
+    `<div class="cgw"><div>` +
+    (ad ? `<button class="btn" data-a="cgsln">${t("cgslnew")}</button>` : "") +
+    `<div class="card">` +
+    (L.length
+      ? L.map(
+          ([p, r]) =>
+            `<div class="row" ${ad ? `data-a="cgsle" data-i="${p.id}" style="cursor:pointer"` : ""}><span><b>${esc(p.n)}</b><br><span class="mut" style="font-size:13px">${esc([p.job, p.ct, t("cgslbr") + " " + nn(r.br)].filter(Boolean).join(" · "))}${r.adv ? " · " + t("cgsladv") + " " + nn(r.adv) : ""}</span></span><b style="white-space:nowrap">${nn(r.pay)}</b></div>`,
+        ).join("")
+      : `<p class="mut">${t("cgslnone")}</p>`) +
+    `</div>` +
+    (off.length
+      ? `<div class="card"><b>${t("cgsloff")}</b>${off.map((p) => `<div class="row" ${ad ? `data-a="cgsle" data-i="${p.id}" style="cursor:pointer"` : ""}><span class="mut">${esc(p.n)}</span></div>`).join("")}</div>`
+      : "") +
+    `</div><div>` +
+    `<div class="card"><b>${t("cgsltot")}</b>` +
+    row(t("cgslbr"), T.br) +
+    row(t("cgslcs"), -T.cs) +
+    row("RTS", -T.rts) +
+    row(t("cgslnet"), T.net, 1) +
+    row(t("cgsladv"), -T.adv) +
+    row(t("cgslpay"), T.pay, 1) +
+    `</div><div class="card"><b>${t("cgslemp")}</b>` +
+    row(t("cgslcp"), T.cp) +
+    row("VF", T.vf) +
+    row("TA", T.ta) +
+    row(t("cgslcost"), T.cost, 1) +
+    `</div>` +
+    (ad && L.length
+      ? `<div class="card"><p class="mut" style="font-size:14px;margin-top:0">${t("cgslplh").replace("{m}", cgMoL(cgNextMo(mo)))}</p><button class="btn" data-a="cgslp">${t(gen ? "cgslpu" : "cgslpb")}</button></div>`
+      : "") +
+    (ad ? `<button class="btn s" data-a="cgslr">${t("cgslrates")}</button>` : "") +
+    `<p class="mut" style="font-size:12px">${t("cgslnote")}</p>` +
+    `</div></div>`
+  );
+}
+function cgSalSet(fn) {
+  const s = JSON.parse(JSON.stringify(cgSal()));
+  s.cfg = s.cfg || {};
+  s.st = s.st || [];
+  s.mo = s.mo || {};
+  fn(s);
+  S.cig = Object.assign({ id: "cfg" }, S.cig || {}, { sal: s });
+}
+function cgSalClick(a, b) {
+  if (!(SES && SES.role === "admin") && a !== "cgsal" && a !== "cgslm" && a !== "cgslb") return false;
+  const c = CSL;
+  if (a === "cgsal") {
+    CSL = { mo: cgMo() };
+    CGBK = V;
+    ERR = "";
+    V = "cgsal";
+    window.scrollTo(0, 0);
+    return true;
+  }
+  if (!c) return false;
+  if (a === "cgslm") {
+    c.mo = +b.dataset.v > 0 ? cgNextMo(c.mo) : cgPrevMo(c.mo);
+    return true;
+  }
+  if (a === "cgslb") {
+    if (c.ed || c.rt) {
+      c.ed = null;
+      c.rt = null;
+      ERR = "";
+    } else {
+      CSL = null;
+      V = CGBK || "cgmon";
+    }
+    window.scrollTo(0, 0);
+    return true;
+  }
+  if (a === "cgsln" || a === "cgsle") {
+    const p = a === "cgsle" ? (cgSal().st || []).find((z) => z.id === b.dataset.i) : null,
+      v = (p && ((cgSal().mo || {})[c.mo] || {})[p.id]) || {},
+      sv = (x) => (x ? String(x) : "");
+    c.ed = p
+      ? {
+          id: p.id,
+          n: p.n,
+          job: p.job || "",
+          ct: p.ct || "CDD",
+          cn: p.cn ? "1" : "0",
+          base: sv(p.base),
+          m: p.m || "bank",
+          off: p.off,
+          h30: sv(v.h30),
+          h60: sv(v.h60),
+          h100: sv(v.h100),
+          pr: sv(v.pr),
+          med: sv(v.med),
+        }
+      : { ct: "CDD", cn: "1", m: "bank" };
+    ERR = "";
+    window.scrollTo(0, 0);
+    return true;
+  }
+  if (a === "cgsls") {
+    const f = c.ed;
+    if (!f) return false;
+    if (!String(f.n || "").trim()) {
+      ERR = "cgslnmq";
+      return true;
+    }
+    if (!(cgNum(f.base) > 0)) {
+      ERR = "cgamtq";
+      return true;
+    }
+    const id = f.id || "s" + rnd();
+    cgSalSet((s) => {
+      const p = {
+          id,
+          n: String(f.n).trim(),
+          job: String(f.job || "").trim(),
+          ct: f.ct,
+          cn: f.cn !== "0" ? 1 : 0,
+          base: cgNum(f.base),
+          m: f.m,
+          off: f.off ? 1 : 0,
+        },
+        i = s.st.findIndex((z) => z.id === id);
+      if (i >= 0) s.st[i] = p;
+      else s.st.push(p);
+      const m = (s.mo[c.mo] = s.mo[c.mo] || {}),
+        v = {};
+      ["h30", "h60", "h100", "pr", "med"].forEach((k) => {
+        const n = k[0] === "h" ? Math.max(0, +String(f[k] || "").replace(",", ".") || 0) : cgNum(f[k]);
+        if (n) v[k] = n;
+      });
+      if (Object.keys(v).length) m[id] = v;
+      else delete m[id];
+    });
+    c.ed = null;
+    ERR = "";
+    toast("✓ " + t("saved"));
+    return true;
+  }
+  if (a === "cgsloff") {
+    const f = c.ed;
+    if (!f || !f.id) return false;
+    cgSalSet((s) => {
+      const p = s.st.find((z) => z.id === f.id);
+      if (p) p.off = p.off ? 0 : 1;
+    });
+    c.ed = null;
+    toast("✓ " + t("saved"));
+    return true;
+  }
+  if (a === "cgslr") {
+    const cf = cgSC();
+    c.rt = {
+      cap: String(cf.cap),
+      cs: String(cf.cs),
+      cp: String(cf.cp),
+      vf: String(cf.vf),
+      ta: String(cf.ta),
+      al: String(cf.al),
+      stg: String(cf.stg),
+    };
+    cf.r.forEach((x, i) => (c.rt["r" + i] = String(x)));
+    ERR = "";
+    window.scrollTo(0, 0);
+    return true;
+  }
+  if (a === "cgslrs") {
+    const r = c.rt,
+      num = (x) => +String(x || "").replace(",", "."),
+      bad = ["cs", "cp", "vf", "ta", "al", "r0", "r1", "r2", "r3", "r4"].some(
+        (k) => !(num(r[k]) >= 0 && num(r[k]) <= 100),
+      );
+    if (bad || !(cgNum(r.cap) > 0)) {
+      ERR = "cgslrq";
+      return true;
+    }
+    cgSalSet((s) => {
+      s.cfg = {
+        cap: cgNum(r.cap),
+        cs: num(r.cs),
+        cp: num(r.cp),
+        vf: num(r.vf),
+        ta: num(r.ta),
+        al: num(r.al),
+        stg: cgNum(r.stg),
+        r: [0, 1, 2, 3, 4].map((i) => num(r["r" + i])),
+      };
+    });
+    c.rt = null;
+    ERR = "";
+    toast("✓ " + t("saved"));
+    return true;
+  }
+  if (a === "cgslp") {
+    // net pay this month; CNSS, RTS, VF and TA on the 15th of next month. Re-running updates unpaid ones.
+    const mo = c.mo,
+      nx = cgNextMo(mo),
+      { L, T } = cgPayAll(mo);
+    if (!L.length) return false;
+    const pm = {};
+    L.forEach(([p, r]) => (pm[p.m || "bank"] = (pm[p.m || "bank"] || 0) + r.pay));
+    const W = Object.keys(pm)
+      .filter((m) => pm[m] > 0)
+      .map((m) => [
+        "net" + m,
+        t("cgslpln") + " " + cgMoL(mo) + (Object.keys(pm).length > 1 ? " · " + cgmL(m) : ""),
+        pm[m],
+        mo,
+        "",
+        "pers",
+        m,
+      ])
+      .concat([
+        ["cnss", "CNSS " + cgMoL(mo), T.cs + T.cp, nx, 15, "pers", "bank"],
+        ["rts", "RTS " + cgMoL(mo), T.rts, nx, 15, "pers", "bank"],
+        ["vfta", "VF + TA " + cgMoL(mo), T.vf + T.ta, nx, 15, "impo", "bank"],
+      ]);
+    let kept = 0;
+    S.exps = S.exps || [];
+    W.forEach(([k, lb, amt, m2, day, cat, m]) => {
+      const ex = S.exps.find((e) => e.ty === "pl" && !e.x && e.sal === mo && e.salk === k);
+      if (ex) {
+        if (ex.dn && ex.dn[ex.mo]) {
+          kept++;
+          return;
+        }
+        Object.assign(ex, { lb, amt, m, cat, day, eby: SES.name, eat: new Date().toISOString() });
+      } else if (amt > 0)
+        S.exps.unshift({
+          id: "p" + rnd(),
+          ty: "pl",
+          lb,
+          dir: "out",
+          amt,
+          m,
+          m2: "",
+          cat,
+          day,
+          rep: 0,
+          mo: m2,
+          d: m2 + "-01",
+          sal: mo,
+          salk: k,
+          by: SES.name,
+          at: new Date().toISOString(),
+        });
+    });
+    cgSalSet((s) => {
+      s.mo[mo] = Object.assign({}, s.mo[mo] || {}, { pl: new Date().toISOString() });
+    });
+    toast("✓ " + t("cgslpok") + (kept ? " · " + kept + " " + t("cgslpkept") : ""));
     return true;
   }
   return false;
@@ -6285,6 +6777,7 @@ function cigClick(a, b) {
   }
   if (!ad || !cigOn()) return false;
   if (["cgpn", "cgpd", "cgps", "cgpx", "cgpxn", "cgpp", "cgpu", "cgiv"].includes(a)) return cgPlClick(a, b);
+  if (a === "cgsal" || a.startsWith("cgsl")) return cgSalClick(a, b);
   if (a === "cgmc") {
     const c = b.dataset.c || "",
       g = cgGoods().slice(),
@@ -6870,6 +7363,7 @@ document.addEventListener("input", (e) => {
   if (dg.co !== undefined && CO) CO[dg.co] = e.target.value;
   if (dg.ca !== undefined && CA) CA[dg.ca] = e.target.value;
   if (dg.cp2 !== undefined && CPL) CPL[dg.cp2] = e.target.value;
+  if (dg.sl !== undefined && CSL && (CSL.ed || CSL.rt)) (CSL.ed || CSL.rt)[dg.sl] = e.target.value;
 });
 function toast(m) {
   const e = $("tst");
@@ -8093,9 +8587,15 @@ const xe = (z) =>
   String(z)
     .replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
-function sheetXml(rows, w) {
+function sheetXml(rows, w, o) {
+  o = o || {};
   return (
-    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>' +
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    (o.fz ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : "") +
+    (o.fz
+      ? '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+      : "") +
+    "<cols>" +
     w.map((x, i) => `<col min="${i + 1}" max="${i + 1}" width="${x}" customWidth="1"/>`).join("") +
     "</cols><sheetData>" +
     rows
@@ -8112,17 +8612,27 @@ function sheetXml(rows, w) {
                 v = c.v;
                 st = c.s;
               }
-              if (typeof v === "number") return `<c r="${ref}" s="${st ?? 2}"><v>${v}</v></c>`;
+              if (typeof v === "number") {
+                if (o.z && ri > 0 && v === 0 && st == null) return "";
+                return `<c r="${ref}" s="${st ?? 2}"><v>${v}</v></c>`;
+              }
               return `<c r="${ref}" t="inlineStr" s="${st ?? 0}"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
             })
             .join("") +
           `</row>`,
       )
       .join("") +
-    "</sheetData></worksheet>"
+    "</sheetData>" +
+    (o.z && rows.length > 2
+      ? `<autoFilter ref="A1:${colL(Math.max(0, (rows[0] || []).length - 1))}${rows.length - 1}"/>`
+      : "") +
+    (o.fz
+      ? '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
+      : "") +
+    "</worksheet>"
   );
 }
-function xlsxBlob(names, sheets, widths) {
+function xlsxBlob(names, sheets, widths, opts) {
   const en = new TextEncoder(),
     X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
     n = sheets.length,
@@ -8167,9 +8677,9 @@ function xlsxBlob(names, sheets, widths) {
   add(
     "xl/styles.xml",
     X +
-      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF9A4A12"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FF666666"/></top><bottom style="double"><color rgb="FF666666"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
   );
-  sheets.forEach((r, i) => add(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(r, widths[i])));
+  sheets.forEach((r, i) => add(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(r, widths[i], (opts || [])[i])));
   return zipStore(F);
 }
 function buildReportSheets() {
@@ -8600,7 +9110,7 @@ function pend() {
     (S.exps || []).forEach((e) => {
       if (h["exp|" + e.id] !== cj(e)) n++;
     });
-    if (S.cig && (S.cig.start || S.cig.acc) && h["cig|cfg"] !== cj(S.cig)) n++;
+    if (S.cig && (S.cig.start || S.cig.acc || S.cig.sal) && h["cig|cfg"] !== cj(S.cig)) n++;
   }
   return n + S.rec.filter((x) => !x._s).length;
 }
@@ -9399,7 +9909,7 @@ async function sync() {
         if (h[k] !== j)
           ue.push({ row: { company_id: co, kind: "exp", id: z.id, data: z, deleted: false }, k, j });
       });
-      if (S.cig && (S.cig.start || S.cig.acc)) {
+      if (S.cig && (S.cig.start || S.cig.acc || S.cig.sal)) {
         const j = cj(S.cig),
           k = "cig|cfg";
         if (h[k] !== j)
@@ -9482,7 +9992,8 @@ function R() {
     (V === "cgop" && (!CO || !ad)) ||
     (V === "cgacc" && (!CA || !ad)) ||
     (V === "cgpl" && (!CPL || !ad)) ||
-    (["cgday", "cgmon", "cgpl", "cgf", "cgop", "cgcash", "cgrep"].includes(V) && !cigOn())
+    (V === "cgsal" && (!CSL || !ad)) ||
+    (["cgday", "cgmon", "cgpl", "cgsal", "cgf", "cgop", "cgcash", "cgrep"].includes(V) && !cigOn())
   )
     V = "cig";
   if (ad && S.cfg.setup === "todo") V = "wiz";
@@ -9535,7 +10046,7 @@ function R() {
         ((V === "book" || V === "blk") && b.dataset.v === "res") ||
         (V === "cgf" && b.dataset.v === CGBK) ||
         ((V === "cgop" || V === "cgacc") && b.dataset.v === "cgcash") ||
-        (V === "cgpl" && b.dataset.v === "cgmon"),
+        ((V === "cgpl" || V === "cgsal") && b.dataset.v === "cgmon"),
     );
   });
   $("app").className = SES ? "v-" + V : "v-login";
@@ -9583,7 +10094,9 @@ function R() {
                                           ? vCigPlan()
                                           : V === "cgacc"
                                             ? vCigAcc()
-                                            : vSet());
+                                            : V === "cgsal"
+                                              ? vCigSal()
+                                              : vSet());
   if (FL) {
     const e = [...document.querySelectorAll("[data-a]")].find(
       (z) => z.dataset.a + "|" + (z.dataset.i || "") + "|" + (z.dataset.u || "") === FL,
@@ -10941,6 +11454,10 @@ document.addEventListener("change", (e) => {
   }
   if (d.ca !== undefined) {
     if (CA) CA[d.ca] = el.value;
+    return;
+  }
+  if (d.sl !== undefined) {
+    if (CSL && (CSL.ed || CSL.rt)) (CSL.ed || CSL.rt)[d.sl] = el.value;
     return;
   }
   if (d.cp2 !== undefined) {

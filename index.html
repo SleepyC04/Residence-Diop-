@@ -3435,17 +3435,22 @@ const BARX = [
 // ============================================================================
 const rlab = (r) =>
   String(r.label) + (r.also && r.also.length ? " + " + r.also.map((a) => a.label).join(" + ") : "");
+// The room's price per night on the bill. For a VAT-exempt client the price given (x.ttc) is what they pay:
+// no VAT is taken out, only the tourist tax, which shows on its own line.
+const roomP = (x) => (x.notva && x.ttc ? Math.max(0, x.ttc - (x.persons || 1) * S.cfg.tour) : x.rate);
+const exTxt = (N, p) =>
+  `${nn(N)} + ${nn(p * S.cfg.tour)} ${t("tour").toLowerCase()} (${p} pers.) = ${nn(N + p * S.cfg.tour)} · ${t("tva_no")}`;
 function ownLines(y) {
   const c = S.cfg,
     a = [],
     pre = rl(y.label) + " · ";
   if (y.nm) {
     stayNights(y).forEach((d) => {
-      a.push({ n: rl(y.label), q: 1, p: y.rate, t: 1, rm: 1, d });
+      a.push({ n: rl(y.label), q: 1, p: roomP(y), t: 1, rm: 1, d });
       a.push({ n: pre + t("tour"), q: y.persons, p: c.tour, t: 0, tour: 1, d });
     });
   } else {
-    a.push({ n: rl(y.label), q: y.nights, p: y.rate, t: 1, rm: 1 });
+    a.push({ n: rl(y.label), q: y.nights, p: roomP(y), t: 1, rm: 1 });
     a.push({
       n: pre + t("tour") + " (" + y.persons + " × " + y.nights + ")",
       q: y.persons * y.nights,
@@ -3465,11 +3470,11 @@ function lines(x) {
   if (x.type === "room") {
     if (x.nm) {
       stayNights(x).forEach((d) => {
-        a.push({ n: rl(x.label), q: 1, p: x.rate, t: 1, rm: 1, d });
+        a.push({ n: rl(x.label), q: 1, p: roomP(x), t: 1, rm: 1, d });
         a.push({ n: t("tour"), q: x.persons, p: c.tour, t: 0, tour: 1, d });
       });
     } else {
-      a.push({ n: rl(x.label), q: x.nights, p: x.rate, t: 1, rm: 1 });
+      a.push({ n: rl(x.label), q: x.nights, p: roomP(x), t: 1, rm: 1 });
       a.push({
         n: t("tour") + " (" + x.persons + " × " + x.nights + ")",
         q: x.persons * x.nights,
@@ -3882,7 +3887,7 @@ function vTab() {
       (awayNow(x, iso(new Date()))
         ? `<div style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(232,163,23,.15);color:var(--aw);font-weight:600">${t("awaybanner")} ${dshort(awayNow(x, iso(new Date())).to)}</div>`
         : "") +
-      `<label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}"><div class="two"><div><label>${t("pers")}</label><input data-f="persons" type="number" inputmode="numeric" value="${x.persons}"></div><div><label>${t("nights")}</label>${x.nm ? `<div style="padding:11px 0;font-weight:700">${stayNights(x).length}</div>` : `<input data-f="nights" type="number" inputmode="numeric" value="${x.nights}">`}</div></div><label>${t("arr")}</label><input data-f="ar" type="date" value="${x.ar || iso(new Date())}">${x.nm ? `<label>${t("outd")}</label><input data-f="out" type="date" value="${x.out || ""}"><button class="btn s" data-a="cout">${x.out && x.out <= iso(new Date()) ? t("reopen") : t("cout")}</button><p class="mut" style="margin:4px 0">${t("couthint")}</p>${awBlock(x)}` : x.ar ? `<button class="btn s" data-a="conv">${t("conv")}</button>` : ""}<label>${t("pricesec")}</label><div class="pbox"><b>${x.ttc ? nn(x.ttc) + " TTC" : nn(x.rate) + " HT"} ${t("pernight")}</b><div class="mut" style="font-size:13px;margin-top:4px">${calcTxt(x.rate, x.persons)}</div><button class="btn s" data-a="tabprice" style="margin-top:10px">${t("editprice")}</button></div>`;
+      `<label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}"><div class="two"><div><label>${t("pers")}</label><input data-f="persons" type="number" inputmode="numeric" value="${x.persons}"></div><div><label>${t("nights")}</label>${x.nm ? `<div style="padding:11px 0;font-weight:700">${stayNights(x).length}</div>` : `<input data-f="nights" type="number" inputmode="numeric" value="${x.nights}">`}</div></div><label>${t("arr")}</label><input data-f="ar" type="date" value="${x.ar || iso(new Date())}">${x.nm ? `<label>${t("outd")}</label><input data-f="out" type="date" value="${x.out || ""}"><button class="btn s" data-a="cout">${x.out && x.out <= iso(new Date()) ? t("reopen") : t("cout")}</button><p class="mut" style="margin:4px 0">${t("couthint")}</p>${awBlock(x)}` : x.ar ? `<button class="btn s" data-a="conv">${t("conv")}</button>` : ""}<label>${t("pricesec")}</label><div class="pbox">${x.notva ? `<b>${nn(x.ttc || x.rate)} ${t("pernight")} · ${t("tva_no")}</b><div class="mut" style="font-size:13px;margin-top:4px">${exTxt(roomP(x), x.persons)}</div>` : `<b>${x.ttc ? nn(x.ttc) + " TTC" : nn(x.rate) + " HT"} ${t("pernight")}</b><div class="mut" style="font-size:13px;margin-top:4px">${calcTxt(x.rate, x.persons)}</div>`}<button class="btn s" data-a="tabprice" style="margin-top:10px">${t("editprice")}</button></div>`;
   h +=
     `</div>` +
     (isBar()
@@ -8971,14 +8976,11 @@ function bkCalc(B) {
       B.from && B.to && B.to > B.from
         ? Math.round((new Date(B.to + "T12:00:00") - new Date(B.from + "T12:00:00")) / 864e5)
         : 0;
-  if (B.notva && S.cfg.tvaRoom) {
-    const tr = p * S.cfg.tour,
-      e = N + tr;
+  if (B.notva)
     return (
-      `${nn(N)} HT + ${nn(tr)} ${t("tour").toLowerCase()} (${p} pers.) = ${nn(e)} · ${t("tva_no")}` +
-      (n > 0 ? `<br>${n} × ${nn(e)} = <b>${nn(n * e)}</b>` : "")
+      exTxt(Math.max(0, tt - p * S.cfg.tour), p) +
+      (n > 0 ? `<br>${n} × ${nn(tt)} = <b>${nn(n * tt)}</b>` : "")
     );
-  }
   return calcTxt(N, p) + (n > 0 ? `<br>${n} × ${nn(tt)} = <b>${nn(n * tt)} TTC</b>` : "");
 }
 // a booking's VAT exemption, copied onto its bill

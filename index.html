@@ -1553,6 +1553,7 @@ let S = {
     name: "Mon Hôtel",
     addr: "Conakry, Guinée",
     nif: "",
+    cle: "",
     cur: "GNF",
     rate: 18,
     ttc: 0,
@@ -1669,6 +1670,7 @@ const L = {
     name: "Nom",
     addr: "Adresse / téléphone",
     nif: "NIF",
+    cle: "Clé",
     cur: "Devise",
     till: "Code caisse (optionnel, ex. A)",
     foot: "Message en bas du reçu",
@@ -1730,6 +1732,7 @@ const L = {
     name: "Name",
     addr: "Address / phone",
     nif: "Tax ID (NIF)",
+    cle: "Clé (NIF key)",
     cur: "Currency",
     till: "Till code (optional, e.g. A)",
     foot: "Receipt footer message",
@@ -4308,6 +4311,7 @@ function wzBody(k) {
       inp("name", "name") +
       inp("addr", "addr") +
       inp("nif", "nif") +
+      inp("cle", "cle") +
       inp("cur", "cur") +
       inp("foot", "foot") +
       errh() +
@@ -4439,6 +4443,7 @@ function vSetL() {
     inp("name", "name") +
     inp("addr", "addr") +
     inp("nif", "nif") +
+    inp("cle", "cle") +
     inp("cur", "cur") +
     inp("till", "till") +
     inp("foot", "foot") +
@@ -5549,7 +5554,7 @@ function cgPrint() {
   const G = cgSig(CP.from, CP.to),
     sg = cgSgn;
   showHtml(
-    `<div class="c"><b>${esc(S.cfg.name)}</b>${S.cfg.nif ? "<br>NIF " + esc(S.cfg.nif) : ""}<br>${t("cgsig")}<br>${dlabel(CP.from)} → ${dlabel(CP.to)} · ${esc(S.cfg.cur)}</div><hr><table>` +
+    `<div class="c"><b>${esc(S.cfg.name)}</b>${S.cfg.nif || S.cfg.cle ? "<br>" + esc(nifTxt(S.cfg.nif, S.cfg.cle)) : ""}<br>${t("cgsig")}<br>${dlabel(CP.from)} → ${dlabel(CP.to)} · ${esc(S.cfg.cur)}</div><hr><table>` +
       cgSigRows(G)
         .map(
           ([k, v, ty]) =>
@@ -5581,7 +5586,7 @@ function cgSheets() {
     lc = fr ? "fr-FR" : "en-GB",
     per = dlabel(CP.from) + " -> " + dlabel(CP.to);
   const s1 = [
-    [{ v: S.cfg.name, s: 7 }, S.cfg.nif ? "NIF " + S.cfg.nif : ""],
+    [{ v: S.cfg.name, s: 7 }, S.cfg.nif || S.cfg.cle ? nifTxt(S.cfg.nif, S.cfg.cle) : ""],
     [B(t("cgsig")), per],
     [H("Montants en ", "Amounts in ") + S.cfg.cur],
     [],
@@ -8182,12 +8187,22 @@ function stayNights(x) {
 // ============================================================================
 // rd (optional): the company's own copy, marked at the top, with the bon photos under the invoice;
 // rd = { tag: "RD", imgs: [{ b: JPEG bytes, w, h }] }
+// The company line under the address: "NIF : 227507423 · Clé : …"
+const nifTxt = (nif, cle) =>
+  [nif ? "NIF : " + nif : "", cle ? "Clé : " + cle : ""].filter(Boolean).join(" · ");
+// A receipt keeps the header set when it was closed; a NIF or Clé still missing then comes from Settings
+const hdOf = (x) => {
+  const h = { ...(x.hd || {}) };
+  if (!h.nif) h.nif = S.cfg.nif || "";
+  if (!h.cle) h.cle = S.cfg.cle || "";
+  return h;
+};
 function buildInvoicePdf(x, rd) {
   const W = 595,
     H = 842,
     M = 40,
     pages = [],
-    h = x.hd,
+    h = hdOf(x),
     s = x.snap,
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB",
     d = new Date(x.ts);
@@ -8256,8 +8271,8 @@ function buildInvoicePdf(x, rd) {
   nl(16);
   T(h.addr, 0, 0, 10, "c");
   nl(13);
-  if (h.nif) {
-    T("NIF : " + h.nif, 0, 0, 10, "c");
+  if (h.nif || h.cle) {
+    T(nifTxt(h.nif, h.cle), 0, 0, 10, "c");
     nl(13);
   }
   hr();
@@ -10635,11 +10650,11 @@ function R() {
   updFee();
 }
 function show(x) {
-  const h = x.hd,
+  const h = hdOf(x),
     s = x.snap,
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB",
     d = new Date(x.ts);
-  let o = `<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif ? "<br>NIF : " + esc(h.nif) : ""}</div><hr><div class="c">${x.pf ? t("billt") : t("inv")}<div class="rn">${x.pf ? "" : "N° "}${x.no}</div></div><div class="row"><span>${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div><div>${t(x.type)} ${esc(rlab(x))}</div>${x.type === "room" && x.ar ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
+  let o = `<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif || h.cle ? "<br>" + esc(nifTxt(h.nif, h.cle)) : ""}</div><hr><div class="c">${x.pf ? t("billt") : t("inv")}<div class="rn">${x.pf ? "" : "N° "}${x.no}</div></div><div class="row"><span>${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div><div>${t(x.type)} ${esc(rlab(x))}</div>${x.type === "room" && x.ar ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
   {
     const g = grp(s.ls);
     let last = null;
@@ -10697,7 +10712,7 @@ function closeTab(x) {
   x.no = nextNo(dd);
   x.ts = dd.toISOString();
   x.at = nw.toISOString();
-  x.hd = { name: c.name, addr: c.addr, nif: c.nif, foot: c.foot };
+  x.hd = { name: c.name, addr: c.addr, nif: c.nif, cle: c.cle, foot: c.foot };
   x.by = SES ? SES.name : "";
   S.rec.unshift(x);
   S.tabs = S.tabs.filter((y) => y !== x && y.into !== x.id);
@@ -11786,7 +11801,7 @@ document.addEventListener("click", async (e) => {
       pf: 1,
       no: t("proforma"),
       ts: new Date().toISOString(),
-      hd: { name: c0.name, addr: c0.addr, nif: c0.nif, foot: c0.foot },
+      hd: { name: c0.name, addr: c0.addr, nif: c0.nif, cle: c0.cle, foot: c0.foot },
       snap: calc(x),
       by: SES ? SES.name : "",
     });

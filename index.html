@@ -2174,7 +2174,7 @@ Object.assign(L.fr, {
   cggoodsh: "Touchez une rubrique pour la compter dans les ventes de marchandises.",
   cggoodsn: "Aucune rubrique comptée en marchandises.",
   cgsignote:
-    "Ventes : reçus clôturés sur la période, hors TVA et taxe touristique ; les notes encore ouvertes ne sont pas comptées. Dépenses : à la date saisie. Stocks, amortissements et impôt sur le résultat : à voir avec votre comptable.",
+    "Ventes : reçus clôturés sur la période, hors TVA et taxe touristique ; les notes encore ouvertes ne sont pas comptées. Dépenses : factures fournisseurs à leur date (leur paiement les solde), autres dépenses à la date du paiement. Stocks, amortissements et impôt sur le résultat : à voir avec votre comptable.",
   cgprsig: "Imprimer le compte de résultat",
   cgxacc: "Export pour le comptable (.xlsx)",
 });
@@ -2201,7 +2201,7 @@ Object.assign(L.en, {
   cggoodsh: "Tap a heading to count it in sales of goods.",
   cggoodsn: "No heading counted as goods.",
   cgsignote:
-    "Sales: receipts closed in the period, excluding VAT and tourist tax; tabs still open are not counted. Expenses: on the date entered. Stock, depreciation and income tax: to see with your accountant.",
+    "Sales: receipts closed in the period, excluding VAT and tourist tax; tabs still open are not counted. Expenses: supplier invoices on their date (paying them settles them), other expenses on the payment date. Stock, depreciation and income tax: to see with your accountant.",
   cgprsig: "Print the profit and loss",
   cgxacc: "Export for the accountant (.xlsx)",
 });
@@ -4283,8 +4283,8 @@ const CGC = [
     "cons",
     "Achats Petits Équipements",
     "Small equipment",
-    "Matelas, télévisions, climatiseurs, chaises, petits appareils",
-    "Mattresses, TVs, air conditioners, chairs, small appliances",
+    "Matelas, télévisions, climatiseurs, chaises, petits appareils (moins de 5 000 000)",
+    "Mattresses, TVs, air conditioners, chairs, small appliances (under 5,000,000)",
   ],
   [
     "trsp",
@@ -4396,8 +4396,8 @@ const CGC = [
     "hc",
     "Investissements",
     "Investments",
-    "Gros matériel, travaux, véhicules",
-    "Large equipment, building works, vehicles",
+    "5 000 000 ou plus et durée de plus de 2 ans : gros matériel, travaux, véhicules. En dessous : une charge.",
+    "5,000,000 or more and lasting over 2 years: large equipment, building works, vehicles. Below that: an expense.",
   ],
   [
     "emp",
@@ -4595,11 +4595,25 @@ function cgAuto(from, to) {
     .filter((e) => e.amt > 0 && (!from || (e.d >= from && e.d <= to)));
 }
 // every expense line of a period as {d,cat,amt}: expenses, their bank fees, fees on transfers, automatic card fees
-function cgOuts(from, to) {
-  const L = [];
-  cgR().forEach((e) => {
+// acc: P&L view (accountant's rule): supplier invoices count on their date, and payments to those
+// suppliers only settle them; without acc, money out counts on the day it is paid
+function cgOuts(from, to, acc) {
+  const L = [],
+    sup = {};
+  if (acc)
+    cgSup().forEach((z) => {
+      sup[z.n.trim().toLowerCase()] = 1;
+    });
+  (acc ? (S.exps || []).filter((e) => e.ty !== "pl") : cgR()).forEach((e) => {
     if (e.x || e.d < from || e.d > to) return;
-    if (!e.ty && +e.amt) {
+    const ps =
+      acc &&
+      sup[
+        String(e.payee || "")
+          .trim()
+          .toLowerCase()
+      ];
+    if ((e.ty === "inv" || (!e.ty && !ps)) && +e.amt) {
       const tv = Math.min(+e.tva || 0, +e.amt);
       L.push({ d: e.d, cat: e.cat, amt: +e.amt - tv, m: e.m });
       if (tv) L.push({ d: e.d, cat: "tvad", amt: tv, m: e.m });
@@ -4881,7 +4895,7 @@ function cgSales(from, to) {
 function cgSig(from, to) {
   const s = cgSales(from, to),
     by = {};
-  cgOuts(from, to).forEach((e) => {
+  cgOuts(from, to, 1).forEach((e) => {
     by[e.cat] = (by[e.cat] || 0) + e.amt;
   });
   let ec = 0;
@@ -4987,7 +5001,7 @@ function vCigRep() {
   const L = cigList(CP.from, CP.to);
   return (
     cgHead("cgtrep") +
-    `<div class="cgw"><div>${cgPer()}<button class="btn" data-a="cgxp">${t("cgxacc")}</button><button class="btn s" data-a="cgxt">${t("cgxtxt")}</button><button class="btn s" data-a="cgpr">${t("cgprsig")}</button>${cgCatCard(cgOuts(CP.from, CP.to))}</div><div>${cgSigCard()}</div></div>`
+    `<div class="cgw"><div>${cgPer()}<button class="btn" data-a="cgxp">${t("cgxacc")}</button><button class="btn s" data-a="cgxt">${t("cgxtxt")}</button><button class="btn s" data-a="cgpr">${t("cgprsig")}</button>${cgCatCard(cgOuts(CP.from, CP.to, 1))}</div><div>${cgSigCard()}</div></div>`
   );
 }
 function cgPrint() {
@@ -5741,7 +5755,7 @@ function cgAhead() {
   const pm = cgPrevMo(mo),
     ld = iso(new Date(+mo.slice(0, 4), +mo.slice(5, 7) - 1, 0)),
     s = cgSales(pm + "-01", ld),
-    ded = cgOuts(pm + "-01", ld)
+    ded = cgOuts(pm + "-01", ld, 1)
       .filter((e) => e.cat === "tvad")
       .reduce((a, e) => a + e.amt, 0),
     paid = cgR()

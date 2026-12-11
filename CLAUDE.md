@@ -38,6 +38,7 @@ Always fetch and update `main` first: more than one Claude chat works on this re
   - On room and long-term (fiche) bills, the bar may add items and, since v36, payments. It can never change or remove either, and can't touch anything else on those bills.
   - The bar may open bar bills, take payments on them and close them once the receipt exists.
 - **Maintenance blocks:** records of kind `blk`, one per block. Only admins write them.
+- **Bons (photos of paper order slips):** private storage bucket `bons`, one folder per bill: `<company id>/<bill id>/<time>-<random>-<who>.jpg` (a receipt keeps its bill's id). Everyone in the company can read; admin, staff and bar can add; only admin can delete. In storage rules, write `objects.name`: a bare `name` inside a `members` lookup means the member's name.
 
 ## How sync behaves (v37)
 
@@ -54,6 +55,7 @@ Always fetch and update `main` first: more than one Claude chat works on this re
 - **v35:** closing or cancelling a bill asks for a second tap.
 - **v36:** the bar sees orders on rooms and fiches with prices (never room nights), takes payment there, and gets the "Service en cours" summary.
 - **v37:** sync and receipt-number fixes; room nights billed correctly when menu prices include VAT; code reformatted into sections.
+- **v38:** photos of the paper bons on bills and receipts (kept as backup on paper). Printing and WhatsApp stay the guest's copy; "Copie RD avec bon (PDF)" makes the company's copy with every bon of the bill, two per row, in time order.
 
 ## On hold (wait for the owner)
 

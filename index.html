@@ -763,6 +763,10 @@ html.cg #brandf {
   background: #fff;
   cursor: zoom-in;
 }
+.bons .bcap {
+  font-size: 11px;
+  color: var(--mut);
+}
 .bons figcaption {
   font-size: 12px;
   color: var(--aw);
@@ -3874,6 +3878,36 @@ function vRec() {
 // Stored in the server's "bons" storage, one folder per bill: <company>/<bill id>/<time>.jpg (a receipt keeps
 // its bill's id). Photos are shrunk to about 1200 px before sending. One taken without a connection waits on this
 // device (IndexedDB) and is sent at the next sync. Admin, reception and bar can add; only an admin can delete.
+// who took the photo, kept in its file name (letters and digits only)
+const bonWho = () =>
+  String((SES && SES.name) || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9]+/g, "_")
+    .replace(/^_|_$/g, "")
+    .slice(0, 24) || "x";
+// time and name read back from a bon's file name
+function bonMeta(path) {
+  const m = String(path)
+    .split("/")
+    .pop()
+    .match(/^(\d{4}-\d\d-\d\d)T(\d\d)-(\d\d)-(\d\d)-(\d+)Z-[a-z0-9]+(?:-(.+?))?\.jpe?g$/i);
+  return m
+    ? { ts: `${m[1]}T${m[2]}:${m[3]}:${m[4]}.${m[5]}Z`, by: (m[6] || "").replace(/_/g, " ") }
+    : { ts: "", by: "" };
+}
+const bonCap = (z) => {
+  const m = bonMeta(z.path);
+  if (!m.ts) return "";
+  const d = new Date(m.ts),
+    lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB";
+  return (
+    d.toLocaleDateString(lc) +
+    " " +
+    d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" }) +
+    (m.by && m.by !== "x" ? " · " + m.by : "")
+  );
+};
 let BONS = null,
   BONDEL = "";
 const BONC = {};
@@ -3936,7 +3970,15 @@ async function bonAdd(file) {
     return;
   }
   const id = bonId(x),
-    path = bonDir(x) + "/" + new Date().toISOString().replace(/[:.]/g, "-") + "-" + rnd() + ".jpg",
+    path =
+      bonDir(x) +
+      "/" +
+      new Date().toISOString().replace(/[:.]/g, "-") +
+      "-" +
+      rnd() +
+      "-" +
+      bonWho() +
+      ".jpg",
     it = { path, url: URL.createObjectURL(b), wait: 1 };
   (BONC[id] = BONC[id] || []).push(it);
   bonDraw();
@@ -3966,7 +4008,7 @@ async function bonLoad(x) {
   try {
     const r = await sb.storage
       .from("bons")
-      .list(dir, { limit: 100, sortBy: { column: "name", order: "asc" } });
+      .list(dir, { limit: 1000, sortBy: { column: "name", order: "asc" } });
     if (!r.error)
       list = (r.data || [])
         .filter((z) => z.id !== null && /\.jpe?g$/i.test(z.name))
@@ -4034,20 +4076,21 @@ async function bonIndex() {
   } catch (e) {}
 }
 function bonHtml(x, card) {
-  const l = BONC[bonId(x)] || [],
-    ad = SES && SES.role === "admin";
+  const l = (BONC[bonId(x)] || []).slice().sort((a, b) => (a.path < b.path ? -1 : 1)),
+    ad = SES && SES.role === "admin",
+    nb = l.length ? " (" + l.length + ")" : "";
   return (
     (card
-      ? `<b>${t("bon_t")}</b>`
+      ? `<b>${t("bon_t")}${nb}</b>`
       : l.length
-        ? `<div class="mut no" style="font-size:12px">${t("bon_t")}</div>`
+        ? `<div class="mut no" style="font-size:12px">${t("bon_t")}${nb}</div>`
         : "") +
     (l.length
       ? `<div class="bons">` +
         l
           .map(
             (z) =>
-              `<figure><img src="${z.url}" alt="${t("bon")}" data-a="bonv" data-p="${esc(z.path)}">${z.wait ? `<figcaption class="no">${t("bon_waitl")}</figcaption>` : ""}${ad && !z.wait ? `<button class="btn s no" style="margin:0;padding:6px 10px;font-size:12px;color:var(--rd)" data-a="bondel" data-p="${esc(z.path)}">${BONDEL === z.path ? t("delconf") : t("bon_del")}</button>` : ""}</figure>`,
+              `<figure><img src="${z.url}" alt="${t("bon")}" data-a="bonv" data-p="${esc(z.path)}"><span class="bcap">${esc(bonCap(z))}</span>${z.wait ? `<figcaption class="no">${t("bon_waitl")}</figcaption>` : ""}${ad && !z.wait ? `<button class="btn s no" style="margin:0;padding:6px 10px;font-size:12px;color:var(--rd)" data-a="bondel" data-p="${esc(z.path)}">${BONDEL === z.path ? t("delconf") : t("bon_del")}</button>` : ""}</figure>`,
           )
           .join("") +
         `</div>`
@@ -4073,7 +4116,7 @@ const rdTag = () =>
     .slice(0, 3) || "INT";
 // the company's own copy as a PDF: the invoice with the bon photos under it (print, save or send from the share menu)
 async function bonRd(x) {
-  const l = (BONC[bonId(x)] || []).filter((z) => z.url);
+  const l = (BONC[bonId(x)] || []).filter((z) => z.url).sort((a, b) => (a.path < b.path ? -1 : 1));
   if (!l.length) return toast(t("bon_none"));
   try {
     const imgs = [];
@@ -4085,7 +4128,7 @@ async function bonRd(x) {
           im.onerror = ko;
           im.src = z.url;
         });
-      imgs.push({ b, w: dm[0], h: dm[1] });
+      imgs.push({ b, w: dm[0], h: dm[1], cap: bonCap(z) });
     }
     const tag = rdTag(),
       blob = buildInvoicePdf(x, { tag, imgs }),
@@ -8239,19 +8282,36 @@ function buildInvoicePdf(x, rd) {
     T(h.foot, 0, 0, 10, "c");
   }
   if (rd && rd.imgs.length) {
+    const n = rd.imgs.length,
+      G = 14,
+      CW = n === 1 ? W - 2 * M : (W - 2 * M - G) / 2,
+      cap = (z, xx, yy) => {
+        if (z) cur += `BT /F1 8 Tf ${xx.toFixed(1)} ${yy.toFixed(1)} Td (${pe(z)}) Tj ET\n`;
+      },
+      draw = (im, k, xx, top, dw, dh) => {
+        cur += `q ${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${xx.toFixed(1)} ${(top - dh).toFixed(1)} cm /Im${k} Do Q\n`;
+        (USE[pages.length] = USE[pages.length] || []).push(k);
+        cap(im.cap, xx, top - dh - 10);
+      };
     nl(22);
-    T(t("bon_t"), M, 1);
-    nl(10);
-    rd.imgs.forEach((im, k) => {
-      if (y - M < 220) np();
-      const sc = Math.min((W - 2 * M) / im.w, (y - M) / im.h),
-        dw = im.w * sc,
-        dh = im.h * sc;
-      y -= dh;
-      cur += `q ${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${M} ${y.toFixed(1)} cm /Im${k} Do Q\n`;
-      (USE[pages.length] = USE[pages.length] || []).push(k);
-      y -= 14;
-    });
+    T(t("bon_t") + " (" + n + ")", M, 1);
+    nl(12);
+    if (n === 1) {
+      if (y - M < 240) np();
+      const im = rd.imgs[0],
+        sc = Math.min(CW / im.w, (y - M - 16) / im.h);
+      draw(im, 0, M, y + 6, im.w * sc, im.h * sc);
+    } else
+      for (let k = 0; k < n; k += 2) {
+        const row = rd.imgs.slice(k, k + 2).map((im) => {
+            const sc = Math.min(CW / im.w, 200 / im.h);
+            return { im, dw: im.w * sc, dh: im.h * sc };
+          }),
+          rh = Math.max(...row.map((q) => q.dh)) + 16;
+        if (y + 6 - rh < M) np();
+        row.forEach((q, c) => draw(q.im, k + c, M + c * (CW + G), y + 6, q.dw, q.dh));
+        y -= rh + 8;
+      }
   }
   np();
   const o = [];

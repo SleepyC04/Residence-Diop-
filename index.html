@@ -740,6 +740,63 @@ html.cg #brandf {
 @page {
   margin: 6mm;
 }
+#bonw {
+  margin-top: 10px;
+}
+.bons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0;
+}
+.bons figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+.bons img {
+  height: 120px;
+  border-radius: 8px;
+  border: 1px solid var(--bd);
+  background: #fff;
+  cursor: zoom-in;
+}
+.bons figcaption {
+  font-size: 12px;
+  color: var(--aw);
+  font-weight: 600;
+}
+#bonz {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.92);
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-out;
+}
+#bonz img {
+  max-width: 96vw;
+  max-height: 94vh;
+}
+@media print {
+  .bons {
+    display: block;
+  }
+  .bons figure {
+    margin-top: 5mm;
+  }
+  .bons img {
+    height: auto;
+    max-width: 100%;
+    max-height: 125mm;
+    border: 0;
+    border-radius: 0;
+  }
+}
 @media print {
   html,
   body {
@@ -1439,7 +1496,8 @@ button:focus-visible {
 <div id="bkn" role="status" aria-live="polite"><div id="bknt"></div><button id="bknb" type="button"></button><button id="bknx" type="button" aria-label="×">×</button></div>
 <div id="upd" role="status" aria-live="polite"><span id="updt"></span><button id="updb" type="button"></button><button id="updx" type="button" aria-label="×">×</button></div>
 <div id="ss" hidden><div class="ssl" id="ssc0"><svg viewBox="-1.5 -1.4 100 100" class="ssm" role="img" aria-label="Colony"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div class="ssw"><div class="ssc">Colony</div></div></div><div class="ssl" id="ssg" hidden></div><div id="ssn" class="ssn"></div><div id="ssh" class="ssh"></div></div>
-<div id="rc"><div class="p"><div id="rb"></div><button class="btn no" data-a="wa" id="wab" style="background:#25D366;color:#0b1f16"></button><button class="btn s no" data-a="ed" id="edb"></button><button class="btn s no" data-a="vd" id="vdb" style="color:#b00020"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="cl" id="clb"></button></div></div>
+<div id="rc"><div class="p"><div id="rb"></div><div id="bonw"></div><button class="btn no" data-a="wa" id="wab" style="background:#25D366;color:#0b1f16"></button><button class="btn s no" data-a="ed" id="edb"></button><button class="btn s no" data-a="vd" id="vdb" style="color:#b00020"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="cl" id="clb"></button></div></div>
+<input type="file" id="bonf" accept="image/*" style="display:none"><div id="bonz" data-a="bonzx"><img alt=""></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Colony by BigAnt Solutions — the whole app runs from this one file.
@@ -1667,6 +1725,32 @@ const L = {
     tourS: "Tourist tax (per person per night)",
   },
 };
+Object.assign(L.fr, {
+  bon: "Bon",
+  bon_t: "Bons de commande",
+  bon_add: "Joindre le bon",
+  bon_more: "Joindre un autre bon",
+  bon_ok: "Bon enregistré",
+  bon_wait: "Pas de connexion : le bon sera envoyé dès que possible",
+  bon_waitl: "En attente d’envoi",
+  bon_bad: "Impossible de lire cette photo",
+  bon_del: "Supprimer",
+  bon_delerr: "Suppression impossible. Vérifiez la connexion.",
+  bon_none: "Aucun bon joint.",
+});
+Object.assign(L.en, {
+  bon: "Slip",
+  bon_t: "Order slips",
+  bon_add: "Attach the slip",
+  bon_more: "Attach another slip",
+  bon_ok: "Slip saved",
+  bon_wait: "No connection: the slip will be sent as soon as possible",
+  bon_waitl: "Waiting to send",
+  bon_bad: "Can’t read this photo",
+  bon_del: "Delete",
+  bon_delerr: "Couldn’t delete. Check the connection.",
+  bon_none: "No slip attached.",
+});
 Object.assign(L.fr, {
   login: "Connexion",
   setup: "Créer le compte administrateur",
@@ -3203,6 +3287,8 @@ const isAcc = () =>
   !isBar() &&
   (SES.role === "accountant" || (S.cfg.accIds || []).includes(SES.uid));
 const ACCA = [
+  "bonv",
+  "bonzx",
   "rc",
   "rd",
   "rpr",
@@ -3239,6 +3325,9 @@ const accRecs = () =>
       return k >= RP.from.replace(/-/g, "") && k <= RP.to.replace(/-/g, "");
     });
 const BARA = [
+  "bonadd",
+  "bonv",
+  "bonzx",
   "nb",
   "na",
   "open",
@@ -3262,6 +3351,9 @@ const BARA = [
   "shp",
 ];
 const BARX = [
+  "bonadd",
+  "bonv",
+  "bonzx",
   "add",
   "ap",
   "back",
@@ -3579,6 +3671,7 @@ function vTabLite(x) {
       ? `<label>${t("sv_take")}</label><div class="two"><select id="pm">${MET.map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left || ""}" placeholder="0"></div><div class="mut" id="fpv" style="margin:6px 0"></div><button class="btn" data-a="ap">${t("sv_paybtn")}</button>`
       : "") +
     `</div>` +
+    bonCard(x) +
     (old.length
       ? `<div class="card"><b>${t("sv_before")}</b>` +
         old
@@ -3754,7 +3847,7 @@ function vTab() {
       : `<button class="btn" data-a="close"${left > 0 || !c.ls.length ? " disabled" : ""}>${t("close")}</button>` +
         (x.pays.length || isBar() ? "" : `<button class="btn s" data-a="del">${t("cancel")}</button>`)) +
     `</div>`;
-  return h + `</div></div><button class="btn s" data-a="back">${t("back")}</button>`;
+  return h + bonCard(x) + `</div></div><button class="btn s" data-a="back">${t("back")}</button>`;
 }
 
 // ============================================================================
@@ -3768,7 +3861,7 @@ function vRec() {
       `<div class="card"><b>${t("rec")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div><div class="mut" style="margin-top:8px">${ok.length} · ${f(ok.reduce((a, [r]) => a + r.snap.tot, 0))}</div><button class="btn" data-a="exp">${t("exp")}</button></div>` +
       L2.map(
         ([r, i]) =>
-          `<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void ? ` <span style="color:var(--rd)">${t("voidl")}</span>` : r.hist ? ` <span class="mut">✎</span>` : ""}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void ? ` style="text-decoration:line-through"` : ""}>${f(r.snap.tot)}</b></div>`,
+          `<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void ? ` <span style="color:var(--rd)">${t("voidl")}</span>` : r.hist ? ` <span class="mut">✎</span>` : ""}${BONS && BONS.has(bonId(r)) ? ` <span title="${t("bon")}">📎</span>` : ""}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void ? ` style="text-decoration:line-through"` : ""}>${f(r.snap.tot)}</b></div>`,
       ).join("")
     );
   }
@@ -3780,10 +3873,208 @@ function vRec() {
       .slice(0, 100)
       .map(
         (r, i) =>
-          `<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void ? ` <span style="color:var(--rd)">${t("voidl")}</span>` : r.hist ? ` <span class="mut">✎</span>` : ""}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void ? ` style="text-decoration:line-through"` : ""}>${f(r.snap.tot)}</b></div>`,
+          `<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void ? ` <span style="color:var(--rd)">${t("voidl")}</span>` : r.hist ? ` <span class="mut">✎</span>` : ""}${BONS && BONS.has(bonId(r)) ? ` <span title="${t("bon")}">📎</span>` : ""}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void ? ` style="text-decoration:line-through"` : ""}>${f(r.snap.tot)}</b></div>`,
       )
       .join("")
   );
+}
+
+// Bons: photos of the paper order slips, joined to a bill or receipt for the accounts.
+// Stored in the server's "bons" storage, one folder per bill: <company>/<bill id>/<time>.jpg (a receipt keeps
+// its bill's id). Photos are shrunk to about 1200 px before sending. One taken without a connection waits on this
+// device (IndexedDB) and is sent at the next sync. Admin, reception and bar can add; only an admin can delete.
+let BONS = null,
+  BONDEL = "";
+const BONC = {};
+const bonId = (x) => x && (x.id || x.no);
+const bonDir = (x) => S.cloud.co + "/" + bonId(x);
+const bonSee = () => !!sb && !!SES && !!(S.cloud && S.cloud.co);
+const bonCan = () => bonSee() && ["admin", "staff", "bar"].includes(SES.role);
+function bonDb() {
+  return new Promise((ok, ko) => {
+    const r = indexedDB.open("colony", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("bonq", { keyPath: "path" });
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ko(r.error);
+  });
+}
+async function bonQ(op, v) {
+  const db = await bonDb();
+  return new Promise((ok, ko) => {
+    const st = db.transaction("bonq", op === "all" ? "readonly" : "readwrite").objectStore("bonq"),
+      r = op === "put" ? st.put(v) : op === "del" ? st.delete(v) : st.getAll();
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ko(r.error);
+  });
+}
+function bonShrink(file) {
+  return new Promise((ok, ko) => {
+    const u = URL.createObjectURL(file),
+      im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 1200 / Math.max(im.width, im.height)),
+        c = document.createElement("canvas");
+      c.width = Math.round(im.width * k);
+      c.height = Math.round(im.height * k);
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff";
+      g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob((b) => (b ? ok(b) : ko(new Error("jpeg"))), "image/jpeg", 0.62);
+    };
+    im.onerror = () => {
+      URL.revokeObjectURL(u);
+      ko(new Error("image"));
+    };
+    im.src = u;
+  });
+}
+async function bonSend(path, blob) {
+  const r = await sb.storage.from("bons").upload(path, blob, { contentType: "image/jpeg", upsert: false });
+  return !r.error || /exist|duplicate/i.test(r.error.message || "");
+}
+async function bonAdd(file) {
+  const x = $("rc").style.display === "flex" && CURR ? CURR : tab();
+  if (!x || !bonCan()) return;
+  let b;
+  try {
+    b = await bonShrink(file);
+  } catch (e) {
+    toast(t("bon_bad"));
+    return;
+  }
+  const id = bonId(x),
+    path = bonDir(x) + "/" + new Date().toISOString().replace(/[:.]/g, "-") + "-" + rnd() + ".jpg",
+    it = { path, url: URL.createObjectURL(b), wait: 1 };
+  (BONC[id] = BONC[id] || []).push(it);
+  bonDraw();
+  let ok = false;
+  try {
+    ok = navigator.onLine !== false && (await bonSend(path, b));
+  } catch (e) {}
+  if (ok) {
+    it.wait = 0;
+    (BONS = BONS || new Set()).add(id);
+    toast("✓ " + t("bon_ok"));
+  } else {
+    try {
+      await bonQ("put", { path, blob: b, ts: Date.now() });
+    } catch (e) {}
+    toast(t("bon_wait"));
+  }
+  bonDraw();
+}
+async function bonLoad(x) {
+  const id = bonId(x);
+  if (!bonSee() || !id) return;
+  const dir = bonDir(x),
+    known = BONC[id] || [];
+  let list = [],
+    urls = {};
+  try {
+    const r = await sb.storage
+      .from("bons")
+      .list(dir, { limit: 100, sortBy: { column: "name", order: "asc" } });
+    if (!r.error)
+      list = (r.data || [])
+        .filter((z) => z.id !== null && /\.jpe?g$/i.test(z.name))
+        .map((z) => dir + "/" + z.name);
+  } catch (e) {
+    return;
+  }
+  if (list.length)
+    try {
+      const r = await sb.storage.from("bons").createSignedUrls(list, 3600);
+      (r.data || []).forEach((z) => {
+        if (z.signedUrl) urls[z.path] = z.signedUrl;
+      });
+    } catch (e) {}
+  const wait = (await bonQ("all").catch(() => [])).filter(
+    (q) => q.path.startsWith(dir + "/") && !list.includes(q.path),
+  );
+  BONC[id] = list
+    .map((p) => ({ path: p, url: urls[p] || (known.find((k) => k.path === p) || {}).url || "" }))
+    .concat(
+      wait.map((q) => ({
+        path: q.path,
+        url: (known.find((k) => k.path === q.path) || {}).url || URL.createObjectURL(q.blob),
+        wait: 1,
+      })),
+    );
+  if (BONC[id].length) (BONS = BONS || new Set()).add(id);
+  bonDraw();
+}
+// send the photos taken without a connection (called after each sync)
+async function bonFlush() {
+  if (!bonCan()) return;
+  let q = [];
+  try {
+    q = await bonQ("all");
+  } catch (e) {
+    return;
+  }
+  for (const it of q) {
+    let ok = false;
+    try {
+      ok = await bonSend(it.path, it.blob);
+    } catch (e) {}
+    if (!ok) break;
+    await bonQ("del", it.path).catch(() => {});
+    const id = it.path.split("/")[1];
+    (BONC[id] || []).forEach((z) => {
+      if (z.path === it.path) z.wait = 0;
+    });
+    (BONS = BONS || new Set()).add(id);
+  }
+  bonDraw();
+}
+// which bills have at least one bon (one folder per bill), for the 📎 in the receipts list
+async function bonIndex() {
+  if (!bonSee()) return;
+  try {
+    const r = await sb.storage
+      .from("bons")
+      .list(S.cloud.co, { limit: 1000, sortBy: { column: "name", order: "asc" } });
+    if (!r.error) {
+      BONS = new Set((r.data || []).filter((z) => z.id === null).map((z) => z.name));
+      if (V === "rec") R();
+    }
+  } catch (e) {}
+}
+function bonHtml(x, card) {
+  const l = BONC[bonId(x)] || [],
+    ad = SES && SES.role === "admin";
+  return (
+    (card
+      ? `<b>${t("bon_t")}</b>`
+      : l.length
+        ? `<div class="mut no" style="font-size:12px">${t("bon_t")}</div>`
+        : "") +
+    (l.length
+      ? `<div class="bons">` +
+        l
+          .map(
+            (z) =>
+              `<figure><img src="${z.url}" alt="${t("bon")}" data-a="bonv" data-p="${esc(z.path)}">${z.wait ? `<figcaption class="no">${t("bon_waitl")}</figcaption>` : ""}${ad && !z.wait ? `<button class="btn s no" style="margin:0;padding:6px 10px;font-size:12px;color:var(--rd)" data-a="bondel" data-p="${esc(z.path)}">${BONDEL === z.path ? t("delconf") : t("bon_del")}</button>` : ""}</figure>`,
+          )
+          .join("") +
+        `</div>`
+      : card
+        ? `<p class="mut" style="margin:6px 0">${t("bon_none")}</p>`
+        : "") +
+    (bonCan()
+      ? `<button class="btn s no" data-a="bonadd">📷 ${t(l.length ? "bon_more" : "bon_add")}</button>`
+      : "")
+  );
+}
+const bonCard = (x) => (bonSee() ? `<div class="card" id="bonv">${bonHtml(x, 1)}</div>` : "");
+function bonDraw() {
+  const w = $("bonw");
+  if (w) w.innerHTML = CURR && bonSee() && $("rc").style.display === "flex" ? bonHtml(CURR) : "";
+  const v = $("bonv"),
+    x = V === "tab" ? tab() : null;
+  if (v && x) v.innerHTML = bonHtml(x, 1);
 }
 
 // ============================================================================
@@ -4131,6 +4422,9 @@ function showHtml(h, w, x, wk) {
   $("edb").style.display = ad ? "" : "none";
   $("vdb").style.display = ad ? "" : "none";
   $("rc").style.display = "flex";
+  BONDEL = "";
+  bonDraw();
+  if (x) bonLoad(x);
 }
 function printMenu() {
   const c = S.cfg;
@@ -9950,6 +10244,7 @@ async function sync() {
   }
   SYN = false;
   updSt();
+  if (!SERR) bonFlush();
   if (ch) {
     const a = document.activeElement;
     if (!a || !/INPUT|SELECT/.test(a.tagName)) R();
@@ -9961,6 +10256,10 @@ async function sync() {
 // ============================================================================
 function R() {
   document.title = "Colony";
+  if (V === "rec" && BONS === null && bonSee()) {
+    BONS = new Set();
+    bonIndex();
+  }
   bknShow();
   {
     const by = document.getElementById("brandby");
@@ -10333,6 +10632,7 @@ document.addEventListener("click", async (e) => {
       "bltog",
       "bktog",
       "blt",
+      "bondel",
     ].includes(a) &&
     !(SES && SES.role === "admin")
   )
@@ -11420,6 +11720,38 @@ document.addEventListener("click", async (e) => {
       S.users.splice(i, 1);
       ERR = "";
     }
+  } else if (a === "bonadd") {
+    $("bonf").click();
+    return;
+  } else if (a === "bonv") {
+    const z = $("bonz");
+    z.querySelector("img").src = b.getAttribute("src");
+    z.style.display = "flex";
+    return;
+  } else if (a === "bonzx") {
+    $("bonz").style.display = "none";
+    return;
+  } else if (a === "bondel") {
+    const pth = b.dataset.p;
+    if (BONDEL !== pth) {
+      BONDEL = pth;
+      bonDraw();
+      return;
+    }
+    BONDEL = "";
+    try {
+      const r = await sb.storage.from("bons").remove([pth]);
+      if (r.error) throw r.error;
+    } catch (e) {
+      toast(t("bon_delerr"));
+      bonDraw();
+      return;
+    }
+    const id = pth.split("/")[1];
+    BONC[id] = (BONC[id] || []).filter((z) => z.path !== pth);
+    if (!BONC[id].length && BONS) BONS.delete(id);
+    bonDraw();
+    return;
   } else if (a === "cl") {
     $("rc").style.display = "none";
     return;
@@ -11438,6 +11770,11 @@ document.addEventListener("change", (e) => {
   const el = e.target,
     d = el.dataset,
     x = tab();
+  if (el.id === "bonf") {
+    if (el.files && el.files[0]) bonAdd(el.files[0]);
+    el.value = "";
+    return;
+  }
   if (d.cd !== undefined) {
     CD = el.value || "";
     R();

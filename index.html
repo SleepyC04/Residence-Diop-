@@ -3953,7 +3953,8 @@ const bonCap = (z) => {
     (m.by && m.by !== "x" ? " · " + m.by : "")
   );
 };
-let BONS = null,
+let BONT = 0,
+  BONS = null,
   BONDEL = "";
 const BONC = {};
 const bonId = (x) => x && (x.id || x.no);
@@ -10453,8 +10454,10 @@ async function sync() {
 // ============================================================================
 function R() {
   document.title = "Colony";
-  if (V === "rec" && BONS === null && bonSee()) {
-    BONS = new Set();
+  // receipts list: which receipts have a bon (asked again at most once a minute, so bons added on another device show)
+  if (V === "rec" && bonSee() && (BONS === null || Date.now() - BONT > 60000)) {
+    BONT = Date.now();
+    if (BONS === null) BONS = new Set();
     bonIndex();
   }
   bknShow();
@@ -11955,6 +11958,7 @@ document.addEventListener("click", async (e) => {
   } else if (a === "cl") {
     $("rc").style.display = "none";
     document.body.classList.remove("rdp");
+    if (V === "rec") R();
     return;
   } else if (a === "pr") {
     document.body.classList.remove("rdp");

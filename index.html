@@ -8832,6 +8832,7 @@ function openAccount(room, B) {
     nm: 1,
     items: [],
     pays: [],
+    ...bkTva(B),
   });
   return true;
 }
@@ -8970,7 +8971,24 @@ function bkCalc(B) {
       B.from && B.to && B.to > B.from
         ? Math.round((new Date(B.to + "T12:00:00") - new Date(B.from + "T12:00:00")) / 864e5)
         : 0;
+  if (B.notva && S.cfg.tvaRoom) {
+    const tr = p * S.cfg.tour,
+      e = N + tr;
+    return (
+      `${nn(N)} HT + ${nn(tr)} ${t("tour").toLowerCase()} (${p} pers.) = ${nn(e)} · ${t("tva_no")}` +
+      (n > 0 ? `<br>${n} × ${nn(e)} = <b>${nn(n * e)}</b>` : "")
+    );
+  }
   return calcTxt(N, p) + (n > 0 ? `<br>${n} × ${nn(tt)} = <b>${nn(n * tt)} TTC</b>` : "");
+}
+// a booking's VAT exemption, copied onto its bill
+const bkTva = (B) => (B.notva ? { notva: 1, tvaref: B.tvaref || "" } : {});
+function setTva(o, B) {
+  if (B.notva) Object.assign(o, bkTva(B));
+  else {
+    delete o.notva;
+    delete o.tvaref;
+  }
 }
 function vBook() {
   const B = BK;
@@ -8983,7 +9001,7 @@ function vBook() {
       ? Math.round((new Date(B.to + "T12:00:00") - new Date(B.from + "T12:00:00")) / 864e5)
       : 0;
   return (
-    `<button class="btn s" data-a="bback">${t("back")}</button><div class="card">${!B.id && B.tid === undefined ? bkSw(0) : ""}<div class="ttl">${t(B.id ? "editbook" : "newbook")}</div><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}" autocomplete="off"><div class="two dts"><div><label>${t("bkin")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("bkout")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${nn2} ${t("nightsw")}</div><label>${t("ttcn")}</label><div class="two"><select data-bk="tariff"><option value="">${t("tarifpick")}</option>${S.tariffs.map((z) => `<option value="${z.t}"${B.ttc === z.t ? " selected" : ""}>${esc(z.n)} · ${nn(z.t)}</option>`).join("")}</select><input data-bk="ttc" type="number" inputmode="numeric" placeholder="${t("ttcph")}" value="${B.ttc || ""}"></div><label>${t("pers")}</label><input data-bk="persons" type="number" inputmode="numeric" value="${B.persons || 1}"><div class="mut" id="bkcalc" style="margin-top:8px;font-size:13px">${bkCalc(B)}</div><label>${t("status")}</label><div class="seg">${[
+    `<button class="btn s" data-a="bback">${t("back")}</button><div class="card">${!B.id && B.tid === undefined ? bkSw(0) : ""}<div class="ttl">${t(B.id ? "editbook" : "newbook")}</div><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}" autocomplete="off"><div class="two dts"><div><label>${t("bkin")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("bkout")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${nn2} ${t("nightsw")}</div><label>${t("ttcn")}</label><div class="two"><select data-bk="tariff"><option value="">${t("tarifpick")}</option>${S.tariffs.map((z) => `<option value="${z.t}"${B.ttc === z.t ? " selected" : ""}>${esc(z.n)} · ${nn(z.t)}</option>`).join("")}</select><input data-bk="ttc" type="number" inputmode="numeric" placeholder="${t("ttcph")}" value="${B.ttc || ""}"></div><label>${t("pers")}</label><input data-bk="persons" type="number" inputmode="numeric" value="${B.persons || 1}">${S.cfg.tvaRoom ? (SES && SES.role === "admin" ? `<label>${t("tvamode")}</label><select data-bk="notva"><option value="0"${B.notva ? "" : " selected"}>${t("tva_yes")}</option><option value="1"${B.notva ? " selected" : ""}>${t("tva_no")}</option></select>${B.notva ? `<input data-bk="tvaref" value="${esc(B.tvaref || "")}" placeholder="${t("tvarefp")}" style="margin-top:6px">` : ""}` : B.notva ? `<div class="mut" style="margin-top:8px">${esc(tvaExTxt(B))}</div>` : "") : ""}<div class="mut" id="bkcalc" style="margin-top:8px;font-size:13px">${bkCalc(B)}</div><label>${t("status")}</label><div class="seg">${[
       ["", "st_red", "red"],
       ["inv", "st_inv", "inv"],
       ["paid", "st_paid", "paid"],
@@ -11610,7 +11628,8 @@ document.addEventListener("click", async (e) => {
           ERR = "conflict";
           CF = rl(nr) + " " + mbz;
         } else {
-          const rmo = b0 ? b0.room : "";
+          const rmo = b0 ? b0.room : "",
+            tvch = b0 ? !!b0.notva !== !!B.notva || (b0.tvaref || "") !== (B.tvaref || "") : !!B.notva;
           if (B.id) {
             if (b0) {
               const ot = b0.to,
@@ -11648,7 +11667,7 @@ document.addEventListener("click", async (e) => {
                   own.guest = ng;
               }
             }
-            if (b0)
+            if (b0) {
               Object.assign(b0, {
                 room: String(B.room),
                 from: B.from,
@@ -11659,6 +11678,8 @@ document.addEventListener("click", async (e) => {
                 persons: B.persons || 1,
                 by: SES ? SES.name : "",
               });
+              setTva(b0, B);
+            }
           } else
             rms.forEach((rm) =>
               S.books.push({
@@ -11671,10 +11692,18 @@ document.addEventListener("click", async (e) => {
                 ttc: B.ttc || 0,
                 persons: B.persons || 1,
                 by: SES ? SES.name : "",
+                ...bkTva(B),
               }),
             );
           RM = B.from.slice(0, 7);
           rms.forEach((rm) => priceToTab(rm, B));
+          if (tvch)
+            rms.forEach((rm) =>
+              S.tabs.forEach((x) => {
+                if (x.type === "room" && String(x.label) === String(rm) && x.ar < B.to && stayEnd(x) > B.from)
+                  setTva(x, B);
+              }),
+            );
           let opn = 0;
           if (B.st === "inv" && B.tid === undefined && !fit)
             rms.forEach((rm) => {
@@ -11728,6 +11757,7 @@ document.addEventListener("click", async (e) => {
         nm: 1,
         items: [],
         pays: [],
+        ...bkTva(B),
       });
       CUR = id;
     }
@@ -12192,6 +12222,16 @@ document.addEventListener("change", (e) => {
   }
   if (d.bk !== undefined && BK) {
     const k = d.bk;
+    if (k === "notva") {
+      if (!(SES && SES.role === "admin")) return;
+      if (el.value === "1") BK.notva = 1;
+      else {
+        delete BK.notva;
+        delete BK.tvaref;
+      }
+      R();
+      return;
+    }
     if (k === "tariff") {
       const v = +el.value;
       if (v) BK.ttc = v;

@@ -783,21 +783,6 @@ html.cg #brandf {
   max-height: 94vh;
 }
 @media print {
-  .bons {
-    display: block;
-  }
-  .bons figure {
-    margin-top: 5mm;
-  }
-  .bons img {
-    height: auto;
-    max-width: 100%;
-    max-height: 125mm;
-    border: 0;
-    border-radius: 0;
-  }
-}
-@media print {
   html,
   body {
     background: #fff !important;
@@ -1496,7 +1481,7 @@ button:focus-visible {
 <div id="bkn" role="status" aria-live="polite"><div id="bknt"></div><button id="bknb" type="button"></button><button id="bknx" type="button" aria-label="×">×</button></div>
 <div id="upd" role="status" aria-live="polite"><span id="updt"></span><button id="updb" type="button"></button><button id="updx" type="button" aria-label="×">×</button></div>
 <div id="ss" hidden><div class="ssl" id="ssc0"><svg viewBox="-1.5 -1.4 100 100" class="ssm" role="img" aria-label="Colony"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div class="ssw"><div class="ssc">Colony</div></div></div><div class="ssl" id="ssg" hidden></div><div id="ssn" class="ssn"></div><div id="ssh" class="ssh"></div></div>
-<div id="rc"><div class="p"><div id="rb"></div><div id="bonw"></div><button class="btn no" data-a="wa" id="wab" style="background:#25D366;color:#0b1f16"></button><button class="btn s no" data-a="ed" id="edb"></button><button class="btn s no" data-a="vd" id="vdb" style="color:#b00020"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="cl" id="clb"></button></div></div>
+<div id="rc"><div class="p"><div id="rb"></div><div id="bonw" class="no"></div><button class="btn no" data-a="wa" id="wab" style="background:#25D366;color:#0b1f16"></button><button class="btn s no" data-a="ed" id="edb"></button><button class="btn s no" data-a="vd" id="vdb" style="color:#b00020"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="cl" id="clb"></button></div></div>
 <input type="file" id="bonf" accept="image/*" style="display:none"><div id="bonz" data-a="bonzx"><img alt=""></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -1737,6 +1722,8 @@ Object.assign(L.fr, {
   bon_del: "Supprimer",
   bon_delerr: "Suppression impossible. Vérifiez la connexion.",
   bon_none: "Aucun bon joint.",
+  bon_rd: "Copie {rd} avec bon (PDF)",
+  bon_rdh: "COPIE {rd} — usage interne",
 });
 Object.assign(L.en, {
   bon: "Slip",
@@ -1750,6 +1737,8 @@ Object.assign(L.en, {
   bon_del: "Delete",
   bon_delerr: "Couldn’t delete. Check the connection.",
   bon_none: "No slip attached.",
+  bon_rd: "{rd} copy with slip (PDF)",
+  bon_rdh: "{rd} COPY — internal use",
 });
 Object.assign(L.fr, {
   login: "Connexion",
@@ -3287,6 +3276,7 @@ const isAcc = () =>
   !isBar() &&
   (SES.role === "accountant" || (S.cfg.accIds || []).includes(SES.uid));
 const ACCA = [
+  "bonrd",
   "bonv",
   "bonzx",
   "rc",
@@ -3325,6 +3315,7 @@ const accRecs = () =>
       return k >= RP.from.replace(/-/g, "") && k <= RP.to.replace(/-/g, "");
     });
 const BARA = [
+  "bonrd",
   "bonadd",
   "bonv",
   "bonzx",
@@ -4063,10 +4054,58 @@ function bonHtml(x, card) {
       : card
         ? `<p class="mut" style="margin:6px 0">${t("bon_none")}</p>`
         : "") +
+    (!card && l.length && x.no && !x.pf
+      ? `<button class="btn no" data-a="bonrd">📄 ${t("bon_rd").replace("{rd}", rdTag())}</button>`
+      : "") +
     (bonCan()
       ? `<button class="btn s no" data-a="bonadd">📷 ${t(l.length ? "bon_more" : "bon_add")}</button>`
       : "")
   );
+}
+const rdTag = () =>
+  String(S.cfg.name || "")
+    .split(/[^A-Za-zÀ-ÿ]+/)
+    .filter(
+      (z) => z && !/^(sarlu?|suarl|sasu?|sa|ste|ets|ltd|inc|llc|gie|et|de|du|des|la|le|les|l|d)$/i.test(z),
+    )
+    .map((z) => z[0].toUpperCase())
+    .join("")
+    .slice(0, 3) || "INT";
+// the company's own copy as a PDF: the invoice with the bon photos under it (print, save or send from the share menu)
+async function bonRd(x) {
+  const l = (BONC[bonId(x)] || []).filter((z) => z.url);
+  if (!l.length) return toast(t("bon_none"));
+  try {
+    const imgs = [];
+    for (const z of l) {
+      const b = new Uint8Array(await (await (await fetch(z.url)).blob()).arrayBuffer()),
+        dm = await new Promise((ok, ko) => {
+          const im = new Image();
+          im.onload = () => ok([im.naturalWidth, im.naturalHeight]);
+          im.onerror = ko;
+          im.src = z.url;
+        });
+      imgs.push({ b, w: dm[0], h: dm[1] });
+    }
+    const tag = rdTag(),
+      blob = buildInvoicePdf(x, { tag, imgs }),
+      nm = ("Facture-" + x.no + "-copie-" + tag).replace(/[^A-Za-z0-9_-]+/g, "-") + ".pdf",
+      file = new File([blob], nm, { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: nm });
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = nm;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast(t("pdfsaved"));
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    toast("✗ " + t("pdferr"));
+  }
 }
 const bonCard = (x) => (bonSee() ? `<div class="card" id="bonv">${bonHtml(x, 1)}</div>` : "");
 function bonDraw() {
@@ -8021,7 +8060,9 @@ function stayNights(x) {
 // ============================================================================
 // 17. Invoice PDF and sharing
 // ============================================================================
-function buildInvoicePdf(x) {
+// rd (optional): the company's own copy, marked at the top, with the bon photos under the invoice;
+// rd = { tag: "RD", imgs: [{ b: JPEG bytes, w, h }] }
+function buildInvoicePdf(x, rd) {
   const W = 595,
     H = 842,
     M = 40,
@@ -8081,7 +8122,12 @@ function buildInvoicePdf(x) {
     cur += `0.6 w ${M} ${(y + 5).toFixed(1)} m ${W - M} ${(y + 5).toFixed(1)} l S\n`;
     nl(10);
   };
-  const R = W - M;
+  const R = W - M,
+    USE = [];
+  if (rd) {
+    T(t("bon_rdh").replace("{rd}", rd.tag), 0, 1, 12, "c");
+    nl(20);
+  }
   if (x.void) {
     T(t("voidl"), 0, 1, 18, "c");
     nl(24);
@@ -8192,6 +8238,21 @@ function buildInvoicePdf(x) {
   if (h.foot) {
     T(h.foot, 0, 0, 10, "c");
   }
+  if (rd && rd.imgs.length) {
+    nl(22);
+    T(t("bon_t"), M, 1);
+    nl(10);
+    rd.imgs.forEach((im, k) => {
+      if (y - M < 220) np();
+      const sc = Math.min((W - 2 * M) / im.w, (y - M) / im.h),
+        dw = im.w * sc,
+        dh = im.h * sc;
+      y -= dh;
+      cur += `q ${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${M} ${y.toFixed(1)} cm /Im${k} Do Q\n`;
+      (USE[pages.length] = USE[pages.length] || []).push(k);
+      y -= 14;
+    });
+  }
   np();
   const o = [];
   const add = (z) => {
@@ -8203,24 +8264,47 @@ function buildInvoicePdf(x) {
   );
   add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>");
   add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>");
+  const ib = 5 + 2 * pages.length;
   pages.forEach((c, i) => {
+    const xo = (USE[i] || []).map((k) => `/Im${k} ${ib + k} 0 R`).join(" ");
     add(
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + 2 * i} 0 R >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo ? ` /XObject << ${xo} >>` : ""} >> /Contents ${6 + 2 * i} 0 R >>`,
     );
     add(`<< /Length ${c.length} >>\nstream\n${c}endstream`);
   });
-  let out = "%PDF-1.4\n";
-  const off = [];
+  (rd ? rd.imgs : []).forEach((im) =>
+    add({
+      head: `<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.b.length} >>`,
+      bin: im.b,
+    }),
+  );
+  // written as bytes: the photos are binary, everything else is plain ASCII
+  const enc = new TextEncoder(),
+    parts = [],
+    off = [];
+  let len = 0;
+  const put = (z) => {
+    const u = typeof z === "string" ? enc.encode(z) : z;
+    parts.push(u);
+    len += u.length;
+  };
+  put("%PDF-1.4\n");
   o.forEach((z, i) => {
-    off.push(out.length);
-    out += `${i + 1} 0 obj\n${z}\nendobj\n`;
+    off.push(len);
+    if (typeof z === "string") put(`${i + 1} 0 obj\n${z}\nendobj\n`);
+    else {
+      put(`${i + 1} 0 obj\n${z.head}\nstream\n`);
+      put(z.bin);
+      put("\nendstream\nendobj\n");
+    }
   });
-  const xr = out.length;
-  out +=
+  const xr = len;
+  put(
     `xref\n0 ${o.length + 1}\n0000000000 65535 f \n` +
-    off.map((z) => String(z).padStart(10, "0") + " 00000 n \n").join("") +
-    `trailer\n<< /Size ${o.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
-  return new Blob([out], { type: "application/pdf" });
+      off.map((z) => String(z).padStart(10, "0") + " 00000 n \n").join("") +
+      `trailer\n<< /Size ${o.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`,
+  );
+  return new Blob(parts, { type: "application/pdf" });
 }
 async function sharePdf(x) {
   try {
@@ -11727,6 +11811,9 @@ document.addEventListener("click", async (e) => {
     const z = $("bonz");
     z.querySelector("img").src = b.getAttribute("src");
     z.style.display = "flex";
+    return;
+  } else if (a === "bonrd") {
+    if (CURR) bonRd(CURR);
     return;
   } else if (a === "bonzx") {
     $("bonz").style.display = "none";

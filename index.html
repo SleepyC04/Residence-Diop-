@@ -5018,12 +5018,15 @@ function cgSheets() {
     H = (a, b) => (fr ? a : b),
     B = (x) => ({ v: x, s: 1 }),
     BN = (x) => ({ v: x, s: 3 }),
+    HD = (x) => ({ v: x, s: 4 }),
+    TL = (x) => ({ v: x, s: 5 }),
+    TN = (x) => ({ v: x, s: 6 }),
     G = cgSig(CP.from, CP.to),
     s = G.s,
     lc = fr ? "fr-FR" : "en-GB",
     per = dlabel(CP.from) + " -> " + dlabel(CP.to);
   const s1 = [
-    [B(S.cfg.name), S.cfg.nif ? "NIF " + S.cfg.nif : ""],
+    [{ v: S.cfg.name, s: 7 }, S.cfg.nif ? "NIF " + S.cfg.nif : ""],
     [B(t("cgsig")), per],
     [H("Montants en ", "Amounts in ") + S.cfg.cur],
     [],
@@ -5037,7 +5040,9 @@ function cgSheets() {
   });
   s1.push(
     [],
-    [t("cgsignote")],
+    ...t("cgsignote")
+      .split(/;\s+|(?<=\.)\s+/)
+      .map((z) => [z.trim()]),
     [
       H(
         "Comptes SYSCOHADA du plan comptable de l’entreprise, à confirmer par le comptable.",
@@ -5079,7 +5084,7 @@ function cgSheets() {
         ]
     )
       .concat(MET.map((m) => t(m) + " " + (CGAT[cgIn(m)] || "")))
-      .map(B),
+      .map(HD),
   ];
   s.rows.forEach((w) => {
     const r = w.r;
@@ -5101,8 +5106,8 @@ function cgSheets() {
       ].concat(MET.map((m) => (r.pays || []).filter((p) => p.m === m).reduce((a, p) => a + (+p.a || 0), 0))),
     );
   });
-  const t2 = ["", "", "", "", B("TOTAL")];
-  for (let c = 5; c < 13 + MET.length; c++) t2.push(BN(s2.slice(1).reduce((a, r) => a + (+r[c] || 0), 0)));
+  const t2 = ["", "", "", "", TL("TOTAL")];
+  for (let c = 5; c < 13 + MET.length; c++) t2.push(TN(s2.slice(1).reduce((a, r) => a + (+r[c] || 0), 0)));
   s2.push(t2);
   const E = cgR()
     .filter((e) => e.d >= CP.from && e.d <= CP.to && (!e.ty || +e.fee > 0))
@@ -5136,7 +5141,7 @@ function cgSheets() {
           "Entered by",
           "Status",
         ]
-    ).map(B),
+    ).map(HD),
   ];
   const feeL = (e, amt, note) => [
     dlabel(e.d),
@@ -5202,7 +5207,7 @@ function cgSheets() {
       if (!e.x) tot += +e.fee;
     }
   });
-  s3.push(["", "", "", "", "", "", B("TOTAL"), BN(tot)]);
+  s3.push(["", "", "", "", "", "", TL("TOTAL"), TN(tot)]);
   const T = cgR()
     .filter((e) => e.ty === "tr" && e.d >= CP.from && e.d <= CP.to)
     .sort((a, b) => (a.d < b.d ? -1 : 1));
@@ -5210,7 +5215,7 @@ function cgSheets() {
     (fr
       ? ["Date", "De", "Vers", "Montant", "Frais bancaires", "Note", "Saisie par", "Statut"]
       : ["Date", "From", "To", "Amount", "Bank fees", "Note", "Entered by", "Status"]
-    ).map(B),
+    ).map(HD),
   ];
   T.forEach((e) =>
     s4.push([
@@ -5229,7 +5234,7 @@ function cgSheets() {
       (fr
         ? ["Caisse", "Compte", "Début", "Entrées", "Sorties", "Transferts", "Écarts de clôture", "Fin"]
         : ["Till", "Account", "Start", "In", "Out", "Transfers", "Shift-close differences", "End"]
-      ).map(B),
+      ).map(HD),
     ];
   CGM.forEach((m) => {
     const r = P[m];
@@ -5474,15 +5479,16 @@ function cgJName(j) {
   );
 }
 function cgJSheets() {
-  const B = (x) => ({ v: x, s: 1 }),
-    BN = (x) => ({ v: x, s: 3 });
+  const HD = (x) => ({ v: x, s: 4 }),
+    TL = (x) => ({ v: x, s: 5 }),
+    TN = (x) => ({ v: x, s: 6 });
   return cgJournals(CP.from, CP.to).map(([j, L]) => {
     const d = L.reduce((a, l) => a + l[8], 0),
       c = L.reduce((a, l) => a + l[9], 0);
     return [
       cgJName(j).slice(0, 31),
-      [CGJH().map(B)].concat(L, [["", "", "", "", "", "", B("TOTAL"), "", BN(d), BN(c)]]),
-      [12, 8, 16, 16, 12, 22, 50, 8, 14, 14],
+      [CGJH().map(HD)].concat(L, [["", "", "", "", "", "", TL("TOTAL"), "", TN(d), TN(c)]]),
+      [12, 9, 16, 12, 12, 22, 52, 8, 15, 15],
     ];
   });
 }
@@ -5510,10 +5516,23 @@ function cgExport() {
   try {
     let [nm, sh, w] = cgSheets();
     const js = cgJSheets();
-    nm = js.map((z) => z[0]).concat(nm);
-    sh = js.map((z) => z[1]).concat(sh);
-    w = js.map((z) => z[2]).concat(w);
-    const bl = xlsxBlob(nm, sh, w),
+    nm = [nm[0]].concat(
+      js.map((z) => z[0]),
+      nm.slice(1),
+    );
+    sh = [sh[0]].concat(
+      js.map((z) => z[1]),
+      sh.slice(1),
+    );
+    w = [w[0]].concat(
+      js.map((z) => z[2]),
+      w.slice(1),
+    );
+    const op = [{}].concat(
+        js.map(() => ({ fz: 1, z: 1 })),
+        [{ fz: 1, z: 1 }, { fz: 1 }, { fz: 1 }, { fz: 1 }],
+      ),
+      bl = xlsxBlob(nm, sh, w, op),
       u = URL.createObjectURL(bl),
       a = document.createElement("a");
     a.href = u;
@@ -8093,9 +8112,15 @@ const xe = (z) =>
   String(z)
     .replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
-function sheetXml(rows, w) {
+function sheetXml(rows, w, o) {
+  o = o || {};
   return (
-    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>' +
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    (o.fz ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : "") +
+    (o.fz
+      ? '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+      : "") +
+    "<cols>" +
     w.map((x, i) => `<col min="${i + 1}" max="${i + 1}" width="${x}" customWidth="1"/>`).join("") +
     "</cols><sheetData>" +
     rows
@@ -8112,17 +8137,27 @@ function sheetXml(rows, w) {
                 v = c.v;
                 st = c.s;
               }
-              if (typeof v === "number") return `<c r="${ref}" s="${st ?? 2}"><v>${v}</v></c>`;
+              if (typeof v === "number") {
+                if (o.z && ri > 0 && v === 0 && st == null) return "";
+                return `<c r="${ref}" s="${st ?? 2}"><v>${v}</v></c>`;
+              }
               return `<c r="${ref}" t="inlineStr" s="${st ?? 0}"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
             })
             .join("") +
           `</row>`,
       )
       .join("") +
-    "</sheetData></worksheet>"
+    "</sheetData>" +
+    (o.z && rows.length > 2
+      ? `<autoFilter ref="A1:${colL(Math.max(0, (rows[0] || []).length - 1))}${rows.length - 1}"/>`
+      : "") +
+    (o.fz
+      ? '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
+      : "") +
+    "</worksheet>"
   );
 }
-function xlsxBlob(names, sheets, widths) {
+function xlsxBlob(names, sheets, widths, opts) {
   const en = new TextEncoder(),
     X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
     n = sheets.length,
@@ -8167,9 +8202,9 @@ function xlsxBlob(names, sheets, widths) {
   add(
     "xl/styles.xml",
     X +
-      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF9A4A12"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FF666666"/></top><bottom style="double"><color rgb="FF666666"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
   );
-  sheets.forEach((r, i) => add(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(r, widths[i])));
+  sheets.forEach((r, i) => add(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(r, widths[i], (opts || [])[i])));
   return zipStore(F);
 }
 function buildReportSheets() {

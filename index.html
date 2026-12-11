@@ -1753,6 +1753,22 @@ const L = {
   },
 };
 Object.assign(L.fr, {
+  tvamode: "TVA",
+  tva_yes: "Avec TVA",
+  tva_no: "Exonéré de TVA",
+  tvarefp: "N° d’attestation d’exonération (facultatif)",
+  tvaex: "Client exonéré de TVA",
+  tvarefl: "attestation n°",
+});
+Object.assign(L.en, {
+  tvamode: "VAT",
+  tva_yes: "With VAT",
+  tva_no: "VAT exempt",
+  tvarefp: "Exemption certificate no. (optional)",
+  tvaex: "VAT-exempt client",
+  tvarefl: "certificate no.",
+});
+Object.assign(L.fr, {
   bon: "Bon",
   bon_t: "Bons de commande",
   bon_add: "Joindre le bon",
@@ -3466,22 +3482,26 @@ function lines(x) {
     x.fee > 0 ? [{ n: t("cardfee") + " " + S.cfg.cardFee + "%", q: 1, p: x.fee, t: 0, fee: 1 }] : [],
   );
 }
+const tvaOn = (x) =>
+  !!(x.type === "room" ? S.cfg.tvaRoom : x.type === "acct" ? S.cfg.tvaAcct : S.cfg.tvaDirect);
 function calc(x) {
   if (isJoined(x)) return { ls: [], ht: 0, tva: 0, tot: 0, on: false, rate: S.cfg.rate };
   const c = S.cfg,
     r = c.rate / 100,
-    on = x.type === "room" ? c.tvaRoom : x.type === "acct" ? c.tvaAcct : c.tvaDirect;
+    on0 = tvaOn(x),
+    on = on0 && !x.notva;
   let ht = 0,
     tva = 0;
   const ls = lines(x).map((l) => {
     const tx = !!(l.t && on && !l.tour),
-      base = Math.round(l.q * (tx && c.ttc && !l.rm ? l.p / (1 + r) : l.p)),
+      strip = !!(l.t && on0 && !l.tour && c.ttc && !l.rm),
+      base = Math.round(l.q * (strip ? l.p / (1 + r) : l.p)),
       v = tx ? Math.round(base * r) : 0;
     ht += base;
     tva += v;
     return { ...l, tx, base, v };
   });
-  return { ls, ht, tva, tot: ht + tva, on: !!on, rate: c.rate };
+  return { ls, ht, tva, tot: ht + tva, on: !!on, rate: c.rate, ex: on0 && !!x.notva };
 }
 const due = (x) => Math.max(0, calc(x).tot - x.pays.reduce((a, p) => a + p.a, 0));
 // Each device numbers its receipts with its own two-letter till code. A new code avoids every code already on a receipt.
@@ -3662,11 +3682,13 @@ function joinCard(x) {
 function itemAmt(x, l) {
   const c = S.cfg,
     r = c.rate / 100,
-    on = x.type === "room" ? c.tvaRoom : x.type === "acct" ? c.tvaAcct : c.tvaDirect,
-    tx = !!(l.t && on),
-    base = Math.round(l.q * (tx && c.ttc ? l.p / (1 + r) : l.p));
+    on0 = tvaOn(x),
+    tx = !!(l.t && on0 && !x.notva),
+    base = Math.round(l.q * (l.t && on0 && c.ttc ? l.p / (1 + r) : l.p));
   return base + (tx ? Math.round(base * r) : 0);
 }
+// the line printed on an exempt client's bill and receipt
+const tvaExTxt = (x) => t("tvaex") + (x.tvaref ? " — " + t("tvarefl") + " " + x.tvaref : "");
 const hmT = (v) =>
   new Date(v).toLocaleTimeString(S.cfg.lang === "fr" ? "fr-FR" : "en-GB", {
     hour: "2-digit",
@@ -3850,7 +3872,7 @@ function vTab() {
     paid = x.pays.reduce((a, p) => a + p.a, 0),
     left = Math.max(0, c.tot - paid);
   let h =
-    `<button class="btn s" data-a="back">${t("back")}</button><div class="tw"><div class="tl"><div class="card"><b>${t(x.type)}</b>${SES && SES.role === "admin" ? `<label>${t("ctype")}</label><select data-ty="1">${["room", "bar", "acct"].map((k) => `<option value="${k}"${x.type === k ? " selected" : ""}>${t(k)}</option>`).join("")}</select>` : ""}<label>${t(x.type === "acct" ? "clientname" : "lbl")}</label><input data-f="label" value="${esc(x.label)}">` +
+    `<button class="btn s" data-a="back">${t("back")}</button><div class="tw"><div class="tl"><div class="card"><b>${t(x.type)}</b>${SES && SES.role === "admin" ? `<label>${t("ctype")}</label><select data-ty="1">${["room", "bar", "acct"].map((k) => `<option value="${k}"${x.type === k ? " selected" : ""}>${t(k)}</option>`).join("")}</select>` : ""}${tvaOn(x) ? (SES && SES.role === "admin" ? `<label>${t("tvamode")}</label><select data-nv="1"><option value="0"${x.notva ? "" : " selected"}>${t("tva_yes")}</option><option value="1"${x.notva ? " selected" : ""}>${t("tva_no")}</option></select>${x.notva ? `<input data-f="tvaref" value="${esc(x.tvaref || "")}" placeholder="${t("tvarefp")}" style="margin-top:6px">` : ""}` : x.notva ? `<div class="mut" style="margin-top:6px">${esc(tvaExTxt(x))}</div>` : "") : ""}<label>${t(x.type === "acct" ? "clientname" : "lbl")}</label><input data-f="label" value="${esc(x.label)}">` +
     (x.type === "room" ? crUI(x) : "");
   if (x.type === "room")
     h +=
@@ -3869,6 +3891,7 @@ function vTab() {
     tabRows(c) +
     `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("ht")}</span><span>${f(c.ht)}</span></div>` +
     (c.on ? `<div class="row"><span>${t("tva")} ${c.rate}%</span><span>${f(c.tva)}</span></div>` : "") +
+    (c.ex ? `<div class="row"><span>${t("tva")}</span><span>${t("tva_no")}</span></div>` : "") +
     `<div class="row tot"><span>${t("net")}</span><span>${f(c.tot)}</span></div></div>` +
     `<div class="card"><b>${t("pay")}</b>` +
     x.pays
@@ -8331,6 +8354,11 @@ function buildInvoicePdf(x, rd) {
     T(t("notax"), M);
     nl();
   }
+  if (s.ex) {
+    nl(6);
+    T(tvaExTxt(x), M, 1);
+    nl();
+  }
   nl(8);
   if (h.foot) {
     T(h.foot, 0, 0, 10, "c");
@@ -10640,6 +10668,7 @@ function show(x) {
       ? `<div class="row"><b>${t("left")}</b><b>${f(s.tot - x.pays.reduce((a, p) => a + p.a, 0))}</b></div>`
       : "") +
     (s.on ? `<div style="margin-top:6px">${t("notax")}</div>` : "") +
+    (s.ex ? `<div style="margin-top:6px;font-weight:700">${esc(tvaExTxt(x))}</div>` : "") +
     `<hr><div class="c">${esc(h.foot)}</div>`;
   showHtml(o, 0, x);
 }
@@ -12215,6 +12244,18 @@ document.addEventListener("change", (e) => {
           toast("✗ JSON");
         }
       });
+    return;
+  }
+  if (d.nv !== undefined && x) {
+    if (!(SES && SES.role === "admin")) return;
+    if (el.value === "1") x.notva = 1;
+    else {
+      delete x.notva;
+      delete x.tvaref;
+    }
+    toast("✓ " + t(x.notva ? "tva_no" : "tva_yes"));
+    save();
+    R();
     return;
   }
   if (d.ty !== undefined && x) {

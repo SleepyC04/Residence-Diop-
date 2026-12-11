@@ -59,6 +59,7 @@ Always fetch and update `main` first: more than one Claude chat works on this re
 - **v39:** "Imprimer avec le bon(s)" next to "Imprimer" once a receipt has a bon (prints the RD copy in one tap); the receipts list's paperclip now shows on every receipt with a bon.
 - **v40:** a bill can be VAT exempt (`notva`, optional `tvaref` certificate number), admin only; no VAT on the bill, the tourist tax stays, and the receipt says "Client exonéré de TVA".
 - **v41:** NIF and Clé (`cfg.cle`) printed under the company address on every invoice (a receipt's empty NIF/Clé falls back to Settings via `hdOf`); the VAT exemption can be set on a booking and is copied to the bill at check-in.
+- **v42:** for an exempt client the price given is what they pay (`roomP`): room line = price − tourist tax, no VAT taken out (650 000 stays 650 000).
 
 ## On hold (wait for the owner)
 

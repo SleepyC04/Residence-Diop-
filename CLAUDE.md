@@ -56,6 +56,7 @@ Always fetch and update `main` first: more than one Claude chat works on this re
 - **v36:** the bar sees orders on rooms and fiches with prices (never room nights), takes payment there, and gets the "Service en cours" summary.
 - **v37:** sync and receipt-number fixes; room nights billed correctly when menu prices include VAT; code reformatted into sections.
 - **v38:** photos of the paper bons on bills and receipts (kept as backup on paper). Printing and WhatsApp stay the guest's copy; "Copie RD avec bon (PDF)" makes the company's copy with every bon of the bill, two per row, in time order.
+- **v39:** "Imprimer avec le bon(s)" next to "Imprimer" once a receipt has a bon (prints the RD copy in one tap); the receipts list's paperclip now shows on every receipt with a bon.
 
 ## On hold (wait for the owner)
 

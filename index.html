@@ -730,6 +730,10 @@ html.cg #brandf {
 .c {
   text-align: center;
 }
+/* NIF and Clé under the company address: two sizes smaller than the receipt text */
+.nif {
+  font-size: 11px;
+}
 .rn {
   font-size: 17px;
   font-weight: 700;
@@ -925,6 +929,9 @@ html.cg #brandf {
   }
   #rc .rn {
     font-size: 15pt;
+  }
+  #rc .nif {
+    font-size: 8.5pt;
   }
   #rc .net {
     font-size: 13pt;
@@ -5595,7 +5602,7 @@ function cgPrint() {
   const G = cgSig(CP.from, CP.to),
     sg = cgSgn;
   showHtml(
-    `<div class="c"><b>${esc(S.cfg.name)}</b>${S.cfg.nif || S.cfg.cle ? "<br>" + esc(nifTxt(S.cfg.nif, S.cfg.cle)) : ""}<br>${t("cgsig")}<br>${dlabel(CP.from)} → ${dlabel(CP.to)} · ${esc(S.cfg.cur)}</div><hr><table>` +
+    `<div class="c"><b>${esc(S.cfg.name)}</b>${S.cfg.nif || S.cfg.cle ? `<div class="nif">${esc(nifTxt(S.cfg.nif, S.cfg.cle))}</div>` : "<br>"}${t("cgsig")}<br>${dlabel(CP.from)} → ${dlabel(CP.to)} · ${esc(S.cfg.cur)}</div><hr><table>` +
       cgSigRows(G)
         .map(
           ([k, v, ty]) =>
@@ -8323,8 +8330,8 @@ function buildInvoicePdf(x, rd) {
   T(h.addr, 0, 0, 10, "c");
   nl(13);
   if (h.nif || h.cle) {
-    T(nifTxt(h.nif, h.cle), 0, 0, 10, "c");
-    nl(13);
+    T(nifTxt(h.nif, h.cle), 0, 0, 8, "c");
+    nl(12);
   }
   hr();
   T(x.pf ? t("billt") : t("inv"), 0, 0, 11, "c");
@@ -10954,7 +10961,7 @@ function show(x) {
     s = x.snap,
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB",
     d = new Date(x.ts);
-  let o = `<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif || h.cle ? "<br>" + esc(nifTxt(h.nif, h.cle)) : ""}</div><hr><div class="c">${x.pf ? t("billt") : t("inv")}<div class="rn">${x.pf ? "" : "N° "}${x.no}</div></div><div class="row"><span>${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div><div>${t(x.type)} ${esc(rlab(x))}</div>${x.type === "room" && x.ar ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
+  let o = `<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${x.pf ? t("billt") : t("inv")}<div class="rn">${x.pf ? "" : "N° "}${x.no}</div></div><div class="row"><span>${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div><div>${t(x.type)} ${esc(rlab(x))}</div>${x.type === "room" && x.ar ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
   {
     const g = grp(s.ls);
     let last = null;

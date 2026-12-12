@@ -2679,9 +2679,9 @@ Object.assign(L.en, {
   cgautot: "Tax {p}% on the commission",
 });
 Object.assign(L.fr, {
-  cgsimp: "📄 Importer un relevé de banque (PDF)",
+  cgsimp: "📄 Importer un relevé de banque (PDF, Excel ou CSV)",
   cgsload: "Lecture du relevé…",
-  cgserr: "Ce fichier n’a pas pu être lu comme un relevé Ecobank.",
+  cgserr: "Ce fichier n’a pas pu être lu comme un relevé de banque.",
   cgstt: "Rapprochement avec le relevé",
   cgsacc: "Compte",
   cgslines: "lignes",
@@ -2703,9 +2703,9 @@ Object.assign(L.fr, {
   cgstr: "⇄ Transfert",
 });
 Object.assign(L.en, {
-  cgsimp: "📄 Import a bank statement (PDF)",
+  cgsimp: "📄 Import a bank statement (PDF, Excel or CSV)",
   cgsload: "Reading the statement…",
-  cgserr: "This file could not be read as an Ecobank statement.",
+  cgserr: "This file could not be read as a bank statement.",
   cgstt: "Reconciliation with the statement",
   cgsacc: "Account",
   cgslines: "lines",
@@ -5941,7 +5941,7 @@ function cgJrExport() {
     toast("✗ xlsx");
   }
 }
-// ---------- Bank statement (Ecobank PDF): read it, match each line to Cigale, turn missing lines into records ----------
+// ---------- Bank statement (Ecobank PDF, Excel or CSV): read it, match each line to Cigale, turn missing lines into records ----------
 // pdf.js is loaded only when a statement is opened
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/";
 let PDFJ = null,
@@ -6093,17 +6093,197 @@ function ebParse(pages) {
   return out;
 }
 
+// a statement downloaded as Excel or CSV: rows of cells (from SheetJS), any column order, English or French headings
+function tblParse(rows) {
+  const nz = (v) =>
+    String(v == null ? "" : v)
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim();
+  const MO = {
+    jan: 1,
+    feb: 2,
+    fev: 2,
+    mar: 3,
+    apr: 4,
+    avr: 4,
+    may: 5,
+    mai: 5,
+    jun: 6,
+    jui: 7,
+    jul: 7,
+    aug: 8,
+    aou: 8,
+    sep: 9,
+    oct: 10,
+    nov: 11,
+    dec: 12,
+  };
+  const p2 = (n) => String(n).padStart(2, "0");
+  const day = (v) => {
+    if (v instanceof Date && !isNaN(v))
+      return v.getFullYear() + "-" + p2(v.getMonth() + 1) + "-" + p2(v.getDate());
+    if (typeof v === "number" && v > 20000 && v < 80000) {
+      const d = new Date(Math.round((v - 25569) * 864e5));
+      return d.getUTCFullYear() + "-" + p2(d.getUTCMonth() + 1) + "-" + p2(d.getUTCDate());
+    }
+    const s = nz(v);
+    let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+    if (m) return m[1] + "-" + m[2] + "-" + m[3];
+    m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(s);
+    if (m) return (m[3].length === 2 ? "20" + m[3] : m[3]) + "-" + p2(m[2]) + "-" + p2(m[1]);
+    m = /^(\d{1,2})[ -]([a-z]{3})[a-z.]*[ -](\d{2,4})/.exec(s);
+    if (m && MO[m[2]]) return (m[3].length === 2 ? "20" + m[3] : m[3]) + "-" + p2(MO[m[2]]) + "-" + p2(m[1]);
+    return "";
+  };
+  const amt = (v) => {
+    if (typeof v === "number") return v;
+    let s = String(v == null ? "" : v).replace(/[A-Za-z\s  ]/g, "");
+    if (!s || !/\d/.test(s)) return null;
+    const neg = /^-|^\(.*\)$/.test(s);
+    s = s.replace(/[()\-+]/g, "");
+    if (/,\d{1,2}$/.test(s) && !/\.\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+    else s = s.replace(/,/g, "");
+    const n = parseFloat(s);
+    return isNaN(n) ? null : neg ? -n : n;
+  };
+  const out = { acc: "", from: "", to: "", open: null, close: null, rows: [] };
+  let H = -1,
+    C = null;
+  for (let i = 0; i < rows.length && H < 0; i++) {
+    const r = (rows[i] || []).map(nz),
+      f = (re) => r.findIndex((c) => re.test(c));
+    const bal = f(/^(balance|solde)/),
+      dt = f(/^(transaction date|date (de l.)?operation|date op|booking date|posting date|date)$/),
+      pay = f(/^(payments?|debits?|withdrawals?|retraits?|sorties?|montant debit)/),
+      dep = f(/^(deposits?|credits?|versements?|entrees?|montant credit)/),
+      one = f(/^(amount|montant)$/);
+    if (dt >= 0 && (bal >= 0 || one >= 0) && ((pay >= 0 && dep >= 0) || one >= 0)) {
+      H = i;
+      C = {
+        dt,
+        bal,
+        pay,
+        dep,
+        one,
+        vd: f(/^(value date|date de valeur|valeur)/),
+        ref: f(/^(reference|ref)/),
+        lb: f(/^(description|libelle|narration|details?|intitule|operation)/),
+      };
+    }
+    // summary lines above the table: a label cell followed by its value
+    r.forEach((c, k) => {
+      const nx = rows[i].slice(k + 1).find((z) => String(z == null ? "" : z).trim() !== "");
+      if (nx === undefined) return;
+      if (/^(account number|numero de compte|n. de compte|compte)$/.test(c) && !out.acc)
+        out.acc = String(nx).replace(/\D/g, "");
+      else if (/^(opening balance|solde (d.)?ouverture|solde initial|solde de debut)/.test(c))
+        out.open = amt(nx);
+      else if (/^(closing balance|solde (de )?cloture|solde final|solde de fin)/.test(c)) out.close = amt(nx);
+      else if (/^(statement from date|from date|du|date de debut)$/.test(c)) out.from = day(nx);
+      else if (/^(statement to date|to date|au|date de fin)$/.test(c)) out.to = day(nx);
+    });
+  }
+  if (H < 0) return out;
+  for (let i = H + 1; i < rows.length; i++) {
+    const r = rows[i] || [],
+      d = day(r[C.dt]);
+    if (!d) {
+      // a description that runs onto the next line
+      const last = out.rows[out.rows.length - 1],
+        t = C.lb >= 0 ? String(r[C.lb] == null ? "" : r[C.lb]).trim() : "";
+      if (last && t && r.filter((z) => String(z == null ? "" : z).trim()).length === 1) last.lb += " " + t;
+      continue;
+    }
+    let pay = 0,
+      dep = 0;
+    if (C.one >= 0 && (C.pay < 0 || C.dep < 0)) {
+      const a = amt(r[C.one]) || 0;
+      if (a < 0) pay = -a;
+      else dep = a;
+    } else {
+      pay = Math.abs(amt(r[C.pay]) || 0);
+      dep = Math.abs(amt(r[C.dep]) || 0);
+    }
+    if (!pay && !dep) continue;
+    out.rows.push({
+      d,
+      vd: C.vd >= 0 ? day(r[C.vd]) : "",
+      lb:
+        C.lb >= 0
+          ? String(r[C.lb] == null ? "" : r[C.lb])
+              .replace(/\s+/g, " ")
+              .replace(/^"|"$/g, "")
+              .trim()
+          : "",
+      ref: C.ref >= 0 ? String(r[C.ref] == null ? "" : r[C.ref]).trim() : "",
+      pay,
+      dep,
+      bal: C.bal >= 0 ? amt(r[C.bal]) : null,
+    });
+  }
+  // newest first (as on Ecobank statements): put it in date order
+  const R = out.rows;
+  if (R.length > 1 && R[0].d > R[R.length - 1].d) R.reverse();
+  if (out.open === null && R.length && R[0].bal !== null) out.open = R[0].bal - R[0].dep + R[0].pay;
+  if (!out.from && R.length) out.from = R[0].d;
+  if (!out.to && R.length) out.to = R[R.length - 1].d;
+  let b = out.open,
+    ok = out.open !== null;
+  R.forEach((r) => {
+    if (b === null) return;
+    b += r.dep - r.pay;
+    if (r.bal === null) r.bal = b;
+    else if (Math.abs(b - r.bal) > 0.5) ok = false;
+  });
+  if (out.close === null) out.close = b;
+  out.ok = ok && (out.close === null || b === null || Math.abs(b - out.close) < 0.5);
+  return out;
+}
+// SheetJS reads the Excel and CSV statements; loaded only when one is opened
+const XLSXJS = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+let XLJ = null;
+function xlsLib() {
+  if (!XLJ)
+    XLJ = new Promise((ok, ko) => {
+      const s = document.createElement("script");
+      s.src = XLSXJS;
+      s.onload = () => ok(window.XLSX);
+      s.onerror = () => {
+        XLJ = null;
+        ko(new Error("xlsx"));
+      };
+      document.head.appendChild(s);
+    });
+  return XLJ;
+}
 async function cgStmtFile(f, m) {
   toast(t("cgsload"));
   try {
-    const lib = await pdfLib(),
-      doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise,
-      pages = [];
-    for (let i = 1; i <= doc.numPages; i++) {
-      const tc = await (await doc.getPage(i)).getTextContent();
-      pages.push(tc.items.map((z) => ({ str: z.str, x: z.transform[4], y: z.transform[5], w: z.width })));
+    let st;
+    if (/\.(xlsx|xls|csv|txt)$/i.test(f.name || "")) {
+      const X = await xlsLib(),
+        csv = /\.(csv|txt)$/i.test(f.name),
+        wb = csv
+          ? X.read(await f.text(), { type: "string", cellDates: true, raw: true })
+          : X.read(new Uint8Array(await f.arrayBuffer()), { type: "array", cellDates: true });
+      st = { rows: [], open: null };
+      for (const n of wb.SheetNames) {
+        st = tblParse(X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: "" }));
+        if (st.rows.length) break;
+      }
+    } else {
+      const lib = await pdfLib(),
+        doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise,
+        pages = [];
+      for (let i = 1; i <= doc.numPages; i++) {
+        const tc = await (await doc.getPage(i)).getTextContent();
+        pages.push(tc.items.map((z) => ({ str: z.str, x: z.transform[4], y: z.transform[5], w: z.width })));
+      }
+      st = ebParse(pages);
     }
-    const st = ebParse(pages);
     if (!st.rows.length && st.open === null) throw new Error("empty");
     CST = { m, st };
     if (st.from && st.to) CP = { from: st.from, to: st.to };
@@ -8064,7 +8244,7 @@ function cigClick(a, b) {
     const m = b.dataset.m,
       inp = document.createElement("input");
     inp.type = "file";
-    inp.accept = "application/pdf,.pdf";
+    inp.accept = ".pdf,.xlsx,.xls,.csv,application/pdf,text/csv";
     inp.onchange = () => {
       if (inp.files && inp.files[0]) cgStmtFile(inp.files[0], m);
     };

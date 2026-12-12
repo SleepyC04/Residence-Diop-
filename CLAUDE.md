@@ -62,6 +62,7 @@ Always fetch and update `main` first: more than one Claude chat works on this re
 - **v42:** for an exempt client the price given is what they pay (`roomP`): room line = price − tourist tax, no VAT taken out (650 000 stays 650 000).
 - **v43:** the receipt overlay (`#rc`, z-index 40) sits above the header and bottom bar, fits the screen, and has a pinned ✕ (`.rcx`); messages (`#tst`) show above it.
 - **v44:** "⬇ Télécharger (PDF)" (`data-a="dl"`, `dlPdf`) in the print window for every role. Receipts and open bills use `buildInvoicePdf` (guest copy, `Facture-<no>` / `Note-<label>`); reports, till closes, the menu and Cigale sheets go through `htmlPdf($("rb"))`, named by the 5th argument of `showHtml` (`DLN`). `saveBlob` does the download; `pdfEsc`/`PDFMAP` are shared.
+- **v45:** the NIF and Clé line (`.nif`) is two sizes smaller than the receipt text: 11px on screen, 8.5pt on A4 print, 8pt in the invoice PDF.
 
 ## On hold (wait for the owner)
 

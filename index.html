@@ -2725,6 +2725,36 @@ Object.assign(L.en, {
   cgsdep: "+ Money in",
   cgstr: "⇄ Transfer",
 });
+Object.assign(L.fr, {
+  cgimb: "📥 Importer un journal vérifié (Excel)",
+  cgimt: "Import du journal",
+  cgimerr: "Ce fichier n’a pas la colonne « Type Cigale » : utilisez le fichier vérifié.",
+  cgimok: "Lignes prêtes à importer",
+  cgimdup: "Déjà dans Cigale (ignorées)",
+  cgimbad: "Lignes non importées",
+  cgimrow: "Ligne",
+  cgimbd: "date manquante",
+  cgimba: "compte inconnu",
+  cgimbm: "pas de montant",
+  cgimbc: "rubrique à choisir",
+  cgimbs: "la rubrique ne va pas avec le sens (entrée ou sortie)",
+  cgimgo: "Importer {n} lignes",
+});
+Object.assign(L.en, {
+  cgimb: "📥 Import a checked journal (Excel)",
+  cgimt: "Journal import",
+  cgimerr: "This file has no “Type Cigale” column: use the checked file.",
+  cgimok: "Lines ready to import",
+  cgimdup: "Already in Cigale (skipped)",
+  cgimbad: "Lines not imported",
+  cgimrow: "Row",
+  cgimbd: "no date",
+  cgimba: "unknown account",
+  cgimbm: "no amount",
+  cgimbc: "heading to choose",
+  cgimbs: "the heading doesn’t fit the direction (in or out)",
+  cgimgo: "Import {n} lines",
+});
 Object.assign(L.fr, { payvd: "Date sur le relevé de banque" });
 Object.assign(L.en, { payvd: "Date on the bank statement" });
 Object.assign(L.fr, {
@@ -3675,7 +3705,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 50;
+const APPV = 51;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5444,6 +5474,8 @@ const CGI = [
   ["apt", "Apport de l’associé", "Owner’s contribution", "462000"],
   ["empr", "Emprunt reçu", "Loan received", "162000"],
   ["remb", "Remboursement reçu", "Refund received", "471000"],
+  // a client paying an invoice made outside Colony (before Colony, or by the accountant): settles account 411
+  ["encl", "Encaissement client (hors Colony)", "Client payment (outside Colony)", "411000"],
   ["autin", "Autre entrée", "Other money in", "471000"],
 ];
 const cgIN = (k) => {
@@ -6420,11 +6452,195 @@ function cgStmtNew(i, k) {
   window.scrollTo(0, 0);
   return true;
 }
+// ---------- Import of a checked journal (the 2026 bank file: one line per movement with its Cigale type and heading)
+// Every line gets an id made from its content, so importing the same file twice adds nothing.
+let CIM = null;
+function cgImpParse(rows) {
+  const nz = (v) =>
+      String(v == null ? "" : v)
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .replace(/[→’']/g, " ")
+        .replace(/\s+/g, " ")
+        .trim(),
+    H = rows.findIndex((r) => (r || []).some((c) => /type cigale/.test(nz(c))));
+  if (H < 0) return null;
+  const h = rows[H].map(nz),
+    col = (re) => h.findIndex((c) => re.test(c)),
+    C = {
+      d: col(/^date$/),
+      acc: col(/^compte$/),
+      n: col(/^n/),
+      lb: col(/^libelle/),
+      chq: col(/^cheque/),
+      dr: col(/^entree/),
+      cr: col(/^sortie/),
+      ty: col(/type cigale/),
+      cat: col(/rubrique/),
+      who: col(/fournisseur|client/),
+      to: col(/^vers/),
+    },
+    tl = (s) => {
+      const z = nz(s),
+        no = (m) => cgmNo(m).replace(/\D/g, "");
+      if (/espece|cash|caisse/.test(z)) return "cash";
+      if (/orange|\bom\b/.test(z)) return "om";
+      if (/momo|mtn/.test(z)) return "momo";
+      for (const m of ["bank", "bank2"]) {
+        const d = no(m);
+        if (d && z.includes(d.slice(-4))) return m;
+      }
+      if (/visa|5880|banque 2|bank 2/.test(z)) return "bank2";
+      if (/banque|bank|ecobank|0334/.test(z)) return "bank";
+      return "";
+    },
+    catOf = (s) => {
+      const z = nz(s);
+      if (!z) return "";
+      const a = CGC.find((c) => nz(c[2]) === z || nz(c[3]) === z),
+        b = CGI.find((c) => nz(c[1]) === z || nz(c[2]) === z);
+      return a ? a[0] : b ? b[0] : "";
+    },
+    dayOf = (v) => {
+      if (v instanceof Date && !isNaN(v)) return iso(v);
+      if (typeof v === "number") return iso(new Date(Math.round((v - 25569) * 864e5) + 432e5));
+      const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(v || ""));
+      return m
+        ? m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0")
+        : /^\d{4}-\d{2}-\d{2}/.test(String(v))
+          ? String(v).slice(0, 10)
+          : "";
+    },
+    num = (v) => (typeof v === "number" ? v : cgNum(v)),
+    hsh = (s) => {
+      let x = 5381;
+      for (let i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) >>> 0;
+      return x.toString(36);
+    };
+  const ok = [],
+    bad = [],
+    seen = {};
+  for (let i = H + 1; i < rows.length; i++) {
+    const r = rows[i] || [],
+      g = (k) => (C[k] >= 0 ? r[C[k]] : ""),
+      ty = nz(g("ty"));
+    if (!ty || /^ignorer|autre cote/.test(ty)) continue;
+    const d = dayOf(g("d")),
+      m = tl(g("acc")),
+      dr = Math.round(num(g("dr")) || 0),
+      cr = Math.round(num(g("cr")) || 0),
+      lb = String(g("lb") || "").trim(),
+      who = String(g("who") || "").trim(),
+      chq = g("chq") === "" || g("chq") == null ? "" : String(g("chq")).trim(),
+      line = { row: i + 1, d, lb, a: dr || cr };
+    if (!d || !m || !(dr || cr)) {
+      bad.push(Object.assign(line, { why: !d ? t("cgimbd") : !m ? t("cgimba") : t("cgimbm") }));
+      continue;
+    }
+    const key = [nz(g("acc")), d, String(g("n") || ""), dr, cr, nz(lb)].join("|");
+    let id = "i" + hsh(key);
+    while (seen[id]) id += "x";
+    seen[id] = 1;
+    let v;
+    if (/^transfert/.test(ty)) {
+      const other = tl(g("to")) || (m === "bank" ? "bank2" : m === "bank2" ? "bank" : "cash");
+      v = cr ? { ty: "tr", m, m2: other, amt: cr } : { ty: "tr", m: tl(g("to")) || "cash", m2: m, amt: dr };
+      if (v.m === v.m2) {
+        bad.push(Object.assign(line, { why: t("cgsame") }));
+        continue;
+      }
+    } else {
+      const cat = catOf(g("cat")) || (/encaissement client/.test(ty) ? "encl" : "");
+      if (!cat) {
+        bad.push(Object.assign(line, { why: t("cgimbc") }));
+        continue;
+      }
+      const inn = !!CGI.find((c) => c[0] === cat);
+      if (inn !== !!dr) {
+        bad.push(Object.assign(line, { why: t("cgimbs") }));
+        continue;
+      }
+      v = Object.assign({ d, amt: dr || cr, cat, m, payee: who, ref: chq }, inn ? { ty: "in" } : {});
+    }
+    ok.push(Object.assign({ id, d, note: lb.slice(0, 200), imp: 1 }, v));
+  }
+  return { ok, bad };
+}
+async function cgImpFile(f) {
+  try {
+    const X = await xlsLib(),
+      wb = X.read(new Uint8Array(await f.arrayBuffer()), { type: "array", cellDates: true });
+    let P = null;
+    for (const n of wb.SheetNames) {
+      P = cgImpParse(X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: "" }));
+      if (P) break;
+    }
+    if (!P) throw new Error("no table");
+    const have = new Set((S.exps || []).map((e) => e.id));
+    P.dup = P.ok.filter((e) => have.has(e.id)).length;
+    P.ok = P.ok.filter((e) => !have.has(e.id));
+    P.name = f.name;
+    CIM = P;
+  } catch (e) {
+    toast("✗ " + t("cgimerr"));
+  }
+  R();
+}
+function cgImpCard() {
+  if (!CIM) return "";
+  const P = CIM,
+    by = {};
+  P.ok.forEach((e) => {
+    const k = e.ty === "tr" ? "tr" : e.ty === "in" ? "in" : "out";
+    by[k] = (by[k] || 0) + 1;
+  });
+  const lo = P.ok.reduce((a, e) => (!a || e.d < a ? e.d : a), ""),
+    hi = P.ok.reduce((a, e) => (e.d > a ? e.d : a), "");
+  return (
+    `<div class="card cgst"><div class="row" style="padding-top:0;align-items:flex-start"><b>${t("cgimt")}</b><button class="lgb" data-a="cgimx">✕</button></div><div class="mut">${esc(P.name)}</div>` +
+    `<div class="row"><span>${t("cgimok")}</span><b>${P.ok.length}</b></div>` +
+    (P.ok.length
+      ? `<div class="mut">${lo ? dlabel(lo) + " → " + dlabel(hi) + " · " : ""}${t("cgnew").replace("+ ", "")} ${by.out || 0} · ${t("cginb").replace("+ ", "")} ${by.in || 0} · ${t("cgtrb").replace("⇄ ", "")} ${by.tr || 0}</div>`
+      : "") +
+    (P.dup ? `<div class="row"><span>${t("cgimdup")}</span><b>${P.dup}</b></div>` : "") +
+    (P.bad.length
+      ? `<div class="cgsh">${t("cgimbad")} (${P.bad.length})</div>` +
+        P.bad
+          .slice(0, 50)
+          .map(
+            (z) =>
+              `<div class="cgsl"><div class="row" style="padding:0;align-items:flex-start"><span style="min-width:0">${t("cgimrow")} ${z.row} · ${esc(z.d ? cgDm(z.d) : "")} ${esc(z.lb)}<br><span class="mut">${esc(z.why)}</span></span><b style="white-space:nowrap">${z.a ? nn(z.a) : ""}</b></div></div>`,
+          )
+          .join("")
+      : "") +
+    (P.ok.length
+      ? `<button class="btn" data-a="cgimgo" style="margin-top:10px">${t("cgimgo").replace("{n}", P.ok.length)}</button>`
+      : "") +
+    `</div>`
+  );
+}
+function cgImpGo() {
+  if (!CIM || !CIM.ok.length) return false;
+  S.exps = S.exps || [];
+  const at = new Date().toISOString(),
+    have = new Set(S.exps.map((e) => e.id));
+  let n = 0;
+  CIM.ok.forEach((e) => {
+    if (have.has(e.id)) return;
+    S.exps.push(Object.assign({}, e, { by: SES.name, at }));
+    n++;
+  });
+  CIM = null;
+  store();
+  toast("✓ " + n);
+  return true;
+}
 function vCigCash() {
   const ad = SES && SES.role === "admin";
   return (
     cgHead("cgtcash") +
-    `<div class="cgw"><div>${cgPer()}${ad && (S.cig || {}).start ? `<button class="btn s" data-a="cgob" style="margin-bottom:12px">${t("cgstartb")}</button>` : ""}${ad ? `<button class="btn s" data-a="cgac" style="margin-bottom:12px">${t("cgacct")}</button>` : ""}</div><div>${cgPosCard()}</div></div>`
+    `<div class="cgw"><div>${cgPer()}${ad && (S.cig || {}).start ? `<button class="btn s" data-a="cgob" style="margin-bottom:12px">${t("cgstartb")}</button>` : ""}${ad ? `<button class="btn s" data-a="cgac" style="margin-bottom:12px">${t("cgacct")}</button><button class="btn s" data-a="cgimf" style="margin-bottom:12px">${t("cgimb")}</button>` : ""}${ad ? cgImpCard() : ""}</div><div>${cgPosCard()}</div></div>`
   );
 }
 // ---------- Cigale delivery 2: profit and loss (SIG, SYSCOHADA style) and the export for the accountant ----------
@@ -8349,6 +8565,21 @@ function cigClick(a, b) {
     return true;
   }
   if (a === "cgsx") return cgStmtNew(+b.dataset.i, b.dataset.k);
+  if (a === "cgimf") {
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = ".xlsx,.xls";
+    inp.onchange = () => {
+      if (inp.files && inp.files[0]) cgImpFile(inp.files[0]);
+    };
+    inp.click();
+    return false;
+  }
+  if (a === "cgimx") {
+    CIM = null;
+    return true;
+  }
+  if (a === "cgimgo") return cgImpGo();
   if (a === "cgn" || a === "cgt" || a === "cgin") {
     CE = {
       id: "",

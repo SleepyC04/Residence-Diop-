@@ -2128,7 +2128,9 @@ Object.assign(L.fr, {
   itemsdate: "Date de travail (articles et paiement)",
   arr: "Date d’arrivée",
   stay: "Séjour",
-  billbtn: "Imprimer la note (sans clôturer)",
+  billbtn: "🖨 Imprimer la note",
+  billpdf: "📄 Note (PDF)",
+  billopen: "La note en cours, sans la clôturer :",
   billt: "NOTE (NON PAYÉE)",
   proforma: "En cours",
 });
@@ -2136,7 +2138,9 @@ Object.assign(L.en, {
   itemsdate: "Working date (items and payment)",
   arr: "Arrival date",
   stay: "Stay",
-  billbtn: "Print bill (don’t close)",
+  billbtn: "🖨 Print the bill",
+  billpdf: "📄 Bill (PDF)",
+  billopen: "The bill so far, without closing it:",
   billt: "BILL (UNPAID)",
   proforma: "Open",
 });
@@ -3560,6 +3564,7 @@ const BARA = [
   "ap",
   "close",
   "bill",
+  "billpdf",
   "cl",
   "pr",
   "prd",
@@ -4083,7 +4088,7 @@ function vTab() {
     (left > 0
       ? `<div class="two"><select id="pm">${MET.map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><div class="mut" id="fpv" style="margin:6px 0"></div><button class="btn s" data-a="ap">${t("addpay")}</button>`
       : "") +
-    `<button class="btn s" data-a="bill">${t("billbtn")}</button>` +
+    `<div class="mut" style="font-size:12px;margin-top:12px">${t("billopen")}</div><div class="two"><button class="btn s" style="margin-top:6px" data-a="bill">${t("billbtn")}</button><button class="btn s" style="margin-top:6px" data-a="billpdf">${t("billpdf")}</button></div>` +
     (cfmOn(x)
       ? cfmBox(x, c)
       : `<button class="btn" data-a="close"${left > 0 || !c.ls.length ? " disabled" : ""}>${t("close")}</button>` +
@@ -4416,7 +4421,7 @@ async function bonRd(x) {
     const imgs = await bonImgs(x),
       tag = rdTag(),
       blob = buildInvoicePdf(x, { tag, imgs }),
-      nm = ("Facture-" + x.no + "-copie-" + tag).replace(/[^A-Za-z0-9_-]+/g, "-") + ".pdf";
+      nm = invName(x) + "-copie-" + tag + ".pdf";
     await pdfOut(blob, nm);
   } catch (e) {
     if (e && e.name === "AbortError") return;
@@ -4430,7 +4435,7 @@ function bonDraw() {
   if (w) w.innerHTML = on ? bonHtml(CURR) : "";
   const pb = $("prdb"),
     rb = $("rdb"),
-    hb = on && CURR.no && !CURR.pf && (BONC[bonId(CURR)] || []).length;
+    hb = on && CURR.no && (BONC[bonId(CURR)] || []).length;
   if (pb) {
     pb.style.display = hb ? "" : "none";
     pb.textContent = "🖨 " + t((BONC[bonId(CURR)] || []).length > 1 ? "bon_prdn" : "bon_prd");
@@ -4796,8 +4801,7 @@ function showHtml(h, w, x, wk, nm) {
     const q = x.hist[x.hist.length - 1];
     h += `<div style="margin-top:8px;font-size:11px">${t(q.act === "void" ? "voidby" : "editedby")} ${esc(q.by)} · ${new Date(q.ts).toLocaleDateString(lc)}<br>${esc(q.why)}</div>`;
   }
-  if (x && x.no && !x.pf)
-    h = `<div class="rdonly c"><b>${esc(t("bon_rdh").replace("{rd}", rdTag()))}</b></div>` + h;
+  if (x && x.no) h = `<div class="rdonly c"><b>${esc(t("bon_rdh").replace("{rd}", rdTag()))}</b></div>` + h;
   $("rb").innerHTML = h;
   $("rc").querySelector(".p").classList.toggle("wide", !!w);
   $("wab").style.display = x || wk === "menu" ? "" : "none";
@@ -8717,10 +8721,30 @@ function invAssemble(docs) {
   );
   return new Blob(parts, { type: "application/pdf" });
 }
+// An open bill as a note (not closed): today's date, the company header now, what is still owed
+function noteOf(x) {
+  const c0 = S.cfg;
+  return {
+    ...x,
+    pf: 1,
+    no: t("proforma"),
+    ts: new Date().toISOString(),
+    hd: { name: c0.name, addr: c0.addr, nif: c0.nif, cle: c0.cle, foot: c0.foot },
+    snap: calc(x),
+    by: SES ? SES.name : "",
+  };
+}
+// PDF file names: a receipt by its number, a note by its bill, client and day
+const invName = (x) =>
+  (x.pf ? "Note-" + x.label + (x.guest ? "-" + x.guest : "") + "-" + iso(new Date(x.ts)) : "Facture-" + x.no)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9_-]+/g, "-")
+    .replace(/^-|-$/g, "");
 async function sharePdf(x) {
   try {
     const blob = buildInvoicePdf(x),
-      nm = (x.pf ? "Note-" + x.label : "Facture-" + x.no).replace(/[^A-Za-z0-9_-]+/g, "-") + ".pdf";
+      nm = invName(x) + ".pdf";
     await pdfOut(
       blob,
       nm,
@@ -8980,10 +9004,7 @@ async function dlPdf() {
       inv = x && x.snap,
       blob = inv ? buildInvoicePdf(x) : htmlPdf($("rb")),
       nm =
-        (inv ? (x.pf ? "Note-" + x.label : "Facture-" + x.no) : DLN || "Colony-" + iso(new Date())).replace(
-          /[^A-Za-z0-9_-]+/g,
-          "-",
-        ) + ".pdf";
+        (inv ? invName(x) : (DLN || "Colony-" + iso(new Date())).replace(/[^A-Za-z0-9_-]+/g, "-")) + ".pdf";
     await pdfOut(blob, nm);
   } catch (e) {
     if (e && e.name === "AbortError") return;
@@ -12400,19 +12421,11 @@ document.addEventListener("click", async (e) => {
   else if (a === "delt") S.tariffs.splice(i, 1);
   else if (a === "addr") S.rooms.push({ n: String(S.rooms.length + 1), r: S.cfg.roomRate });
   else if (a === "delr") S.rooms.splice(i, 1);
-  else if (a === "bill") {
-    const c0 = S.cfg;
+  else if (a === "bill" || a === "billpdf") {
     x.billed = 1;
     save();
-    show({
-      ...x,
-      pf: 1,
-      no: t("proforma"),
-      ts: new Date().toISOString(),
-      hd: { name: c0.name, addr: c0.addr, nif: c0.nif, cle: c0.cle, foot: c0.foot },
-      snap: calc(x),
-      by: SES ? SES.name : "",
-    });
+    if (a === "bill") show(noteOf(x));
+    else sharePdf(noteOf(x));
     return;
   } else if (a === "pm") {
     printMenu();

@@ -718,6 +718,17 @@ html.cg #brandf {
 #rc .p.wide {
   max-width: 640px;
 }
+/* Edit and Void side by side, under the print and PDF buttons */
+#rc .rcmin {
+  display: flex;
+  gap: 8px;
+}
+#rc .rcmin .btn {
+  flex: 1;
+}
+#bonw:not(:empty) {
+  margin-top: 16px;
+}
 #rc .btn.s {
   color: #1d1d1b;
   border-color: #bbb;
@@ -1557,7 +1568,7 @@ button:focus-visible {
 <div id="bkn" role="status" aria-live="polite"><div id="bknt"></div><button id="bknb" type="button"></button><button id="bknx" type="button" aria-label="×">×</button></div>
 <div id="upd" role="status" aria-live="polite"><span id="updt"></span><button id="updb" type="button"></button><button id="updx" type="button" aria-label="×">×</button></div>
 <div id="ss" hidden><div class="ssl" id="ssc0"><svg viewBox="-1.5 -1.4 100 100" class="ssm" role="img" aria-label="Colony"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div class="ssw"><div class="ssc">Colony</div></div></div><div class="ssl" id="ssg" hidden></div><div id="ssn" class="ssn"></div><div id="ssh" class="ssh"></div></div>
-<div id="rc"><div class="p"><div class="rctop no"><button class="rcx" data-a="cl" aria-label="Fermer / Close">✕</button></div><div id="rb"></div><div id="bonw" class="no"></div><button class="btn no" data-a="wa" id="wab" style="background:#25D366;color:#0b1f16"></button><button class="btn s no" data-a="ed" id="edb"></button><button class="btn s no" data-a="vd" id="vdb" style="color:#b00020"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="dl" id="dlb"></button><button class="btn s no" data-a="prd" id="prdb" style="display:none"></button><button class="btn s no" data-a="cl" id="clb"></button></div></div>
+<div id="rc"><div class="p"><div class="rctop no"><button class="rcx" data-a="cl" aria-label="Fermer / Close">✕</button></div><div id="rb"></div><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="prd" id="prdb" style="display:none"></button><button class="btn s no" data-a="wa" id="wab"></button><button class="btn s no" data-a="bonrd" id="rdb" style="display:none"></button><button class="btn s no" data-a="dl" id="dlb"></button><div id="bonw" class="no"></div><div class="rcmin no"><button class="btn s" data-a="ed" id="edb"></button><button class="btn s" data-a="vd" id="vdb" style="color:#b00020"></button></div><button class="btn s no" data-a="cl" id="clb"></button></div></div>
 <input type="file" id="bonf" accept="image/*" style="display:none"><div id="bonz" data-a="bonzx"><img alt=""></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -1791,6 +1802,8 @@ const L = {
 };
 Object.assign(L.fr, { dlpdf: "Télécharger (PDF)", dlok: "Fichier téléchargé" });
 Object.assign(L.en, { dlpdf: "Download (PDF)", dlok: "File downloaded" });
+Object.assign(L.fr, { clipdf: "Copie client (PDF)", menupdf: "Menu (PDF)" });
+Object.assign(L.en, { clipdf: "Client copy (PDF)", menupdf: "Menu (PDF)" });
 Object.assign(L.fr, {
   tvamode: "TVA",
   tva_yes: "Avec TVA",
@@ -2074,13 +2087,9 @@ Object.assign(L.en, {
   tosettle: "checked out, unpaid",
 });
 Object.assign(L.fr, {
-  sendwa: "Envoyer par WhatsApp (PDF)",
-  pdfsaved: "PDF enregistré — joignez-le dans WhatsApp",
   pdferr: "Échec du PDF",
 });
 Object.assign(L.en, {
-  sendwa: "Send via WhatsApp (PDF)",
-  pdfsaved: "PDF saved — attach it in WhatsApp",
   pdferr: "PDF failed",
 });
 Object.assign(L.fr, {
@@ -4217,9 +4226,6 @@ function bonHtml(x, card) {
       : card
         ? `<p class="mut" style="margin:6px 0">${t("bon_none")}</p>`
         : "") +
-    (!card && l.length && x.no && !x.pf
-      ? `<button class="btn no" data-a="bonrd">📄 ${t("bon_rd").replace("{rd}", rdTag())}</button>`
-      : "") +
     (bonCan()
       ? `<button class="btn s no" data-a="bonadd">📷 ${t(l.length ? "bon_more" : "bon_add")}</button>`
       : "")
@@ -4252,19 +4258,8 @@ async function bonRd(x) {
     }
     const tag = rdTag(),
       blob = buildInvoicePdf(x, { tag, imgs }),
-      nm = ("Facture-" + x.no + "-copie-" + tag).replace(/[^A-Za-z0-9_-]+/g, "-") + ".pdf",
-      file = new File([blob], nm, { type: "application/pdf" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: nm });
-      return;
-    }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = nm;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    toast(t("pdfsaved"));
+      nm = ("Facture-" + x.no + "-copie-" + tag).replace(/[^A-Za-z0-9_-]+/g, "-") + ".pdf";
+    await pdfOut(blob, nm);
   } catch (e) {
     if (e && e.name === "AbortError") return;
     toast("✗ " + t("pdferr"));
@@ -4275,11 +4270,14 @@ function bonDraw() {
   const w = $("bonw"),
     on = CURR && bonSee() && $("rc").style.display === "flex";
   if (w) w.innerHTML = on ? bonHtml(CURR) : "";
-  const pb = $("prdb");
+  const pb = $("prdb"),
+    rb = $("rdb"),
+    hb = on && CURR.no && !CURR.pf && (BONC[bonId(CURR)] || []).length;
   if (pb) {
-    pb.style.display = on && CURR.no && !CURR.pf && (BONC[bonId(CURR)] || []).length ? "" : "none";
+    pb.style.display = hb ? "" : "none";
     pb.textContent = "🖨 " + t((BONC[bonId(CURR)] || []).length > 1 ? "bon_prdn" : "bon_prd");
   }
+  if (rb) rb.style.display = hb ? "" : "none";
   const v = $("bonv"),
     x = V === "tab" ? tab() : null;
   if (v && x) v.innerHTML = bonHtml(x, 1);
@@ -4615,11 +4613,23 @@ function menuEd() {
   );
 }
 const fp = (m) => (m.t && S.cfg.tvaDirect && !S.cfg.ttc ? m.p * (1 + S.cfg.rate / 100) : m.p);
+// The print window's buttons in the language in use. A receipt or bill has its own PDF buttons (client copy,
+// RD copy with the bons) and the menu its menu PDF; anything else (report, till close...) gets "Télécharger (PDF)".
+function rcBtns() {
+  const fr = S.cfg.lang === "fr";
+  $("prb").textContent = "🖨 " + (fr ? "Imprimer" : "Print");
+  $("clb").textContent = fr ? "Fermer" : "Close";
+  $("edb").textContent = t("edit");
+  $("vdb").textContent = t("voidbtn");
+  $("wab").textContent = "📄 " + t(WK === "menu" ? "menupdf" : "clipdf");
+  $("rdb").textContent = "📄 " + t("bon_rd").replace("{rd}", rdTag());
+  $("dlb").textContent = "⬇ " + t("dlpdf");
+}
 function showHtml(h, w, x, wk, nm) {
   CURR = x || null;
   WK = wk || "";
   DLN = nm || "";
-  $("dlb").textContent = "⬇ " + t("dlpdf");
+  rcBtns();
   const ad = SES && SES.role === "admin" && x && !x.void && !x.pf,
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB";
   if (x && x.void)
@@ -4632,7 +4642,8 @@ function showHtml(h, w, x, wk, nm) {
     h = `<div class="rdonly c"><b>${esc(t("bon_rdh").replace("{rd}", rdTag()))}</b></div>` + h;
   $("rb").innerHTML = h;
   $("rc").querySelector(".p").classList.toggle("wide", !!w);
-  $("wab").style.display = x || wk ? "" : "none";
+  $("wab").style.display = x || wk === "menu" ? "" : "none";
+  $("dlb").style.display = x || wk === "menu" ? "none" : "";
   $("edb").style.display = ad ? "" : "none";
   $("vdb").style.display = ad ? "" : "none";
   $("rc").style.display = "flex";
@@ -8527,26 +8538,31 @@ function buildInvoicePdf(x, rd) {
 async function sharePdf(x) {
   try {
     const blob = buildInvoicePdf(x),
-      nm = (x.pf ? "Note-" + x.label : "Facture-" + x.no).replace(/[^A-Za-z0-9_-]+/g, "-") + ".pdf",
-      file = new File([blob], nm, { type: "application/pdf" });
-    const msg = x.hd.name + " - " + (x.pf ? t("billt") : t("inv") + " " + x.no) + " - " + f(x.snap.tot);
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: nm, text: msg });
-      return;
-    }
-    const u = URL.createObjectURL(blob),
-      a = document.createElement("a");
-    a.href = u;
-    a.download = nm;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank"), 700);
-    toast(t("pdfsaved"));
+      nm = (x.pf ? "Note-" + x.label : "Facture-" + x.no).replace(/[^A-Za-z0-9_-]+/g, "-") + ".pdf";
+    await pdfOut(
+      blob,
+      nm,
+      hdOf(x).name + " - " + (x.pf ? t("billt") : t("inv") + " " + x.no) + " - " + f(x.snap.tot),
+    );
   } catch (e) {
     if (e && e.name === "AbortError") return;
     toast("✗ " + t("pdferr"));
   }
+}
+// A PDF from the print window: on a phone or tablet the share menu (WhatsApp, Save to Files, email...),
+// on a computer straight into Downloads
+async function pdfOut(blob, nm, msg) {
+  const file = new File([blob], nm, { type: "application/pdf" });
+  if (
+    matchMedia("(pointer: coarse)").matches &&
+    navigator.canShare &&
+    navigator.canShare({ files: [file] })
+  ) {
+    await navigator.share(msg ? { files: [file], title: nm, text: msg } : { files: [file], title: nm });
+    return;
+  }
+  saveBlob(blob, nm);
+  toast("✓ " + t("dlok"));
 }
 // Save a file on this device (computer: Downloads folder; iPhone/iPad: Files)
 function saveBlob(blob, nm) {
@@ -8764,9 +8780,9 @@ function htmlPdf(root) {
     `trailer\n<< /Size ${o.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
   return new Blob([out], { type: "application/pdf" });
 }
-// "Télécharger (PDF)" in the print window: an invoice or unclosed bill as its invoice PDF (the guest's copy),
-// anything else (report, till close, menu...) as the page shown
-function dlPdf() {
+// "Télécharger (PDF)" in the print window (reports, till close...): the page shown as a PDF. A receipt or bill
+// has its own "Copie client (PDF)" button, but this still makes its invoice PDF if called for one.
+async function dlPdf() {
   try {
     const x = CURR,
       inv = x && x.snap,
@@ -8776,9 +8792,9 @@ function dlPdf() {
           /[^A-Za-z0-9_-]+/g,
           "-",
         ) + ".pdf";
-    saveBlob(blob, nm);
-    toast("✓ " + t("dlok"));
+    await pdfOut(blob, nm);
   } catch (e) {
+    if (e && e.name === "AbortError") return;
     toast("✗ " + t("pdferr"));
   }
 }
@@ -9902,22 +9918,8 @@ function buildMenuPdf() {
 async function shareMenu() {
   try {
     const blob = buildMenuPdf(),
-      nm = ("Menu-" + S.cfg.name).replace(/[^A-Za-z0-9_-]+/g, "-") + ".pdf",
-      file = new File([blob], nm, { type: "application/pdf" }),
-      msg = S.cfg.name + " - Menu";
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: nm, text: msg });
-      return;
-    }
-    const u = URL.createObjectURL(blob),
-      a = document.createElement("a");
-    a.href = u;
-    a.download = nm;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank"), 700);
-    toast(t("pdfsaved"));
+      nm = ("Menu-" + S.cfg.name).replace(/[^A-Za-z0-9_-]+/g, "-") + ".pdf";
+    await pdfOut(blob, nm, S.cfg.name + " - Menu");
   } catch (e) {
     if (e && e.name === "AbortError") return;
     toast("✗ " + t("pdferr"));
@@ -10848,11 +10850,7 @@ function R() {
   $("ttl").textContent = SES ? S.cfg.name || "Colony" : "Colony";
   if (window.UPD && UPD.v) updShow();
   $("lg").textContent = S.cfg.lang === "fr" ? "EN" : "FR";
-  $("prb").textContent = S.cfg.lang === "fr" ? "Imprimer" : "Print";
-  $("clb").textContent = S.cfg.lang === "fr" ? "Fermer" : "Close";
-  $("edb").textContent = t("edit");
-  $("wab").textContent = t("sendwa");
-  $("vdb").textContent = t("voidbtn");
+  rcBtns();
   const ad = SES && SES.role === "admin",
     bar = isBar(),
     acc = isAcc();

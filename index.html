@@ -1706,7 +1706,7 @@ const L = {
     nif: "NIF",
     cle: "Clé",
     cur: "Devise",
-    till: "Code caisse (optionnel, ex. A)",
+    till: "Code caisse (1 à 3 lettres ou chiffres, ex. A)",
     foot: "Message en bas du reçu",
     tx: "Taxes",
     vat: "Taux de TVA (%)",
@@ -1768,7 +1768,7 @@ const L = {
     nif: "Tax ID (NIF)",
     cle: "Clé (NIF key)",
     cur: "Currency",
-    till: "Till code (optional, e.g. A)",
+    till: "Till code (1 to 3 letters or digits, e.g. A)",
     foot: "Receipt footer message",
     tx: "Taxes",
     vat: "VAT rate (%)",
@@ -3563,7 +3563,10 @@ function newTill() {
   }
   return c;
 }
+// A till code is 1 to 3 letters or digits; anything else (a sentence typed in the wrong field) gets a new code
+const tillOk = (c) => /^[A-Za-z0-9]{1,3}$/.test(c || "");
 function nextNo(d) {
+  if (S.cfg.till && !tillOk(S.cfg.till)) S.cfg.till = newTill();
   const pre = ymd(d) + (S.cfg.till ? "-" + S.cfg.till : "") + "-";
   let n = 0;
   S.rec.forEach((r) => {
@@ -4490,7 +4493,7 @@ function vSetL() {
     inp("nif", "nif") +
     inp("cle", "cle") +
     inp("cur", "cur") +
-    inp("till", "till") +
+    inp("till", "till").replace("<input ", '<input maxlength="3" autocapitalize="characters" ') +
     inp("foot", "foot") +
     `</div><div class="card"><b>${t("vstitle")}</b><p class="mut" style="margin:4px 0 0">${t("vshelp")}</p>` +
     sel("veille", "vslab", [
@@ -10191,6 +10194,22 @@ const cj = (o) =>
           .reduce((a, b) => ((a[b] = v[b]), a), {})
       : v,
   );
+// Settings (kind "cfg") changed on two devices: a field changed on this device since the last sync is kept, every
+// other field takes the server's value, so a device that was off for a while can't wipe what another device saved
+// (the NIF, say). A field this device has only because an update added it, still at its default value, is no change.
+function cfgMerge(b, l, r) {
+  const d = JSON.parse(DEF).cfg || {},
+    o = {};
+  new Set([...Object.keys(b), ...Object.keys(l), ...Object.keys(r)]).forEach((k) => {
+    const bv = b[k],
+      lv = l[k],
+      rv = r[k],
+      mine = bv === undefined ? lv !== undefined && cj(lv) !== cj(d[k]) : cj(lv) !== cj(bv),
+      v = mine ? lv : rv !== undefined || bv !== undefined ? rv : lv;
+    if (v !== undefined) o[k] = v;
+  });
+  return o;
+}
 const cfgDoc = () => {
   const c = { ...S.cfg };
   delete c.lang;
@@ -10261,7 +10280,7 @@ async function afterAuth() {
     SES = { name: m.name, role: m.role, uid: ss.user.id };
     AUTHED = false;
     ERR = "";
-    if (!S.cfg.till) S.cfg.till = newTill();
+    if (!tillOk(S.cfg.till)) S.cfg.till = newTill();
     V = "tabs";
     store();
     sync();
@@ -10301,10 +10320,15 @@ async function sync() {
       for (const d of r.data) {
         const k = d.kind + "|" + d.id;
         if (d.kind === "cfg" && d.data) {
-          if (h[k] === undefined || cj(cfgDoc()) === h[k]) {
-            const n = cj(d.data);
-            if (n !== cj(cfgDoc())) {
-              S.cfg = Object.assign({}, S.cfg, d.data);
+          const n = cj(d.data);
+          if (n !== h[k]) {
+            const lo = cfgDoc(),
+              m = h[k] === undefined ? { ...lo, ...d.data } : cfgMerge(JSON.parse(h[k]), lo, d.data);
+            if (cj(m) !== cj(lo)) {
+              ["lang", "till"].forEach((z) => {
+                if (z in S.cfg) m[z] = S.cfg[z];
+              });
+              S.cfg = m;
               ch++;
             }
             h[k] = n;
@@ -12655,6 +12679,14 @@ document.addEventListener("change", (e) => {
   } else if (d.c !== undefined) {
     S.cfg[d.c] = NUM.includes(d.c) ? +el.value || 0 : el.value;
     if (d.c === "veille") setTimeout(idleArm, 0);
+    if (d.c === "till") {
+      S.cfg.till =
+        el.value
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, "")
+          .slice(0, 3) || newTill();
+      el.value = S.cfg.till;
+    }
   } else if (d.mn !== undefined) S.menu[d.mn].n = el.value;
   else if (d.mp !== undefined) S.menu[d.mp].p = +el.value || 0;
   else if (d.mt !== undefined) S.menu[d.mt].t = +el.value;

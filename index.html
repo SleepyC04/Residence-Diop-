@@ -1550,7 +1550,7 @@ button:focus-visible {
 <div id="bkn" role="status" aria-live="polite"><div id="bknt"></div><button id="bknb" type="button"></button><button id="bknx" type="button" aria-label="×">×</button></div>
 <div id="upd" role="status" aria-live="polite"><span id="updt"></span><button id="updb" type="button"></button><button id="updx" type="button" aria-label="×">×</button></div>
 <div id="ss" hidden><div class="ssl" id="ssc0"><svg viewBox="-1.5 -1.4 100 100" class="ssm" role="img" aria-label="Colony"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div class="ssw"><div class="ssc">Colony</div></div></div><div class="ssl" id="ssg" hidden></div><div id="ssn" class="ssn"></div><div id="ssh" class="ssh"></div></div>
-<div id="rc"><div class="p"><div class="rctop no"><button class="rcx" data-a="cl" aria-label="Fermer / Close">✕</button></div><div id="rb"></div><div id="bonw" class="no"></div><button class="btn no" data-a="wa" id="wab" style="background:#25D366;color:#0b1f16"></button><button class="btn s no" data-a="ed" id="edb"></button><button class="btn s no" data-a="vd" id="vdb" style="color:#b00020"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="prd" id="prdb" style="display:none"></button><button class="btn s no" data-a="cl" id="clb"></button></div></div>
+<div id="rc"><div class="p"><div class="rctop no"><button class="rcx" data-a="cl" aria-label="Fermer / Close">✕</button></div><div id="rb"></div><div id="bonw" class="no"></div><button class="btn no" data-a="wa" id="wab" style="background:#25D366;color:#0b1f16"></button><button class="btn s no" data-a="ed" id="edb"></button><button class="btn s no" data-a="vd" id="vdb" style="color:#b00020"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="dl" id="dlb"></button><button class="btn s no" data-a="prd" id="prdb" style="display:none"></button><button class="btn s no" data-a="cl" id="clb"></button></div></div>
 <input type="file" id="bonf" accept="image/*" style="display:none"><div id="bonz" data-a="bonzx"><img alt=""></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -1782,6 +1782,8 @@ const L = {
     tourS: "Tourist tax (per person per night)",
   },
 };
+Object.assign(L.fr, { dlpdf: "Télécharger (PDF)", dlok: "Fichier téléchargé" });
+Object.assign(L.en, { dlpdf: "Download (PDF)", dlok: "File downloaded" });
 Object.assign(L.fr, {
   tvamode: "TVA",
   tva_yes: "Avec TVA",
@@ -3329,6 +3331,7 @@ let V = "tabs",
   TT = 0,
   BK = null,
   BL = null,
+  DLN = "",
   CFM = null,
   CF = "",
   RM = iso(new Date()).slice(0, 7),
@@ -3379,6 +3382,7 @@ const ACCA = [
   "cl",
   "pr",
   "prd",
+  "dl",
   "wa",
   "out",
   "lang",
@@ -3424,6 +3428,7 @@ const BARA = [
   "cl",
   "pr",
   "prd",
+  "dl",
   "wa",
   "out",
   "lang",
@@ -3450,6 +3455,7 @@ const BARX = [
   "cl",
   "pr",
   "prd",
+  "dl",
   "wa",
   "shc",
   "shb",
@@ -4599,9 +4605,11 @@ function menuEd() {
   );
 }
 const fp = (m) => (m.t && S.cfg.tvaDirect && !S.cfg.ttc ? m.p * (1 + S.cfg.rate / 100) : m.p);
-function showHtml(h, w, x, wk) {
+function showHtml(h, w, x, wk, nm) {
   CURR = x || null;
   WK = wk || "";
+  DLN = nm || "";
+  $("dlb").textContent = "⬇ " + t("dlpdf");
   const ad = SES && SES.role === "admin" && x && !x.void && !x.pf,
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB";
   if (x && x.void)
@@ -4637,6 +4645,7 @@ function printMenu() {
     0,
     null,
     "menu",
+    "Menu",
   );
 }
 
@@ -5603,6 +5612,9 @@ function cgPrint() {
         .join("") +
       `</table><p style="font-size:11px">${t("cgsignote")}</p>`,
     1,
+    null,
+    "",
+    "Cigale-" + CP.from + "_" + CP.to,
   );
 }
 function cgSheets() {
@@ -7473,6 +7485,9 @@ function repHtml() {
       grpOp(d.op, opRowP) +
       `<div class="net"><span>${t("owed")}</span><span>${f(d.owed)}</span></div>`,
     1,
+    null,
+    "",
+    "Rapport-" + RP.from + "_" + RP.to,
   );
 }
 // End-of-shift close: the bar staff count the till and mobile money; any difference is kept under their name
@@ -7612,6 +7627,7 @@ function shiftHtml(s) {
     0,
     null,
     "",
+    "Cloture-caisse-" + String(s.at || s.to || "").slice(0, 10),
   );
 }
 const shInRange = (s) => {
@@ -8229,6 +8245,36 @@ const hdOf = (x) => {
   if (!h.cle) h.cle = S.cfg.cle || "";
   return h;
 };
+// Text for the PDFs: Courier with the Windows Latin alphabet, special characters escaped
+const PDFMAP = {
+  8217: 146,
+  8216: 145,
+  8211: 150,
+  8212: 151,
+  8230: 133,
+  8364: 128,
+  160: 32,
+  8239: 32,
+  8594: 62,
+  339: 156,
+  338: 140,
+  8220: 147,
+  8221: 148,
+  8226: 149,
+};
+const pdfEsc = (z) =>
+  [...String(z)]
+    .map((ch) => {
+      let c = ch.charCodeAt(0);
+      if (PDFMAP[c] !== undefined) c = PDFMAP[c];
+      else if (c > 255) c = 63;
+      return c === 40 || c === 41 || c === 92
+        ? "\\" + String.fromCharCode(c)
+        : c < 32 || c > 126
+          ? "\\" + c.toString(8).padStart(3, "0")
+          : String.fromCharCode(c);
+    })
+    .join("");
 function buildInvoicePdf(x, rd) {
   const W = 595,
     H = 842,
@@ -8240,34 +8286,7 @@ function buildInvoicePdf(x, rd) {
     d = new Date(x.ts);
   let cur = "",
     y = H - M;
-  const MAP = {
-    8217: 146,
-    8216: 145,
-    8211: 150,
-    8212: 151,
-    8230: 133,
-    8364: 128,
-    160: 32,
-    8594: 62,
-    339: 156,
-    338: 140,
-    8220: 147,
-    8221: 148,
-    8226: 149,
-  };
-  const pe = (z) =>
-    [...String(z)]
-      .map((ch) => {
-        let c = ch.charCodeAt(0);
-        if (MAP[c] !== undefined) c = MAP[c];
-        else if (c > 255) c = 63;
-        return c === 40 || c === 41 || c === 92
-          ? "\\" + String.fromCharCode(c)
-          : c < 32 || c > 126
-            ? "\\" + c.toString(8).padStart(3, "0")
-            : String.fromCharCode(c);
-      })
-      .join("");
+  const pe = pdfEsc;
   const np = () => {
     if (cur) pages.push(cur);
     cur = "";
@@ -8516,6 +8535,240 @@ async function sharePdf(x) {
     toast(t("pdfsaved"));
   } catch (e) {
     if (e && e.name === "AbortError") return;
+    toast("✗ " + t("pdferr"));
+  }
+}
+// Save a file on this device (computer: Downloads folder; iPhone/iPad: Files)
+function saveBlob(blob, nm) {
+  const u = URL.createObjectURL(blob),
+    a = document.createElement("a");
+  a.href = u;
+  a.download = nm;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+// Any page shown in the print window (report, till close, menu...) as an A4 PDF, in the same type as the
+// invoice PDFs: the text as laid out on screen, rows with their amount on the right, tables in columns, lines, bold.
+function htmlPdf(root) {
+  const W = 595,
+    H = 842,
+    M = 40,
+    pages = [],
+    items = [],
+    CW = (sz) => sz * 0.6,
+    maxc = (sz) => Math.floor((W - 2 * M) / CW(sz)),
+    vis = (el) => {
+      const cs = getComputedStyle(el);
+      return cs.display !== "none" && cs.visibility !== "hidden";
+    },
+    skip = (el) =>
+      !vis(el) ||
+      el.classList.contains("no") ||
+      /^(BUTTON|INPUT|SELECT|IMG|FIGURE|SCRIPT|STYLE)$/.test(el.tagName),
+    bold = (el) => parseInt(getComputedStyle(el).fontWeight, 10) >= 600,
+    txt = (el) =>
+      (el.innerText || "")
+        .replace(/[\u00a0\u202f]/g, " ")
+        .replace(/[ \t]+/g, " ")
+        .trim(),
+    size = (el) => Math.max(8, Math.min(16, Math.round(parseFloat(getComputedStyle(el).fontSize) * 0.75))),
+    blocky = (el) =>
+      [...el.querySelectorAll("*")].some(
+        (c) =>
+          !skip(c) && (/^(TABLE|HR)$/.test(c.tagName) || /^(flex|grid)$/.test(getComputedStyle(c).display)),
+      );
+  const walk = (el) => {
+    for (const n of el.children) {
+      if (skip(n)) continue;
+      const cs = getComputedStyle(n),
+        kids = [...n.children].filter((c) => !skip(c));
+      if (n.tagName === "HR") items.push({ k: "hr" });
+      else if (n.tagName === "TABLE")
+        items.push({
+          k: "tb",
+          rows: [...n.rows]
+            .filter(vis)
+            .map((r) => [...r.cells].map((c) => ({ s: txt(c), b: c.tagName === "TH" || bold(c) }))),
+        });
+      else if (
+        /^(flex|grid)$/.test(cs.display) &&
+        kids.length >= 2 &&
+        kids.every((c) => parseFloat(getComputedStyle(c).borderTopWidth) > 0)
+      )
+        items.push({ k: "sig", parts: kids.map(txt) });
+      else if (/^(flex|grid)$/.test(cs.display) && kids.length >= 2 && !kids.some(blocky))
+        items.push({
+          k: "row",
+          l: txt(kids[0]),
+          r: kids.slice(1).map(txt).join(" "),
+          b: bold(n),
+          sz: size(n),
+        });
+      else if (
+        !blocky(n) &&
+        ![...n.children].some((c) => !skip(c) && getComputedStyle(c).display === "block")
+      ) {
+        const s = txt(n);
+        if (s)
+          items.push({
+            k: "tx",
+            s,
+            b: bold(n),
+            sz: size(n),
+            al: cs.textAlign === "center" ? "c" : cs.textAlign === "right" ? "r" : "l",
+          });
+      } else walk(n);
+    }
+  };
+  walk(root);
+  let cur = "",
+    y = H - M;
+  const np = () => {
+      if (cur) pages.push(cur);
+      cur = "";
+      y = H - M;
+    },
+    need = (g) => {
+      if (y - g < M) np();
+    },
+    T = (z, xx, b, sz, al) => {
+      z = String(z);
+      const w = z.length * CW(sz);
+      if (al === "r") xx -= w;
+      else if (al === "c") xx = (W - w) / 2;
+      cur += `BT /F${b ? 2 : 1} ${sz} Tf ${xx.toFixed(1)} ${y.toFixed(1)} Td (${pdfEsc(z)}) Tj ET\n`;
+    },
+    wrap = (s, n) => {
+      const out = [];
+      for (const p of String(s).split("\n")) {
+        let r = p.trim();
+        while (r.length > n) {
+          let k = r.lastIndexOf(" ", n);
+          if (k < n * 0.5) k = n;
+          out.push(r.slice(0, k));
+          r = r.slice(k).trimStart();
+        }
+        out.push(r);
+      }
+      return out;
+    };
+  y -= 4;
+  items.forEach((it) => {
+    if (it.k === "hr") {
+      need(10);
+      cur += `0.6 w ${M} ${(y + 6).toFixed(1)} m ${W - M} ${(y + 6).toFixed(1)} l S\n`;
+      y -= 10;
+    } else if (it.k === "tx") {
+      const lh = it.sz * 1.4;
+      wrap(it.s, maxc(it.sz)).forEach((ln) => {
+        need(lh);
+        T(ln, it.al === "r" ? W - M : M, it.b, it.sz, it.al);
+        y -= lh;
+      });
+    } else if (it.k === "sig") {
+      // signature boxes: room to sign above a line
+      const g = 16,
+        cw = (W - 2 * M - g * (it.parts.length - 1)) / it.parts.length;
+      need(50);
+      y -= 36;
+      it.parts.forEach((z, i) => {
+        const x0 = M + i * (cw + g);
+        cur += `0.6 w ${x0.toFixed(1)} ${(y + 12).toFixed(1)} m ${(x0 + cw).toFixed(1)} ${(y + 12).toFixed(1)} l S\n`;
+        T(z, x0, 0, 8);
+      });
+      y -= 14;
+    } else if (it.k === "row") {
+      const sz = Math.min(it.sz, 12),
+        lh = sz * 1.4,
+        ls = wrap(it.l, Math.max(10, maxc(sz) - it.r.length - 1));
+      ls.forEach((ln, i) => {
+        need(lh);
+        T(ln, M, it.b, sz);
+        if (i === 0 && it.r) T(it.r, W - M, it.b, sz, "r");
+        y -= lh;
+      });
+    } else {
+      const rows = it.rows,
+        nc = Math.max(1, ...rows.map((r) => r.length));
+      let sz = 10,
+        wd = [];
+      const fit = () => {
+        wd = [0];
+        for (let j = 1; j < nc; j++) wd[j] = Math.max(0, ...rows.map((r) => (r[j] ? r[j].s.length : 0)));
+        wd[0] = maxc(sz) - wd.slice(1).reduce((a, v) => a + v + 2, 0);
+      };
+      fit();
+      if (wd[0] < 14) {
+        sz = 8;
+        fit();
+      }
+      wd[0] = Math.max(8, wd[0]);
+      const lh = sz * 1.4;
+      rows.forEach((r) => {
+        const hd = r.length > 1 && r.every((c) => c.b);
+        wrap((r[0] && r[0].s) || "", wd[0]).forEach((ln, li) => {
+          need(lh);
+          T(ln, M, r[0] && r[0].b, sz);
+          if (li === 0) {
+            let xr = W - M;
+            for (let j = nc - 1; j >= 1; j--) {
+              if (r[j] && r[j].s) T(r[j].s, xr, r[j].b, sz, "r");
+              xr -= (wd[j] + 2) * CW(sz);
+            }
+          }
+          y -= lh;
+        });
+        if (hd) {
+          cur += `0.4 w ${M} ${(y + lh * 0.55).toFixed(1)} m ${W - M} ${(y + lh * 0.55).toFixed(1)} l S\n`;
+          y -= 3;
+        }
+      });
+      y -= 4;
+    }
+  });
+  np();
+  const o = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    `<< /Type /Pages /Kids [${pages.map((_, i) => 5 + 2 * i + " 0 R").join(" ")}] /Count ${pages.length} >>`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>",
+  ];
+  pages.forEach((c, i) => {
+    o.push(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + 2 * i} 0 R >>`,
+    );
+    o.push(`<< /Length ${c.length} >>\nstream\n${c}endstream`);
+  });
+  let out = "%PDF-1.4\n";
+  const off = [];
+  o.forEach((z, i) => {
+    off.push(out.length);
+    out += `${i + 1} 0 obj\n${z}\nendobj\n`;
+  });
+  const xr = out.length;
+  out +=
+    `xref\n0 ${o.length + 1}\n0000000000 65535 f \n` +
+    off.map((z) => String(z).padStart(10, "0") + " 00000 n \n").join("") +
+    `trailer\n<< /Size ${o.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  return new Blob([out], { type: "application/pdf" });
+}
+// "Télécharger (PDF)" in the print window: an invoice or unclosed bill as its invoice PDF (the guest's copy),
+// anything else (report, till close, menu...) as the page shown
+function dlPdf() {
+  try {
+    const x = CURR,
+      inv = x && x.snap,
+      blob = inv ? buildInvoicePdf(x) : htmlPdf($("rb")),
+      nm =
+        (inv ? (x.pf ? "Note-" + x.label : "Facture-" + x.no) : DLN || "Colony-" + iso(new Date())).replace(
+          /[^A-Za-z0-9_-]+/g,
+          "-",
+        ) + ".pdf";
+    saveBlob(blob, nm);
+    toast("✓ " + t("dlok"));
+  } catch (e) {
     toast("✗ " + t("pdferr"));
   }
 }
@@ -12066,6 +12319,9 @@ document.addEventListener("click", async (e) => {
   } else if (a === "pr") {
     document.body.classList.remove("rdp");
     window.print();
+    return;
+  } else if (a === "dl") {
+    dlPdf();
     return;
   } else if (a === "prd") {
     document.body.classList.add("rdp");

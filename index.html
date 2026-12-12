@@ -1529,6 +1529,17 @@ nav {
   font-size: 14px;
   line-height: 1.3;
 }
+/* what an update brings (from version.json "notes") */
+#upd ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.35;
+}
+#upd li {
+  padding: 2px 0;
+}
 #bkn {
   position: fixed;
   left: 12px;
@@ -3694,11 +3705,13 @@ Object.assign(L.fr, {
   updnew: "Nouvelle version de Colony disponible",
   updmust: "Mise à jour de Colony nécessaire",
   updgo: "Actualiser",
+  newst: "Nouveau dans Colony (v{v})",
 });
 Object.assign(L.en, {
   updnew: "A new version of Colony is available",
   updmust: "Colony needs to be updated",
   updgo: "Refresh",
+  newst: "New in Colony (v{v})",
 });
 
 // ============================================================================
@@ -14330,19 +14343,39 @@ $("bknx").addEventListener("click", () => {
   save();
   bknShow();
 });
-// New-version message: version.json says the newest release; staff tap to load it (their data stays on the device)
-var UPD = { v: 0, must: false, at: 0, hide: 0 };
+// New-version message: version.json says the newest release; staff tap to load it (their data stays on the device).
+// version.json "notes" ([{v, fr, en}], newest first) say what each version brings: shown in the message before
+// updating, and once after it ("Nouveau dans Colony"); KEY-seenv keeps the last version whose notes were seen here.
+var UPD = { v: 0, must: false, at: 0, hide: 0, notes: [], news: null };
+const SEENK = KEY + "-seenv";
+function updNotes(l) {
+  const lg = S.cfg.lang === "en" ? "en" : "fr",
+    o = [...l].sort((a, b) => b.v - a.v);
+  return (
+    `<ul>${o
+      .slice(0, 3)
+      .map((n) => `<li>${esc(n[lg] || n.fr || "")}</li>`)
+      .join("")}</ul>` +
+    (o.length > 3 ? `<span style="font-weight:400;opacity:.75">+ ${o.length - 3}</span>` : "")
+  );
+}
 function updShow() {
   const e = $("upd");
-  if (!e || !UPD.v) return;
-  if (!UPD.must && Date.now() < UPD.hide) {
-    e.style.display = "none";
-    return;
-  }
-  $("updt").textContent = t(UPD.must ? "updmust" : "updnew");
-  $("updb").textContent = t("updgo");
-  $("updx").style.display = UPD.must ? "none" : "";
-  e.style.display = "flex";
+  if (!e) return;
+  if (UPD.v && (UPD.must || Date.now() >= UPD.hide)) {
+    const l = UPD.notes.filter((n) => n.v > APPV && n.v <= UPD.v);
+    $("updt").innerHTML = `<b>${t(UPD.must ? "updmust" : "updnew")}</b>` + (l.length ? updNotes(l) : "");
+    $("updb").textContent = t("updgo");
+    $("updx").style.display = UPD.must ? "none" : "";
+    e.dataset.m = "upd";
+    e.style.display = "flex";
+  } else if (!UPD.v && UPD.news) {
+    $("updt").innerHTML = `<b>✨ ${t("newst").replace("{v}", APPV)}</b>` + updNotes(UPD.news);
+    $("updb").textContent = "OK";
+    $("updx").style.display = "none";
+    e.dataset.m = "news";
+    e.style.display = "flex";
+  } else e.style.display = "none";
   bknShow();
 }
 async function updCheck(force) {
@@ -14355,14 +14388,39 @@ async function updCheck(force) {
     if (!r.ok) return;
     const j = await r.json(),
       v = +j.v || 0;
+    UPD.notes = (Array.isArray(j.notes) ? j.notes : [])
+      .map((n) => ({ ...n, v: +n.v || 0 }))
+      .filter((n) => n.v && (n.fr || n.en));
+    // notes not yet seen on this device; the first time, only this version's own note
+    let seen = 0;
+    try {
+      seen = +localStorage.getItem(SEENK) || 0;
+    } catch (e) {}
+    if (!seen) seen = APPV - 1;
+    if (APPV > seen) {
+      const l = UPD.notes.filter((n) => n.v > seen && n.v <= APPV);
+      UPD.news = l.length ? l : null;
+      if (!l.length)
+        try {
+          localStorage.setItem(SEENK, APPV);
+        } catch (e) {}
+    }
     if (v > APPV) {
       UPD.v = v;
       UPD.must = (+j.min || 0) > APPV;
-      updShow();
     }
+    updShow();
   } catch (e) {}
 }
 $("updb").addEventListener("click", () => {
+  if ($("upd").dataset.m === "news") {
+    try {
+      localStorage.setItem(SEENK, APPV);
+    } catch (e) {}
+    UPD.news = null;
+    updShow();
+    return;
+  }
   try {
     store();
   } catch (e) {}

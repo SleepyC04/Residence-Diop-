@@ -1,1 +1,36 @@
-{"v": 52, "min": 19}
+{
+  "v": 52,
+  "min": 19,
+  "notes": [
+    {
+      "v": 53,
+      "fr": "Chaque mise à jour affiche maintenant ce petit mot qui dit ce qu’elle apporte.",
+      "en": "Every update now shows this short note saying what it brings."
+    },
+    {
+      "v": 50,
+      "fr": "Paiement par virement ou par carte : vous pouvez saisir la date du relevé de banque.",
+      "en": "Bank transfer or card payment: you can enter the date on the bank statement."
+    },
+    {
+      "v": 49,
+      "fr": "Notes ouvertes : « Note (PDF) » à côté de « Imprimer la note » ; la note d’un client mensuel s’imprime aussi avec ses bons.",
+      "en": "Open bills: “Bill (PDF)” next to “Print the bill”; a monthly client’s bill also prints with its slips."
+    },
+    {
+      "v": 48,
+      "fr": "Reçus : « Sélectionner plusieurs reçus » pour imprimer ou enregistrer toute une journée d’un coup.",
+      "en": "Receipts: “Select several receipts” to print or save a whole day at once."
+    },
+    {
+      "v": 47,
+      "fr": "Fenêtre d’impression plus simple : Imprimer, Copie client (PDF), Copie RD avec bon (PDF).",
+      "en": "Simpler print window: Print, Client copy (PDF), RD copy with slip (PDF)."
+    },
+    {
+      "v": 46,
+      "fr": "Le NIF et la Clé ne peuvent plus être effacés par un autre appareil.",
+      "en": "The NIF and Clé can no longer be wiped by another device."
+    }
+  ]
+}

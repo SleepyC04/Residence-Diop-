@@ -21,6 +21,7 @@ Follow `README.md`:
 
 1. Raise `const APPV = …;` in `index.html`.
 2. Set `"v"` in `version.json` to the same number, in the same commit.
+3. Add a note at the top of `"notes"` in `version.json` (`{"v": N, "fr": "…", "en": "…"}`): one short sentence per language, written for the staff, saying what they will notice. It shows in the new-version message and once after updating. Skip it for changes nobody sees and for Cigale-only changes while Cigale is off.
 
 Always fetch and update `main` first: more than one Claude chat works on this repository.
 

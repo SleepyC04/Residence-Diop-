@@ -464,6 +464,65 @@ html.cg main .two > div > label + :last-child {
 .cgg {
   border-color: var(--ac);
 }
+/* journal of one till: a bank-book table; on a phone the label takes a line of its own */
+.cgjl {
+  margin-top: 6px;
+}
+.cgjr {
+  display: grid;
+  grid-template-columns: 28px 64px minmax(0, 1fr) 110px 110px 120px;
+  gap: 4px 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--bd);
+  font-size: 14px;
+  align-items: baseline;
+}
+.cgjr[data-a] {
+  cursor: pointer;
+}
+.cgjh {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--mut);
+}
+.cgjh:last-child {
+  color: inherit;
+  font-size: 14px;
+  border-top-width: 2px;
+}
+.cgjn {
+  color: var(--mut);
+}
+.cgjm {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.cgjm.in {
+  color: var(--brc);
+}
+.cgjh:first-child .cgjm.in {
+  color: inherit;
+}
+.cgjm.s {
+  font-weight: 600;
+}
+.cgjb .mut {
+  font-size: 12px;
+}
+@media (max-width: 759px) {
+  .cgjr {
+    grid-template-columns: 22px 40px repeat(3, minmax(0, 1fr));
+    font-size: 13px;
+  }
+  .cgjr .cgjb {
+    grid-column: 3 / -1;
+  }
+  .cgjr .cgjm.in {
+    grid-column: 1 / 4;
+  }
+}
+
 .cggs {
   display: flex;
   gap: 12px;
@@ -2599,6 +2658,34 @@ Object.assign(L.en, {
   cgautot: "Tax {p}% on the commission",
 });
 Object.assign(L.fr, {
+  cgjopen: "Journal",
+  cgjt: "Journal",
+  cgjo: "Solde de début",
+  cgjf: "Solde de fin",
+  cgjdr: "Débit",
+  cgjcr: "Crédit",
+  cgjs: "Solde",
+  cgjno: "N°",
+  cgjlb: "Libellé",
+  cgjref: "Chèque / réf.",
+  cgjtot: "Total",
+  cgjx: "Télécharger le journal (.xlsx)",
+});
+Object.assign(L.en, {
+  cgjopen: "Journal",
+  cgjt: "Journal",
+  cgjo: "Opening balance",
+  cgjf: "Closing balance",
+  cgjdr: "Debit",
+  cgjcr: "Credit",
+  cgjs: "Balance",
+  cgjno: "No.",
+  cgjlb: "Description",
+  cgjref: "Cheque / ref.",
+  cgjtot: "Total",
+  cgjx: "Download the journal (.xlsx)",
+});
+Object.assign(L.fr, {
   cggtt: "Bienvenue dans Cigale",
   cggi: "Cigale suit l’argent qui sort : dépenses, salaires, transferts entre caisses. Les ventes arrivent toutes seules depuis Colony.",
   cgg1t: "Le solde de départ",
@@ -3627,6 +3714,8 @@ const ACCA = [
   "cgpr",
   "cggx",
   "cggo",
+  "cgj",
+  "cgjx",
 ];
 const lvOf = (u) => {
   const m = MEM.find((z) => z.user_id === u);
@@ -5020,7 +5109,7 @@ let CP = { from: iso(new Date()).slice(0, 8) + "01", to: iso(new Date()) },
   LASTC = "",
   LASTG = "";
 const CIG_REL = false;
-const CGV = ["cgday", "cgmon", "cig", "cgcash", "cgrep", "cgf", "cgop", "cgacc", "cgpl", "cgsal"],
+const CGV = ["cgday", "cgmon", "cig", "cgcash", "cgrep", "cgf", "cgop", "cgacc", "cgpl", "cgsal", "cgjr"],
   inCig = () => CGV.includes(V),
   cigSee = () => cgRole();
 const ANTI = `<svg viewBox="-1.5 -1.4 100 100" width="18" height="18" aria-hidden="true" style="flex:none"><g fill="currentColor"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg>`;
@@ -5363,8 +5452,8 @@ function cigFlows() {
     if (e.ty === "tr") {
       const lb = "⇄ " + cgmL(e.m) + " → " + cgmL(e.m2) + (e.note ? " · " + e.note : "");
       L.push(
-        { d: e.d, m: e.m, a: -e.amt, k: "tr", tm: e.at || "", lb },
-        { d: e.d, m: e.m2, a: +e.amt, k: "tr", tm: e.at || "", lb },
+        { d: e.d, m: e.m, a: -e.amt, k: "tr", tm: e.at || "", lb, ref: e.ref || "", z: e.id },
+        { d: e.d, m: e.m2, a: +e.amt, k: "tr", tm: e.at || "", lb, ref: e.ref || "", z: e.id },
       );
     } else if (e.ty === "in")
       L.push({
@@ -5374,8 +5463,11 @@ function cigFlows() {
         k: "in",
         tm: e.at || "",
         lb: cgIN(e.cat) + (e.payee ? " · " + e.payee : ""),
+        ref: e.ref || "",
+        z: e.id,
       });
-    else L.push({ d: e.d, m: e.m, a: -e.amt, k: "out", tm: e.at || "", lb: ex(e) });
+    else
+      L.push({ d: e.d, m: e.m, a: -e.amt, k: "out", tm: e.at || "", lb: ex(e), ref: e.ref || "", z: e.id });
     if (+e.fee > 0)
       L.push({
         d: e.d,
@@ -5384,6 +5476,7 @@ function cigFlows() {
         k: "out",
         tm: e.at || "",
         lb: cgN("bnk") + " · " + (e.ty === "tr" ? t("cgtr1") : e.payee || cgN(e.cat)),
+        z: e.id,
       });
   });
   cgAuto().forEach((e) =>
@@ -5548,7 +5641,7 @@ function cgPosCard() {
         r.tr ? t("cgtrs") + " " + cgSg(r.tr) : "",
         r.ec ? t("cgec") + " " + cgSg(r.ec) : "",
       ].filter(Boolean);
-      return `<div style="padding:9px 0;border-top:1px solid var(--bd)"><div class="row" style="padding:0"><b>${esc(cgmL(m))}${cgmNo(m) ? `<span class="mut" style="font-weight:400;font-size:13px"> · ${esc(cgmNo(m))}</span>` : ""}</b>${r.fin !== null ? `<b${r.fin < 0 ? ' style="color:var(--rd)"' : ""}>${f(r.fin)}</b>` : `<span class="mut" style="font-weight:600">${t("cgnet")} ${cgSg(net)}</span>`}</div><div class="mut" style="font-size:13px;margin-top:2px">${bits.join(" · ")}</div></div>`;
+      return `<div style="padding:9px 0;border-top:1px solid var(--bd)"><div class="row" style="padding:0"><b>${esc(cgmL(m))}${cgmNo(m) ? `<span class="mut" style="font-weight:400;font-size:13px"> · ${esc(cgmNo(m))}</span>` : ""}</b>${r.fin !== null ? `<b${r.fin < 0 ? ' style="color:var(--rd)"' : ""}>${f(r.fin)}</b>` : `<span class="mut" style="font-weight:600">${t("cgnet")} ${cgSg(net)}</span>`}</div><div class="mut" style="font-size:13px;margin-top:2px">${bits.join(" · ")}</div><button class="lgb cgjl" data-a="cgj" data-m="${m}">${t("cgjopen")} ›</button></div>`;
     })
     .join("");
   return (
@@ -5703,6 +5796,78 @@ function vCigDay() {
     `<div class="cgw"><div>${nav}${sum}</div><div><div class="card"><b>${t("cgmvts")} (${L.length})</b>${L.length ? L.map(row).join("") : `<p class="mut" style="margin:6px 0 0">${t("cgnomv")}</p>`}</div></div></div>` +
     (cgGuideOn() ? "" : `<button class="btn s" data-a="cggo" style="margin-top:4px">${t("cggb")}</button>`)
   );
+}
+// ---------- Journal of one till or bank account, laid out like a bank book: N°, date, label, cheque/ref,
+// debit (money in), credit (money out) and the running balance from the balance at the start of the period
+let CJ = null;
+const cgDm = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
+function cgJrRows(m) {
+  const st = (S.cig || {}).start || "",
+    P = cigPos(CP.from, CP.to)[m],
+    L = cigFlows()
+      .filter((q) => q.m === m && q.a && q.d >= CP.from && q.d <= CP.to && (!st || q.d >= st))
+      .sort((a, b) => (a.d !== b.d ? (a.d < b.d ? -1 : 1) : (a.tm || "~") < (b.tm || "~") ? -1 : 1));
+  let bal = P.beg;
+  const R = L.map((q, i) => {
+    if (bal !== null) bal += q.a;
+    return {
+      n: i + 1,
+      d: q.d,
+      lb: q.lb || "",
+      ref: q.ref || "",
+      dr: q.a > 0 ? q.a : 0,
+      cr: q.a < 0 ? -q.a : 0,
+      bal,
+      z: q.z,
+    };
+  });
+  return { beg: P.beg, R, fin: bal };
+}
+function vCigJr() {
+  const m = CJ.m,
+    J = cgJrRows(m),
+    dr = J.R.reduce((a, r) => a + r.dr, 0),
+    cr = J.R.reduce((a, r) => a + r.cr, 0),
+    num = (v) => (v ? nn(v) : ""),
+    row = (r) =>
+      `<div class="cgjr"${r.z ? ` data-a="cgo" data-z="${esc(r.z)}" role="button" tabindex="0"` : ""}><span class="cgjn">${r.n}</span><span class="cgjd">${cgDm(r.d)}</span><span class="cgjb">${esc(r.lb)}${r.ref ? `<br><span class="mut">${esc(r.ref)}</span>` : ""}</span><span class="cgjm in">${num(r.dr)}</span><span class="cgjm">${num(r.cr)}</span><span class="cgjm s">${r.bal !== null ? nn(r.bal) : ""}</span></div>`;
+  return (
+    `<button class="btn s" data-a="cgb">${t("back")}</button>` +
+    `<div class="row" style="justify-content:flex-start;gap:10px;margin:8px 0 4px">${cigMark(30)}<span style="font-size:24px;font-weight:800">${t("cgjt")} · ${esc(cgmL(m))}</span></div>` +
+    (cgmNo(m) ? `<div class="mut" style="margin:-2px 0 6px">${esc(cgmNo(m))}</div>` : "") +
+    `<div class="cgw"><div>${cgPer()}</div><div><div class="card"><div class="row" style="padding:2px 0"><span>${t("cgjo")}</span><b>${J.beg !== null ? f(J.beg) : "—"}</b></div><div class="row" style="padding:2px 0"><span>${t("cgjdr")} <span class="mut">(${t("cgin")})</span></span><span style="color:var(--brc)">+${nn(dr)}</span></div><div class="row" style="padding:2px 0"><span>${t("cgjcr")} <span class="mut">(${t("cgout")})</span></span><span>${cr ? "−" + nn(cr) : "0"}</span></div><div class="row" style="font-weight:700;font-size:17px;border-top:2px solid var(--bd);margin-top:4px"><span>${t("cgjf")}</span><span>${J.fin !== null ? f(J.fin) : "—"}</span></div>${J.beg === null ? `<p class="mut" style="margin:6px 0 0">${t("cgnostart")}</p>` : ""}<button class="btn s" data-a="cgjx" style="margin-top:10px">${t("cgjx")}</button></div></div></div>` +
+    `<div class="card"><div class="cgjr cgjh"><span class="cgjn">${t("cgjno")}</span><span class="cgjd">${t("cgdate")}</span><span class="cgjb">${t("cgjlb")}</span><span class="cgjm in">${t("cgjdr")}</span><span class="cgjm">${t("cgjcr")}</span><span class="cgjm s">${t("cgjs")}</span></div><div class="cgjr"><span class="cgjn"></span><span class="cgjd">${cgDm(CP.from)}</span><span class="cgjb"><b>${t("cgjo")}</b></span><span class="cgjm in"></span><span class="cgjm"></span><span class="cgjm s">${J.beg !== null ? nn(J.beg) : "—"}</span></div>${J.R.length ? J.R.map(row).join("") : `<p class="mut" style="margin:10px 0">${t("cgnomv")}</p>`}<div class="cgjr cgjh"><span class="cgjn"></span><span class="cgjd"></span><span class="cgjb">${t("cgjtot")}</span><span class="cgjm in">${nn(dr)}</span><span class="cgjm">${nn(cr)}</span><span class="cgjm s">${J.fin !== null ? nn(J.fin) : ""}</span></div></div>`
+  );
+}
+function cgJrExport() {
+  try {
+    const m = CJ.m,
+      J = cgJrRows(m),
+      HD = (x) => ({ v: x, s: 4 }),
+      TL = (x) => ({ v: x, s: 5 }),
+      TN = (x) => ({ v: x, s: 6 }),
+      dr = J.R.reduce((a, r) => a + r.dr, 0),
+      cr = J.R.reduce((a, r) => a + r.cr, 0),
+      nm = (cgmL(m) + (cgmNo(m) ? " " + cgmNo(m) : "")).replace(/[\\/?*[\]:]/g, " ").slice(0, 31),
+      rows = [
+        [t("cgjno"), t("cgdate"), t("cgjlb"), t("cgjref"), t("cgjdr"), t("cgjcr"), t("cgjs")].map(HD),
+      ].concat(
+        [["", dlabel(CP.from), t("cgjo"), "", "", "", J.beg !== null ? J.beg : ""]],
+        J.R.map((r) => [r.n, dlabel(r.d), r.lb, r.ref, r.dr || "", r.cr || "", r.bal !== null ? r.bal : ""]),
+        [["", "", TL(t("cgjtot")), "", TN(dr), TN(cr), J.fin !== null ? TN(J.fin) : ""]],
+      ),
+      bl = xlsxBlob([nm], [rows], [[7, 12, 52, 16, 15, 15, 16]], [{ fz: 1 }]),
+      u = URL.createObjectURL(bl),
+      a = document.createElement("a");
+    a.href = u;
+    a.download = "cigale-journal-" + m + "-" + CP.from + "_" + CP.to + ".xlsx";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast("✓ xlsx");
+  } catch (e) {
+    toast("✗ xlsx");
+  }
 }
 function vCigCash() {
   const ad = SES && SES.role === "admin";
@@ -7511,6 +7676,18 @@ function cigClick(a, b) {
       CP = { from: iso(s0), to: iso(n) };
     }
     return true;
+  }
+  if (a === "cgj") {
+    CJ = { m: b.dataset.m };
+    CGBK = V;
+    ERR = "";
+    V = "cgjr";
+    window.scrollTo(0, 0);
+    return true;
+  }
+  if (a === "cgjx") {
+    if (cigOn() && CJ) cgJrExport();
+    return false;
   }
   if (a === "cggx" || a === "cggo") {
     cgGuideSet(a === "cggo");
@@ -11249,15 +11426,17 @@ function R() {
     acc = isAcc();
   if ((V === "set" || V === "edit") && !ad) V = "tabs";
   if (V === "rep" && !ad && !bar && !acc) V = "tabs";
-  if (acc && !["rec", "rep", "cgday", "cgmon", "cig", "cgf", "cgcash", "cgrep"].includes(V)) V = "rep";
+  if (acc && !["rec", "rep", "cgday", "cgmon", "cig", "cgf", "cgcash", "cgrep", "cgjr"].includes(V))
+    V = "rep";
   if (CGV.includes(V) && !cgRole()) V = "tabs";
   if (
     (V === "cgf" && !CE) ||
     (V === "cgop" && (!CO || !ad)) ||
     (V === "cgacc" && (!CA || !ad)) ||
+    (V === "cgjr" && !CJ) ||
     (V === "cgpl" && (!CPL || !ad)) ||
     (V === "cgsal" && (!CSL || !ad)) ||
-    (["cgday", "cgmon", "cgpl", "cgsal", "cgf", "cgop", "cgcash", "cgrep"].includes(V) && !cigOn())
+    (["cgday", "cgmon", "cgpl", "cgsal", "cgf", "cgop", "cgcash", "cgrep", "cgjr"].includes(V) && !cigOn())
   )
     V = "cig";
   if (ad && S.cfg.setup === "todo") V = "wiz";
@@ -11309,7 +11488,7 @@ function R() {
         (V === "shift" && b.dataset.v === "rep") ||
         ((V === "book" || V === "blk") && b.dataset.v === "res") ||
         (V === "cgf" && b.dataset.v === CGBK) ||
-        ((V === "cgop" || V === "cgacc") && b.dataset.v === "cgcash") ||
+        ((V === "cgop" || V === "cgacc" || V === "cgjr") && b.dataset.v === "cgcash") ||
         ((V === "cgpl" || V === "cgsal") && b.dataset.v === "cgmon"),
     );
   });
@@ -11360,7 +11539,9 @@ function R() {
                                               ? vCigAcc()
                                               : V === "cgsal"
                                                 ? vCigSal()
-                                                : vSet()),
+                                                : V === "cgjr"
+                                                  ? vCigJr()
+                                                  : vSet()),
   );
   if (FL) {
     const e = [...document.querySelectorAll("[data-a]")].find(

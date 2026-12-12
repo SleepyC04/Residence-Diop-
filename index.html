@@ -464,6 +464,27 @@ html.cg main .two > div > label + :last-child {
 .cgg {
   border-color: var(--ac);
 }
+.cgst {
+  margin-top: 12px;
+  border-color: var(--ac);
+}
+.cgsh {
+  font-weight: 700;
+  margin: 14px 0 2px;
+}
+.cgsl {
+  padding: 8px 0;
+  border-top: 1px solid var(--bd);
+  font-size: 14px;
+}
+.cgsl[data-a] {
+  cursor: pointer;
+}
+.cgsb {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
 /* journal of one till: a bank-book table; on a phone the label takes a line of its own */
 .cgjl {
   margin-top: 6px;
@@ -2657,6 +2678,53 @@ Object.assign(L.en, {
   cgautoc: "Card commission {p}% on {a} of {d}",
   cgautot: "Tax {p}% on the commission",
 });
+Object.assign(L.fr, {
+  cgsimp: "📄 Importer un relevé de banque (PDF)",
+  cgsload: "Lecture du relevé…",
+  cgserr: "Ce fichier n’a pas pu être lu comme un relevé Ecobank.",
+  cgstt: "Rapprochement avec le relevé",
+  cgsacc: "Compte",
+  cgslines: "lignes",
+  cgsaccw: "Ce relevé est celui du compte {a}, pas de {b}.",
+  cgsbal: "Les soldes de ce relevé ne se suivent pas : vérifiez qu’il est complet.",
+  cgscig: "Cigale",
+  cgsdiff: "écart",
+  cgsmatch: "Lignes retrouvées dans Cigale",
+  cgsok: "Tout correspond.",
+  cgsmiss: "Sur le relevé, pas dans Cigale",
+  cgsxtra: "Dans Cigale, pas sur le relevé",
+  cgsprin: "Paiement par carte Visa : encaissez-le dans Colony, sur la note du client (paiement Carte).",
+  cgsfee:
+    "Frais Visa : réglez la commission et la taxe dans Caisse › Comptes et frais, Cigale les ajoute seule.",
+  cgschq:
+    "Paiement d’un client ? Encaissez-le dans Colony sur sa note (Virement), avec la date du relevé. Sinon : + Entrée.",
+  cgspay: "+ Dépense",
+  cgsdep: "+ Entrée",
+  cgstr: "⇄ Transfert",
+});
+Object.assign(L.en, {
+  cgsimp: "📄 Import a bank statement (PDF)",
+  cgsload: "Reading the statement…",
+  cgserr: "This file could not be read as an Ecobank statement.",
+  cgstt: "Reconciliation with the statement",
+  cgsacc: "Account",
+  cgslines: "lines",
+  cgsaccw: "This statement is for account {a}, not {b}.",
+  cgsbal: "The balances on this statement don’t follow on: check that it is complete.",
+  cgscig: "Cigale",
+  cgsdiff: "difference",
+  cgsmatch: "Lines found in Cigale",
+  cgsok: "Everything matches.",
+  cgsmiss: "On the statement, not in Cigale",
+  cgsxtra: "In Cigale, not on the statement",
+  cgsprin: "Visa card payment: take it in Colony, on the guest’s bill (Card payment).",
+  cgsfee: "Visa fees: set the commission and tax in Till › Accounts and fees, Cigale adds them by itself.",
+  cgschq:
+    "A client paying? Take it in Colony on their bill (Bank transfer) with the statement date. Otherwise: + Money in.",
+  cgspay: "+ Expense",
+  cgsdep: "+ Money in",
+  cgstr: "⇄ Transfer",
+});
 Object.assign(L.fr, { payvd: "Date sur le relevé de banque" });
 Object.assign(L.en, { payvd: "Date on the bank statement" });
 Object.assign(L.fr, {
@@ -3718,6 +3786,8 @@ const ACCA = [
   "cggo",
   "cgj",
   "cgjx",
+  "cgimp",
+  "cgsc",
 ];
 const lvOf = (u) => {
   const m = MEM.find((z) => z.user_id === u);
@@ -5837,7 +5907,7 @@ function vCigJr() {
     `<button class="btn s" data-a="cgb">${t("back")}</button>` +
     `<div class="row" style="justify-content:flex-start;gap:10px;margin:8px 0 4px">${cigMark(30)}<span style="font-size:24px;font-weight:800">${t("cgjt")} · ${esc(cgmL(m))}</span></div>` +
     (cgmNo(m) ? `<div class="mut" style="margin:-2px 0 6px">${esc(cgmNo(m))}</div>` : "") +
-    `<div class="cgw"><div>${cgPer()}</div><div><div class="card"><div class="row" style="padding:2px 0"><span>${t("cgjo")}</span><b>${J.beg !== null ? f(J.beg) : "—"}</b></div><div class="row" style="padding:2px 0"><span>${t("cgjdr")} <span class="mut">(${t("cgin")})</span></span><span style="color:var(--brc)">+${nn(dr)}</span></div><div class="row" style="padding:2px 0"><span>${t("cgjcr")} <span class="mut">(${t("cgout")})</span></span><span>${cr ? "−" + nn(cr) : "0"}</span></div><div class="row" style="font-weight:700;font-size:17px;border-top:2px solid var(--bd);margin-top:4px"><span>${t("cgjf")}</span><span>${J.fin !== null ? f(J.fin) : "—"}</span></div>${J.beg === null ? `<p class="mut" style="margin:6px 0 0">${t("cgnostart")}</p>` : ""}<button class="btn s" data-a="cgjx" style="margin-top:10px">${t("cgjx")}</button></div></div></div>` +
+    `<div class="cgw"><div>${cgPer()}</div><div><div class="card"><div class="row" style="padding:2px 0"><span>${t("cgjo")}</span><b>${J.beg !== null ? f(J.beg) : "—"}</b></div><div class="row" style="padding:2px 0"><span>${t("cgjdr")} <span class="mut">(${t("cgin")})</span></span><span style="color:var(--brc)">+${nn(dr)}</span></div><div class="row" style="padding:2px 0"><span>${t("cgjcr")} <span class="mut">(${t("cgout")})</span></span><span>${cr ? "−" + nn(cr) : "0"}</span></div><div class="row" style="font-weight:700;font-size:17px;border-top:2px solid var(--bd);margin-top:4px"><span>${t("cgjf")}</span><span>${J.fin !== null ? f(J.fin) : "—"}</span></div>${J.beg === null ? `<p class="mut" style="margin:6px 0 0">${t("cgnostart")}</p>` : ""}<button class="btn s" data-a="cgjx" style="margin-top:10px">${t("cgjx")}</button></div>${m.startsWith("bank") ? cgStmtCard(m) : ""}</div></div>` +
     `<div class="card"><div class="cgjr cgjh"><span class="cgjn">${t("cgjno")}</span><span class="cgjd">${t("cgdate")}</span><span class="cgjb">${t("cgjlb")}</span><span class="cgjm in">${t("cgjdr")}</span><span class="cgjm">${t("cgjcr")}</span><span class="cgjm s">${t("cgjs")}</span></div><div class="cgjr"><span class="cgjn"></span><span class="cgjd">${cgDm(CP.from)}</span><span class="cgjb"><b>${t("cgjo")}</b></span><span class="cgjm in"></span><span class="cgjm"></span><span class="cgjm s">${J.beg !== null ? nn(J.beg) : "—"}</span></div>${J.R.length ? J.R.map(row).join("") : `<p class="mut" style="margin:10px 0">${t("cgnomv")}</p>`}<div class="cgjr cgjh"><span class="cgjn"></span><span class="cgjd"></span><span class="cgjb">${t("cgjtot")}</span><span class="cgjm in">${nn(dr)}</span><span class="cgjm">${nn(cr)}</span><span class="cgjm s">${J.fin !== null ? nn(J.fin) : ""}</span></div></div>`
   );
 }
@@ -5870,6 +5940,305 @@ function cgJrExport() {
   } catch (e) {
     toast("✗ xlsx");
   }
+}
+// ---------- Bank statement (Ecobank PDF): read it, match each line to Cigale, turn missing lines into records ----------
+// pdf.js is loaded only when a statement is opened
+const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/";
+let PDFJ = null,
+  CST = null;
+function pdfLib() {
+  if (!PDFJ)
+    PDFJ = new Promise((ok, ko) => {
+      const s = document.createElement("script");
+      s.src = PDFJS + "pdf.min.js";
+      s.onload = () => {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+        ok(window.pdfjsLib);
+      };
+      s.onerror = () => {
+        PDFJ = null;
+        ko(new Error("pdf.js"));
+      };
+      document.head.appendChild(s);
+    });
+  return PDFJ;
+}
+// the statement's lines from the text of its pages: date, description, bank reference, payments, deposits, balance
+function ebParse(pages) {
+  const months = {
+    Jan: "01",
+    Feb: "02",
+    Mar: "03",
+    Apr: "04",
+    May: "05",
+    Jun: "06",
+    Jul: "07",
+    Aug: "08",
+    Sep: "09",
+    Oct: "10",
+    Nov: "11",
+    Dec: "12",
+  };
+  const num = (s) => +String(s).replace(/GNF|,|\s/g, "");
+  const dt = (s) => {
+    const m = /^(\d{2})-([A-Z][a-z]{2})-(\d{4})$/.exec(s);
+    return m && months[m[2]] ? m[3] + "-" + months[m[2]] + "-" + m[1] : "";
+  };
+  const dd = (s) => {
+    const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(s);
+    return m ? m[3] + "-" + m[2] + "-" + m[1] : "";
+  };
+  const out = { acc: "", from: "", to: "", open: null, close: null, rows: [] };
+  let cols = null,
+    cur = null;
+  const all = [];
+  pages.forEach((items) => {
+    const L = [];
+    items
+      .filter((it) => it.str.trim())
+      .sort((a, b) => b.y - a.y || a.x - b.x)
+      .forEach((it) => {
+        const l = L.find((z) => Math.abs(z.y - it.y) < 3);
+        if (l) l.it.push(it);
+        else L.push({ y: it.y, it: [it] });
+      });
+    L.forEach((l) => {
+      l.it.sort((a, b) => a.x - b.x);
+      all.push(l);
+    });
+  });
+  const flat = all.map((l) => l.it.map((i) => i.str.trim()).join(" ")).join("\n");
+  const g = (re) => {
+    const m = re.exec(flat);
+    return m ? m[1] : "";
+  };
+  out.acc = g(/Account Number\s+(\d{6,})/);
+  out.open = g(/Opening Balance\s+(GNF[\d,.]+)/) ? num(g(/Opening Balance\s+(GNF[\d,.]+)/)) : null;
+  out.close = g(/Closing Balance\s+(GNF[\d,.]+)/) ? num(g(/Closing Balance\s+(GNF[\d,.]+)/)) : null;
+  out.from = dd(g(/Statement From Date\s+(\d{2}-\d{2}-\d{4})/));
+  out.to = dd(g(/Statement To Date\s+(\d{2}-\d{2}-\d{4})/));
+  all.forEach((l) => {
+    const tx = l.it.map((i) => i.str.trim()).join(" ");
+    if (/Transaction Date/.test(tx) && /Balance/.test(tx)) {
+      const at = (w) => {
+        const i = l.it.find((z) => z.str.trim().startsWith(w));
+        return i ? i.x + (i.w || 0) / 2 : null;
+      };
+      cols = {
+        desc: at("Description"),
+        ref: at("Reference"),
+        val: at("Value"),
+        pay: at("Payments"),
+        dep: at("Deposits"),
+        bal: at("Balance"),
+      };
+      return;
+    }
+    if (!cols) return;
+    if (/Please examine|^\d+\s+\d{1,2} [A-Z][a-z]{2} \d{4}/.test(tx)) {
+      cur = null;
+      return;
+    }
+    const first = l.it[0].str.trim(),
+      d = dt(first);
+    if (d) {
+      cur = { d, vd: "", lb: [], ref: "", pay: 0, dep: 0, bal: null, unk: [] };
+      out.rows.push(cur);
+    }
+    if (!cur) return;
+    l.it.forEach((it, k) => {
+      const s = it.str.trim(),
+        cx = it.x + (it.w || 0) / 2;
+      if (k === 0 && d) return;
+      const am = s.match(/-?GNF[\d,.]+/g);
+      if (am && am.length === 1 && /^-?GNF[\d,.]+$/.test(s)) {
+        const c = [
+          ["pay", cols.pay],
+          ["dep", cols.dep],
+          ["bal", cols.bal],
+        ].sort((a, b) => Math.abs(cx - a[1]) - Math.abs(cx - b[1]))[0][0];
+        cur[c] = num(s);
+      } else if (am) {
+        // amounts run together in one piece of text: the last is the balance, the side of the other comes from the balances
+        const v = am.map(num);
+        if (cur.bal === null) cur.bal = v.pop();
+        v.forEach((z) => cur.unk.push(z));
+        const rest = s.replace(/-?GNF[\d,.]+/g, " ").trim();
+        if (rest) cur.lb.push(rest);
+      } else if (dt(s) && it.x > cols.ref) cur.vd = dt(s);
+      else if (!cur.ref && /^I\d{2}[A-Za-z0-9]{10,16}$/.test(s)) cur.ref = s;
+      else cur.lb.push(s);
+    });
+  });
+  out.rows.forEach((r) => (r.lb = r.lb.join(" ").replace(/\s+/g, " ").replace(/^"|"$/g, "").trim()));
+  out.rows.reverse(); // the bank lists the newest first
+  let b = out.open,
+    ok = out.open !== null;
+  out.rows.forEach((r) => {
+    if (r.unk.length && !r.pay && !r.dep) {
+      const a = r.unk[0];
+      if (b !== null && r.bal !== null) {
+        if (Math.abs(b + a - r.bal) < 0.5) r.dep = a;
+        else r.pay = a;
+      } else r.pay = a;
+    }
+    delete r.unk;
+    if (b !== null) {
+      b += r.dep - r.pay;
+      if (r.bal === null) r.bal = b;
+      else if (Math.abs(b - r.bal) > 0.5) ok = false;
+    }
+  });
+  out.ok = ok && (out.close === null || Math.abs(b - out.close) < 0.5);
+  return out;
+}
+
+async function cgStmtFile(f, m) {
+  toast(t("cgsload"));
+  try {
+    const lib = await pdfLib(),
+      doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise,
+      pages = [];
+    for (let i = 1; i <= doc.numPages; i++) {
+      const tc = await (await doc.getPage(i)).getTextContent();
+      pages.push(tc.items.map((z) => ({ str: z.str, x: z.transform[4], y: z.transform[5], w: z.width })));
+    }
+    const st = ebParse(pages);
+    if (!st.rows.length && st.open === null) throw new Error("empty");
+    CST = { m, st };
+    if (st.from && st.to) CP = { from: st.from, to: st.to };
+  } catch (e) {
+    toast("✗ " + t("cgserr"));
+  }
+  R();
+}
+const cgDays = (a, b) => Math.abs(Date.parse(a + "T12:00:00") - Date.parse(b + "T12:00:00")) / 864e5;
+// match: same amount and direction within 3 days (closest date first, same reference preferred); then lines the
+// bank splits (an amount and its fees, a card fee and its tax) against one Cigale line by their reference
+function cgRecon(m, st) {
+  const lo = iso(new Date(Date.parse(st.from + "T12:00:00") - 3 * 864e5)),
+    hi = iso(new Date(Date.parse(st.to + "T12:00:00") + 3 * 864e5)),
+    F = cigFlows()
+      .filter((q) => q.m === m && q.a && q.d >= lo && q.d <= hi)
+      .map((q) => ({ q, ok: 0 })),
+    S = st.rows.map((r, i) => ({ r, i, a: r.dep - r.pay, ok: 0 }));
+  S.forEach((s) => {
+    let best = null;
+    F.forEach((f) => {
+      if (f.ok || Math.round(f.q.a) !== Math.round(s.a)) return;
+      const dd = cgDays(f.q.d, s.r.d);
+      if (dd > 3) return;
+      const sc = dd - (s.r.ref && f.q.ref && f.q.ref.includes(s.r.ref) ? 10 : 0);
+      if (!best || sc < best.sc) best = { f, sc };
+    });
+    if (best) best.f.ok = s.ok = 1;
+  });
+  const key = (s) => s.r.d + "|" + ((/RRN (\d+)/.exec(s.r.lb) || [])[1] || s.r.ref || "");
+  const G = {};
+  S.filter((s) => !s.ok && key(s).split("|")[1]).forEach((s) => (G[key(s)] = G[key(s)] || []).push(s));
+  Object.values(G)
+    .filter((g) => g.length > 1)
+    .forEach((g) => {
+      const sum = g.reduce((a, s) => a + s.a, 0),
+        f = F.find((z) => !z.ok && Math.round(z.q.a) === Math.round(sum) && cgDays(z.q.d, g[0].r.d) <= 3);
+      if (f) {
+        f.ok = 1;
+        g.forEach((s) => (s.ok = 1));
+      }
+    });
+  const P0 = cigPos(st.from, st.to)[m];
+  return {
+    miss: S.filter((s) => !s.ok),
+    xtra: F.filter((f) => !f.ok && f.q.d >= st.from && f.q.d <= st.to).map((f) => f.q),
+    n: S.filter((s) => s.ok).length,
+    beg: P0.beg,
+    fin: P0.fin,
+  };
+}
+function cgStmtCard(m) {
+  const ad = SES && SES.role === "admin";
+  if (!CST || CST.m !== m)
+    return `<button class="btn s" data-a="cgimp" data-m="${m}">${t("cgsimp")}</button>`;
+  const st = CST.st,
+    X = cgRecon(m, st),
+    no = cgmNo(m).replace(/\D/g, ""),
+    accW = no && st.acc && !st.acc.endsWith(no.slice(-4)),
+    sg = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + nn(Math.abs(v)),
+    cmp = (lb, b, c) =>
+      `<div class="row" style="padding:3px 0"><span>${lb}</span><span style="text-align:right">${b !== null ? nn(b) : "—"}<br><span class="mut">${t("cgscig")} ${c !== null ? nn(c) : "—"}${b !== null && c !== null && Math.round(b) !== Math.round(c) ? ` · <b style="color:var(--rd)">${t("cgsdiff")} ${sg(c - b)}</b>` : b !== null && c !== null ? " ✓" : ""}</span></span></div>`,
+    hint = (r) =>
+      r.dep > 0 && /\bPRIN\b/.test(r.lb)
+        ? t("cgsprin")
+        : r.dep > 0 && /chèque|cheque|CHQ|VRT|Virement/i.test(r.lb)
+          ? t("cgschq")
+          : r.pay > 0 && /RRN \d+/.test(r.lb) && /\b(COMM|TAX)\b/.test(r.lb)
+            ? t("cgsfee")
+            : "",
+    miss = X.miss
+      .map((s) => {
+        const r = s.r,
+          h = hint(r);
+        return `<div class="cgsl"><div class="row" style="padding:0;align-items:flex-start"><span style="min-width:0">${cgDm(r.d)} · ${esc(r.lb)}${r.ref ? `<br><span class="mut">${esc(r.ref)}</span>` : ""}</span><b style="white-space:nowrap;${r.dep > 0 ? "color:var(--brc)" : ""}">${sg(s.a)}</b></div>${h ? `<div class="mut" style="margin-top:4px">${h}</div>` : ""}${ad ? `<div class="cgsb">${r.pay > 0 ? `<button class="lgb" data-a="cgsx" data-i="${s.i}" data-k="out">${t("cgspay")}</button>` : `<button class="lgb" data-a="cgsx" data-i="${s.i}" data-k="in">${t("cgsdep")}</button>`}<button class="lgb" data-a="cgsx" data-i="${s.i}" data-k="tr">${t("cgstr")}</button></div>` : ""}</div>`;
+      })
+      .join(""),
+    xtra = X.xtra
+      .map(
+        (q) =>
+          `<div class="cgsl"${q.z ? ` data-a="cgo" data-z="${esc(q.z)}" role="button" tabindex="0"` : ""}><div class="row" style="padding:0;align-items:flex-start"><span style="min-width:0">${cgDm(q.d)} · ${esc(q.lb || "")}</span><b style="white-space:nowrap">${sg(q.a)}</b></div></div>`,
+      )
+      .join("");
+  return (
+    `<div class="card cgst"><div class="row" style="padding-top:0;align-items:flex-start"><b>${t("cgstt")}</b><button class="lgb" data-a="cgsc">✕</button></div>` +
+    `<div class="mut">${t("cgsacc")} ${esc(st.acc || "?")} · ${st.from ? dlabel(st.from) : ""} → ${st.to ? dlabel(st.to) : ""} · ${st.rows.length} ${t("cgslines")}</div>` +
+    (accW
+      ? `<div class="err">${t("cgsaccw")
+          .replace("{a}", esc(st.acc))
+          .replace("{b}", esc(cgmLN(m)))}</div>`
+      : "") +
+    (!st.ok ? `<div class="err">${t("cgsbal")}</div>` : "") +
+    `<div style="margin-top:8px">${cmp(t("cgjo"), st.open, X.beg)}${cmp(t("cgjf"), st.close, X.fin)}</div>` +
+    `<div class="row" style="border-top:1px solid var(--bd)"><span>${t("cgsmatch")}</span><b>${X.n} / ${st.rows.length}</b></div>` +
+    (!X.miss.length && !X.xtra.length
+      ? `<p style="color:var(--brc);font-weight:700;margin:6px 0 0">✓ ${t("cgsok")}</p>`
+      : "") +
+    (X.miss.length ? `<div class="cgsh">${t("cgsmiss")} (${X.miss.length})</div>${miss}` : "") +
+    (X.xtra.length ? `<div class="cgsh">${t("cgsxtra")} (${X.xtra.length})</div>${xtra}` : "") +
+    `</div>`
+  );
+}
+// a statement line the person turns into a Cigale record: date, amount, account and bank reference filled in
+function cgStmtNew(i, k) {
+  const r = CST && CST.st.rows[i];
+  if (!r) return false;
+  const lb = r.lb,
+    who = ((/IFO ([^,@]+?)(?:,|@| RD | F\d|$)/.exec(lb) || [])[1] || "").trim(),
+    out = r.pay > 0;
+  CE = {
+    id: "",
+    ty: k === "tr" ? "tr" : k === "in" ? "in" : "",
+    tva: "",
+    d: r.d,
+    amt: String(out ? r.pay : r.dep),
+    cat:
+      k === "out" && /DGI/.test(lb)
+        ? "impo"
+        : k === "out" && /COMMISSION|\bCOMM\b|\bTAX\b|FRAIS/.test(lb)
+          ? "bnk"
+          : "",
+    m: k === "tr" && !out ? "cash" : CST.m,
+    m2: k === "tr" && !out ? CST.m : "cash",
+    payee: k === "tr" ? "" : who.slice(0, 60),
+    ref: r.ref || "",
+    note: lb.slice(0, 120),
+    fee: "",
+    cx: 0,
+    why: "",
+  };
+  CGBK = "cgjr";
+  ERR = "";
+  V = "cgf";
+  window.scrollTo(0, 0);
+  return true;
 }
 function vCigCash() {
   const ad = SES && SES.role === "admin";
@@ -7691,6 +8060,21 @@ function cigClick(a, b) {
     if (cigOn() && CJ) cgJrExport();
     return false;
   }
+  if (a === "cgimp") {
+    const m = b.dataset.m,
+      inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = "application/pdf,.pdf";
+    inp.onchange = () => {
+      if (inp.files && inp.files[0]) cgStmtFile(inp.files[0], m);
+    };
+    inp.click();
+    return false;
+  }
+  if (a === "cgsc") {
+    CST = null;
+    return true;
+  }
   if (a === "cggx" || a === "cggo") {
     cgGuideSet(a === "cggo");
     if (a === "cggo") V = "cgday";
@@ -7784,6 +8168,7 @@ function cigClick(a, b) {
     toast("✓ " + t("saved"));
     return true;
   }
+  if (a === "cgsx") return cgStmtNew(+b.dataset.i, b.dataset.k);
   if (a === "cgn" || a === "cgt" || a === "cgin") {
     CE = {
       id: "",

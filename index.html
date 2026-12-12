@@ -3705,7 +3705,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 51;
+const APPV = 52;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -6291,6 +6291,9 @@ function xlsLib() {
     });
   return XLJ;
 }
+// Ecobank's CSV export starts some descriptions with a doubled quote (,""Dépôt chèque client…"), which ends the
+// field at once and loses the line (cheque deposits). Turn the doubled quote after the date back into one.
+const csvFix = (s) => s.replace(/^\uFEFF/, "").replace(/^([^,"\r\n]*),""(?=[^",\r\n])/gm, '$1,"');
 async function cgStmtFile(f, m) {
   toast(t("cgsload"));
   try {
@@ -6299,7 +6302,7 @@ async function cgStmtFile(f, m) {
       const X = await xlsLib(),
         csv = /\.(csv|txt)$/i.test(f.name),
         wb = csv
-          ? X.read(await f.text(), { type: "string", cellDates: true, raw: true })
+          ? X.read(csvFix(await f.text()), { type: "string", cellDates: true, raw: true })
           : X.read(new Uint8Array(await f.arrayBuffer()), { type: "array", cellDates: true });
       st = { rows: [], open: null };
       for (const n of wb.SheetNames) {

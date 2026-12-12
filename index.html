@@ -729,6 +729,43 @@ html.cg #brandf {
 #bonw:not(:empty) {
   margin-top: 16px;
 }
+/* several receipts in the print window: a clear break between them on screen, a new page each when printed */
+.mhd {
+  margin-bottom: 10px;
+  padding: 0 44px;
+}
+.mrec + .mrec {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 3px double #888;
+}
+/* receipts list, choosing several */
+.selc {
+  cursor: pointer;
+}
+.selc .sbx {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--bd);
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #fff;
+}
+.selc.on {
+  box-shadow: 0 0 0 2px var(--ac) inset;
+}
+.selc.on .sbx {
+  background: var(--ac);
+  border-color: var(--ac);
+}
+.btn.s.sel {
+  border-color: var(--ac);
+  box-shadow: 0 0 0 1px var(--ac) inset;
+}
 #rc .btn.s {
   color: #1d1d1b;
   border-color: #bbb;
@@ -818,6 +855,36 @@ html.cg #brandf {
   display: none;
 }
 @media print {
+  .mrec + .mrec {
+    break-before: page;
+    page-break-before: always;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .mrec .bons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+  }
+  .mrec .bons.one {
+    grid-template-columns: 1fr;
+  }
+  .mrec .bons figure {
+    break-inside: avoid;
+  }
+  .mrec .bons img {
+    height: auto;
+    width: auto;
+    max-width: 100%;
+    max-height: 64mm;
+    border: 0;
+    border-radius: 0;
+  }
+  .mrec .bons.one img {
+    max-width: 80%;
+    max-height: 95mm;
+  }
   body.rdp .rdonly {
     display: block !important;
     margin-bottom: 3mm;
@@ -1018,8 +1085,17 @@ input[type="month"]::-webkit-date-and-time-value {
   text-align: left;
   min-height: 1.2em;
 }
+/* real tick boxes (the general input style above removes the browser's own drawing) */
 input[type="checkbox"] {
+  -webkit-appearance: checkbox;
+  appearance: auto;
   height: auto;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0;
+  margin: 0;
+  flex: none;
+  accent-color: var(--ac);
 }
 .two > * {
   min-width: 0;
@@ -1804,6 +1880,40 @@ Object.assign(L.fr, { dlpdf: "Télécharger (PDF)", dlok: "Fichier téléchargé
 Object.assign(L.en, { dlpdf: "Download (PDF)", dlok: "File downloaded" });
 Object.assign(L.fr, { clipdf: "Copie client (PDF)", menupdf: "Menu (PDF)" });
 Object.assign(L.en, { clipdf: "Client copy (PDF)", menupdf: "Menu (PDF)" });
+Object.assign(L.fr, {
+  selon: "☑ Sélectionner plusieurs reçus",
+  selt: "Choisir les reçus",
+  selyd: "Hier",
+  selday: "Jour",
+  selall: "Tout cocher",
+  selnone: "Tout décocher",
+  selrd: "Avec les bons (copie RD)",
+  sel1: "reçu sélectionné",
+  seln: "reçus sélectionnés",
+  selgo1: "Ouvrir le reçu",
+  selgon: "Ouvrir les {n} reçus",
+  selx: "Terminer",
+  selno: "Aucun reçu ce jour-là.",
+  selwait: "Préparation des reçus…",
+  selhd: "{n} reçus",
+});
+Object.assign(L.en, {
+  selon: "☑ Select several receipts",
+  selt: "Choose receipts",
+  selyd: "Yesterday",
+  selday: "Day",
+  selall: "Select all",
+  selnone: "Clear all",
+  selrd: "With the slips (RD copy)",
+  sel1: "receipt selected",
+  seln: "receipts selected",
+  selgo1: "Open the receipt",
+  selgon: "Open the {n} receipts",
+  selx: "Done",
+  selno: "No receipts that day.",
+  selwait: "Preparing the receipts…",
+  selhd: "{n} receipts",
+});
 Object.assign(L.fr, {
   tvamode: "TVA",
   tva_yes: "Avec TVA",
@@ -3348,6 +3458,8 @@ let V = "tabs",
   BK = null,
   BL = null,
   DLN = "",
+  SEL = null,
+  MULTI = null,
   CFM = null,
   CF = "",
   RM = iso(new Date()).slice(0, 7),
@@ -3387,6 +3499,13 @@ const isAcc = () =>
   !isBar() &&
   (SES.role === "accountant" || (S.cfg.accIds || []).includes(SES.uid));
 const ACCA = [
+  "selon",
+  "seloff",
+  "selday",
+  "selall",
+  "selnone",
+  "selt",
+  "selgo",
   "bonrd",
   "bonv",
   "bonzx",
@@ -3976,12 +4095,46 @@ function vTab() {
 // ============================================================================
 // 7. Receipts
 // ============================================================================
+// Several receipts at once (for filing): pick a day, tick the receipts, open them all in the print window,
+// one receipt per page, optionally as the RD copy with the bons; print them or save them as one PDF.
+const recDay = (r) => String(r.no || "").slice(0, 8);
+function selDay(day) {
+  const k = String(day || "").replace(/-/g, "");
+  SEL.day = day;
+  SEL.ids = new Set(S.rec.filter((r) => recDay(r) === k).map((r) => r.no));
+}
+function vSel() {
+  const k = SEL.day.replace(/-/g, ""),
+    l = S.rec.filter((r) => recDay(r) === k).sort((a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0)),
+    ch = S.rec.filter((r) => SEL.ids.has(r.no)),
+    n = ch.length,
+    tot = ch.filter((r) => !r.void).reduce((a, r) => a + r.snap.tot, 0),
+    td = iso(new Date()),
+    yd = iso(new Date(Date.now() - 864e5)),
+    go = `<button class="btn" data-a="selgo"${n ? "" : " disabled"}>📄 ${n === 1 ? t("selgo1") : t("selgon").replace("{n}", n)}</button>`;
+  return (
+    `<div class="card"><b>${t("selt")}</b><div class="two" style="margin-top:8px"><button class="btn s${SEL.day === td ? " sel" : ""}" data-a="selday" data-d="${td}">${t("today")}</button><button class="btn s${SEL.day === yd ? " sel" : ""}" data-a="selday" data-d="${yd}">${t("selyd")}</button></div><label>${t("selday")}</label><input type="date" data-sel="day" value="${SEL.day}"><div class="two" style="margin-top:8px"><button class="btn s" data-a="selall">${t("selall")}</button><button class="btn s" data-a="selnone">${t("selnone")}</button></div>` +
+    (bonSee()
+      ? `<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" style="width:auto" data-sel="rd"${SEL.rd ? " checked" : ""}> ${t("selrd")}</label>`
+      : "") +
+    `<div class="mut" style="margin-top:10px">${n} ${t(n === 1 ? "sel1" : "seln")} · ${f(tot)}</div>${go}<button class="btn s" data-a="seloff">${t("selx")}</button></div>` +
+    (l.length
+      ? l
+          .map((r) => {
+            const on = SEL.ids.has(r.no);
+            return `<div class="card row selc${on ? " on" : ""}" data-a="selt" data-no="${esc(r.no)}"><span class="sbx">${on ? "✓" : ""}</span><span style="flex:1;min-width:0"><b>${r.no}</b>${r.void ? ` <span style="color:var(--rd)">${t("voidl")}</span>` : ""}${BONS && BONS.has(bonId(r)) ? ` <span title="${t("bon")}">📎</span>` : ""}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void ? ` style="text-decoration:line-through"` : ""}>${f(r.snap.tot)}</b></div>`;
+          })
+          .join("") + (n > 3 ? `<div>${go}</div>` : "")
+      : `<p class="mut">${t("selno")}</p>`)
+  );
+}
 function vRec() {
+  if (SEL) return vSel();
   if (isAcc()) {
     const L2 = accRecs(),
       ok = L2.filter(([r]) => !r.void);
     return (
-      `<div class="card"><b>${t("rec")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div><div class="mut" style="margin-top:8px">${ok.length} · ${f(ok.reduce((a, [r]) => a + r.snap.tot, 0))}</div><button class="btn" data-a="exp">${t("exp")}</button></div>` +
+      `<div class="card"><b>${t("rec")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div><div class="mut" style="margin-top:8px">${ok.length} · ${f(ok.reduce((a, [r]) => a + r.snap.tot, 0))}</div><button class="btn" data-a="exp">${t("exp")}</button><button class="btn s" data-a="selon">${t("selon")}</button></div>` +
       L2.map(
         ([r, i]) =>
           `<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void ? ` <span style="color:var(--rd)">${t("voidl")}</span>` : r.hist ? ` <span class="mut">✎</span>` : ""}${BONS && BONS.has(bonId(r)) ? ` <span title="${t("bon")}">📎</span>` : ""}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void ? ` style="text-decoration:line-through"` : ""}>${f(r.snap.tot)}</b></div>`,
@@ -3991,7 +4144,7 @@ function vRec() {
   const k = ymd(new Date()),
     td = S.rec.filter((r) => r.no.startsWith(k) && !r.void);
   return (
-    `<div class="card"><div class="mut">${t("today")} : ${td.length} · ${f(td.reduce((a, r) => a + r.snap.tot, 0))}</div><button class="btn" data-a="exp">${t("exp")}</button></div>` +
+    `<div class="card"><div class="mut">${t("today")} : ${td.length} · ${f(td.reduce((a, r) => a + r.snap.tot, 0))}</div><button class="btn" data-a="exp">${t("exp")}</button><button class="btn s" data-a="selon">${t("selon")}</button></div>` +
     S.rec
       .slice(0, 100)
       .map(
@@ -4241,22 +4394,27 @@ const rdTag = () =>
     .join("")
     .slice(0, 3) || "INT";
 // the company's own copy as a PDF: the invoice with the bon photos under it (print, save or send from the share menu)
+// a bill's bons as JPEG bytes with their size, for the PDFs
+async function bonImgs(x) {
+  const l = (BONC[bonId(x)] || []).filter((z) => z.url).sort((a, b) => (a.path < b.path ? -1 : 1)),
+    imgs = [];
+  for (const z of l) {
+    const b = new Uint8Array(await (await (await fetch(z.url)).blob()).arrayBuffer()),
+      dm = await new Promise((ok, ko) => {
+        const im = new Image();
+        im.onload = () => ok([im.naturalWidth, im.naturalHeight]);
+        im.onerror = ko;
+        im.src = z.url;
+      });
+    imgs.push({ b, w: dm[0], h: dm[1], cap: bonCap(z) });
+  }
+  return imgs;
+}
 async function bonRd(x) {
-  const l = (BONC[bonId(x)] || []).filter((z) => z.url).sort((a, b) => (a.path < b.path ? -1 : 1));
-  if (!l.length) return toast(t("bon_none"));
+  if (!(BONC[bonId(x)] || []).some((z) => z.url)) return toast(t("bon_none"));
   try {
-    const imgs = [];
-    for (const z of l) {
-      const b = new Uint8Array(await (await (await fetch(z.url)).blob()).arrayBuffer()),
-        dm = await new Promise((ok, ko) => {
-          const im = new Image();
-          im.onload = () => ok([im.naturalWidth, im.naturalHeight]);
-          im.onerror = ko;
-          im.src = z.url;
-        });
-      imgs.push({ b, w: dm[0], h: dm[1], cap: bonCap(z) });
-    }
-    const tag = rdTag(),
+    const imgs = await bonImgs(x),
+      tag = rdTag(),
       blob = buildInvoicePdf(x, { tag, imgs }),
       nm = ("Facture-" + x.no + "-copie-" + tag).replace(/[^A-Za-z0-9_-]+/g, "-") + ".pdf";
     await pdfOut(blob, nm);
@@ -8297,6 +8455,14 @@ const pdfEsc = (z) =>
     })
     .join("");
 function buildInvoicePdf(x, rd) {
+  return invAssemble([invPages(x, rd)]);
+}
+// several receipts in one PDF, each starting on a new page: docs = [[receipt, rd or null], ...]
+function buildInvoicesPdf(docs) {
+  return invAssemble(docs.map(([x, rd]) => invPages(x, rd)));
+}
+// one receipt's pages (PDF drawing commands) and the photos each page shows
+function invPages(x, rd) {
   const W = 595,
     H = 842,
     M = 40,
@@ -8483,6 +8649,22 @@ function buildInvoicePdf(x, rd) {
       }
   }
   np();
+  return { pages, use: USE, imgs: rd ? rd.imgs : [] };
+}
+function invAssemble(docs) {
+  const W = 595,
+    H = 842,
+    pages = [],
+    USE = [],
+    imgs = [];
+  docs.forEach((d) => {
+    const base = imgs.length;
+    d.pages.forEach((c, i) => {
+      pages.push(c);
+      USE.push((d.use[i] || []).map((k) => [k, base + k]));
+    });
+    imgs.push(...d.imgs);
+  });
   const o = [];
   const add = (z) => {
     o.push(z);
@@ -8495,13 +8677,13 @@ function buildInvoicePdf(x, rd) {
   add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>");
   const ib = 5 + 2 * pages.length;
   pages.forEach((c, i) => {
-    const xo = (USE[i] || []).map((k) => `/Im${k} ${ib + k} 0 R`).join(" ");
+    const xo = USE[i].map(([k, g]) => `/Im${k} ${ib + g} 0 R`).join(" ");
     add(
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo ? ` /XObject << ${xo} >>` : ""} >> /Contents ${6 + 2 * i} 0 R >>`,
     );
     add(`<< /Length ${c.length} >>\nstream\n${c}endstream`);
   });
-  (rd ? rd.imgs : []).forEach((im) =>
+  imgs.forEach((im) =>
     add({
       head: `<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.b.length} >>`,
       bin: im.b,
@@ -8549,15 +8731,17 @@ async function sharePdf(x) {
     toast("✗ " + t("pdferr"));
   }
 }
+// iPhone, iPad or Android (an iPad says "Macintosh" but has a touch screen); a Windows laptop with a touch screen
+// counts as a computer
+function touchDev() {
+  const u = navigator.userAgent || "";
+  return /iPhone|iPad|iPod|Android/i.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
+}
 // A PDF from the print window: on a phone or tablet the share menu (WhatsApp, Save to Files, email...),
 // on a computer straight into Downloads
 async function pdfOut(blob, nm, msg) {
   const file = new File([blob], nm, { type: "application/pdf" });
-  if (
-    matchMedia("(pointer: coarse)").matches &&
-    navigator.canShare &&
-    navigator.canShare({ files: [file] })
-  ) {
+  if (touchDev() && navigator.canShare && navigator.canShare({ files: [file] })) {
     await navigator.share(msg ? { files: [file], title: nm, text: msg } : { files: [file], title: nm });
     return;
   }
@@ -8784,6 +8968,14 @@ function htmlPdf(root) {
 // has its own "Copie client (PDF)" button, but this still makes its invoice PDF if called for one.
 async function dlPdf() {
   try {
+    if (WK === "multi" && MULTI) {
+      const tag = rdTag();
+      await pdfOut(
+        buildInvoicesPdf(MULTI.l.map((r) => [r, MULTI.rd ? { tag, imgs: MULTI.imgs[r.no] || [] } : null])),
+        DLN.replace(/[^A-Za-z0-9_-]+/g, "-") + ".pdf",
+      );
+      return;
+    }
     const x = CURR,
       inv = x && x.snap,
       blob = inv ? buildInvoicePdf(x) : htmlPdf($("rb")),
@@ -10979,6 +11171,10 @@ function R() {
   updFee();
 }
 function show(x) {
+  showHtml(recHtml(x), 0, x);
+}
+// A receipt (or unclosed bill) as shown in the print window
+function recHtml(x) {
   const h = hdOf(x),
     s = x.snap,
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB",
@@ -11014,7 +11210,63 @@ function show(x) {
     (s.on ? `<div style="margin-top:6px">${t("notax")}</div>` : "") +
     (s.ex ? `<div style="margin-top:6px;font-weight:700">${esc(tvaExTxt(x))}</div>` : "") +
     `<hr><div class="c">${esc(h.foot)}</div>`;
-  showHtml(o, 0, x);
+  return o;
+}
+// The ticked receipts in the print window, in time order, one per page when printed; with the RD copy chosen,
+// each carries the "RD copy" line and its bons. "Télécharger (PDF)" then makes one PDF of them all.
+async function selOpen() {
+  const l = S.rec
+      .filter((r) => SEL.ids.has(r.no))
+      .sort((a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : a.no < b.no ? -1 : 1)),
+    rd = !!SEL.rd && bonSee(),
+    imgs = {};
+  if (!l.length) return;
+  toast(t("selwait"));
+  if (rd) {
+    await Promise.all(l.filter((r) => !BONS || BONS.has(bonId(r))).map((r) => bonLoad(r).catch(() => {})));
+    for (const r of l) imgs[r.no] = await bonImgs(r).catch(() => []);
+  }
+  MULTI = { l, rd, imgs };
+  const tag = rdTag(),
+    d0 = recDay(l[0]),
+    d1 = recDay(l[l.length - 1]),
+    dl = (k) => k.slice(0, 4) + "-" + k.slice(4, 6) + "-" + k.slice(6, 8),
+    tot = l.filter((r) => !r.void).reduce((a, r) => a + r.snap.tot, 0),
+    h =
+      `<div class="c no mhd"><b>${t("selhd").replace("{n}", l.length)}</b> · ${dlabel(dl(d0))}${d1 !== d0 ? " → " + dlabel(dl(d1)) : ""}<br>${f(tot)}</div>` +
+      l
+        .map((r) => {
+          const bn = rd ? (BONC[bonId(r)] || []).filter((z) => z.url) : [];
+          return (
+            `<div class="mrec">` +
+            (rd
+              ? `<div class="c" style="margin-bottom:6px"><b>${esc(t("bon_rdh").replace("{rd}", tag))}</b></div>`
+              : "") +
+            (r.void
+              ? `<div class="net" style="justify-content:center;color:#b00020">${t("voidl")}</div>`
+              : "") +
+            recHtml(r) +
+            (bn.length
+              ? `<div class="mut" style="font-size:12px;margin-top:8px">${t("bon_t")} (${bn.length})</div><div class="bons${bn.length === 1 ? " one" : ""}">` +
+                bn
+                  .map(
+                    (z) =>
+                      `<figure><img src="${z.url}" alt="${t("bon")}"><span class="bcap">${esc(bonCap(z))}</span></figure>`,
+                  )
+                  .join("") +
+                `</div>`
+              : "") +
+            `</div>`
+          );
+        })
+        .join("");
+  showHtml(
+    h,
+    0,
+    null,
+    "multi",
+    "Recus-" + dl(d0) + (d1 !== d0 ? "_" + dl(d1) : "") + (rd ? "-copie-" + tag : ""),
+  );
 }
 
 // ============================================================================
@@ -11150,6 +11402,7 @@ document.addEventListener("click", async (e) => {
     CFM = null;
     ERR = "";
     ADT = "";
+    SEL = null;
     V = n.dataset.v;
     R();
     if (V === "set" && sb) loadMem();
@@ -11340,6 +11593,20 @@ document.addEventListener("click", async (e) => {
     return;
   } else if (a === "rc") {
     show(S.rec[i]);
+    return;
+  } else if (a === "selon") {
+    SEL = { day: "", ids: new Set(), rd: bonSee() ? 1 : 0 };
+    selDay(iso(new Date(Date.now() - 864e5)));
+  } else if (a === "seloff") SEL = null;
+  else if (a === "selday" && SEL) selDay(b.dataset.d);
+  else if (a === "selall" && SEL) selDay(SEL.day);
+  else if (a === "selnone" && SEL) SEL.ids = new Set();
+  else if (a === "selt" && SEL) {
+    const no = b.dataset.no;
+    if (SEL.ids.has(no)) SEL.ids.delete(no);
+    else SEL.ids.add(no);
+  } else if (a === "selgo" && SEL) {
+    selOpen();
     return;
   } else if (a === "exp") {
     if (isAcc())
@@ -12369,6 +12636,13 @@ document.addEventListener("change", (e) => {
   const el = e.target,
     d = el.dataset,
     x = tab();
+  if (d.sel !== undefined && SEL) {
+    if (d.sel === "day") {
+      if (el.value) selDay(el.value);
+    } else SEL.rd = el.checked ? 1 : 0;
+    R();
+    return;
+  }
   if (el.id === "bonf") {
     if (el.files && el.files[0]) bonAdd(el.files[0]);
     el.value = "";

@@ -2657,6 +2657,8 @@ Object.assign(L.en, {
   cgautoc: "Card commission {p}% on {a} of {d}",
   cgautot: "Tax {p}% on the commission",
 });
+Object.assign(L.fr, { payvd: "Date sur le relevé de banque" });
+Object.assign(L.en, { payvd: "Date on the bank statement" });
 Object.assign(L.fr, {
   cgjopen: "Journal",
   cgjt: "Journal",
@@ -4095,7 +4097,7 @@ function vTabLite(x) {
       ? `<div class="row tot"><span>${t("sv_left")}</span><span>${f(Math.max(0, ot - bp))}</span></div>`
       : "") +
     (Math.round(due(x)) > 0
-      ? `<label>${t("sv_take")}</label><div class="two"><select id="pm">${MET.map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left || ""}" placeholder="0"></div><div class="mut" id="fpv" style="margin:6px 0"></div><button class="btn" data-a="ap">${t("sv_paybtn")}</button>`
+      ? `<label>${t("sv_take")}</label><div class="two"><select id="pm">${MET.map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left || ""}" placeholder="0"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("sv_paybtn")}</button>`
       : "") +
     `</div>` +
     bonCard(x) +
@@ -4262,12 +4264,12 @@ function vTab() {
     x.pays
       .map(
         (p, i) =>
-          `<div class="row"><span>${t(p.m)}</span><span>${f(p.a)} ${isBar() ? "" : `<button class="lgb" data-a="rp" data-i="${i}">×</button>`}</span></div>`,
+          `<div class="row"><span>${t(p.m)}${p.vd ? ` <span class="mut">· ${dshort(p.vd)}</span>` : ""}</span><span>${f(p.a)} ${isBar() ? "" : `<button class="lgb" data-a="rp" data-i="${i}">×</button>`}</span></div>`,
       )
       .join("") +
     `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div>` +
     (left > 0
-      ? `<div class="two"><select id="pm">${MET.map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><div class="mut" id="fpv" style="margin:6px 0"></div><button class="btn s" data-a="ap">${t("addpay")}</button>`
+      ? `<div class="two"><select id="pm">${MET.map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn s" data-a="ap">${t("addpay")}</button>`
       : "") +
     `<div class="mut" style="font-size:12px;margin-top:12px">${t("billopen")}</div><div class="two"><button class="btn s" style="margin-top:6px" data-a="bill">${t("billbtn")}</button><button class="btn s" style="margin-top:6px" data-a="billpdf">${t("billpdf")}</button></div>` +
     (cfmOn(x)
@@ -5409,7 +5411,7 @@ function cigFlows() {
   S.rec.forEach((r) => {
     if (r.void) return;
     (r.pays || []).forEach((p) => {
-      const d = dOf(p.ts || r.at || r.ts);
+      const d = p.vd || dOf(p.ts || r.at || r.ts);
       if (d && p.a)
         L.push({
           d,
@@ -5430,7 +5432,7 @@ function cigFlows() {
   });
   S.tabs.forEach((x) =>
     (x.pays || []).forEach((p) => {
-      const d = p.ts ? dOf(p.ts) : x.ar || "";
+      const d = p.vd || (p.ts ? dOf(p.ts) : x.ar || "");
       if (d && p.a)
         L.push({
           d,
@@ -5508,14 +5510,14 @@ function cgCardPays() {
     if (r.void) return;
     (r.pays || []).forEach((p) => {
       if (p.m !== "card" || !p.a) return;
-      const d = dOf(p.ts || r.at || r.ts);
+      const d = p.vd || dOf(p.ts || r.at || r.ts);
       if (d) L.push({ d, a: +p.a, w: r.no || "" });
     });
   });
   S.tabs.forEach((x) =>
     (x.pays || []).forEach((p) => {
       if (p.m !== "card" || !p.a) return;
-      const d = p.ts ? dOf(p.ts) : x.ar || "";
+      const d = p.vd || (p.ts ? dOf(p.ts) : x.ar || "");
       if (d) L.push({ d, a: +p.a, w: String(x.label || "") });
     }),
   );
@@ -6404,14 +6406,14 @@ function cgJournals(from, to) {
   S.rec.forEach((r) => {
     if (r.void) return;
     (r.pays || []).forEach((p) => {
-      const d = dOf(p.ts || r.at || r.ts);
+      const d = p.vd || dOf(p.ts || r.at || r.ts);
       if (d && p.a && inr(d))
         tre(cgIn(p.m), d, r.no, t("cgrecn") + " " + (r.no || "") + " · " + cli(r), +p.a, "411000", cli(r), 1);
     });
   });
   S.tabs.forEach((x) =>
     (x.pays || []).forEach((p) => {
-      const d = p.ts ? dOf(p.ts) : x.ar || "";
+      const d = p.vd || (p.ts ? dOf(p.ts) : x.ar || "");
       if (d && p.a && inr(d))
         tre(
           cgIn(p.m),
@@ -8244,12 +8246,17 @@ function tabRows(c) {
   return o;
 }
 document.addEventListener("touchstart", () => {}, { passive: true });
+// bank transfer, cheque or card: the date on the bank statement, when the payment is entered later
+const PVD = ["bank", "card"],
+  payDateH = () =>
+    `<div id="pdw" style="display:none;margin-bottom:8px"><label style="margin-top:0">${t("payvd")}</label><input type="date" id="pd" value="${iso(new Date())}" max="${iso(new Date())}"></div>`;
 function updFee() {
   const e = $("fpv"),
     x = tab();
   if (!e || !x || !$("pm")) return;
   const m = $("pm").value,
     r = S.cfg.cardFee || 0;
+  if ($("pdw")) $("pdw").style.display = PVD.includes(m) ? "" : "none";
   if (m !== "card" || !r) {
     e.textContent = "";
     return;
@@ -11936,6 +11943,8 @@ document.addEventListener("click", async (e) => {
         pb = SES ? SES.name : "",
         py = fee ? { m, a: am + fee, fee, ts: pt, by: pb } : { m, a: am, ts: pt, by: pb };
       if (isBar() && x.type !== "bar") py.bar = 1;
+      const vd = PVD.includes(m) && $("pd") ? $("pd").value : "";
+      if (/^\d{4}-\d{2}-\d{2}$/.test(vd) && vd < iso(new Date())) py.vd = vd;
       x.pays.push(py);
       toast("✓ " + t(m) + " " + nn(am + fee));
     }

@@ -863,6 +863,14 @@ html.cg main .two > div > label + :last-child {
 #rc .rcmin .btn {
   flex: 1;
 }
+/* the barman's method correction on his own payment */
+select.pfx {
+  width: auto;
+  display: inline-block;
+  padding: 4px 30px 4px 8px;
+  font-size: 14px;
+  border-color: var(--ac);
+}
 #bonw:not(:empty) {
   margin-top: 16px;
 }
@@ -3256,6 +3264,7 @@ Object.assign(L.fr, {
   sv_none: "Rien pour l’instant.",
   sv_ordtot: "Total des commandes",
   sv_paidbar: "Payé au bar",
+  pfixh: "Mauvais mode de paiement ? Choisissez le bon",
   sv_left: "Reste à payer (commandes)",
   sv_take: "Encaisser",
   sv_paybtn: "Encaisser",
@@ -3275,6 +3284,7 @@ Object.assign(L.en, {
   sv_none: "Nothing yet.",
   sv_ordtot: "Orders total",
   sv_paidbar: "Paid at the bar",
+  pfixh: "Wrong payment method? Pick the right one",
   sv_left: "Still to pay (orders)",
   sv_take: "Take payment",
   sv_paybtn: "Take payment",
@@ -3788,6 +3798,19 @@ const esc = (s) =>
 const p2 = (n) => String(n).padStart(2, "0"),
   ymd = (d) => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
 const MET = ["cash", "om", "momo", "card", "bank", "assoc"];
+// The barman may correct the method of a payment he took himself in this service, between cash, Orange Money
+// and MoMo (same amount; card payments carry a fee and stay with the admin). The server allows exactly this.
+const PAYFIX = ["cash", "om", "momo"];
+const payFix = (p) =>
+  isBar() && !!SES && p.by === SES.name && PAYFIX.includes(p.m) && !p.fee && p.ts > shiftFrom();
+const payFixSel = (x, p) =>
+  `<select class="pfx" data-pm="${x.pays.indexOf(p)}" aria-label="${t("pfixh")}">${PAYFIX.filter(
+    (m) => m === p.m || METS().includes(m),
+  )
+    .map((m) => `<option value="${m}"${m === p.m ? " selected" : ""}>${t(m)}</option>`)
+    .join("")}</select>`;
+const payWas = (p) =>
+  p.mx ? ` <span class="mut" style="font-size:12px">(${t(p.mx)} → ${t(p.m)})</span>` : "";
 // "assoc" settles a note against the owner's current account (462000): no money comes in, admin only
 // "momo" is hidden everywhere new money is taken when Réglages › MTN MoMo utilisé is "Non" (cfg.momo = 0)
 const momoOn = () => S.cfg.momo !== 0,
@@ -4271,7 +4294,7 @@ function vTabLite(x) {
     bps
       .map(
         (p) =>
-          `<div class="row"><span>${t("sv_paidbar")} · ${t(p.m)} <span class="mut">${hmT(p.ts)}${p.by ? " · " + esc(p.by) : ""}</span></span><span>${f(p.a)}</span></div>`,
+          `<div class="row"><span>${t("sv_paidbar")} · ${payFix(p) ? payFixSel(x, p) : t(p.m)}${payWas(p)} <span class="mut">${hmT(p.ts)}${p.by ? " · " + esc(p.by) : ""}</span></span><span>${f(p.a)}</span></div>`,
       )
       .join("") +
     (bp
@@ -4448,7 +4471,7 @@ function vTab() {
     x.pays
       .map(
         (p, i) =>
-          `<div class="row"><span>${t(p.m)}${p.vd ? ` <span class="mut">· ${dshort(p.vd)}</span>` : ""}</span><span>${f(p.a)} ${isBar() ? "" : `<button class="lgb" data-a="rp" data-i="${i}">×</button>`}</span></div>`,
+          `<div class="row"><span>${payFix(p) ? payFixSel(x, p) : t(p.m)}${payWas(p)}${p.vd ? ` <span class="mut">· ${dshort(p.vd)}</span>` : ""}</span><span>${f(p.a)} ${isBar() ? "" : `<button class="lgb" data-a="rp" data-i="${i}">×</button>`}</span></div>`,
       )
       .join("") +
     `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div>` +
@@ -12097,7 +12120,7 @@ async function sync() {
         if (j < 0) m.items.push({ ...l });
         else if ((l.q || 0) > (m.items[j].q || 0)) m.items[j].q = l.q;
       });
-      const pk = (p) => [p.ts, p.m, p.a].join("|");
+      const pk = (p) => [p.ts, p.a].join("|");
       m.pays = m.pays || [];
       (lc.pays || []).forEach((p) => {
         if (p.bar && !m.pays.some((z) => pk(z) === pk(p))) {
@@ -14009,6 +14032,18 @@ document.addEventListener("change", (e) => {
   const el = e.target,
     d = el.dataset,
     x = tab();
+  if (d.pm !== undefined && x) {
+    const p = x.pays[+d.pm];
+    if (p && payFix(p) && PAYFIX.includes(el.value) && el.value !== p.m) {
+      if (!p.mx) p.mx = p.m;
+      p.m = el.value;
+      if (p.mx === p.m) delete p.mx;
+      save();
+      toast("✓ " + t(p.m) + " " + nn(p.a));
+    }
+    R();
+    return;
+  }
   if (d.sel !== undefined && SEL) {
     if (d.sel === "day") {
       if (el.value) selDay(el.value);

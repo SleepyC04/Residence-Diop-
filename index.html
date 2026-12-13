@@ -1710,6 +1710,261 @@ button:focus-visible {
   outline: 2px solid var(--ac);
   outline-offset: 2px;
 }
+/* ---- Calme: page title, summary cards, note tiles and badges ---- */
+.pgh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 4px 0 16px;
+}
+.pgt {
+  flex: 1 1 220px;
+}
+.pgt .mut {
+  font-size: 13px;
+}
+.pgt h1 {
+  font-size: 28px;
+  letter-spacing: -0.01em;
+}
+.pga {
+  display: flex;
+  gap: 8px;
+  flex: 1 1 320px;
+  justify-content: flex-end;
+}
+.pga .btn {
+  margin: 0;
+  flex: 0 1 auto;
+  width: auto;
+  padding-left: 18px;
+  padding-right: 18px;
+}
+.smr {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.smc {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+.smc .mut {
+  font-size: 13px;
+}
+.smv {
+  font: 700 24px/1.2 "Space Grotesk", system-ui, sans-serif;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.smv .mut {
+  font: 600 13px -apple-system, system-ui, sans-serif;
+}
+.sech {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 22px 0 10px;
+  flex-wrap: wrap;
+}
+.sech h2 {
+  margin: 0;
+  font: 700 19px "Space Grotesk", system-ui, sans-serif;
+}
+.sech .mut {
+  font-size: 13px;
+}
+.ntg {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+.ntl {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  text-align: left;
+  background: var(--card);
+  color: var(--tx);
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font: inherit;
+  cursor: pointer;
+  min-width: 0;
+}
+.ntt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ntt b {
+  font-size: 17px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ntl > .mut {
+  font-size: 14px;
+}
+.nta {
+  font: 700 18px "Space Grotesk", system-ui, sans-serif;
+}
+.bdg {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.bdg.d {
+  color: #7a4f00;
+  background: #fdf1dc;
+}
+.bdg.p {
+  color: #075c38;
+  background: #e6f2ec;
+}
+.bdg.e {
+  color: var(--mut);
+  background: var(--bg);
+  border: 1px solid var(--bd);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bdg.d {
+    color: #fcd38a;
+    background: #3a2a0c;
+  }
+  :root:not([data-theme="light"]) .bdg.p {
+    color: #8fe0b9;
+    background: #0f2a1e;
+  }
+}
+@media (max-width: 759px) {
+  .pga {
+    flex-basis: 100%;
+  }
+  .pga .btn {
+    flex: 1;
+  }
+  .smr {
+    grid-template-columns: 1fr 1fr;
+  }
+  .smc:first-child {
+    grid-column: 1 / -1;
+  }
+}
+/* ---- Calme: menu icons; on iPad and computer the menu is a side rail with the app's logo ---- */
+nav > button[data-v] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 2px 11px;
+  font-size: 12px;
+}
+nav > button[data-v] svg {
+  flex: none;
+}
+#nvlg,
+#nvsw {
+  display: none;
+}
+h1,
+.ttl {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+@media (min-width: 760px) and (min-height: 600px) {
+  html.rail body {
+    padding-left: 96px;
+    padding-bottom: 24px;
+  }
+  html.rail #apps {
+    display: none !important;
+  }
+  html.rail nav {
+    top: 0;
+    right: auto;
+    width: 96px;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: max(16px, env(safe-area-inset-top, 0px)) 0 max(14px, env(safe-area-inset-bottom, 0px));
+    box-shadow: 1px 0 0 var(--bd);
+    transform: none;
+    overflow-y: auto;
+  }
+  html.rail nav > button[data-v] {
+    flex: none;
+    width: 78px;
+    min-height: 62px;
+    padding: 8px 2px;
+    border-radius: 12px;
+    justify-content: center;
+    line-height: 1.15;
+  }
+  html.rail nav > button.on {
+    background: color-mix(in srgb, var(--ac) 12%, transparent);
+  }
+  html.rail nav > button.on::after {
+    display: none;
+  }
+  html.rail #nvlg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 12px;
+    font-size: 11px;
+    color: var(--ac);
+  }
+  html.rail .nvbx {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--ac);
+    color: var(--acx);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  html.rail #nvsw {
+    display: block;
+    margin-top: auto;
+  }
+  .nvo {
+    width: 78px;
+    min-height: 58px;
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font: 700 12px inherit;
+    cursor: pointer;
+  }
+  .nvo.c {
+    color: var(--brc);
+  }
+  .nvo.g {
+    color: var(--brg);
+  }
+  html.rail #upd,
+  html.rail #bkn {
+    left: 108px;
+    bottom: 16px;
+    transform: none;
+  }
+}
 /* ---- tablets and computers: use the width ---- */
 @media (min-width: 760px) and (min-height: 600px) {
   main {
@@ -1837,7 +2092,7 @@ button:focus-visible {
 <div id="stl" data-a="syncnow" class="mut" style="padding:6px 16px;font-size:12px;border-bottom:1px solid var(--bd);cursor:pointer"></div>
 <main id="app"></main>
 <div id="brandf" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 16px 28px;font-family:'Space Grotesk',system-ui,sans-serif"><svg viewBox="-1.5 -1.4 100 100" width="20" height="20" aria-hidden="true" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><span style="font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ac)">Colony</span><span id="brandby" style="font-size:9px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</span></div>
-<nav><button data-v="tabs"></button><button data-v="res"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button><button data-v="cgday" data-l="cgtday" data-g="1"></button><button data-v="cgmon" data-l="cgtmon" data-g="1"></button><button data-v="cig" data-l="cgtexp" data-g="1"></button><button data-v="cgcash" data-l="cgtcash" data-g="1"></button><button data-v="cgrep" data-l="cgtrep" data-g="1"></button></nav>
+<nav><div id="nvlg" aria-hidden="true"></div><button data-v="tabs"></button><button data-v="res"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button><button data-v="cgday" data-l="cgtday" data-g="1"></button><button data-v="cgmon" data-l="cgtmon" data-g="1"></button><button data-v="cig" data-l="cgtexp" data-g="1"></button><button data-v="cgcash" data-l="cgtcash" data-g="1"></button><button data-v="cgrep" data-l="cgtrep" data-g="1"></button><div id="nvsw"></div></nav>
 <div id="tst"></div>
 <div id="bkn" role="status" aria-live="polite"><div id="bknt"></div><button id="bknb" type="button"></button><button id="bknx" type="button" aria-label="×">×</button></div>
 <div id="upd" role="status" aria-live="polite"><span id="updt"></span><button id="updb" type="button"></button><button id="updx" type="button" aria-label="×">×</button></div>
@@ -1957,6 +2212,17 @@ const L = {
     set: "Réglages",
     nb: "+ Bar / Restaurant",
     none: "Aucune note ouverte.",
+    nb_due: "À payer",
+    nb_paid: "Payé",
+    nb_empty: "Vide",
+    nb_its: "articles",
+    nb_it: "article",
+    nb_rest: "Reste",
+    nb_allp: "Tout est payé",
+    sm_due: "Reste à encaisser",
+    sm_occ: "Chambres occupées",
+    sm_of: "sur",
+    sm_arr: "Arrivées aujourd’hui",
     room: "Chambre",
     bar: "Bar / Restaurant",
     back: "← Retour",
@@ -2020,6 +2286,17 @@ const L = {
     set: "Settings",
     nb: "+ Bar / Restaurant",
     none: "No open tabs.",
+    nb_due: "To pay",
+    nb_paid: "Paid",
+    nb_empty: "Empty",
+    nb_its: "items",
+    nb_it: "item",
+    nb_rest: "Due",
+    nb_allp: "All paid",
+    sm_due: "Still to collect",
+    sm_occ: "Rooms occupied",
+    sm_of: "of",
+    sm_arr: "Arrivals today",
     room: "Room",
     bar: "Bar / Restaurant",
     back: "← Back",
@@ -4222,12 +4499,54 @@ function vTabs() {
   };
   const card = (x) =>
     `<div class="card row" style="margin:6px 0" data-a="open" data-id="${x.id}"><span><b>${x.type === "room" ? esc(rl(x.label)) : esc(x.label)}</b>${x.type === "room" && x.out && x.out <= iso(new Date()) ? ` <span class="mut">(${t("tosettle")})</span>` : ""}<br><span class="mut">${esc(x.guest)}</span></span><span style="text-align:right">${isBar() && x.type !== "bar" ? "" : amt(x)}</span></div>`;
-  const bo = isBar();
-  let o = `<div class="two"><button class="btn" data-a="nb">${t("nb")}</button><button class="btn s" data-a="na">${t("na")}</button></div>`;
+  // a note as a tile: name and badge, who or what, what is left to pay
+  const tile = (x) => {
+    const n = x.items.reduce((a, l) => a + l.q, 0),
+      c = calc(x).tot,
+      d = due(x),
+      st = !n && !c ? ["nb_empty", "e"] : d > 0 ? ["nb_due", "d"] : ["nb_paid", "p"],
+      e0 = x.items.map((l) => l.e).filter(Boolean).sort()[0],
+      hm = e0 ? new Date(e0).toLocaleTimeString(S.cfg.lang === "fr" ? "fr-FR" : "en-GB", { hour: "2-digit", minute: "2-digit" }) : "",
+      sub = [x.guest ? esc(x.guest) : "", n ? n + " " + t(n > 1 ? "nb_its" : "nb_it") : "", x.guest ? "" : hm].filter(Boolean).join(" · "),
+      hide = isBar() && x.type !== "bar";
+    return `<button class="ntl" data-a="open" data-id="${x.id}"><span class="ntt"><b>${x.type === "room" ? esc(rl(x.label)) : esc(x.label)}</b>${hide ? "" : `<span class="bdg ${st[1]}">${t(st[0])}</span>`}</span><span class="mut">${sub || "&nbsp;"}</span>${hide ? "" : `<span class="nta">${d > 0 ? t("nb_rest") + " " + f(d) : c ? t("nb_allp") : f(0)}</span>`}</button>`;
+  };
+  const bo = isBar(),
+    td = iso(new Date());
+  // Calme: page title with today's date, the two "new note" buttons beside it
+  let o = `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(td))}</div><h1>${t("tabs")}</h1></div><div class="pga"><button class="btn s" data-a="na">${t("na")}</button><button class="btn" data-a="nb">${t("nb")}</button></div></div>`;
+  // summary cards: what is still to collect, rooms taken tonight, guests still to arrive today
+  if (!bo) {
+    const op = S.tabs.filter((x) => !isJoined(x)),
+      left = op.reduce((a, x) => a + due(x), 0),
+      sc = (l, v, u) => `<div class="smc"><div class="mut">${l}</div><div class="smv">${v}${u ? ` <span class="mut">${u}</span>` : ""}</div></div>`;
+    let h = sc(t("sm_due"), nn(left), S.cfg.cur);
+    if (isHotel() && S.rooms.length) {
+      const occ = S.tabs.filter((x) => tabOcc(x, td)).length,
+        cov = (x, b) => String(x.label) === String(b.room) && x.ar && x.ar <= b.from && (!x.out || x.out > b.from),
+        arr = S.books.filter(
+          (b) =>
+            b.from === td &&
+            !S.tabs.some((x) => x.type === "room" && cov(x, b)) &&
+            !S.rec.some((r) => r.type === "room" && !r.void && cov(r, b)),
+        );
+      h +=
+        sc(t("sm_occ"), occ, t("sm_of") + " " + S.rooms.length) +
+        sc(
+          t("sm_arr"),
+          arr.length,
+          arr
+            .slice(0, 2)
+            .map((b) => esc(rl(b.room)) + (b.name ? " · " + esc(b.name) : ""))
+            .join(", "),
+        );
+    }
+    o += `<div class="smr">${h}</div>`;
+  }
   for (const ty of ["bar", "acct"]) {
     const l2 = S.tabs.filter((x) => x.type === ty);
-    o += `<div class="row" style="margin-top:22px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span><span style="font-size:22px;font-weight:700">${t("sec_" + ty)} (${l2.length})</span>${ty === "bar" ? `<div class="mut" style="font-size:13px">${t("sub_bar")}</div>` : ""}</span><span class="mut">${bo && ty !== "bar" ? "" : t("left") + " " + f(l2.reduce((a, x) => a + due(x), 0))}</span></div>`;
-    o += l2.length ? l2.map(card).join("") : `<p class="mut" style="margin:4px 0">${t("none")}</p>`;
+    o += `<div class="sech"><h2>${t("sec_" + ty)}</h2><span class="mut">${l2.length}${bo && ty !== "bar" ? "" : " · " + t("left").toLowerCase() + " " + f(l2.reduce((a, x) => a + due(x), 0))}</span></div>`;
+    o += l2.length ? `<div class="ntg">${l2.map(tile).join("")}</div>` : `<p class="mut" style="margin:4px 0">${t("none")}</p>`;
   }
   if (bo) o += barRooms() + barNext();
   return o;
@@ -5449,6 +5768,24 @@ const CGV = ["cgday", "cgmon", "cig", "cgcash", "cgrep", "cgf", "cgop", "cgacc",
   inCig = () => CGV.includes(V),
   cigSee = () => cgRole();
 const ANTI = `<svg viewBox="-1.5 -1.4 100 100" width="18" height="18" aria-hidden="true" style="flex:none"><g fill="currentColor"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg>`;
+// menu icons (drawn with lines, same weight everywhere)
+const nvIco = (d) =>
+  `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const NAVI = {
+  tabs: nvIco('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
+  res: nvIco('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  rec: nvIco('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+  rep: nvIco('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+  set: nvIco(
+    '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  ),
+  cgday: nvIco('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
+  cgmon: nvIco('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/>'),
+  cig: nvIco('<path d="M12 5v14M5 12l7 7 7-7"/>'),
+  cgcash: nvIco('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2"/>'),
+  cgrep: nvIco('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+};
+const antIco = (sz) => ANTI.replace('width="18" height="18"', `width="${sz}" height="${sz}"`);
 const cigIco = (sz) =>
   `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true" style="flex:none"><g fill="currentColor"><ellipse cx="22.5" cy="38" rx="8" ry="21" transform="rotate(16 22.5 38)" opacity=".45"/><ellipse cx="41.5" cy="38" rx="8" ry="21" transform="rotate(-16 41.5 38)" opacity=".45"/><ellipse cx="32" cy="33" rx="7" ry="17"/><ellipse cx="32" cy="15" rx="10" ry="6"/><circle cx="22.5" cy="13.5" r="3.4"/><circle cx="41.5" cy="13.5" r="3.4"/></g></svg>`;
 const LOCK = `<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M5 7V5a3 3 0 0 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v5A1.5 1.5 0 0 1 11.5 15h-7A1.5 1.5 0 0 1 3 13.5v-5A1.5 1.5 0 0 1 4.5 7zm1.5 0h3V5a1.5 1.5 0 0 0-3 0z"/></svg>`;
@@ -9759,6 +10096,13 @@ function awBusy(x, f, tt) {
   }
   return "";
 }
+// "dimanche 13 décembre" (page titles)
+const dlong = (d) =>
+  new Date(d + "T12:00:00").toLocaleDateString(S.cfg.lang === "fr" ? "fr-FR" : "en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 const dshort = (d) =>
   d
     ? new Date(d + "T12:00:00").toLocaleDateString(S.cfg.lang === "fr" ? "fr-FR" : "en-GB", {
@@ -12808,6 +13152,7 @@ function R() {
     } else if (["tabs", "res", "rec", "rep", "set"].includes(V)) LASTC = V;
   }
   if (gm && !cigOn()) document.querySelector("nav").style.display = "none";
+  document.documentElement.classList.toggle("rail", document.querySelector("nav").style.display !== "none");
   {
     const ap = $("apps");
     if (ap) {
@@ -12816,8 +13161,21 @@ function R() {
       if (sh) ap.innerHTML = appsHtml();
     }
   }
-  document.querySelectorAll("nav button").forEach((b) => {
-    b.textContent = t(b.dataset.l || b.dataset.v);
+  {
+    // side menu (iPad and computer): the app's logo on top, the other app's button at the bottom
+    const nl = $("nvlg"),
+      ns = $("nvsw");
+    if (nl) nl.innerHTML = `<span class="nvbx">${gm ? cigIco(30) : antIco(30)}</span><b>${gm ? "Cigale" : "Colony"}</b>`;
+    if (ns)
+      ns.innerHTML =
+        !!SES && cigSee() && V !== "wiz"
+          ? gm
+            ? `<button data-a="cgapp" data-app="colony" class="nvo c">${antIco(20)}Colony</button>`
+            : `<button data-a="cgapp" data-app="cigale" class="nvo g">${cigIco(20)}Cigale</button>`
+          : "";
+  }
+  document.querySelectorAll("nav > button[data-v]").forEach((b) => {
+    b.innerHTML = `${NAVI[b.dataset.v] || ""}<span>${t(b.dataset.l || b.dataset.v)}</span>`;
     b.style.display =
       !!b.dataset.g !== gm ||
       (gm && !cigOn()) ||

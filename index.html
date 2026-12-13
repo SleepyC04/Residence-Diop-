@@ -4112,16 +4112,14 @@ function barNext() {
     d0 = D[0],
     end = D[2],
     ev = [];
+  // a guest has arrived if the room has a bill (open, or already paid and closed) covering the first night
+  const cov = (x, b) =>
+    String(x.label) === String(b.room) && x.ar && x.ar <= b.from && (!x.out || x.out > b.from);
   S.books.forEach((b) => {
     if (!b.from || b.from < d0 || b.from > end) return;
-    const inn = S.tabs.some(
-      (x) =>
-        x.type === "room" &&
-        String(x.label) === String(b.room) &&
-        x.ar &&
-        x.ar <= b.from &&
-        (!x.out || x.out > b.from),
-    );
+    const inn =
+      S.tabs.some((x) => x.type === "room" && cov(x, b)) ||
+      S.rec.some((r) => r.type === "room" && !r.void && cov(r, b));
     if (!inn) ev.push({ d: b.from, k: "arr", rm: b.room, n: b.name });
   });
   S.tabs

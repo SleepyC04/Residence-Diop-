@@ -3560,6 +3560,8 @@ Object.assign(L.fr, {
   awaysave: "Enregistrer l’absence",
   awcancel: "Annuler",
   awaynb: "non facturées · chambre libre",
+  awbk: "Le client est de retour",
+  awbkd: "De retour aujourd’hui",
   awayhelp:
     "Pendant l’absence, les nuits ne sont pas facturées et la chambre peut être donnée à un autre client. La note reste ouverte et le séjour reprend à la date de retour.",
   awayuntil: "Absent(e) · retour",
@@ -3579,6 +3581,8 @@ Object.assign(L.en, {
   awaysave: "Save absence",
   awcancel: "Cancel",
   awaynb: "not charged · room free",
+  awbk: "The guest is back",
+  awbkd: "Back today",
   awayhelp:
     "While the guest is away, nights aren’t charged and the room can be given to another guest. The bill stays open and the stay resumes on the return date.",
   awayuntil: "Away · back",
@@ -3761,7 +3765,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 56;
+const APPV = 57;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -4122,13 +4126,14 @@ function barNext() {
         x.ar <= b.from &&
         (!x.out || x.out > b.from),
     );
-    if (!inn) ev.push({ d: b.from, k: "arr", rm: b.room, n: b.name });
+    // checked in (open bill) or already paid (receipt, grey in the calendar): no longer arriving
+    if (!inn && bstat(b) === "red") ev.push({ d: b.from, k: "arr", rm: b.room, n: b.name });
   });
   S.tabs
     .filter((x) => x.type === "room" && !isJoined(x))
     .forEach((x) => {
       (x.away || []).forEach((a) => {
-        if (a.from < a.to && a.to >= d0 && a.to <= end)
+        if (a.from < a.to && a.to >= d0 && a.to <= end && !a.bk)
           ev.push({ d: a.to, k: "ret", rm: x.label, n: x.guest });
       });
       if (x.out && x.out >= d0 && x.out <= D[1]) ev.push({ d: x.out, k: "dep", rm: x.label, n: x.guest });
@@ -9630,7 +9635,7 @@ function awBlock(x) {
     (x.away || [])
       .map(
         (a, i) =>
-          `<div style="border-top:1px solid var(--bd);padding:8px 0"><div style="display:flex;align-items:center;gap:8px"><span style="white-space:nowrap">${dshort(a.from)} →</span><input type="date" data-awt="${i}" value="${a.to}" aria-label="${t("awayto")}" style="flex:1;min-width:0"><button class="lgb" data-a="awdel" data-i="${i}" aria-label="×">×</button></div><div class="mut" style="font-size:13px;margin-top:4px">${ndays(a.from, a.to)} ${t("nightsw")} ${t("awaynb")}</div>${mvUI(x, i, a)}</div>`,
+          `<div style="border-top:1px solid var(--bd);padding:8px 0"><div style="display:flex;align-items:center;gap:8px"><span style="white-space:nowrap">${dshort(a.from)} →</span><input type="date" data-awt="${i}" value="${a.to}" aria-label="${t("awayto")}" style="flex:1;min-width:0"><button class="lgb" data-a="awdel" data-i="${i}" aria-label="×">×</button></div><div class="mut" style="font-size:13px;margin-top:4px">${ndays(a.from, a.to)} ${t("nightsw")} ${t("awaynb")}</div>${a.to === iso(new Date()) ? (a.bk ? `<div style="margin-top:6px;color:var(--ac);font-weight:600">✓ ${t("awbkd")}</div>` : `<button class="btn s" data-a="awbk" data-i="${i}" style="margin-top:6px">✓ ${t("awbk")}</button>`) : ""}${mvUI(x, i, a)}</div>`,
       )
       .join("") +
     (AWF
@@ -13312,6 +13317,10 @@ document.addEventListener("click", async (e) => {
       ERR = "";
       toast("✓ " + t("awsaved"));
     }
+  } else if (a === "awbk" && x && x.away && x.away[i]) {
+    // the guest is back: the bar's "Coming up" stops announcing the return
+    x.away = x.away.map((z, j) => (j === i ? { ...z, bk: 1 } : z));
+    toast("✓ " + t("awbkd"));
   } else if (a === "awdel" && x && x.away) {
     const q = x.away[i];
     if (q) {
@@ -14330,7 +14339,10 @@ document.addEventListener("change", (e) => {
     const old = q.to;
     if (
       !stayGuard(x, () => {
-        x.away = x.away.map((z, j) => (j === i0 ? { ...z, to: n0 } : z));
+        // brought forward to today or earlier: the guest is back already
+        x.away = x.away.map((z, j) =>
+          j === i0 ? Object.assign({ ...z, to: n0 }, { bk: n0 <= iso(new Date()) ? 1 : 0 }) : z,
+        );
       })
     ) {
       R();

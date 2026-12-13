@@ -1,7 +1,12 @@
 {
-  "v": 56,
+  "v": 57,
   "min": 19,
   "notes": [
+    {
+      "v": 57,
+      "fr": "« À venir » au bar : un client enregistré ou déjà payé n’est plus annoncé comme arrivant, et un client de retour d’absence disparaît dès qu’on touche « Le client est de retour » sur sa note.",
+      "en": "Bar’s “Coming up”: a guest who is checked in or has paid no longer shows as arriving, and a returning guest disappears once you tap “The guest is back” on their bill."
+    },
     {
       "v": 56,
       "fr": "Paiement par carte : les frais Visa et le total à passer sur la carte s’affichent en grand avant d’encaisser. MTN MoMo peut être retiré dans Réglages.",

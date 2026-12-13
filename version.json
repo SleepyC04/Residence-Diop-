@@ -1,7 +1,12 @@
 {
-  "v": 55,
+  "v": 56,
   "min": 19,
   "notes": [
+    {
+      "v": 56,
+      "fr": "Paiement par carte : les frais Visa et le total à passer sur la carte s’affichent en grand avant d’encaisser. MTN MoMo peut être retiré dans Réglages.",
+      "en": "Card payments: the Visa fee and the total to charge on the card show in large print before you take the payment. MTN MoMo can be turned off in Settings."
+    },
     {
       "v": 55,
       "fr": "iPhone : la barre du bas reste en bas après avoir tapé un texte ou choisi une date.",

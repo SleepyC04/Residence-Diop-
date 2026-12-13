@@ -2372,6 +2372,12 @@ Object.assign(L.fr, {
   st_inv: "Compte ouvert, non payé",
   st_paid: "Payé",
   checkinb: "Check-in (ouvrir le séjour)",
+  cixo: "Ouvrir une note extras (nuit déjà payée)",
+  bkpaid: "✓ Séjour payé · reçu",
+  cibusy: "Check-in impossible ce soir : la chambre est occupée",
+  cifrom: "Check-in possible à partir du",
+  xonote: "Note extras : la nuit est déjà payée, elle n’est pas facturée ici.",
+  xotile: "Nuit payée · note extras",
   delbook: "Supprimer la réservation",
   delconf: "Appuyez encore pour confirmer",
   baddate: "Dates invalides : le départ doit être après l’arrivée.",
@@ -2391,6 +2397,12 @@ Object.assign(L.en, {
   st_inv: "Account open, unpaid",
   st_paid: "Paid",
   checkinb: "Check in (open the stay)",
+  cixo: "Open an extras bill (night already paid)",
+  bkpaid: "✓ Stay paid · receipt",
+  cibusy: "Can't check in tonight: the room is taken",
+  cifrom: "Check-in possible from",
+  xonote: "Extras bill: the night is already paid and isn't charged here.",
+  xotile: "Night paid · extras bill",
   delbook: "Delete booking",
   delconf: "Tap again to confirm",
   baddate: "Invalid dates: check-out must be after arrival.",
@@ -3828,7 +3840,9 @@ async function hp(salt, pin) {
 const fld = (id, lab, ty) =>
   `<label>${t(lab)}</label><input id="${id}" type="${ty || "text"}"${ty === "password" ? ' inputmode="numeric" autocomplete="off"' : ""}>`;
 const errh = () =>
-  ERR ? `<div class="err">${t(ERR)}${ERR === "conflict" && CF ? " (" + esc(CF) + ")" : ""}</div>` : "";
+  ERR
+    ? `<div class="err">${t(ERR)}${(ERR === "conflict" || ERR === "cibusy") && CF ? " (" + esc(CF) + ")" : ""}</div>`
+    : "";
 function vLogin() {
   if (CLOUD.url) return vCloud();
   if (!S.users.length)
@@ -3964,7 +3978,8 @@ function ownLines(y) {
   const c = S.cfg,
     a = [],
     pre = rl(y.label) + " · ";
-  if (y.nm) {
+  if (y.xo) {
+  } else if (y.nm) {
     stayNights(y).forEach((d) => {
       a.push({ n: rl(y.label), q: 1, p: roomP(y), t: 1, rm: 1, d });
       a.push({ n: pre + t("tour"), q: y.persons, p: c.tour, t: 0, tour: 1, d });
@@ -3987,7 +4002,8 @@ const joinedLines = (x) =>
 function lines(x) {
   const c = S.cfg,
     a = [];
-  if (x.type === "room") {
+  // xo: extras-only bill for a guest whose nights are already paid on a closed receipt: no nights, no tourist tax
+  if (x.type === "room" && !x.xo) {
     if (x.nm) {
       stayNights(x).forEach((d) => {
         a.push({ n: rl(x.label), q: 1, p: roomP(x), t: 1, rm: 1, d });
@@ -4411,7 +4427,9 @@ function vTab() {
       (awayNow(x, iso(new Date()))
         ? `<div style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(232,163,23,.15);color:var(--aw);font-weight:600">${t("awaybanner")} ${dshort(awayNow(x, iso(new Date())).to)}</div>`
         : "") +
-      `<label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}"><div class="two"><div><label>${t("pers")}</label><input data-f="persons" type="number" inputmode="numeric" value="${x.persons}"></div><div><label>${t("nights")}</label>${x.nm ? `<div style="padding:11px 0;font-weight:700">${stayNights(x).length}</div>` : `<input data-f="nights" type="number" inputmode="numeric" value="${x.nights}">`}</div></div><label>${t("arr")}</label><input data-f="ar" type="date" value="${x.ar || iso(new Date())}">${x.nm ? `<label>${t("outd")}</label><input data-f="out" type="date" value="${x.out || ""}"><button class="btn s" data-a="cout">${x.out && x.out <= iso(new Date()) ? t("reopen") : t("cout")}</button><p class="mut" style="margin:4px 0">${t("couthint")}</p>${awBlock(x)}` : x.ar ? `<button class="btn s" data-a="conv">${t("conv")}</button>` : ""}<label>${t("pricesec")}</label><div class="pbox">${x.notva ? `<b>${nn(x.ttc || x.rate)} ${t("pernight")} · ${t("tva_no")}</b><div class="mut" style="font-size:13px;margin-top:4px">${exTxt(roomP(x), x.persons)}</div>` : `<b>${x.ttc ? nn(x.ttc) + " TTC" : nn(x.rate) + " HT"} ${t("pernight")}</b><div class="mut" style="font-size:13px;margin-top:4px">${calcTxt(x.rate, x.persons)}</div>`}<button class="btn s" data-a="tabprice" style="margin-top:10px">${t("editprice")}</button></div>`;
+      (x.xo
+        ? `<div style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(136,136,136,.18);font-weight:600">${t("xonote")}</div><label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}">`
+        : `<label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}"><div class="two"><div><label>${t("pers")}</label><input data-f="persons" type="number" inputmode="numeric" value="${x.persons}"></div><div><label>${t("nights")}</label>${x.nm ? `<div style="padding:11px 0;font-weight:700">${stayNights(x).length}</div>` : `<input data-f="nights" type="number" inputmode="numeric" value="${x.nights}">`}</div></div><label>${t("arr")}</label><input data-f="ar" type="date" value="${x.ar || iso(new Date())}">${x.nm ? `<label>${t("outd")}</label><input data-f="out" type="date" value="${x.out || ""}"><button class="btn s" data-a="cout">${x.out && x.out <= iso(new Date()) ? t("reopen") : t("cout")}</button><p class="mut" style="margin:4px 0">${t("couthint")}</p>${awBlock(x)}` : x.ar ? `<button class="btn s" data-a="conv">${t("conv")}</button>` : ""}<label>${t("pricesec")}</label><div class="pbox">${x.notva ? `<b>${nn(x.ttc || x.rate)} ${t("pernight")} · ${t("tva_no")}</b><div class="mut" style="font-size:13px;margin-top:4px">${exTxt(roomP(x), x.persons)}</div>` : `<b>${x.ttc ? nn(x.ttc) + " TTC" : nn(x.rate) + " HT"} ${t("pernight")}</b><div class="mut" style="font-size:13px;margin-top:4px">${calcTxt(x.rate, x.persons)}</div>`}<button class="btn s" data-a="tabprice" style="margin-top:10px">${t("editprice")}</button></div>`);
   h +=
     `</div>` +
     (isBar()
@@ -9311,7 +9329,7 @@ function occEnd(x) {
   const m = x.away.reduce((a, b) => (b.to > a ? b.to : a), "");
   return m && nextDay(m) > e ? nextDay(m) : e;
 }
-const tabOcc = (x, d) => x.type === "room" && !!x.ar && x.ar <= d && d < occEnd(x) && !awayOn(x, d);
+const tabOcc = (x, d) => x.type === "room" && !x.xo && !!x.ar && x.ar <= d && d < occEnd(x) && !awayOn(x, d);
 function tabOverlap(x, f, tt) {
   if (!x.ar || !(x.ar < tt && occEnd(x) > f)) return false;
   if (!x.away || !x.away.length) return true;
@@ -10257,6 +10275,20 @@ const rl = (n) => (/^\d+$/.test(String(n)) ? t("room") + " " + n : String(n));
 const tom = () => iso(new Date(Date.now() + 864e5));
 const nextDay = (d) => iso(new Date(new Date(d + "T12:00:00").getTime() + 864e5));
 const stayEnd = (x) => (x.nm ? x.out || tom() : dep(x));
+// The booking's nights already paid on closed room receipts of that room; the receipt number of the first
+function bkPaid(b) {
+  const ns = [];
+  for (let d = b.from, k = 0; d && d < b.to && k < 400; d = nextDay(d), k++) ns.push(d);
+  let no = "";
+  const paid = ns.filter((d) => {
+    const r = S.rec.find(
+      (r) => !r.void && r.type === "room" && !r.xo && String(r.label) === String(b.room) && recOcc(r, d),
+    );
+    if (r && !no) no = r.no;
+    return !!r;
+  });
+  return { ns, paid, no, all: ns.length > 0 && paid.length === ns.length };
+}
 function bstat(b) {
   const rk = { red: 0, inv: 1, paid: 2 };
   let st = b.st || "red";
@@ -10388,6 +10420,8 @@ function roomTiles() {
         const x = occ(r);
         if (x) {
           used.add(x);
+          if (x.xo)
+            return `<button class="it" style="border:2px solid #888" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest) || "—"}</span><span style="display:block">${t("xotile")}</span>${tAmt(x)}</button>`;
           return `<button class="it" style="border:2px solid var(--ac)" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest) || "—"}</span><span style="display:block">${x.out && x.out > tdy0 ? t("bookeduntil") + " " + dlabel(x.out) : dlabel(x.ar) + " · " + nt(x) + " " + t("nightsw")}</span>${tAmt(x)}${awl(r)}</button>`;
         }
         const y = tos(r);
@@ -10775,7 +10809,10 @@ function vBook() {
       : `<label>${t("rooms")}</label><div class="chips">${S.rooms.map((r) => `<button class="chip${B.rooms.includes(String(r.n)) ? " on" : ""}" data-a="bkt" data-r="${esc(r.n)}">${esc(shn(r.n))}</button>`).join("")}</div>`) +
     `<button class="btn" data-a="bsave" style="margin-top:16px">${t("save")}</button>` +
     (B.id
-      ? `<button class="btn s" data-a="bci">${t("checkinb")}</button><button class="btn s" style="color:var(--rd)" data-a="bdel">${B.cd ? t("delconf") : t("delbook")}</button>`
+      ? (bkPaid(B).all
+          ? `<div class="mut" style="margin-top:12px;color:var(--ac);font-weight:600">${t("bkpaid")} ${esc(bkPaid(B).no)}</div>`
+          : "") +
+        `<button class="btn s" data-a="bci">${t(bkPaid(B).all ? "cixo" : "checkinb")}</button><button class="btn s" style="color:var(--rd)" data-a="bdel">${B.cd ? t("delconf") : t("delbook")}</button>`
       : "") +
     `${errh()}</div><button class="btn s" data-a="bback">${t("back")}</button>`
   );
@@ -13644,6 +13681,18 @@ document.addEventListener("click", async (e) => {
           String(z.label) === String(B.room) &&
           !awayOn(z, tdy),
       );
+    const bp = B.id ? bkPaid(B) : { ns: [], paid: [], all: false },
+      // the bill starts on the first night not yet paid; a booking that starts later checks in today (early
+      // arrival) only if the room is free tonight
+      d1 = bp.ns.find((d) => !bp.paid.includes(d)) || B.from,
+      ar = bp.all ? B.from : bp.paid.length || d1 <= tdy ? d1 : tdy,
+      tn = !bp.paid.length && ar < d1 ? cellInfo(B.room, tdy) : null;
+    if (tn && tn.bid !== B.id && tn.st !== "away") {
+      ERR = "cibusy";
+      CF = (tn.name || "") + " · " + t("cifrom") + " " + dlabel(d1);
+      R();
+      return;
+    }
     if (ex) {
       CUR = ex.id;
     } else {
@@ -13660,13 +13709,14 @@ document.addEventListener("click", async (e) => {
           B.ttc || (rr && rr.ttc) ? netFromTtc(B.ttc || rr.ttc, B.persons || 1) : rr ? rr.r : S.cfg.roomRate,
         ttc: B.ttc || (rr && rr.ttc) || 0,
         pbk: B.ttc ? 1 : 0,
-        ar: B.from <= tdy ? B.from : tdy,
-        out: B.to > (B.from <= tdy ? B.from : tdy) ? B.to : "",
+        ar,
+        out: B.to > ar ? B.to : "",
         fx: 1,
         nm: 1,
         items: [],
         pays: [],
         ...bkTva(B),
+        ...(bp.all ? { xo: 1 } : {}),
       });
       CUR = id;
     }

@@ -863,6 +863,19 @@ html.cg main .two > div > label + :last-child {
 #rc .rcmin .btn {
   flex: 1;
 }
+/* the bar's rooms: green = open bill (orders go on it), grey = stay paid and closed */
+.it.bro {
+  border: 2px solid var(--ac);
+}
+.it.brp {
+  border: 2px solid #888;
+  opacity: 0.75;
+}
+.it .brs {
+  display: block;
+  font-size: 12px;
+  color: var(--mut);
+}
 #bonw:not(:empty) {
   margin-top: 16px;
 }
@@ -2373,6 +2386,8 @@ Object.assign(L.fr, {
   st_paid: "Payé",
   checkinb: "Check-in (ouvrir le séjour)",
   cixo: "Ouvrir une note extras (nuit déjà payée)",
+  rmpaid: "Note clôturée",
+  rmclosed: "Note de la chambre clôturée : ouvrez une note bar.",
   bkpaid: "✓ Séjour payé · reçu",
   cibusy: "Check-in impossible ce soir : la chambre est occupée",
   cifrom: "Check-in possible à partir du",
@@ -2398,6 +2413,8 @@ Object.assign(L.en, {
   st_paid: "Paid",
   checkinb: "Check in (open the stay)",
   cixo: "Open an extras bill (night already paid)",
+  rmpaid: "Bill closed",
+  rmclosed: "Room bill closed: open a bar tab.",
   bkpaid: "✓ Stay paid · receipt",
   cibusy: "Can't check in tonight: the room is taken",
   cifrom: "Check-in possible from",
@@ -3912,6 +3929,7 @@ const accRecs = () =>
       return k >= RP.from.replace(/-/g, "") && k <= RP.to.replace(/-/g, "");
     });
 const BARA = [
+  "rmclosed",
   "bonrd",
   "bonadd",
   "bonv",
@@ -3942,6 +3960,7 @@ const BARA = [
   "shp",
 ];
 const BARX = [
+  "rmclosed",
   "bonadd",
   "bonv",
   "bonzx",
@@ -4178,15 +4197,29 @@ function barNext() {
     `</div>`
   );
 }
-// The bar's rooms: a guest who is away today is left out (nothing to serve); "À venir" shows when they come back
+// The bar's rooms: a room with an open bill is green (orders go on it); a guest in tonight whose stay is already
+// paid and closed is grey, and tapping it only says to open a bar bill. A guest who is away today is left out
+// (nothing to serve); "À venir" shows when they come back.
 function barRooms() {
   const td = iso(new Date()),
     rt = S.tabs.filter((x) => x.type === "room" && !(x.mv && isJoined(x)) && !awayOn(x, td)),
     tile = (x) =>
-      `<button class="it" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(x.label))}</b><span>${esc(x.guest) || "—"}</span></button>`,
-    inR = (x) => S.rooms.some((r) => String(r.n) === String(x.label));
+      x.paidIn
+        ? `<button class="it brp" data-a="rmclosed"><b>${esc(rl(x.label))}</b><span>${esc(x.guest) || "—"}</span><span class="brs">${t("rmpaid")}</span></button>`
+        : `<button class="it bro" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(x.label))}</b><span>${esc(x.guest) || "—"}</span></button>`,
+    inR = (x) => S.rooms.some((r) => String(r.n) === String(x.label)),
+    // rooms with no open bill whose guest sleeps there tonight on a paid, closed receipt
+    pd = S.rooms
+      .filter((r) => !rt.some((x) => String(x.label) === String(r.n)))
+      .map((r) => {
+        const c = S.rec.find(
+          (z) => !z.void && z.type === "room" && String(z.label) === String(r.n) && recOcc(z, td),
+        );
+        return c ? { label: String(r.n), guest: c.guest, paidIn: 1 } : null;
+      })
+      .filter(Boolean);
   const l = S.rooms
-    .map((r) => rt.find((x) => String(x.label) === String(r.n)))
+    .map((r) => rt.find((x) => String(x.label) === String(r.n)) || pd.find((x) => x.label === String(r.n)))
     .filter(Boolean)
     .concat(rt.filter((x) => !inR(x)));
   return (
@@ -13671,6 +13704,9 @@ document.addEventListener("click", async (e) => {
         }
       }
     }
+  } else if (a === "rmclosed") {
+    toast(t("rmclosed"));
+    return;
   } else if (a === "bci") {
     const B = BK,
       tdy = iso(new Date()),

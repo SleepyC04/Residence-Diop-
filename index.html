@@ -1500,6 +1500,12 @@ nav button.on::after {
 nav {
   z-index: 30;
 }
+/* moved down by navPin() when iOS leaves the page too short after the keyboard closes */
+nav,
+#upd,
+#bkn {
+  transform: translateY(var(--navg, 0px));
+}
 #tst {
   white-space: nowrap;
   overflow: hidden;
@@ -14528,6 +14534,65 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) updCheck();
 });
 addEventListener("online", () => updCheck(1));
+
+// iPhone home-screen app: after the keyboard or a date/list picker closes, iOS sometimes keeps the page as short as
+// it was with the keyboard open, and the bottom bar floats in the middle of the screen until the phone is turned.
+// Remember how tall the page is when nothing is being typed (per screen width, so turning the phone is fine); when it
+// is shorter than that and nobody is typing, move the bottom bar and the messages above it down by the gap (--navg).
+// After a field is left, the bar is also redrawn, in case iOS only failed to repaint it.
+const NAVH = {};
+let NAVG = 0,
+  NAVT = 0;
+function navTyping() {
+  const a = document.activeElement;
+  return (
+    !!a &&
+    (a.isContentEditable ||
+      /^(TEXTAREA|SELECT)$/.test(a.tagName) ||
+      (a.tagName === "INPUT" && !/^(checkbox|radio|button|submit|reset|file|range|color)$/.test(a.type)))
+  );
+}
+function navPin() {
+  const w = innerWidth,
+    h = innerHeight,
+    ty = navTyping();
+  if (!ty) NAVH[w] = Math.max(NAVH[w] || 0, h);
+  const g = !ty && NAVH[w] && NAVH[w] - h >= 80 ? NAVH[w] - h : 0;
+  if (g === NAVG) return;
+  NAVG = g;
+  document.documentElement.style.setProperty("--navg", g + "px");
+}
+function navRedraw() {
+  const n = document.querySelector("nav");
+  if (!n || navTyping()) return;
+  n.style.display = "none";
+  void n.offsetHeight;
+  n.style.display = "";
+}
+function navSoon() {
+  clearTimeout(NAVT);
+  NAVT = setTimeout(() => {
+    navPin();
+    navRedraw();
+    setTimeout(navPin, 400);
+  }, 120);
+}
+if (navigator.standalone) {
+  navPin();
+  ["resize", "orientationchange", "pageshow", "scroll"].forEach((ev) =>
+    addEventListener(ev, navPin, { passive: true }),
+  );
+  if (window.visualViewport) {
+    visualViewport.addEventListener("resize", navPin);
+    visualViewport.addEventListener("scroll", navPin);
+  }
+  document.addEventListener("focusin", navPin);
+  document.addEventListener("focusout", navSoon);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) navSoon();
+  });
+  setInterval(navPin, 1500);
+}
 </script>
 </body>
 </html>

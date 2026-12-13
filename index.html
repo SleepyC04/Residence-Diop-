@@ -3810,7 +3810,7 @@ const payFixSel = (x, p) =>
     .map((m) => `<option value="${m}"${m === p.m ? " selected" : ""}>${t(m)}</option>`)
     .join("")}</select>`;
 const payWas = (p) =>
-  p.mx ? ` <span class="mut" style="font-size:12px">(${t(p.mx)} → ${t(p.m)})</span>` : "";
+  p.mx ? `<span class="mut" style="display:block;font-size:12px">(${t(p.mx)} → ${t(p.m)})</span>` : "";
 // "assoc" settles a note against the owner's current account (462000): no money comes in, admin only
 // "momo" is hidden everywhere new money is taken when Réglages › MTN MoMo utilisé is "Non" (cfg.momo = 0)
 const momoOn = () => S.cfg.momo !== 0,

@@ -1710,6 +1710,64 @@ button:focus-visible {
   outline: 2px solid var(--ac);
   outline-offset: 2px;
 }
+/* ---- Calme: bill title and folded details ---- */
+.tbh {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.tbh .pgt {
+  min-width: 0;
+}
+.tbh h1 {
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 759px) {
+  .tbh h1 {
+    font-size: 20px;
+  }
+}
+.bkb {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 24px;
+  line-height: 1;
+  border-radius: 12px;
+  background: var(--card);
+}
+details.stay > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 28px;
+  position: relative;
+}
+details.stay > summary::-webkit-details-marker {
+  display: none;
+}
+details.stay > summary::after {
+  content: "›";
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 22px;
+  color: var(--mut);
+  transition: transform 0.15s;
+}
+details.stay[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.stay > summary .mut {
+  font-size: 13px;
+}
+.row.tot.big span:last-child {
+  font: 700 24px "Space Grotesk", system-ui, sans-serif;
+}
 /* ---- Calme: page title, summary cards, note tiles and badges ---- */
 .pgh {
   display: flex;
@@ -1860,7 +1918,7 @@ button:focus-visible {
     grid-column: 1 / -1;
   }
 }
-/* ---- Calme: menu icons; on iPad and computer the menu is a side rail with the app's logo ---- */
+/* ---- Calme: icons in the bottom menu ---- */
 nav > button[data-v] {
   display: flex;
   flex-direction: column;
@@ -1872,98 +1930,9 @@ nav > button[data-v] {
 nav > button[data-v] svg {
   flex: none;
 }
-#nvlg,
-#nvsw {
-  display: none;
-}
 h1,
 .ttl {
   font-family: "Space Grotesk", system-ui, sans-serif;
-}
-@media (min-width: 760px) and (min-height: 600px) {
-  html.rail body {
-    padding-left: 96px;
-    padding-bottom: 24px;
-  }
-  html.rail #apps {
-    display: none !important;
-  }
-  html.rail nav {
-    top: 0;
-    right: auto;
-    width: 96px;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    padding: max(16px, env(safe-area-inset-top, 0px)) 0 max(14px, env(safe-area-inset-bottom, 0px));
-    box-shadow: 1px 0 0 var(--bd);
-    transform: none;
-    overflow-y: auto;
-  }
-  html.rail nav > button[data-v] {
-    flex: none;
-    width: 78px;
-    min-height: 62px;
-    padding: 8px 2px;
-    border-radius: 12px;
-    justify-content: center;
-    line-height: 1.15;
-  }
-  html.rail nav > button.on {
-    background: color-mix(in srgb, var(--ac) 12%, transparent);
-  }
-  html.rail nav > button.on::after {
-    display: none;
-  }
-  html.rail #nvlg {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    margin-bottom: 12px;
-    font-size: 11px;
-    color: var(--ac);
-  }
-  html.rail .nvbx {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    background: var(--ac);
-    color: var(--acx);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  html.rail #nvsw {
-    display: block;
-    margin-top: auto;
-  }
-  .nvo {
-    width: 78px;
-    min-height: 58px;
-    border: 1px solid var(--bd);
-    border-radius: 12px;
-    background: var(--card);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    font: 700 12px inherit;
-    cursor: pointer;
-  }
-  .nvo.c {
-    color: var(--brc);
-  }
-  .nvo.g {
-    color: var(--brg);
-  }
-  html.rail #upd,
-  html.rail #bkn {
-    left: 108px;
-    bottom: 16px;
-    transform: none;
-  }
 }
 /* ---- tablets and computers: use the width ---- */
 @media (min-width: 760px) and (min-height: 600px) {
@@ -2092,7 +2061,7 @@ h1,
 <div id="stl" data-a="syncnow" class="mut" style="padding:6px 16px;font-size:12px;border-bottom:1px solid var(--bd);cursor:pointer"></div>
 <main id="app"></main>
 <div id="brandf" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 16px 28px;font-family:'Space Grotesk',system-ui,sans-serif"><svg viewBox="-1.5 -1.4 100 100" width="20" height="20" aria-hidden="true" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><span style="font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ac)">Colony</span><span id="brandby" style="font-size:9px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</span></div>
-<nav><div id="nvlg" aria-hidden="true"></div><button data-v="tabs"></button><button data-v="res"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button><button data-v="cgday" data-l="cgtday" data-g="1"></button><button data-v="cgmon" data-l="cgtmon" data-g="1"></button><button data-v="cig" data-l="cgtexp" data-g="1"></button><button data-v="cgcash" data-l="cgtcash" data-g="1"></button><button data-v="cgrep" data-l="cgtrep" data-g="1"></button><div id="nvsw"></div></nav>
+<nav><button data-v="tabs"></button><button data-v="res"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button><button data-v="cgday" data-l="cgtday" data-g="1"></button><button data-v="cgmon" data-l="cgtmon" data-g="1"></button><button data-v="cig" data-l="cgtexp" data-g="1"></button><button data-v="cgcash" data-l="cgtcash" data-g="1"></button><button data-v="cgrep" data-l="cgtrep" data-g="1"></button></nav>
 <div id="tst"></div>
 <div id="bkn" role="status" aria-live="polite"><div id="bknt"></div><button id="bknb" type="button"></button><button id="bknx" type="button" aria-label="×">×</button></div>
 <div id="upd" role="status" aria-live="polite"><span id="updt"></span><button id="updb" type="button"></button><button id="updx" type="button" aria-label="×">×</button></div>
@@ -2213,6 +2182,8 @@ const L = {
     nb: "+ Bar / Restaurant",
     none: "Aucune note ouverte.",
     nb_due: "À payer",
+    stay_room: "Séjour et prix",
+    stay_oth: "Détails de la note",
     nb_paid: "Payé",
     nb_empty: "Vide",
     nb_its: "articles",
@@ -2287,6 +2258,8 @@ const L = {
     nb: "+ Bar / Restaurant",
     none: "No open tabs.",
     nb_due: "To pay",
+    stay_room: "Stay and price",
+    stay_oth: "Bill details",
     nb_paid: "Paid",
     nb_empty: "Empty",
     nb_its: "items",
@@ -4195,6 +4168,7 @@ let V = "tabs",
   ER = null,
   CURR = null,
   ADT = "",
+  STAYO = null,
   FL = "",
   TT = 0,
   BK = null,
@@ -4871,6 +4845,36 @@ function cfmBox(x, c) {
 // ============================================================================
 // 6. One bill: items, payments, closing
 // ============================================================================
+// Calme: the bill's title (back, room or table and client, what is left to pay) and its folded details
+function tabHead(x, c, left) {
+  const n = x.items.reduce((a, l) => a + l.q, 0),
+    st = !n && !c.tot ? ["nb_empty", "e"] : left > 0 ? ["nb_due", "d"] : ["nb_paid", "p"],
+    ttl = x.type === "room" ? rl(x.label) + (x.guest ? " · " + x.guest : "") : x.label || t(x.type),
+    sub = x.type === "room" ? staySum(x) : [t(x.type), x.guest, n ? n + " " + t(n > 1 ? "nb_its" : "nb_it") : ""].filter(Boolean).join(" · ");
+  return `<div class="pgh tbh"><button class="lgb bkb" data-a="back" aria-label="${t("back")}">‹</button><div class="pgt"><h1>${esc(ttl)}</h1><div class="mut">${esc(sub)}</div></div><span class="bdg ${st[1]}">${t(st[0])}</span></div>`;
+}
+// one line: the stay's dates and nights (title), or persons and price per night (under "Séjour et prix")
+function staySum(x, pr) {
+  if (x.type !== "room") return [x.label, x.guest].filter(Boolean).join(" · ");
+  const nts = x.nm ? stayNights(x).length : x.nights,
+    p = x.notva ? x.ttc || x.rate : x.ttc ? x.ttc : x.rate;
+  return (
+    pr
+      ? [x.persons + " " + t("pers").toLowerCase(), x.xo ? "" : nn(p) + (x.ttc && !x.notva ? " TTC " : " ") + t("pernight")]
+      : [x.ar ? dshort(x.ar) + (x.out ? " → " + dshort(x.out) : "") : "", nts + " " + t("nights").toLowerCase()]
+  )
+    .filter(Boolean)
+    .join(" · ");
+}
+// details start folded once the bill has what it needs (a room with its guest, a note with its name)
+const stayOpen = (x) => (STAYO && STAYO.id === x.id ? STAYO.o : x.type === "room" ? !x.guest : !x.label);
+document.addEventListener(
+  "toggle",
+  (e) => {
+    if (e.target && e.target.id === "stay" && tab()) STAYO = { id: tab().id, o: e.target.open };
+  },
+  true,
+);
 function vTab() {
   const x = tab();
   if (!x) {
@@ -4886,7 +4890,8 @@ function vTab() {
     paid = x.pays.reduce((a, p) => a + p.a, 0),
     left = Math.max(0, c.tot - paid);
   let h =
-    `<button class="btn s" data-a="back">${t("back")}</button><div class="tw"><div class="tl"><div class="card"><b>${t(x.type)}</b>${SES && SES.role === "admin" ? `<label>${t("ctype")}</label><select data-ty="1">${["room", "bar", "acct"].map((k) => `<option value="${k}"${x.type === k ? " selected" : ""}>${t(k)}</option>`).join("")}</select>` : ""}${tvaOn(x) ? (SES && SES.role === "admin" ? `<label>${t("tvamode")}</label><select data-nv="1"><option value="0"${x.notva ? "" : " selected"}>${t("tva_yes")}</option><option value="1"${x.notva ? " selected" : ""}>${t("tva_no")}</option></select>${x.notva ? `<input data-f="tvaref" value="${esc(x.tvaref || "")}" placeholder="${t("tvarefp")}" style="margin-top:6px">` : ""}` : x.notva ? `<div class="mut" style="margin-top:6px">${esc(tvaExTxt(x))}</div>` : "") : ""}<label>${t(x.type === "acct" ? "clientname" : "lbl")}</label><input data-f="label" value="${esc(x.label)}">` +
+    tabHead(x, c, left) +
+    `<div class="tw"><div class="tl"><details class="card stay" id="stay"${stayOpen(x) ? " open" : ""}><summary><b>${t(x.type === "room" ? "stay_room" : "stay_oth")}</b><span class="mut">${esc(staySum(x, 1))}</span></summary>${SES && SES.role === "admin" ? `<label>${t("ctype")}</label><select data-ty="1">${["room", "bar", "acct"].map((k) => `<option value="${k}"${x.type === k ? " selected" : ""}>${t(k)}</option>`).join("")}</select>` : ""}${tvaOn(x) ? (SES && SES.role === "admin" ? `<label>${t("tvamode")}</label><select data-nv="1"><option value="0"${x.notva ? "" : " selected"}>${t("tva_yes")}</option><option value="1"${x.notva ? " selected" : ""}>${t("tva_no")}</option></select>${x.notva ? `<input data-f="tvaref" value="${esc(x.tvaref || "")}" placeholder="${t("tvarefp")}" style="margin-top:6px">` : ""}` : x.notva ? `<div class="mut" style="margin-top:6px">${esc(tvaExTxt(x))}</div>` : "") : ""}<label>${t(x.type === "acct" ? "clientname" : "lbl")}</label><input data-f="label" value="${esc(x.label)}">` +
     (x.type === "room" ? crUI(x) : "");
   if (x.type === "room")
     h +=
@@ -4897,7 +4902,7 @@ function vTab() {
         ? `<div style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(136,136,136,.18);font-weight:600">${t("xonote")}</div><label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}">`
         : `<label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}"><div class="two"><div><label>${t("pers")}</label><input data-f="persons" type="number" inputmode="numeric" value="${x.persons}"></div><div><label>${t("nights")}</label>${x.nm ? `<div style="padding:11px 0;font-weight:700">${stayNights(x).length}</div>` : `<input data-f="nights" type="number" inputmode="numeric" value="${x.nights}">`}</div></div><label>${t("arr")}</label><input data-f="ar" type="date" value="${x.ar || iso(new Date())}">${x.nm ? `<label>${t("outd")}</label><input data-f="out" type="date" value="${x.out || ""}"><button class="btn s" data-a="cout">${x.out && x.out <= iso(new Date()) ? t("reopen") : t("cout")}</button><p class="mut" style="margin:4px 0">${t("couthint")}</p>${awBlock(x)}` : x.ar ? `<button class="btn s" data-a="conv">${t("conv")}</button>` : ""}<label>${t("pricesec")}</label><div class="pbox">${x.notva ? `<b>${nn(x.ttc || x.rate)} ${t("pernight")} · ${t("tva_no")}</b><div class="mut" style="font-size:13px;margin-top:4px">${exTxt(roomP(x), x.persons)}</div>` : `<b>${x.ttc ? nn(x.ttc) + " TTC" : nn(x.rate) + " HT"} ${t("pernight")}</b><div class="mut" style="font-size:13px;margin-top:4px">${calcTxt(x.rate, x.persons)}</div>`}<button class="btn s" data-a="tabprice" style="margin-top:10px">${t("editprice")}</button></div>`);
   h +=
-    `</div>` +
+    `</details>` +
     (isBar()
       ? ""
       : `<div class="card" style="padding:8px 12px${ADT ? ";border-color:#e8a317;background:rgba(232,163,23,.15)" : ""}"><label style="margin:0 0 4px">${t("itemsdate")}${isClosed(ADT || iso(new Date())) ? " ⛔ " + t("dayclosed") : ADT ? " ⚠ " + t("pastdate") : ""}</label><input type="date" data-adt="1" value="${ADT || iso(new Date())}"></div>`) +
@@ -4917,7 +4922,7 @@ function vTab() {
           `<div class="row"><span>${payFix(p) ? payFixSel(x, p) : esc(payNm(p))}${payWas(p)}${p.vd ? ` <span class="mut">· ${dshort(p.vd)}</span>` : ""}</span><span>${f(p.a)} ${isBar() ? "" : `<button class="lgb" data-a="rp" data-i="${i}">×</button>`}</span></div>`,
       )
       .join("") +
-    `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div>` +
+    `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot big"><span>${t("left")}</span><span>${f(left)}</span></div>` +
     (left > 0
       ? `<div class="two"><select id="pm">${pmOpts()}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn s" data-a="ap">${t("addpay")}</button>`
       : "") +
@@ -13152,7 +13157,6 @@ function R() {
     } else if (["tabs", "res", "rec", "rep", "set"].includes(V)) LASTC = V;
   }
   if (gm && !cigOn()) document.querySelector("nav").style.display = "none";
-  document.documentElement.classList.toggle("rail", document.querySelector("nav").style.display !== "none");
   {
     const ap = $("apps");
     if (ap) {
@@ -13160,19 +13164,6 @@ function R() {
       ap.style.display = sh ? "" : "none";
       if (sh) ap.innerHTML = appsHtml();
     }
-  }
-  {
-    // side menu (iPad and computer): the app's logo on top, the other app's button at the bottom
-    const nl = $("nvlg"),
-      ns = $("nvsw");
-    if (nl) nl.innerHTML = `<span class="nvbx">${gm ? cigIco(30) : antIco(30)}</span><b>${gm ? "Cigale" : "Colony"}</b>`;
-    if (ns)
-      ns.innerHTML =
-        !!SES && cigSee() && V !== "wiz"
-          ? gm
-            ? `<button data-a="cgapp" data-app="colony" class="nvo c">${antIco(20)}Colony</button>`
-            : `<button data-a="cgapp" data-app="cigale" class="nvo g">${cigIco(20)}Cigale</button>`
-          : "";
   }
   document.querySelectorAll("nav > button[data-v]").forEach((b) => {
     b.innerHTML = `${NAVI[b.dataset.v] || ""}<span>${t(b.dataset.l || b.dataset.v)}</span>`;

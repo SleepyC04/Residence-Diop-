@@ -3247,6 +3247,7 @@ Object.assign(L.fr, {
   sv_left: "Reste à payer (commandes)",
   sv_take: "Encaisser",
   sv_paybtn: "Encaisser",
+  sv_roompay: "Le client règle tout à la réception (chambre et consommations).",
   sv_before: "Commandes précédentes",
   sv_rooms: "Chambres et fiches",
   sv_tables: "Tables",
@@ -3266,6 +3267,7 @@ Object.assign(L.en, {
   sv_left: "Still to pay (orders)",
   sv_take: "Take payment",
   sv_paybtn: "Take payment",
+  sv_roompay: "The guest pays everything at reception (room and orders).",
   sv_before: "Earlier orders",
   sv_rooms: "Rooms and accounts",
   sv_tables: "Tables",
@@ -3761,7 +3763,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 56;
+const APPV = 57;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -4260,9 +4262,11 @@ function vTabLite(x) {
     (bp
       ? `<div class="row tot"><span>${t("sv_left")}</span><span>${f(Math.max(0, ot - bp))}</span></div>`
       : "") +
-    (Math.round(due(x)) > 0
-      ? `<label>${t("sv_take")}</label><div class="two"><select id="pm">${pmOpts()}</select><input id="pa" type="number" inputmode="numeric" value="${left || ""}" placeholder="0"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("sv_paybtn")}</button>`
-      : "") +
+    (x.type === "room"
+      ? `<p class="mut" style="margin:8px 0 0">${t("sv_roompay")}</p>`
+      : Math.round(due(x)) > 0
+        ? `<label>${t("sv_take")}</label><div class="two"><select id="pm">${pmOpts()}</select><input id="pa" type="number" inputmode="numeric" value="${left || ""}" placeholder="0"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("sv_paybtn")}</button>`
+        : "") +
     `</div>` +
     bonCard(x) +
     (old.length
@@ -12735,6 +12739,8 @@ document.addEventListener("click", async (e) => {
     if (!BARA.includes(a)) return;
     if (a === "open" && !S.tabs.some((z) => String(z.id) === String(b.dataset.id))) return;
     if (x && x.type !== "bar" && !BARX.includes(a)) return;
+    // room bills: the bar only adds orders, the guest pays everything at reception (fiches keep bar payments)
+    if (a === "ap" && x && x.type === "room") return;
   }
   if (
     [

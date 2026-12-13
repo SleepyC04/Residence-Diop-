@@ -1,7 +1,12 @@
 {
-  "v": 56,
+  "v": 57,
   "min": 19,
   "notes": [
+    {
+      "v": 57,
+      "fr": "Bar : sur une chambre, le bar ajoute les commandes mais n’encaisse plus ; le client règle tout à la réception.",
+      "en": "Bar: on a room, the bar adds orders but no longer takes payment; the guest pays everything at reception."
+    },
     {
       "v": 56,
       "fr": "Paiement par carte : les frais Visa et le total à passer sur la carte s’affichent en grand avant d’encaisser. MTN MoMo peut être retiré dans Réglages.",

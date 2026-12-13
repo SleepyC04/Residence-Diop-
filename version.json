@@ -1,7 +1,12 @@
 {
-  "v": 58,
+  "v": 59,
   "min": 19,
   "notes": [
+    {
+      "v": 59,
+      "fr": "Chambre déjà payée : « Ouvrir une note extras » pour les consommations, sans refacturer la nuit. Le check-in refuse une arrivée anticipée dans une chambre occupée.",
+      "en": "Room already paid: “Open an extras bill” for food and drinks without charging the night again. Check-in refuses an early arrival into a taken room."
+    },
     {
       "v": 58,
       "fr": "Bar : une chambre payée et clôturée dès l’arrivée ne s’affiche plus comme « Arrivée » dans « À venir ».",
@@ -36,11 +41,6 @@
       "v": 50,
       "fr": "Paiement par virement ou par carte : vous pouvez saisir la date du relevé de banque.",
       "en": "Bank transfer or card payment: you can enter the date on the bank statement."
-    },
-    {
-      "v": 49,
-      "fr": "Notes ouvertes : « Note (PDF) » à côté de « Imprimer la note » ; la note d’un client mensuel s’imprime aussi avec ses bons.",
-      "en": "Open bills: “Bill (PDF)” next to “Print the bill”; a monthly client’s bill also prints with its slips."
     }
   ]
 }

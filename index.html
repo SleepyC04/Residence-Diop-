@@ -434,6 +434,12 @@ nav button:active {
   color: var(--mut);
   font-size: 13px;
 }
+.cfee {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--ac);
+  border-radius: 8px;
+}
 .mr {
   display: grid;
   grid-template-columns: 1fr 90px 80px 30px;
@@ -1816,7 +1822,7 @@ const CLOUD = {
       : null,
   KEY = "caisse-gn-v2",
   $ = (id) => document.getElementById(id),
-  NUM = ["rate", "tvaRoom", "tvaDirect", "tvaAcct", "ttc", "tour", "roomRate", "cardFee", "veille"];
+  NUM = ["rate", "tvaRoom", "tvaDirect", "tvaAcct", "ttc", "tour", "roomRate", "cardFee", "veille", "momo"];
 let S = {
   cfg: {
     name: "Mon Hôtel",
@@ -1832,6 +1838,7 @@ let S = {
     tour: 10000,
     roomRate: 500000,
     cardFee: 3.6,
+    momo: 1,
     till: "",
     foot: "Merci de votre visite !",
     lang: "fr",
@@ -2482,8 +2489,16 @@ Object.assign(L.fr, {
   cardfee: "Frais carte",
   cardfeeS: "Frais carte Visa (%)",
   bycard: "à payer par carte",
+  cardtot: "Total à payer par carte",
+  momoS: "MTN MoMo utilisé",
 });
-Object.assign(L.en, { cardfee: "Card fee", cardfeeS: "Card (Visa) fee (%)", bycard: "to pay by card" });
+Object.assign(L.en, {
+  cardfee: "Card fee",
+  cardfeeS: "Card (Visa) fee (%)",
+  bycard: "to pay by card",
+  cardtot: "Total to pay by card",
+  momoS: "MTN MoMo used",
+});
 Object.assign(L.fr, {
   pricesec: "Prix convenu avec le client",
   pernight: "par nuit",
@@ -3746,7 +3761,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 55;
+const APPV = 56;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -3762,11 +3777,13 @@ const p2 = (n) => String(n).padStart(2, "0"),
   ymd = (d) => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
 const MET = ["cash", "om", "momo", "card", "bank", "assoc"];
 // "assoc" settles a note against the owner's current account (462000): no money comes in, admin only
-const METS = () => MET.filter((m) => m !== "assoc" || !SES || SES.role === "admin"),
-  pmOpts = () =>
-    METS()
-      .map((m) => `<option value="${m}">${t(m)}</option>`)
-      .join("");
+// "momo" is hidden everywhere new money is taken when Réglages › MTN MoMo utilisé is "Non" (cfg.momo = 0)
+const momoOn = () => S.cfg.momo !== 0,
+  momoF = (m) => m !== "momo" || momoOn(),
+  METS = () => MET.filter((m) => (m !== "assoc" || !SES || SES.role === "admin") && momoF(m)),
+  metOpts = (l, v) =>
+    l.map((m) => `<option value="${m}"${m === v ? " selected" : ""}>${t(m)}</option>`).join(""),
+  pmOpts = () => metOpts(METS());
 let V = "tabs",
   CUR = null,
   SES = null,
@@ -5008,6 +5025,7 @@ function vSetL() {
     ]) +
     (isHotel() ? inp("tour", "tourS", 1) + inp("roomRate", "rr", 1) : "") +
     inp("cardFee", "cardfeeS", 1) +
+    sel("momo", "momoS", YN) +
     `<p class="mut">${t("chk")}</p></div><div class="card"><b>${t("dayclose")}</b><p class="mut">${t("dayhelp")}</p><input type="date" data-cd="1" value="${cdv()}"><p class="mut">${dayInfo()}</p><button class="btn" data-a="cday">${t("closeday")}</button>${
       S.closed.length
         ? `<label>${t("closedlist")}</label>` +
@@ -5293,7 +5311,7 @@ const CGM = ["cash", "om", "momo", "bank", "bank2"],
   cgB2 = () => !!cgA().b2on;
 // which tills this business uses: MTN MoMo can be hidden, a second bank account can be added (Cigale > Caisse > Comptes et frais)
 const cgTills = () =>
-  ["cash", "om"].concat(cgA().momo === 0 ? [] : ["momo"], ["bank"], cgB2() ? ["bank2"] : []);
+  ["cash", "om"].concat(cgA().momo === 0 || !momoOn() ? [] : ["momo"], ["bank"], cgB2() ? ["bank2"] : []);
 const cgmL = (m) => {
     const a = cgA();
     return m === "bank"
@@ -8927,7 +8945,7 @@ function vShift() {
     `<button class="btn s" data-a="shb">${t("back")}</button><div class="card"><b>${t("shift")}</b><p class="mut">${t("shsince")} ${shDT(fr)} · ${c.n} ${t(c.n === 1 ? "shrec1" : "shrecs")}</p><p class="mut">${t("shhelp")}</p>` +
     inp("cash", t("shcash")) +
     inp("om", t("shom")) +
-    inp("momo", t("shmomo")) +
+    (momoOn() ? inp("momo", t("shmomo")) : "") +
     `<label>${t("shnote")}</label><input data-sh="note" value="${esc(SHF.note)}"><button class="btn" data-a="shs">${t("shsave")}</button></div>`
   );
 }
@@ -8963,7 +8981,7 @@ function shiftSave() {
 }
 function shiftHtml(s) {
   const dd = shDiff(s),
-    rows = MET.filter((m) => SHM.includes(m) || s.exp[m])
+    rows = MET.filter((m) => (SHM.includes(m) && (momoF(m) || s.cnt[m])) || s.exp[m])
       .map((m) => {
         const cn = SHM.includes(m),
           e = s.exp[m] || 0,
@@ -9060,7 +9078,10 @@ function vEdit() {
     w.pays
       .map(
         (p, i) =>
-          `<div class="mr" style="grid-template-columns:1fr 1fr 30px"><select data-epm="${i}">${MET.map((m) => `<option value="${m}"${m === p.m ? " selected" : ""}>${t(m)}</option>`).join("")}</select><input data-epa="${i}" type="number" inputmode="numeric" value="${p.a}"><button data-a="erp" data-i="${i}">×</button></div>`,
+          `<div class="mr" style="grid-template-columns:1fr 1fr 30px"><select data-epm="${i}">${metOpts(
+            MET.filter((m) => momoF(m) || m === p.m),
+            p.m,
+          )}</select><input data-epa="${i}" type="number" inputmode="numeric" value="${p.a}"><button data-a="erp" data-i="${i}">×</button></div>`,
       )
       .join("") +
     `<button class="btn s" data-a="eap">${t("addpay")}</button><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div></div><div class="card"><label>${t("reason")}</label><input data-ef="reason" value="${esc(ER.reason)}"><button class="btn" data-a="esv">${t("save")}</button>${errh()}</div><button class="btn s" data-a="ecan">${t("back")}</button>`
@@ -9091,7 +9112,7 @@ function grp(ls) {
 // not a sale; the money leaves the chosen till on that day (Cigale and the accounting export book it so)
 const DBM = ["cash", "om", "momo"];
 const dbForm = () =>
-  `<details class="card"><summary><b>${t("dbtt")}</b></summary><p class="mut" style="font-size:13px">${t("dbh")}</p><label>${t("dbwhat")}</label><input id="dbn" autocomplete="off"><div class="two"><div><label>${t("dbamt")}</label><input id="dba" type="number" inputmode="numeric"></div><div><label>${t("dbfrom")}</label><select id="dbm">${DBM.map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select></div></div><button class="btn s" data-a="dbadd">${t("dbadd")}</button></details>`;
+  `<details class="card"><summary><b>${t("dbtt")}</b></summary><p class="mut" style="font-size:13px">${t("dbh")}</p><label>${t("dbwhat")}</label><input id="dbn" autocomplete="off"><div class="two"><div><label>${t("dbamt")}</label><input id="dba" type="number" inputmode="numeric"></div><div><label>${t("dbfrom")}</label><select id="dbm">${metOpts(DBM.filter(momoF))}</select></div></div><button class="btn s" data-a="dbadd">${t("dbadd")}</button></details>`;
 // every "bought for the client" line: open tabs and closed receipts
 function dbLines() {
   const L = [];
@@ -9152,11 +9173,18 @@ function updFee() {
   if ($("pdw")) $("pdw").style.display = PVD.includes(m) ? "" : "none";
   if (m !== "card" || !r) {
     e.textContent = "";
+    e.className = "mut";
     return;
   }
+  // the card fee as its own line and the total the card machine must charge, in large print
   const am = Math.min(Math.round(+$("pa").value || 0), Math.round(due(x))),
-    fee = Math.round((am * r) / 100);
-  e.textContent = "+ " + nn(fee) + " (" + r + "%) → " + nn(am + fee) + " " + t("bycard");
+    fee = Math.round((am * r) / 100),
+    ln = (a, b, st) =>
+      `<div style="display:flex;justify-content:space-between;gap:8px;${st}"><span>${a}</span><span style="white-space:nowrap">${b}</span></div>`;
+  e.className = "cfee";
+  e.innerHTML =
+    ln(t("cardfee") + " " + r + " %", "+ " + nn(fee), "font-size:15px") +
+    ln(t("cardtot"), nn(am + fee) + " GNF", "font-size:20px;font-weight:700;margin-top:4px");
 }
 
 // ============================================================================
@@ -10988,7 +11016,7 @@ function buildReportSheets() {
     [t("cardfee"), d.fee],
     [B("Total"), BN(d.tot)],
   ].concat(
-    MET.map((m) => ["     " + t(m), d.by[m] || 0]),
+    MET.filter((m) => momoF(m) || d.by[m]).map((m) => ["     " + t(m), d.by[m] || 0]),
     [
       [],
       [B(H("Par type", "By type"))],

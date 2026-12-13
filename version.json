@@ -1,7 +1,12 @@
 {
-  "v": 57,
+  "v": 58,
   "min": 19,
   "notes": [
+    {
+      "v": 58,
+      "fr": "Bar : une chambre payée et clôturée dès l’arrivée ne s’affiche plus comme « Arrivée » dans « À venir ».",
+      "en": "Bar: a room paid and closed on arrival no longer shows as “Arriving” under “Coming up”."
+    },
     {
       "v": 57,
       "fr": "Bar : un client absent n’apparaît plus dans « Chambres » ; il est dans « À venir » le jour de son retour, puis revient dans « Chambres ».",
@@ -36,11 +41,6 @@
       "v": 49,
       "fr": "Notes ouvertes : « Note (PDF) » à côté de « Imprimer la note » ; la note d’un client mensuel s’imprime aussi avec ses bons.",
       "en": "Open bills: “Bill (PDF)” next to “Print the bill”; a monthly client’s bill also prints with its slips."
-    },
-    {
-      "v": 48,
-      "fr": "Reçus : « Sélectionner plusieurs reçus » pour imprimer ou enregistrer toute une journée d’un coup.",
-      "en": "Receipts: “Select several receipts” to print or save a whole day at once."
     }
   ]
 }

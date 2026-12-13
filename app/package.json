@@ -1,0 +1,27 @@
+{
+  "name": "colony-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Colony store apps (iPhone/iPad and Android): the web app (../index.html) inside a Capacitor shell",
+  "scripts": {
+    "www": "node scripts/build-www.mjs",
+    "sync": "npm run www && npx cap sync",
+    "android": "npm run sync && cd android && ./gradlew assembleDebug",
+    "icons": "npx capacitor-assets generate --ios --android --iconBackgroundColor '#0a7a4b' --splashBackgroundColor '#f6f5f1'"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/app-launcher": "9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/share": "9.0.2",
+    "@capgo/capacitor-printer": "9.0.1",
+    "@supabase/supabase-js": "2.45.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.2.0"
+  }
+}

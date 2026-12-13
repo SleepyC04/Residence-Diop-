@@ -2043,6 +2043,36 @@ const L = {
 };
 Object.assign(L.fr, { dlpdf: "Télécharger (PDF)", dlok: "Fichier téléchargé" });
 Object.assign(L.en, { dlpdf: "Download (PDF)", dlok: "File downloaded" });
+// store app: account panel and updates
+Object.assign(L.fr, {
+  acctt: "Mon compte",
+  acctout: "Se déconnecter",
+  acctdel: "Supprimer mon compte",
+  acctdel2: "Toucher encore pour supprimer définitivement",
+  acctdelh:
+    "Votre identifiant et votre mot de passe sont supprimés et vous quittez l'entreprise. Les notes, reçus et réservations restent à l'entreprise (obligation comptable).",
+  acctlast:
+    "Vous êtes le seul administrateur : nommez d'abord un autre administrateur dans Réglages › Équipe.",
+  acctok: "Compte supprimé",
+  accterr: "Suppression impossible (connexion ?)",
+  acctlg: "Confidentialité et conditions",
+  upding: "Téléchargement de la mise à jour…",
+  upderr: "Mise à jour impossible, réessayez",
+});
+Object.assign(L.en, {
+  acctt: "My account",
+  acctout: "Sign out",
+  acctdel: "Delete my account",
+  acctdel2: "Tap again to delete for good",
+  acctdelh:
+    "Your sign-in and password are deleted and you leave the company. Bills, receipts and bookings stay with the company (accounting records).",
+  acctlast: "You are the only admin: first make someone else admin in Settings › Team.",
+  acctok: "Account deleted",
+  accterr: "Could not delete (connection?)",
+  acctlg: "Privacy and terms",
+  upding: "Downloading the update…",
+  upderr: "Update failed, try again",
+});
 Object.assign(L.fr, { clipdf: "Copie client (PDF)", menupdf: "Menu (PDF)" });
 Object.assign(L.en, { clipdf: "Client copy (PDF)", menupdf: "Menu (PDF)" });
 Object.assign(L.fr, {
@@ -3784,6 +3814,11 @@ Object.assign(L.en, {
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
 const APPV = 60;
+// Store app (Capacitor shell in app/): NAT is true inside the iPhone/iPad or Android app, false in a browser.
+// The store app opens its own copy of this file, so links and updates use the web address (WEBURL).
+const NAT = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+const NATP = (n) => (NAT && Capacitor.Plugins && Capacitor.Plugins[n]) || null;
+const WEBURL = "https://sleepyc04.github.io/Residence-Diop-/";
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -10043,6 +10078,7 @@ function touchDev() {
 // A PDF from the print window: on a phone or tablet the share menu (WhatsApp, Save to Files, email...),
 // on a computer straight into Downloads
 async function pdfOut(blob, nm, msg) {
+  if (NAT) return natShare(blob, nm, msg);
   const file = new File([blob], nm, { type: "application/pdf" });
   if (touchDev() && navigator.canShare && navigator.canShare({ files: [file] })) {
     await navigator.share(msg ? { files: [file], title: nm, text: msg } : { files: [file], title: nm });
@@ -10061,6 +10097,64 @@ function saveBlob(blob, nm) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+// Store app: a file is saved in the app's cache and handed to the share menu (Save to Files, WhatsApp, email,
+// print...). Every download the web version makes (a link with "download" on a blob: Excel, CSV, PDF) goes there too.
+function blob64(blob) {
+  return new Promise((ok, ko) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(",")[1]);
+    r.onerror = ko;
+    r.readAsDataURL(blob);
+  });
+}
+async function natShare(blob, nm, msg) {
+  const w = await NATP("Filesystem").writeFile({
+    path: nm.replace(/[\\/:*?"<>|]+/g, "_"),
+    data: await blob64(blob),
+    directory: "CACHE",
+  });
+  try {
+    await NATP("Share").share({ files: [w.uri], title: nm, text: msg || undefined, dialogTitle: nm });
+  } catch (e) {
+    if (!/cancel/i.test(String((e && e.message) || e))) throw e;
+  }
+}
+if (NAT)
+  document.addEventListener(
+    "click",
+    (e) => {
+      const l = e.target && e.target.closest && e.target.closest('a[target="_blank"]');
+      if (l && !l.hasAttribute("download")) {
+        e.preventDefault();
+        openExt(new URL(l.getAttribute("href"), WEBURL).href);
+        return;
+      }
+      const a = e.target && e.target.closest && e.target.closest("a[download]");
+      if (!a || !/^(blob|data):/.test(a.href)) return;
+      e.preventDefault();
+      const nm = a.download || "colony";
+      fetch(a.href)
+        .then((r) => r.blob())
+        .then((b) => natShare(b, nm))
+        .catch(() => toast("✗ " + nm));
+    },
+    true,
+  );
+// Store app: "Imprimer" prints the page as it is (the same print layout as in a browser) through the iPhone/iPad
+// or Android print screen
+async function natPrint() {
+  try {
+    await NATP("Printer").printWebView({ name: document.title || "Colony" });
+  } catch (e) {}
+}
+// A link to another app or website (WhatsApp...): the store app hands it to the phone
+function openExt(u) {
+  if (NAT && NATP("AppLauncher"))
+    NATP("AppLauncher")
+      .openUrl({ url: u })
+      .catch(() => {});
+  else window.open(u, "_blank");
 }
 // Any page shown in the print window (report, till close, menu...) as an A4 PDF, in the same type as the
 // invoice PDFs: the text as laid out on screen, rows with their amount on the right, tables in columns, lines, bold.
@@ -11603,6 +11697,14 @@ function vMembers() {
     `<p class="mut">${t("barhelp")}</p><p class="mut">${t("acchelp")}</p><p class="mut">${t("cinfo")}</p></div>`
   );
 }
+// Store app: the name button at the top opens "My account": sign out, or delete the account (the stores require it).
+// Deleting needs two taps; the server (delete_my_account) refuses it for a company's only admin while others remain.
+var ACCT = 0,
+  ACCDEL = 0;
+function acctCard() {
+  if (!NAT || !ACCT || !SES || !sb) return "";
+  return `<div class="card"><div class="row" style="padding:0"><b>${t("acctt")}</b><button class="lgb" data-a="out" data-x="1" aria-label="✕">✕</button></div><p>${esc(SES.name)}</p><button class="btn" data-a="out" data-go="1">${t("acctout")}</button><button class="btn s" style="margin-top:18px;color:var(--rd)" data-a="out" data-del="${ACCDEL ? 2 : 1}">${t(ACCDEL ? "acctdel2" : "acctdel")}</button><p class="mut">${t("acctdelh")}</p><button class="lgb" data-a="out" data-lg="1">${t("acctlg")}</button></div>`;
+}
 function trashCard() {
   if (!(SES && SES.role === "admin")) return "";
   const l = (S.trash || [])
@@ -12483,9 +12585,10 @@ function R() {
   });
   $("app").className = SES ? "v-" + V : "v-login";
   $("app").innerHTML = cgNb(
-    (!SES
-      ? `<div style="display:flex;align-items:center;justify-content:center;gap:21px;margin:30px 0 14px"><svg viewBox="-1.5 -1.4 100 100" width="75" height="75" role="img" aria-label="Colony by BigAnt Solutions" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div style="display:flex;flex-direction:column;gap:6px;font-family:'Space Grotesk',system-ui,sans-serif"><div style="font-size:46px;line-height:.95;font-weight:700;letter-spacing:-.025em;color:var(--ac)">Colony</div><div style="font-size:10.5px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</div></div></div>`
-      : "") +
+    acctCard() +
+      (!SES
+        ? `<div style="display:flex;align-items:center;justify-content:center;gap:21px;margin:30px 0 14px"><svg viewBox="-1.5 -1.4 100 100" width="75" height="75" role="img" aria-label="Colony by BigAnt Solutions" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div style="display:flex;flex-direction:column;gap:6px;font-family:'Space Grotesk',system-ui,sans-serif"><div style="font-size:46px;line-height:.95;font-weight:700;letter-spacing:-.025em;color:var(--ac)">Colony</div><div style="font-size:10.5px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</div></div></div>`
+        : "") +
       (!SES
         ? vLogin()
         : V === "tabs"
@@ -12772,6 +12875,7 @@ document.addEventListener("click", async (e) => {
   const n = e.target.closest("nav [data-v]");
   if (n) {
     CFM = null;
+    ACCT = 0;
     ERR = "";
     ADT = "";
     SEL = null;
@@ -13307,9 +13411,9 @@ document.addEventListener("click", async (e) => {
     } else if (a === "wzw") {
       const m = t("wzmsg")
         .replace("{b}", S.cfg.name || "Colony")
-        .replace("{u}", location.origin + location.pathname)
+        .replace("{u}", NAT ? WEBURL : location.origin + location.pathname)
         .replace("{c}", CODE);
-      window.open("https://wa.me/?text=" + encodeURIComponent(m), "_blank");
+      openExt("https://wa.me/?text=" + encodeURIComponent(m));
       return;
     }
   } else if (a === "cr") {
@@ -13931,7 +14035,36 @@ document.addEventListener("click", async (e) => {
       V = "tabs";
       ERR = "";
     } else ERR = "bad";
+  } else if (a === "out" && NAT && SES && sb && !b.dataset.go) {
+    if (b.dataset.lg) {
+      openExt(WEBURL + "legal/confidentialite.html?lang=" + (S.cfg.lang === "en" ? "en" : "fr"));
+      return;
+    }
+    if (b.dataset.del === "2") {
+      const r = navigator.onLine ? await sb.rpc("delete_my_account") : { error: {} };
+      if (r.error) {
+        ACCDEL = 0;
+        toast("✗ " + t(/last_admin/.test(String(r.error.message || "")) ? "acctlast" : "accterr"));
+      } else {
+        toast("✓ " + t("acctok"));
+        ACCT = ACCDEL = 0;
+        try {
+          await sb.auth.signOut();
+        } catch (e) {}
+        AUTHED = false;
+        SES = null;
+        V = "tabs";
+        ERR = "";
+        $("rc").style.display = "none";
+      }
+    } else if (b.dataset.del) ACCDEL = 1;
+    else {
+      ACCT = b.dataset.x ? 0 : 1;
+      ACCDEL = 0;
+      window.scrollTo(0, 0);
+    }
   } else if (a === "out") {
+    ACCT = ACCDEL = 0;
     if (sb)
       try {
         await sb.auth.signOut();
@@ -14010,13 +14143,18 @@ document.addEventListener("click", async (e) => {
     return;
   } else if (a === "pr") {
     document.body.classList.remove("rdp");
-    window.print();
+    if (NAT) natPrint();
+    else window.print();
     return;
   } else if (a === "dl") {
     dlPdf();
     return;
   } else if (a === "prd") {
     document.body.classList.add("rdp");
+    if (NAT) {
+      natPrint().then(() => document.body.classList.remove("rdp"));
+      return;
+    }
     window.addEventListener("afterprint", () => document.body.classList.remove("rdp"), { once: true });
     window.print();
     return;
@@ -14466,7 +14604,7 @@ if (sb) {
   });
 }
 try {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (!NAT && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 } catch (e) {}
 
 // ============================================================================
@@ -14596,7 +14734,7 @@ async function updCheck(force) {
   if (!force && now - UPD.at < 120000) return;
   UPD.at = now;
   try {
-    const r = await fetch("version.json", { cache: "no-store" });
+    const r = await fetch(NAT ? WEBURL + "version.json?t=" + now : "version.json", { cache: "no-store" });
     if (!r.ok) return;
     const j = await r.json(),
       v = +j.v || 0;
@@ -14636,6 +14774,7 @@ $("updb").addEventListener("click", () => {
   try {
     store();
   } catch (e) {}
+  if (NAT) return void natUpdate(UPD.v);
   location.replace(location.pathname + "?v=" + UPD.v);
 });
 $("updx").addEventListener("click", () => {
@@ -14648,6 +14787,74 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) updCheck();
 });
 addEventListener("online", () => updCheck(1));
+
+// Store app update: the new version is downloaded from the web address into the app's own storage and opened from
+// there, with the same data and sign-in (the address inside the app does not change). Scripts the page loads from
+// the internet are saved with it, so it still opens without a connection. A new version from the App Store or Play
+// Store replaces the downloaded one.
+async function natUpdate(v) {
+  const fs = NATP("Filesystem"),
+    wv = NATP("WebView");
+  if (!fs || !wv || NATU) return;
+  NATU = true;
+  toast("⏳ " + t("upding"));
+  try {
+    const get = async (u, bin) => {
+      const r = await fetch(u, { cache: "no-store" });
+      if (!r.ok) throw new Error(u);
+      return bin ? blob64(await r.blob()) : r.text();
+    };
+    let html = await get(WEBURL + "index.html?v=" + v);
+    const m = html.match(/const APPV = (\d+);/);
+    if (!m || +m[1] < v) throw new Error("old");
+    const dir = "web/v" + m[1] + "-" + Date.now(),
+      put = (n, data, txt) =>
+        fs.writeFile({
+          path: dir + "/" + n,
+          data,
+          directory: "DATA",
+          recursive: true,
+          encoding: txt ? "utf8" : undefined,
+        });
+    const ext = [...new Set([...html.matchAll(/<script src="(https:\/\/[^"]+)"/g)].map((x) => x[1]))];
+    for (let i = 0; i < ext.length; i++) {
+      await put("x" + i + ".js", await get(ext[i]), 1);
+      html = html.split(ext[i]).join("x" + i + ".js");
+    }
+    for (const n of ["version.json", "manifest.json"]) await put(n, await get(WEBURL + n), 1);
+    for (const n of ["icon-192.png", "icon-512.png"]) await put(n, await get(WEBURL + n, 1));
+    await put("index.html", html, 1);
+    const { uri } = await fs.getUri({ path: dir, directory: "DATA" });
+    await wv.setServerBasePath({ path: decodeURIComponent(uri.replace(/^file:\/\//, "")) });
+  } catch (e) {
+    NATU = false;
+    toast("✗ " + t("upderr"));
+  }
+}
+var NATU = false;
+// a downloaded version keeps opening after the app is closed and reopened
+if (NAT && NATP("WebView"))
+  NATP("WebView")
+    .getServerBasePath()
+    .then((r) => {
+      if (r && /\/web\/v\d/.test(r.path || "")) NATP("WebView").persistServerBasePath();
+    })
+    .catch(() => {});
+// Android back button in the store app: closes the print window or the account panel, then goes back to the notes,
+// then leaves the app in the background (never closes it in the middle of a bill)
+if (NAT && NATP("App"))
+  NATP("App").addListener("backButton", () => {
+    const rc = $("rc"),
+      cl = rc && rc.style.display && rc.style.display !== "none" && rc.querySelector('[data-a="cl"]');
+    if (cl) cl.click();
+    else if (ACCT) {
+      ACCT = 0;
+      R();
+    } else if (SES && V !== "tabs" && V !== "wiz") {
+      V = isAcc() ? "rep" : "tabs";
+      R();
+    } else NATP("App").minimizeApp();
+  });
 
 // iPhone home-screen app: after the keyboard or a date/list picker closes, iOS sometimes keeps the page as short as
 // it was with the keyboard open, and the bottom bar floats in the middle of the screen until the phone is turned.
@@ -14691,7 +14898,7 @@ function navSoon() {
     setTimeout(navPin, 400);
   }, 120);
 }
-if (navigator.standalone) {
+if (navigator.standalone || (NAT && Capacitor.getPlatform() === "ios")) {
   navPin();
   ["resize", "orientationchange", "pageshow", "scroll"].forEach((ev) =>
     addEventListener(ev, navPin, { passive: true }),

@@ -4127,8 +4127,9 @@ function barNext() {
   S.tabs
     .filter((x) => x.type === "room" && !isJoined(x))
     .forEach((x) => {
+      // a return today is not listed: from today the room is back under "Chambres"
       (x.away || []).forEach((a) => {
-        if (a.from < a.to && a.to >= d0 && a.to <= end)
+        if (a.from < a.to && a.to > d0 && a.to <= end)
           ev.push({ d: a.to, k: "ret", rm: x.label, n: x.guest });
       });
       if (x.out && x.out >= d0 && x.out <= D[1]) ev.push({ d: x.out, k: "dep", rm: x.label, n: x.guest });
@@ -4163,8 +4164,10 @@ function barNext() {
     `</div>`
   );
 }
+// The bar's rooms: a guest who is away today is left out (nothing to serve); "À venir" shows when they come back
 function barRooms() {
-  const rt = S.tabs.filter((x) => x.type === "room" && !(x.mv && isJoined(x))),
+  const td = iso(new Date()),
+    rt = S.tabs.filter((x) => x.type === "room" && !(x.mv && isJoined(x)) && !awayOn(x, td)),
     tile = (x) =>
       `<button class="it" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(x.label))}</b><span>${esc(x.guest) || "—"}</span></button>`,
     inR = (x) => S.rooms.some((r) => String(r.n) === String(x.label));

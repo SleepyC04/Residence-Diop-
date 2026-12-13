@@ -1,7 +1,12 @@
 {
-  "v": 56,
+  "v": 57,
   "min": 19,
   "notes": [
+    {
+      "v": 57,
+      "fr": "Bar : un client absent n’apparaît plus dans « Chambres » ; il est dans « À venir » le jour de son retour, puis revient dans « Chambres ».",
+      "en": "Bar: a guest who is away is no longer under “Rooms”; they show under “Coming up” on the day they return, then back under “Rooms”."
+    },
     {
       "v": 56,
       "fr": "Paiement par carte : les frais Visa et le total à passer sur la carte s’affichent en grand avant d’encaisser. MTN MoMo peut être retiré dans Réglages.",
@@ -36,16 +41,6 @@
       "v": 48,
       "fr": "Reçus : « Sélectionner plusieurs reçus » pour imprimer ou enregistrer toute une journée d’un coup.",
       "en": "Receipts: “Select several receipts” to print or save a whole day at once."
-    },
-    {
-      "v": 47,
-      "fr": "Fenêtre d’impression plus simple : Imprimer, Copie client (PDF), Copie RD avec bon (PDF).",
-      "en": "Simpler print window: Print, Client copy (PDF), RD copy with slip (PDF)."
-    },
-    {
-      "v": 46,
-      "fr": "Le NIF et la Clé ne peuvent plus être effacés par un autre appareil.",
-      "en": "The NIF and Clé can no longer be wiped by another device."
     }
   ]
 }

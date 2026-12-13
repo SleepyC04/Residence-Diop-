@@ -36,7 +36,7 @@ Always fetch and update `main` first: more than one Claude chat works on this re
 
 - **Roles:** admin, staff, bar (role name `bar`) and accountant (read only). They are enforced by RLS policies and the `docs_guard`, `docs_guard_new` and `docs_addon_guard` triggers.
 - **Bar:**
-  - On room and long-term (fiche) bills, the bar may add items and, since v36, payments. It can never change or remove either, and can't touch anything else on those bills.
+  - On room and long-term (fiche) bills, the bar may add items and, since v36, payments. It can never change or remove either (except, since v60, switching its own cash/OM/MoMo payment to another of those three), and can't touch anything else on those bills.
   - The bar may open bar bills, take payments on them and close them once the receipt exists.
 - **Maintenance blocks:** records of kind `blk`, one per block. Only admins write them.
 - **Bons (photos of paper order slips):** private storage bucket `bons`, one folder per bill: `<company id>/<bill id>/<time>-<random>-<who>.jpg` (a receipt keeps its bill's id). Everyone in the company can read; admin, staff and bar can add; only admin can delete. In storage rules, write `objects.name`: a bare `name` inside a `members` lookup means the member's name.
@@ -78,6 +78,7 @@ Always fetch and update `main` first: more than one Claude chat works on this re
 - **v57:** the bar's page lists each room once: a room whose guest is away today (`awayOn`) is left out of the bar's rooms (`barRooms`) and shows in "À venir" as "Retour" on its return day; a return today is no longer listed in "À venir" (`barNext`). Departures stay in both, as a heads-up to settle before checkout.
 - **v58:** "À venir" on the bar's page counts a guest as arrived when the room has an open bill **or a closed, not voided room receipt** covering the booking's first night (`barNext`, `cov`), so a stay paid and closed on arrival no longer shows as "Arrivée".
 - **v59:** extras-only room bill (`xo: 1`): no nights and no tourist tax in `lines`/`ownLines`, not counted as occupancy by `tabOcc` (the paid receipt is), grey room tile "Nuit payée · note extras", banner on the bill instead of the price box. `bkPaid(b)` lists a booking's nights already paid on closed room receipts; the booking page shows "✓ Séjour payé · reçu …" and its check-in button (`bci`) opens an extras bill when every night is paid, starts the bill on the first unpaid night when some are, and refuses an early check-in (booking starting later) when the room is taken tonight (`cibusy`).
+- **v60:** the barman can correct the method of a payment he took himself in his current service (`payFix`: `p.by` = his name, `p.ts` after `shiftFrom()`, method in `PAYFIX` = cash / om / momo, no `fee`) with a small menu on the payment (`payFixSel`, `data-pm`, change handler); the first method is kept in `p.mx` and shown as "(Espèces → Orange Money)" (`payWas`). Server: `docs_guard` (migration `20261213220000_bar_fix_pay_method`) lets the bar change only `m`/`mx` of its own cash/OM/MoMo payment without a fee; amounts, card payments, others' payments and removals stay refused. The bar refusal fallback matches payments by time and amount only, so a refused change never doubles a payment.
 
 ## On hold (wait for the owner)
 

@@ -1,7 +1,12 @@
 {
-  "v": 59,
+  "v": 60,
   "min": 19,
   "notes": [
+    {
+      "v": 60,
+      "fr": "Bar : si vous vous trompez de mode de paiement (Espèces, Orange Money, MoMo), changez-le dans la liste des paiements pendant votre service.",
+      "en": "Bar: if you pick the wrong payment method (Cash, Orange Money, MoMo), change it in the payments list during your service."
+    },
     {
       "v": 59,
       "fr": "Chambre déjà payée : « Ouvrir une note extras » pour les consommations, sans refacturer la nuit. Le check-in refuse une arrivée anticipée dans une chambre occupée.",
@@ -36,11 +41,6 @@
       "v": 53,
       "fr": "Chaque mise à jour affiche maintenant ce petit mot qui dit ce qu’elle apporte.",
       "en": "Every update now shows this short note saying what it brings."
-    },
-    {
-      "v": 50,
-      "fr": "Paiement par virement ou par carte : vous pouvez saisir la date du relevé de banque.",
-      "en": "Bank transfer or card payment: you can enter the date on the bank statement."
     }
   ]
 }

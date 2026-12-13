@@ -1,7 +1,12 @@
 {
-  "v": 53,
+  "v": 54,
   "min": 19,
   "notes": [
+    {
+      "v": 54,
+      "fr": "Admin : une note (par exemple RD) peut être réglée par « Compte associé », sans encaisser d’argent.",
+      "en": "Admin: a tab (for example RD) can be settled with “Owner’s account”, without taking any money."
+    },
     {
       "v": 53,
       "fr": "Chaque mise à jour affiche maintenant ce petit mot qui dit ce qu’elle apporte.",

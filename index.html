@@ -1922,6 +1922,7 @@ const L = {
     momo: "MTN MoMo",
     card: "Carte (Visa)",
     bank: "Virement",
+    assoc: "Compte associé",
     inv: "FACTURE",
     qty: "Qté",
     item: "Désignation",
@@ -1984,6 +1985,7 @@ const L = {
     momo: "MTN MoMo",
     card: "Card (Visa)",
     bank: "Bank transfer",
+    assoc: "Owner’s account",
     inv: "INVOICE",
     qty: "Qty",
     item: "Item",
@@ -3718,7 +3720,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 53;
+const APPV = 54;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -3732,7 +3734,9 @@ const esc = (s) =>
   );
 const p2 = (n) => String(n).padStart(2, "0"),
   ymd = (d) => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
-const MET = ["cash", "om", "momo", "card", "bank"];
+const MET = ["cash", "om", "momo", "card", "bank", "assoc"];
+// "assoc" settles a note against the owner's current account (462000): no money comes in, admin only
+const METS = () => MET.filter((m) => m !== "assoc" || !SES || SES.role === "admin");
 let V = "tabs",
   CUR = null,
   SES = null,
@@ -4210,7 +4214,7 @@ function vTabLite(x) {
       ? `<div class="row tot"><span>${t("sv_left")}</span><span>${f(Math.max(0, ot - bp))}</span></div>`
       : "") +
     (Math.round(due(x)) > 0
-      ? `<label>${t("sv_take")}</label><div class="two"><select id="pm">${MET.map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left || ""}" placeholder="0"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("sv_paybtn")}</button>`
+      ? `<label>${t("sv_take")}</label><div class="two"><select id="pm">${METS().map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left || ""}" placeholder="0"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("sv_paybtn")}</button>`
       : "") +
     `</div>` +
     bonCard(x) +
@@ -4382,7 +4386,7 @@ function vTab() {
       .join("") +
     `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div>` +
     (left > 0
-      ? `<div class="two"><select id="pm">${MET.map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn s" data-a="ap">${t("addpay")}</button>`
+      ? `<div class="two"><select id="pm">${METS().map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn s" data-a="ap">${t("addpay")}</button>`
       : "") +
     `<div class="mut" style="font-size:12px;margin-top:12px">${t("billopen")}</div><div class="two"><button class="btn s" style="margin-top:6px" data-a="bill">${t("billbtn")}</button><button class="btn s" style="margin-top:6px" data-a="billpdf">${t("billpdf")}</button></div>` +
     (cfmOn(x)
@@ -5527,7 +5531,7 @@ function cigFlows() {
     if (r.void) return;
     (r.pays || []).forEach((p) => {
       const d = p.vd || dOf(p.ts || r.at || r.ts);
-      if (d && p.a)
+      if (d && p.a && p.m !== "assoc")
         L.push({
           d,
           m: cgIn(p.m),
@@ -5548,7 +5552,7 @@ function cigFlows() {
   S.tabs.forEach((x) =>
     (x.pays || []).forEach((p) => {
       const d = p.vd || (p.ts ? dOf(p.ts) : x.ar || "");
-      if (d && p.a)
+      if (d && p.a && p.m !== "assoc")
         L.push({
           d,
           m: cgIn(p.m),
@@ -6700,7 +6704,7 @@ const CGA = {
   ret: "462000",
 };
 // treasury and sales accounts
-const CGAT = { cash: "571100", om: "552001", momo: "552000", bank: "521200", bank2: "521300" },
+const CGAT = { cash: "571100", om: "552001", momo: "552000", bank: "521200", bank2: "521300", assoc: "462000" },
   CGAS = { goods: "701000", room: "706100", other: "701100", fee: "707000", tva: "443000", tour: "447800" };
 // sales of the period from closed receipts, split into goods, room nights, other sales, card fees; taxes apart
 function cgSales(from, to) {
@@ -7132,7 +7136,7 @@ function cgSheets() {
 }
 // ---------- Export for the accountant as journals: one per treasury account, plus sales (VE) and purchases (AC) ----------
 // columns: date, journal code, piece no., reference, general account, third-party account, label, currency, debit, credit
-const CGJ = { cash: "CA", om: "OM", momo: "MM", bank: "BQ1", bank2: "BQ2" };
+const CGJ = { cash: "CA", om: "OM", momo: "MM", bank: "BQ1", bank2: "BQ2", assoc: "OD" };
 function cgJournals(from, to) {
   const J = {},
     cur = S.cfg.cur,
@@ -9007,7 +9011,7 @@ function vEdit() {
     w.pays
       .map(
         (p, i) =>
-          `<div class="mr" style="grid-template-columns:1fr 1fr 30px"><select data-epm="${i}">${MET.map((m) => `<option value="${m}"${m === p.m ? " selected" : ""}>${t(m)}</option>`).join("")}</select><input data-epa="${i}" type="number" inputmode="numeric" value="${p.a}"><button data-a="erp" data-i="${i}">×</button></div>`,
+          `<div class="mr" style="grid-template-columns:1fr 1fr 30px"><select data-epm="${i}">${METS().map((m) => `<option value="${m}"${m === p.m ? " selected" : ""}>${t(m)}</option>`).join("")}</select><input data-epa="${i}" type="number" inputmode="numeric" value="${p.a}"><button data-a="erp" data-i="${i}">×</button></div>`,
       )
       .join("") +
     `<button class="btn s" data-a="eap">${t("addpay")}</button><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div></div><div class="card"><label>${t("reason")}</label><input data-ef="reason" value="${esc(ER.reason)}"><button class="btn" data-a="esv">${t("save")}</button>${errh()}</div><button class="btn s" data-a="ecan">${t("back")}</button>`
@@ -12748,7 +12752,7 @@ document.addEventListener("click", async (e) => {
   } else if (a === "ap") {
     const m = $("pm").value,
       am = Math.min(Math.round(+$("pa").value), Math.round(due(x)));
-    if (am > 0) {
+    if (am > 0 && METS().includes(m)) {
       const fee = m === "card" && S.cfg.cardFee > 0 ? Math.round((am * S.cfg.cardFee) / 100) : 0;
       if (fee) x.fee = (x.fee || 0) + fee;
       const pt = new Date().toISOString(),

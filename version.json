@@ -4,8 +4,8 @@
   "notes": [
     {
       "v": 54,
-      "fr": "Admin : une note (par exemple RD) peut être réglée par « Compte associé », sans encaisser d’argent.",
-      "en": "Admin: a tab (for example RD) can be settled with “Owner’s account”, without taking any money."
+      "fr": "Admin : une note (par exemple RD) peut être réglée par « Compte associé ». Et sur toute note : « 🛒 Achat pour le client » pour ce qu’on achète dehors pour lui.",
+      "en": "Admin: a tab (for example RD) can be settled with “Owner’s account”. And on any tab: “🛒 Bought for the client” for things bought outside for them."
     },
     {
       "v": 53,

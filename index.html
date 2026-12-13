@@ -1922,6 +1922,7 @@ const L = {
     momo: "MTN MoMo",
     card: "Carte (Visa)",
     bank: "Virement",
+    assoc: "Compte associé",
     inv: "FACTURE",
     qty: "Qté",
     item: "Désignation",
@@ -1984,6 +1985,7 @@ const L = {
     momo: "MTN MoMo",
     card: "Card (Visa)",
     bank: "Bank transfer",
+    assoc: "Owner’s account",
     inv: "INVOICE",
     qty: "Qty",
     item: "Item",
@@ -3573,6 +3575,26 @@ Object.assign(L.fr, {
   backon: "Retour",
 });
 Object.assign(L.en, { absents: "Guests away", absentsh: "Room free · bill stays open", backon: "Back" });
+Object.assign(L.fr, {
+  dbtt: "🛒 Achat pour le client",
+  dbh: "Acheté dehors pour ce client (cigarettes, etc.) : ajouté à sa note sans TVA, pas compté dans les ventes. L’argent sort de la caisse choisie. Photo du bon : plus bas.",
+  dbwhat: "Quoi",
+  dbamt: "Montant payé",
+  dbfrom: "Payé avec",
+  dbadd: "Ajouter à la note",
+  dbpre: "Achat",
+  dbrep: "Achats pour clients",
+});
+Object.assign(L.en, {
+  dbtt: "🛒 Bought for the client",
+  dbh: "Bought outside for this client (cigarettes, etc.): added to their tab with no VAT and not counted as a sale. The money leaves the till you choose. Photo of the bon: further down.",
+  dbwhat: "What",
+  dbamt: "Amount paid",
+  dbfrom: "Paid with",
+  dbadd: "Add to the tab",
+  dbpre: "Bought",
+  dbrep: "Bought for clients",
+});
 Object.assign(L.fr, { refused: "modification(s) refusée(s) par le serveur, remise(s) comme avant" });
 Object.assign(L.en, { refused: "change(s) refused by the server and put back" });
 Object.assign(L.fr, {
@@ -3718,7 +3740,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 53;
+const APPV = 54;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -3732,7 +3754,13 @@ const esc = (s) =>
   );
 const p2 = (n) => String(n).padStart(2, "0"),
   ymd = (d) => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
-const MET = ["cash", "om", "momo", "card", "bank"];
+const MET = ["cash", "om", "momo", "card", "bank", "assoc"];
+// "assoc" settles a note against the owner's current account (462000): no money comes in, admin only
+const METS = () => MET.filter((m) => m !== "assoc" || !SES || SES.role === "admin"),
+  pmOpts = () =>
+    METS()
+      .map((m) => `<option value="${m}">${t(m)}</option>`)
+      .join("");
 let V = "tabs",
   CUR = null,
   SES = null,
@@ -4210,7 +4238,7 @@ function vTabLite(x) {
       ? `<div class="row tot"><span>${t("sv_left")}</span><span>${f(Math.max(0, ot - bp))}</span></div>`
       : "") +
     (Math.round(due(x)) > 0
-      ? `<label>${t("sv_take")}</label><div class="two"><select id="pm">${MET.map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left || ""}" placeholder="0"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("sv_paybtn")}</button>`
+      ? `<label>${t("sv_take")}</label><div class="two"><select id="pm">${pmOpts()}</select><input id="pa" type="number" inputmode="numeric" value="${left || ""}" placeholder="0"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("sv_paybtn")}</button>`
       : "") +
     `</div>` +
     bonCard(x) +
@@ -4367,6 +4395,7 @@ function vTab() {
       : `<div class="card" style="padding:8px 12px${ADT ? ";border-color:#e8a317;background:rgba(232,163,23,.15)" : ""}"><label style="margin:0 0 4px">${t("itemsdate")}${isClosed(ADT || iso(new Date())) ? " ⛔ " + t("dayclosed") : ADT ? " ⚠ " + t("pastdate") : ""}</label><input type="date" data-adt="1" value="${ADT || iso(new Date())}"></div>`) +
     joinCard(x) +
     menuGrid() +
+    (isBar() ? "" : dbForm()) +
     `</div><div class="tr"><div class="card">` +
     tabRows(c) +
     `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("ht")}</span><span>${f(c.ht)}</span></div>` +
@@ -4382,7 +4411,7 @@ function vTab() {
       .join("") +
     `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div>` +
     (left > 0
-      ? `<div class="two"><select id="pm">${MET.map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn s" data-a="ap">${t("addpay")}</button>`
+      ? `<div class="two"><select id="pm">${pmOpts()}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn s" data-a="ap">${t("addpay")}</button>`
       : "") +
     `<div class="mut" style="font-size:12px;margin-top:12px">${t("billopen")}</div><div class="two"><button class="btn s" style="margin-top:6px" data-a="bill">${t("billbtn")}</button><button class="btn s" style="margin-top:6px" data-a="billpdf">${t("billpdf")}</button></div>` +
     (cfmOn(x)
@@ -5145,7 +5174,8 @@ function repData() {
     tva = 0,
     tour = 0,
     tot = 0,
-    fee = 0;
+    fee = 0,
+    db = 0;
   const by = {},
     bt = { room: 0, bar: 0, acct: 0 };
   rs.forEach((r) => {
@@ -5157,6 +5187,7 @@ function repData() {
     q.ls.forEach((l) => {
       if (l.tour) tour += l.base;
       if (l.fee) fee += l.base;
+      if (l.db) db += l.base;
     });
     r.pays.forEach((p) => {
       by[p.m] = (by[p.m] || 0) + p.a;
@@ -5165,10 +5196,10 @@ function repData() {
   const op = S.tabs
     .filter((x) => (!isBar() || x.type === "bar") && !isJoined(x))
     .map((x) => ({ x, due: due(x), tot: calc(x).tot }));
-  return { rs, ht, tva, tour, fee, tot, by, bt, op, owed: op.reduce((z, q) => z + q.due, 0) };
+  return { rs, ht, tva, tour, fee, db, tot, by, bt, op, owed: op.reduce((z, q) => z + q.due, 0) };
 }
 const sumRows = (d) =>
-  `<div class="row"><span>${t("sales")}</span><span>${f(d.ht - d.tour - d.fee)}</span></div><div class="row"><span>${t("tva")}</span><span>${f(d.tva)}</span></div><div class="row"><span>${t("tour")}</span><span>${f(d.tour)}</span></div>${d.fee ? `<div class="row"><span>${t("cardfee")}</span><span>${f(d.fee)}</span></div>` : ""}<div class="row tot"><span>${t("tot")}</span><span>${f(d.tot)}</span></div>` +
+  `<div class="row"><span>${t("sales")}</span><span>${f(d.ht - d.tour - d.fee - (d.db || 0))}</span></div><div class="row"><span>${t("tva")}</span><span>${f(d.tva)}</span></div><div class="row"><span>${t("tour")}</span><span>${f(d.tour)}</span></div>${d.fee ? `<div class="row"><span>${t("cardfee")}</span><span>${f(d.fee)}</span></div>` : ""}${d.db ? `<div class="row"><span>${t("dbrep")}</span><span>${f(d.db)}</span></div>` : ""}<div class="row tot"><span>${t("tot")}</span><span>${f(d.tot)}</span></div>` +
   ["room", "bar", "acct"]
     .filter((k) => d.bt[k])
     .map((k) => `<div class="row mut"><span>${t("sec_" + k)}</span><span>${f(d.bt[k])}</span></div>`)
@@ -5527,7 +5558,7 @@ function cigFlows() {
     if (r.void) return;
     (r.pays || []).forEach((p) => {
       const d = p.vd || dOf(p.ts || r.at || r.ts);
-      if (d && p.a)
+      if (d && p.a && p.m !== "assoc")
         L.push({
           d,
           m: cgIn(p.m),
@@ -5548,7 +5579,7 @@ function cigFlows() {
   S.tabs.forEach((x) =>
     (x.pays || []).forEach((p) => {
       const d = p.vd || (p.ts ? dOf(p.ts) : x.ar || "");
-      if (d && p.a)
+      if (d && p.a && p.m !== "assoc")
         L.push({
           d,
           m: cgIn(p.m),
@@ -5596,6 +5627,7 @@ function cigFlows() {
         z: e.id,
       });
   });
+  dbLines().forEach((z) => L.push({ d: z.d, m: z.m, a: -z.a, k: "out", tm: "", lb: z.lb }));
   cgAuto().forEach((e) =>
     L.push({
       d: e.d,
@@ -6700,7 +6732,14 @@ const CGA = {
   ret: "462000",
 };
 // treasury and sales accounts
-const CGAT = { cash: "571100", om: "552001", momo: "552000", bank: "521200", bank2: "521300" },
+const CGAT = {
+    cash: "571100",
+    om: "552001",
+    momo: "552000",
+    bank: "521200",
+    bank2: "521300",
+    assoc: "462000",
+  },
   CGAS = { goods: "701000", room: "706100", other: "701100", fee: "707000", tva: "443000", tour: "447800" };
 // sales of the period from closed receipts, split into goods, room nights, other sales, card fees; taxes apart
 function cgSales(from, to) {
@@ -6721,6 +6760,10 @@ function cgSales(from, to) {
       }
       if (l.fee) {
         w.fee += b;
+        return;
+      }
+      if (l.db) {
+        w.ttc -= b;
         return;
       }
       const c = cgMcat(l.n);
@@ -7132,7 +7175,7 @@ function cgSheets() {
 }
 // ---------- Export for the accountant as journals: one per treasury account, plus sales (VE) and purchases (AC) ----------
 // columns: date, journal code, piece no., reference, general account, third-party account, label, currency, debit, credit
-const CGJ = { cash: "CA", om: "OM", momo: "MM", bank: "BQ1", bank2: "BQ2" };
+const CGJ = { cash: "CA", om: "OM", momo: "MM", bank: "BQ1", bank2: "BQ2", assoc: "OD" };
 function cgJournals(from, to) {
   const J = {},
     cur = S.cfg.cur,
@@ -7208,6 +7251,10 @@ function cgJournals(from, to) {
         );
     }),
   );
+  // bought for the client: charged to the client (411), paid from the till
+  dbLines().forEach((z) => {
+    if (inr(z.d)) tre(z.m, z.d, z.no, z.lb, z.a, "411000", z.who, 0);
+  });
   // purchases journal: supplier invoices
   (S.exps || [])
     .filter((e) => e.ty === "inv" && !e.x && inr(e.d))
@@ -9034,12 +9081,40 @@ function grp(ls) {
       );
   return { a, b, c };
 }
+// "bought for the client" (débours): something bought outside for the guest, put on their tab at cost, no VAT,
+// not a sale; the money leaves the chosen till on that day (Cigale and the accounting export book it so)
+const DBM = ["cash", "om", "momo"];
+const dbForm = () =>
+  `<details class="card"><summary><b>${t("dbtt")}</b></summary><p class="mut" style="font-size:13px">${t("dbh")}</p><label>${t("dbwhat")}</label><input id="dbn" autocomplete="off"><div class="two"><div><label>${t("dbamt")}</label><input id="dba" type="number" inputmode="numeric"></div><div><label>${t("dbfrom")}</label><select id="dbm">${DBM.map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select></div></div><button class="btn s" data-a="dbadd">${t("dbadd")}</button></details>`;
+// every "bought for the client" line: open tabs and closed receipts
+function dbLines() {
+  const L = [];
+  S.tabs.forEach((x) =>
+    (x.items || []).forEach((l) => {
+      if (l.db) L.push({ l, who: String(x.guest || x.label || "").slice(0, 40) });
+    }),
+  );
+  S.rec.forEach((r) => {
+    if (r.void || !r.snap) return;
+    (r.snap.ls || []).forEach((l) => {
+      if (l.db) L.push({ l, who: String(r.guest || rlab(r) || "").slice(0, 40), no: r.no });
+    });
+  });
+  return L.map(({ l, who, no }) => ({
+    d: l.d || iso(new Date(l.e || Date.now())),
+    m: l.m || "cash",
+    a: Math.round((+l.p || 0) * (+l.q || 0)),
+    lb: l.n + (who ? " · " + who : ""),
+    who,
+    no: no || "",
+  })).filter((z) => z.a > 0);
+}
 function tabRows(c) {
   const g = grp(c.ls);
   let o = "",
     last = null;
   const row = (l) =>
-    `<div class="row"><span>${esc(l.n)}${c.on && !l.tx ? " *" : ""}</span><span class="q">${l.ix !== undefined ? `${isBar() ? "" : `<button data-a="m" data-i="${l.ix}">−</button>`}${l.q}<button data-a="p" data-i="${l.ix}">+</button>` : "× " + l.q}</span><span>${nn(l.base)}</span></div>`;
+    `<div class="row"><span>${esc(l.n)}${c.on && !l.tx ? " *" : ""}</span><span class="q">${l.ix !== undefined ? `${isBar() ? "" : `<button data-a="m" data-i="${l.ix}">−</button>`}${l.q}${l.db ? "" : `<button data-a="p" data-i="${l.ix}">+</button>`}` : "× " + l.q}</span><span>${nn(l.base)}</span></div>`;
   g.a.forEach((l) => {
     o += row(l);
   });
@@ -12745,10 +12820,27 @@ document.addEventListener("click", async (e) => {
       x.items.splice(i, 1);
       toast("✓ " + l0.n + " ✕");
     } else toast("✓ " + l0.n + " × " + l0.q);
+  } else if (a === "dbadd") {
+    const n = $("dbn").value.trim(),
+      am = Math.round(+$("dba").value),
+      m = $("dbm").value;
+    if (isBar() || !n || !(am > 0) || !DBM.includes(m)) return;
+    x.items.push({
+      n: t("dbpre") + " : " + n,
+      p: am,
+      t: 0,
+      q: 1,
+      db: 1,
+      m,
+      d: ADT || iso(new Date()),
+      e: new Date().toISOString(),
+      by: SES ? SES.name : "",
+    });
+    toast("✓ " + n + " " + nn(am));
   } else if (a === "ap") {
     const m = $("pm").value,
       am = Math.min(Math.round(+$("pa").value), Math.round(due(x)));
-    if (am > 0) {
+    if (am > 0 && METS().includes(m)) {
       const fee = m === "card" && S.cfg.cardFee > 0 ? Math.round((am * S.cfg.cardFee) / 100) : 0;
       if (fee) x.fee = (x.fee || 0) + fee;
       const pt = new Date().toISOString(),

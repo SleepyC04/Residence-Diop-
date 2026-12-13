@@ -1,7 +1,12 @@
 {
-  "v": 53,
+  "v": 54,
   "min": 19,
   "notes": [
+    {
+      "v": 54,
+      "fr": "Admin : une note (par exemple RD) peut être réglée par « Compte associé ». Et sur toute note : « 🛒 Achat pour le client » pour ce qu’on achète dehors pour lui.",
+      "en": "Admin: a tab (for example RD) can be settled with “Owner’s account”. And on any tab: “🛒 Bought for the client” for things bought outside for them."
+    },
     {
       "v": 53,
       "fr": "Chaque mise à jour affiche maintenant ce petit mot qui dit ce qu’elle apporte.",

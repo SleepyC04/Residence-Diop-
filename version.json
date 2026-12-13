@@ -1,7 +1,12 @@
 {
-  "v": 54,
+  "v": 55,
   "min": 19,
   "notes": [
+    {
+      "v": 55,
+      "fr": "iPhone : la barre du bas reste en bas après avoir tapé un texte ou choisi une date.",
+      "en": "iPhone: the bottom bar stays at the bottom after typing or picking a date."
+    },
     {
       "v": 54,
       "fr": "Admin : une note (par exemple RD) peut être réglée par « Compte associé ». Et sur toute note : « 🛒 Achat pour le client » pour ce qu’on achète dehors pour lui.",

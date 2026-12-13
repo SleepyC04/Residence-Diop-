@@ -1710,20 +1710,90 @@ button:focus-visible {
   outline: 2px solid var(--ac);
   outline-offset: 2px;
 }
+/* ---- Calme: bookings calendar turned sideways (rooms down, days across) ---- */
+.gtx {
+  width: auto;
+}
+.gtx th,
+.gtx td {
+  min-width: 46px;
+  max-width: 46px;
+  height: 46px;
+  padding: 0 4px;
+}
+.gtx th {
+  height: 46px;
+}
+.gtx th .dn {
+  font-size: 15px;
+  color: var(--tx);
+}
+.gtx th .dw {
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.gtx .st {
+  min-width: 64px;
+  max-width: 90px;
+  font-size: 14px;
+}
+.gtx td.we:not(.bk) {
+  background: rgba(120, 120, 120, 0.07);
+}
+.gtx th.tdy {
+  background: var(--ac);
+  color: var(--acx);
+}
+.gtx th.tdy .dn,
+.gtx th.tdy .dw {
+  color: var(--acx);
+}
+.gtx td.tdy:not(.bk) {
+  background: color-mix(in srgb, var(--ac) 8%, transparent);
+}
+.gtx .bk {
+  overflow: visible;
+  text-overflow: clip;
+  text-align: left;
+  border-radius: 0;
+  border-bottom-color: var(--bd);
+}
+.gtx .bk:not(.bs) {
+  color: transparent;
+}
+.gtx .bk.bs {
+  border-radius: 10px 0 0 10px;
+  position: relative;
+  z-index: 1;
+}
+.gtx .bk.be {
+  border-radius: 0 10px 10px 0;
+}
+.gtx .bk.bs.be {
+  border-radius: 10px;
+}
+.gtx .bk:not(.be) {
+  border-right-color: transparent;
+}
+.gtx tr.sum td {
+  height: 34px;
+  font: 700 13px inherit;
+  color: var(--mut);
+}
 /* ---- Calme: bill title and folded details ---- */
-.tbh {
+.pgh.tbh {
   align-items: center;
   flex-wrap: nowrap;
 }
 .tbh .pgt {
   min-width: 0;
 }
-.tbh h1 {
+.pgh.tbh h1 {
   font-size: 24px;
   overflow-wrap: anywhere;
 }
 @media (max-width: 759px) {
-  .tbh h1 {
+  .pgh.tbh h1 {
     font-size: 20px;
   }
 }
@@ -1766,7 +1836,10 @@ details.stay > summary .mut {
   font-size: 13px;
 }
 .row.tot.big span:last-child {
-  font: 700 24px "Space Grotesk", system-ui, sans-serif;
+  font:
+    700 24px "Space Grotesk",
+    system-ui,
+    sans-serif;
 }
 /* ---- Calme: page title, summary cards, note tiles and badges ---- */
 .pgh {
@@ -1816,12 +1889,18 @@ details.stay > summary .mut {
   font-size: 13px;
 }
 .smv {
-  font: 700 24px/1.2 "Space Grotesk", system-ui, sans-serif;
+  font:
+    700 24px/1.2 "Space Grotesk",
+    system-ui,
+    sans-serif;
   margin-top: 4px;
   overflow-wrap: anywhere;
 }
 .smv .mut {
-  font: 600 13px -apple-system, system-ui, sans-serif;
+  font:
+    600 13px -apple-system,
+    system-ui,
+    sans-serif;
 }
 .sech {
   display: flex;
@@ -1832,7 +1911,10 @@ details.stay > summary .mut {
 }
 .sech h2 {
   margin: 0;
-  font: 700 19px "Space Grotesk", system-ui, sans-serif;
+  font:
+    700 19px "Space Grotesk",
+    system-ui,
+    sans-serif;
 }
 .sech .mut {
   font-size: 13px;
@@ -1872,7 +1954,10 @@ details.stay > summary .mut {
   font-size: 14px;
 }
 .nta {
-  font: 700 18px "Space Grotesk", system-ui, sans-serif;
+  font:
+    700 18px "Space Grotesk",
+    system-ui,
+    sans-serif;
 }
 .bdg {
   flex: none;
@@ -4169,6 +4254,7 @@ let V = "tabs",
   CURR = null,
   ADT = "",
   STAYO = null,
+  RESK = "",
   FL = "",
   TT = 0,
   BK = null,
@@ -4479,9 +4565,19 @@ function vTabs() {
       c = calc(x).tot,
       d = due(x),
       st = !n && !c ? ["nb_empty", "e"] : d > 0 ? ["nb_due", "d"] : ["nb_paid", "p"],
-      e0 = x.items.map((l) => l.e).filter(Boolean).sort()[0],
-      hm = e0 ? new Date(e0).toLocaleTimeString(S.cfg.lang === "fr" ? "fr-FR" : "en-GB", { hour: "2-digit", minute: "2-digit" }) : "",
-      sub = [x.guest ? esc(x.guest) : "", n ? n + " " + t(n > 1 ? "nb_its" : "nb_it") : "", x.guest ? "" : hm].filter(Boolean).join(" · "),
+      e0 = x.items
+        .map((l) => l.e)
+        .filter(Boolean)
+        .sort()[0],
+      hm = e0
+        ? new Date(e0).toLocaleTimeString(S.cfg.lang === "fr" ? "fr-FR" : "en-GB", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        : "",
+      sub = [x.guest ? esc(x.guest) : "", n ? n + " " + t(n > 1 ? "nb_its" : "nb_it") : "", x.guest ? "" : hm]
+        .filter(Boolean)
+        .join(" · "),
       hide = isBar() && x.type !== "bar";
     return `<button class="ntl" data-a="open" data-id="${x.id}"><span class="ntt"><b>${x.type === "room" ? esc(rl(x.label)) : esc(x.label)}</b>${hide ? "" : `<span class="bdg ${st[1]}">${t(st[0])}</span>`}</span><span class="mut">${sub || "&nbsp;"}</span>${hide ? "" : `<span class="nta">${d > 0 ? t("nb_rest") + " " + f(d) : c ? t("nb_allp") : f(0)}</span>`}</button>`;
   };
@@ -4493,11 +4589,13 @@ function vTabs() {
   if (!bo) {
     const op = S.tabs.filter((x) => !isJoined(x)),
       left = op.reduce((a, x) => a + due(x), 0),
-      sc = (l, v, u) => `<div class="smc"><div class="mut">${l}</div><div class="smv">${v}${u ? ` <span class="mut">${u}</span>` : ""}</div></div>`;
+      sc = (l, v, u) =>
+        `<div class="smc"><div class="mut">${l}</div><div class="smv">${v}${u ? ` <span class="mut">${u}</span>` : ""}</div></div>`;
     let h = sc(t("sm_due"), nn(left), S.cfg.cur);
     if (isHotel() && S.rooms.length) {
       const occ = S.tabs.filter((x) => tabOcc(x, td)).length,
-        cov = (x, b) => String(x.label) === String(b.room) && x.ar && x.ar <= b.from && (!x.out || x.out > b.from),
+        cov = (x, b) =>
+          String(x.label) === String(b.room) && x.ar && x.ar <= b.from && (!x.out || x.out > b.from),
         arr = S.books.filter(
           (b) =>
             b.from === td &&
@@ -4520,7 +4618,9 @@ function vTabs() {
   for (const ty of ["bar", "acct"]) {
     const l2 = S.tabs.filter((x) => x.type === ty);
     o += `<div class="sech"><h2>${t("sec_" + ty)}</h2><span class="mut">${l2.length}${bo && ty !== "bar" ? "" : " · " + t("left").toLowerCase() + " " + f(l2.reduce((a, x) => a + due(x), 0))}</span></div>`;
-    o += l2.length ? `<div class="ntg">${l2.map(tile).join("")}</div>` : `<p class="mut" style="margin:4px 0">${t("none")}</p>`;
+    o += l2.length
+      ? `<div class="ntg">${l2.map(tile).join("")}</div>`
+      : `<p class="mut" style="margin:4px 0">${t("none")}</p>`;
   }
   if (bo) o += barRooms() + barNext();
   return o;
@@ -4850,7 +4950,10 @@ function tabHead(x, c, left) {
   const n = x.items.reduce((a, l) => a + l.q, 0),
     st = !n && !c.tot ? ["nb_empty", "e"] : left > 0 ? ["nb_due", "d"] : ["nb_paid", "p"],
     ttl = x.type === "room" ? rl(x.label) + (x.guest ? " · " + x.guest : "") : x.label || t(x.type),
-    sub = x.type === "room" ? staySum(x) : [t(x.type), x.guest, n ? n + " " + t(n > 1 ? "nb_its" : "nb_it") : ""].filter(Boolean).join(" · ");
+    sub =
+      x.type === "room"
+        ? staySum(x)
+        : [t(x.type), x.guest, n ? n + " " + t(n > 1 ? "nb_its" : "nb_it") : ""].filter(Boolean).join(" · ");
   return `<div class="pgh tbh"><button class="lgb bkb" data-a="back" aria-label="${t("back")}">‹</button><div class="pgt"><h1>${esc(ttl)}</h1><div class="mut">${esc(sub)}</div></div><span class="bdg ${st[1]}">${t(st[0])}</span></div>`;
 }
 // one line: the stay's dates and nights (title), or persons and price per night (under "Séjour et prix")
@@ -4860,8 +4963,11 @@ function staySum(x, pr) {
     p = x.notva ? x.ttc || x.rate : x.ttc ? x.ttc : x.rate;
   return (
     pr
-      ? [x.persons + " " + t("pers").toLowerCase(), x.xo ? "" : nn(p) + (x.ttc && !x.notva ? " TTC " : " ") + t("pernight")]
-      : [x.ar ? dshort(x.ar) + (x.out ? " → " + dshort(x.out) : "") : "", nts + " " + t("nights").toLowerCase()]
+      ? [x.persons + " pers.", x.xo ? "" : nn(p) + (x.ttc && !x.notva ? " TTC " : " ") + t("pernight")]
+      : [
+          x.ar ? dshort(x.ar) + (x.out ? " → " + dshort(x.out) : "") : "",
+          nts + " " + t("nights").toLowerCase(),
+        ]
   )
     .filter(Boolean)
     .join(" · ");
@@ -6537,9 +6643,19 @@ function vCigDay() {
       : "") +
     cards +
     `<div style="border-top:2px solid var(--bd);margin-top:4px;padding-top:6px">${known ? `<div class="row" style="padding:2px 0"><span>${t("cgbeg")}</span><span>${f(tb)}</span></div>` : ""}<div class="row" style="padding:2px 0"><span>${t("cgin")} <span class="mut" style="font-size:12px">${t("cgnotr")}</span></span><span style="color:var(--brc)">+${nn(ti)}</span></div><div class="row" style="padding:2px 0"><span>${t("cgout")} <span class="mut" style="font-size:12px">${t("cgnotr")}</span></span><span>${to ? "−" + nn(to) : "0"}</span></div>${known ? `<div class="row" style="font-weight:700;font-size:17px"><span>${t("cgtot")}</span><span>${f(tf)}</span></div>` : ""}</div></div>`;
+  // Calme: title with the day, the two everyday buttons, then one card per till
+  const sg = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + nn(Math.abs(v)),
+    tc = ms
+      .map((m) => {
+        const r = P[m],
+          mv = r.in + r.tr + r.ec - r.out;
+        return `<div class="smc"><div class="mut">${esc(cgmL(m))}</div><div class="smv">${r.fin !== null ? nn(r.fin) : sg(mv)}</div><div style="font-size:12px;margin-top:4px;color:${mv > 0 ? "var(--brc)" : mv < 0 ? "var(--rd)" : "var(--mut)"}">${mv ? sg(mv) : "—"}</div></div>`;
+      })
+      .join("");
   return (
-    cgHead("cgtday") +
+    `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(d))}</div><h1>${t("cgtday")}</h1></div>${ad ? `<div class="pga"><button class="btn s" data-a="cgt">${t("cgtrb")}</button><button class="btn" data-a="cgn">${t("cgnew")}</button></div>` : ""}</div>` +
     (cgGuideOn() ? cgGuide() : "") +
+    `<div class="smr">${tc}</div>` +
     `<div class="cgw"><div>${nav}${sum}</div><div><div class="card"><b>${t("cgmvts")} (${L.length})</b>${L.length ? L.map(row).join("") : `<p class="mut" style="margin:6px 0 0">${t("cgnomv")}</p>`}</div></div></div>` +
     (cgGuideOn() ? "" : `<button class="btn s" data-a="cggo" style="margin-top:4px">${t("cggb")}</button>`)
   );
@@ -11192,6 +11308,12 @@ function vRes() {
     today = iso(new Date());
   const dsOf = (d) =>
     d === 0 ? prevDay(RM + "-01") : d === dim + 1 ? nextDay(RM + "-" + p2(dim)) : RM + "-" + p2(d);
+  // a day's column: weekend and today are shaded
+  const dcls = (d) => {
+    const ds = dsOf(d),
+      wd = new Date(ds + "T12:00:00").getDay();
+    return (wd === 0 || wd === 6 ? "we" : "") + (ds === today ? " tdy" : "");
+  };
   const key = (c) =>
     c
       ? c.mid
@@ -11211,34 +11333,50 @@ function vRes() {
   });
   const mn = new Date(Y, Mo - 1, 1).toLocaleDateString(lc, { month: "long", year: "numeric" });
   let o = `<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase() + mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="${SES && SES.role === "admin" ? "tri" : "two"}" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="blnew">${t("mt_new")}</button>` : ""}<button class="btn" data-a="bnew">${t("newbook")}</button></div>${roomTiles()}<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div>`;
+  // Calme: rooms are rows and the days run across (the table scrolls sideways), totals in the last row
   let tot = 0,
-    mtn = 0,
-    rows = "";
+    mtn = 0;
+  const CH = S.rooms.map(() => []),
+    NS = [],
+    hd = [];
   for (let d = 1; d <= dim; d++) {
     const ds = dsOf(d),
-      dt = new Date(ds + "T12:00:00"),
-      wd = dt.getDay();
+      dt = new Date(ds + "T12:00:00");
     let n = 0;
-    const cells = S.rooms
-      .map((r, ri) => {
-        const c = MX[ri][d],
-          base = `data-a="bc" data-r="${esc(r.n)}" data-d="${ds}"`;
-        if (!c) return `<td ${base}></td>`;
-        if (c.st === "mt") mtn++;
-        else if (c.st !== "away") n++;
-        const pv = MX[ri][d - 1],
-          nx = MX[ri][d + 1],
-          same = (a, b) => a && b && key(a) === key(b) && a.name === b.name && a.st === b.st,
-          sp = same(c, pv),
-          sn = same(c, nx),
-          show = true;
-        return `<td class="bk ${c.st}${sp ? "" : " bs"}${sn ? "" : " be"}" ${base}${c.bid ? ` data-b="${c.bid}"` : ""}${c.tid !== undefined ? ` data-t="${c.tid}"` : ""}${c.rno ? ` data-n="${esc(c.rno)}"` : ""}${c.mid ? ` data-m="${c.mid}"` : ""}>${show ? esc(c.name) : ""}</td>`;
-      })
-      .join("");
+    S.rooms.forEach((r, ri) => {
+      CH[ri].push(
+        (() => {
+          const c = MX[ri][d],
+            base = `data-a="bc" data-r="${esc(r.n)}" data-d="${ds}"`;
+          if (!c) return `<td class="${dcls(d)}" ${base}></td>`;
+          if (c.st === "mt") mtn++;
+          else if (c.st !== "away") n++;
+          const pv = MX[ri][d - 1],
+            nx = MX[ri][d + 1],
+            same = (a, b) => a && b && key(a) === key(b) && a.name === b.name && a.st === b.st,
+            sp = same(c, pv),
+            sn = same(c, nx),
+            show = true;
+          return `<td class="bk ${c.st} ${dcls(d)}${sp ? "" : " bs"}${sn ? "" : " be"}" ${base}${c.bid ? ` data-b="${c.bid}"` : ""}${c.tid !== undefined ? ` data-t="${c.tid}"` : ""}${c.rno ? ` data-n="${esc(c.rno)}"` : ""}${c.mid ? ` data-m="${c.mid}"` : ""}>${show ? esc(c.name) : ""}</td>`;
+        })(),
+      );
+    });
     tot += n;
-    rows += `<tr class="${wd === 0 || wd === 6 ? "we " : ""}${ds === today ? "tdy" : ""}"><td class="st"><div class="dn">${p2(d)}</div><div class="dw">${dt.toLocaleDateString(lc, { weekday: "short" })}</div></td>${cells}<td class="tot">${n}</td></tr>`;
+    NS.push(n);
+    hd.push(
+      `<th class="${dcls(d)}"><div class="dn">${p2(d)}</div><div class="dw">${dt.toLocaleDateString(lc, { weekday: "short" })}</div></th>`,
+    );
   }
-  o += `<div class="gw"><table class="gt"><tr><th class="st"></th>${S.rooms.map((r) => `<th>${esc(shn(r.n))}</th>`).join("")}<th>Σ</th></tr>${rows}</table></div>`;
+  // open the month with today's column in view (once per month shown, so the staff's own scrolling is kept)
+  if (RESK !== RM) {
+    RESK = RM;
+    setTimeout(() => {
+      const w = document.querySelector(".gw"),
+        c = document.querySelector(".gtx th.tdy");
+      if (w && c) w.scrollLeft = Math.max(0, c.offsetLeft - 64 - 2 * c.offsetWidth);
+    }, 0);
+  }
+  o += `<div class="gw"><table class="gt gtx"><tr><th class="st"></th>${hd.join("")}</tr>${S.rooms.map((r, ri) => `<tr><td class="st"><b>${esc(shn(r.n))}</b></td>${CH[ri].join("")}</tr>`).join("")}<tr class="sum"><td class="st">Σ</td>${NS.map((k, i) => `<td class="tot ${dcls(i + 1)}">${k}</td>`).join("")}</tr></table></div>`;
   // nights a room is blocked are not counted as empty nights
   const cap = S.rooms.length * dim - mtn,
     pct = cap > 0 ? Math.round((100 * tot) / cap) : 0;
@@ -13098,6 +13236,7 @@ const cgNb = (h) =>
   inCig() && SES ? h.replace(/>[^<]+</g, (x) => x.replace(/(\d) (?=\d{3}(?!\d))/g, "$1\u00a0")) : h;
 function R() {
   document.title = "Colony";
+  if (V !== "res") RESK = "";
   // receipts list: which receipts have a bon (asked again at most once a minute, so bons added on another device show)
   if (V === "rec" && bonSee() && (BONS === null || Date.now() - BONT > 60000)) {
     BONT = Date.now();

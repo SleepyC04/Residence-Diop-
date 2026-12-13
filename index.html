@@ -3736,7 +3736,11 @@ const p2 = (n) => String(n).padStart(2, "0"),
   ymd = (d) => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
 const MET = ["cash", "om", "momo", "card", "bank", "assoc"];
 // "assoc" settles a note against the owner's current account (462000): no money comes in, admin only
-const METS = () => MET.filter((m) => m !== "assoc" || !SES || SES.role === "admin");
+const METS = () => MET.filter((m) => m !== "assoc" || !SES || SES.role === "admin"),
+  pmOpts = () =>
+    METS()
+      .map((m) => `<option value="${m}">${t(m)}</option>`)
+      .join("");
 let V = "tabs",
   CUR = null,
   SES = null,
@@ -4214,7 +4218,7 @@ function vTabLite(x) {
       ? `<div class="row tot"><span>${t("sv_left")}</span><span>${f(Math.max(0, ot - bp))}</span></div>`
       : "") +
     (Math.round(due(x)) > 0
-      ? `<label>${t("sv_take")}</label><div class="two"><select id="pm">${METS().map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left || ""}" placeholder="0"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("sv_paybtn")}</button>`
+      ? `<label>${t("sv_take")}</label><div class="two"><select id="pm">${pmOpts()}</select><input id="pa" type="number" inputmode="numeric" value="${left || ""}" placeholder="0"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("sv_paybtn")}</button>`
       : "") +
     `</div>` +
     bonCard(x) +
@@ -4386,7 +4390,7 @@ function vTab() {
       .join("") +
     `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div>` +
     (left > 0
-      ? `<div class="two"><select id="pm">${METS().map((m) => `<option value="${m}">${t(m)}</option>`).join("")}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn s" data-a="ap">${t("addpay")}</button>`
+      ? `<div class="two"><select id="pm">${pmOpts()}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn s" data-a="ap">${t("addpay")}</button>`
       : "") +
     `<div class="mut" style="font-size:12px;margin-top:12px">${t("billopen")}</div><div class="two"><button class="btn s" style="margin-top:6px" data-a="bill">${t("billbtn")}</button><button class="btn s" style="margin-top:6px" data-a="billpdf">${t("billpdf")}</button></div>` +
     (cfmOn(x)
@@ -6704,7 +6708,14 @@ const CGA = {
   ret: "462000",
 };
 // treasury and sales accounts
-const CGAT = { cash: "571100", om: "552001", momo: "552000", bank: "521200", bank2: "521300", assoc: "462000" },
+const CGAT = {
+    cash: "571100",
+    om: "552001",
+    momo: "552000",
+    bank: "521200",
+    bank2: "521300",
+    assoc: "462000",
+  },
   CGAS = { goods: "701000", room: "706100", other: "701100", fee: "707000", tva: "443000", tour: "447800" };
 // sales of the period from closed receipts, split into goods, room nights, other sales, card fees; taxes apart
 function cgSales(from, to) {
@@ -9011,7 +9022,7 @@ function vEdit() {
     w.pays
       .map(
         (p, i) =>
-          `<div class="mr" style="grid-template-columns:1fr 1fr 30px"><select data-epm="${i}">${METS().map((m) => `<option value="${m}"${m === p.m ? " selected" : ""}>${t(m)}</option>`).join("")}</select><input data-epa="${i}" type="number" inputmode="numeric" value="${p.a}"><button data-a="erp" data-i="${i}">×</button></div>`,
+          `<div class="mr" style="grid-template-columns:1fr 1fr 30px"><select data-epm="${i}">${MET.map((m) => `<option value="${m}"${m === p.m ? " selected" : ""}>${t(m)}</option>`).join("")}</select><input data-epa="${i}" type="number" inputmode="numeric" value="${p.a}"><button data-a="erp" data-i="${i}">×</button></div>`,
       )
       .join("") +
     `<button class="btn s" data-a="eap">${t("addpay")}</button><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div></div><div class="card"><label>${t("reason")}</label><input data-ef="reason" value="${esc(ER.reason)}"><button class="btn" data-a="esv">${t("save")}</button>${errh()}</div><button class="btn s" data-a="ecan">${t("back")}</button>`

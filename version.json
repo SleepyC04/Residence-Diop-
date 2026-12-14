@@ -1,7 +1,12 @@
 {
-  "v": 69,
+  "v": 70,
   "min": 19,
   "notes": [
+    {
+      "v": 70,
+      "fr": "Bar : les chambres occupées ont un contour vert ; une chambre payée et close est grise et propose d’ouvrir une note bar.",
+      "en": "Bar: occupied rooms have a green outline; a room paid and closed is grey and offers to open a bar bill."
+    },
     {
       "v": 69,
       "fr": "Paiement « Compte associé » : choisissez maintenant le compte de Ken Fagan ou de Zenab Diop.",

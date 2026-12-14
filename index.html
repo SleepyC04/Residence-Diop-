@@ -3801,7 +3801,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 65;
+const APPV = 66;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5652,6 +5652,14 @@ const cgNum = (v) => {
 };
 // every dated money movement, by till: money in (payments), money out (expenses), transfers, shift-close differences
 const cgR = () => (S.exps || []).filter((e) => e.ty !== "pl" && e.ty !== "inv");
+// the day a payment reaches the till or bank: the date typed from the bank statement if there is one; a Visa card
+// payment otherwise lands the next working day (Ecobank credits it, and takes its fee, Monday to Friday)
+const workDay = (d) => {
+    let x = nextDay(d);
+    while ([0, 6].includes(new Date(x + "T12:00:00").getDay())) x = nextDay(x);
+    return x;
+  },
+  payBk = (p, d) => p.vd || (d && p.m === "card" ? workDay(d) : d);
 function cigFlows() {
   const L = [],
     dOf = (v) => (v ? iso(new Date(v)) : ""),
@@ -5659,7 +5667,7 @@ function cigFlows() {
   S.rec.forEach((r) => {
     if (r.void) return;
     (r.pays || []).forEach((p) => {
-      const d = p.vd || dOf(p.ts || r.at || r.ts);
+      const d = payBk(p, dOf(p.ts || r.at || r.ts));
       if (d && p.a && p.m !== "assoc")
         L.push({
           d,
@@ -5680,7 +5688,7 @@ function cigFlows() {
   });
   S.tabs.forEach((x) =>
     (x.pays || []).forEach((p) => {
-      const d = p.vd || (p.ts ? dOf(p.ts) : x.ar || "");
+      const d = payBk(p, p.ts ? dOf(p.ts) : x.ar || "");
       if (d && p.a && p.m !== "assoc")
         L.push({
           d,
@@ -5759,20 +5767,22 @@ function cgCardPays() {
     if (r.void) return;
     (r.pays || []).forEach((p) => {
       if (p.m !== "card" || !p.a) return;
-      const d = p.vd || dOf(p.ts || r.at || r.ts);
-      if (d) L.push({ d, a: +p.a, w: r.no || "" });
+      const d0 = dOf(p.ts || r.at || r.ts),
+        d = payBk(p, d0);
+      if (d) L.push({ d, o: d0 || d, a: +p.a, w: r.no || "" });
     });
   });
   S.tabs.forEach((x) =>
     (x.pays || []).forEach((p) => {
       if (p.m !== "card" || !p.a) return;
-      const d = p.vd || (p.ts ? dOf(p.ts) : x.ar || "");
-      if (d) L.push({ d, a: +p.a, w: String(x.label || "") });
+      const d0 = p.ts ? dOf(p.ts) : x.ar || "",
+        d = payBk(p, d0);
+      if (d) L.push({ d, o: d0 || d, a: +p.a, w: String(x.label || "") });
     }),
   );
   return L;
 }
-// the bank's fee on each card payment, taken the next day: commission (acc.cc %) plus tax on that commission (acc.ct %)
+// the bank's fee on each card payment, taken the day the money lands: commission (acc.cc %) plus tax on that commission (acc.ct %)
 function cgAuto(from, to) {
   const a = cgA(),
     cc = +a.cc || 0,
@@ -5780,7 +5790,7 @@ function cgAuto(from, to) {
   if (!(cc > 0)) return [];
   return cgCardPays()
     .map((p, i) => {
-      const d = nextDay(p.d),
+      const d = p.d,
         c = Math.round((p.a * cc) / 100),
         tx = Math.round((c * ct) / 100);
       return {
@@ -5795,7 +5805,7 @@ function cgAuto(from, to) {
         payee: "Visa",
         ref: p.w,
         src: p.a,
-        sd: p.d,
+        sd: p.o,
       };
     })
     .filter((e) => e.amt > 0 && (!from || (e.d >= from && e.d <= to)));
@@ -7339,14 +7349,14 @@ function cgJournals(from, to) {
   S.rec.forEach((r) => {
     if (r.void) return;
     (r.pays || []).forEach((p) => {
-      const d = p.vd || dOf(p.ts || r.at || r.ts);
+      const d = payBk(p, dOf(p.ts || r.at || r.ts));
       if (d && p.a && inr(d))
         tre(cgIn(p.m), d, r.no, t("cgrecn") + " " + (r.no || "") + " · " + cli(r), +p.a, "411000", cli(r), 1);
     });
   });
   S.tabs.forEach((x) =>
     (x.pays || []).forEach((p) => {
-      const d = p.vd || (p.ts ? dOf(p.ts) : x.ar || "");
+      const d = payBk(p, p.ts ? dOf(p.ts) : x.ar || "");
       if (d && p.a && inr(d))
         tre(
           cgIn(p.m),

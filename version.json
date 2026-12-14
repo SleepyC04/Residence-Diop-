@@ -1,7 +1,12 @@
 {
-  "v": 68,
+  "v": 69,
   "min": 19,
   "notes": [
+    {
+      "v": 69,
+      "fr": "Paiement « Compte associé » : choisissez maintenant le compte de Ken Fagan ou de Zenab Diop.",
+      "en": "\"Owner’s account\" payments: you now choose Ken Fagan's or Zenab Diop's account."
+    },
     {
       "v": 60,
       "fr": "Bar : si vous vous trompez de mode de paiement (Espèces, Orange Money, MoMo), changez-le dans la liste des paiements pendant votre service.",

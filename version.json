@@ -1,6 +1,6 @@
 {
-  "v": 71,
-  "min": 71,
+  "v": 72,
+  "min": 72,
   "notes": [
     {
       "v": 71,
@@ -13,7 +13,7 @@
       "en": "Bar: occupied rooms have a green outline; a room paid and closed is grey and offers to open a bar bill."
     },
     {
-      "v": 69,
+      "v": 70,
       "fr": "Paiement « Compte associé » : choisissez maintenant le compte de Ken Fagan ou de Zenab Diop.",
       "en": "\"Owner’s account\" payments: you now choose Ken Fagan's or Zenab Diop's account."
     },

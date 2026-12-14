@@ -1939,6 +1939,7 @@ function store() {
   }
 }
 function save() {
+  cgNoFix();
   store();
   if (sb && S.cloud.co) {
     clearTimeout(ST);
@@ -3860,7 +3861,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 71;
+const APPV = 72;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5757,6 +5758,43 @@ const cgNum = (v) => {
   const n = Math.round(+String(v == null ? "" : v).replace(/[^\d-]/g, ""));
   return isFinite(n) ? n : 0;
 };
+// Each money-out gets a fixed number for filing and audits: YYMM of its date + 3 digits, from 001 each month
+// (2612001, 2612002 … 2701001). Given on the admin's device when saved (and to older outs, in date order) and
+// never changed after, even if the date moves or it is cancelled (a cancelled out with no number gets none). Two devices that gave the same number before syncing: the one
+// saved later takes the next free number, the same way on every device.
+const cgNoOk = (e) => !!e && !e.auto && !["in", "tr", "pl", "inv"].includes(e.ty),
+  cgRef = (e) =>
+    [e.no ? "N° " + e.no : "", e.ref ? (cgFr() ? "Réf. " : "Ref. ") + e.ref : ""].filter(Boolean).join(" · ");
+function cgNoFix() {
+  if (!SES || SES.role !== "admin" || !cigOn() || !S.exps) return 0;
+  const L = S.exps.filter(cgNoOk),
+    used = new Set(),
+    ord = (a, b) =>
+      (a.at || "") !== (b.at || "") ? ((a.at || "~") < (b.at || "~") ? -1 : 1) : a.id < b.id ? -1 : 1;
+  let n = 0;
+  // duplicates: the first saved keeps the number
+  L.filter((e) => e.no)
+    .sort(ord)
+    .forEach((e) => {
+      if (used.has(e.no)) {
+        e.nox = e.no;
+        delete e.no;
+      } else used.add(e.no);
+    });
+  L.filter((e) => !e.no && !e.x && /^\d{4}-\d{2}/.test(e.d || ""))
+    .sort((a, b) => (a.d !== b.d ? (a.d < b.d ? -1 : 1) : ord(a, b)))
+    .forEach((e) => {
+      const p = e.d.slice(2, 4) + e.d.slice(5, 7);
+      let k = 1;
+      used.forEach((v) => {
+        if (v.slice(0, 4) === p) k = Math.max(k, +v.slice(4) + 1);
+      });
+      e.no = p + String(k).padStart(3, "0");
+      used.add(e.no);
+      n++;
+    });
+  return n;
+}
 // every dated money movement, by till: money in (payments), money out (expenses), transfers, shift-close differences
 const cgR = () => (S.exps || []).filter((e) => e.ty !== "pl" && e.ty !== "inv");
 // the day a payment reaches the till or bank: the date typed from the bank statement if there is one; a Visa card
@@ -5831,8 +5869,7 @@ function cigFlows() {
         ref: e.ref || "",
         z: e.id,
       });
-    else
-      L.push({ d: e.d, m: e.m, a: -e.amt, k: "out", tm: e.at || "", lb: ex(e), ref: e.ref || "", z: e.id });
+    else L.push({ d: e.d, m: e.m, a: -e.amt, k: "out", tm: e.at || "", lb: ex(e), ref: cgRef(e), z: e.id });
     if (+e.fee > 0)
       L.push({
         d: e.d,
@@ -6063,7 +6100,7 @@ function cgRow(e) {
   if (e.auto) return cgAutoRow(e);
   if (e.ty === "in") return cgInRow(e);
   const tr = e.ty === "tr";
-  return `<div class="card row" style="margin:6px 0;${e.x ? "opacity:.55;" : ""}" data-a="cgo" data-z="${esc(e.id)}"><span style="min-width:0"><b style="${e.x ? "text-decoration:line-through" : ""}">${tr ? "⇄ " + t("cgtr1") : esc(cgN(e.cat))}</b><br><span class="mut" style="font-size:14px">${dshort(e.d)} · ${tr ? esc(cgmL(e.m)) + " → " + esc(cgmL(e.m2)) : esc(e.payee || "—") + " · " + esc(cgmL(e.m))}${e.x ? " · " + t("cgcanc") : ""}</span></span><span style="text-align:right;white-space:nowrap"><b>${tr ? "" : "−"}${nn(+e.amt || 0)}</b>${+e.fee > 0 ? `<div class="mut" style="font-size:12px">+ ${t("cgfee1")} ${nn(+e.fee)}</div>` : ""}${e.ref && !tr ? `<div class="mut" style="font-size:12px">N° ${esc(e.ref)}</div>` : ""}</span></div>`;
+  return `<div class="card row" style="margin:6px 0;${e.x ? "opacity:.55;" : ""}" data-a="cgo" data-z="${esc(e.id)}"><span style="min-width:0"><b style="${e.x ? "text-decoration:line-through" : ""}">${tr ? "⇄ " + t("cgtr1") : esc(cgN(e.cat))}</b><br><span class="mut" style="font-size:14px">${dshort(e.d)} · ${tr ? esc(cgmL(e.m)) + " → " + esc(cgmL(e.m2)) : esc(e.payee || "—") + " · " + esc(cgmL(e.m))}${e.x ? " · " + t("cgcanc") : ""}</span></span><span style="text-align:right;white-space:nowrap"><b>${tr ? "" : "−"}${nn(+e.amt || 0)}</b>${+e.fee > 0 ? `<div class="mut" style="font-size:12px">+ ${t("cgfee1")} ${nn(+e.fee)}</div>` : ""}${!tr && (e.no || e.ref) ? `<div class="mut" style="font-size:12px">${esc(cgRef(e))}</div>` : ""}</span></div>`;
 }
 const cgHead = (k) =>
   `<div class="row" style="justify-content:flex-start;gap:10px;margin:2px 0 4px">${cigMark(30)}<span style="font-size:24px;font-weight:800">${t(k)}</span></div>`;
@@ -7523,22 +7560,23 @@ function cgJournals(from, to) {
       } else if (e.ty === "in") tre(e.m, e.d, e.ref, lb, a, cgINA(e.cat), e.payee || "", 1);
       else {
         const j = CGJ[e.m] || e.m,
+          rf = cgNoOk(e) && e.no ? e.no + (e.ref ? " / " + e.ref : "") : e.ref,
           tv = +e.tva || 0,
           k = String(e.payee || "")
             .trim()
             .toLowerCase();
         if (sup[k])
-          add(j, e.d, e.ref, [
+          add(j, e.d, rf, [
             ["401100", lb, a, 0, e.payee],
             [T(e.m), lb, 0, a],
           ]);
         else if (e.cat === "avs")
-          add(j, e.d, e.ref, [
+          add(j, e.d, rf, [
             [CGA.avs, lb, a, 0, e.payee || ""],
             [T(e.m), lb, 0, a],
           ]);
         else
-          add(j, e.d, e.ref, [
+          add(j, e.d, rf, [
             [CGA[e.cat] || "471000", lb, a - tv, 0],
             ["445000", lb, tv, 0],
             [T(e.m), lb, 0, a],
@@ -7770,6 +7808,9 @@ function vCigForm() {
   ).join("")}</select>`;
   let o =
     `<button class="btn s" data-a="cgb">${t("back")}</button><div class="card"><div class="ttl">${t(inn ? (ex ? "cgin1" : "cginnew") : inv ? (ex ? "cginv1" : "cginvnew") : ex ? (tr ? "cgtr1" : "cgexp1") : tr ? "cgtrnew" : "cgnewt")}</div>` +
+    (ex && ex.no
+      ? `<div style="font-size:20px;font-weight:800;margin:2px 0 6px">N° ${esc(ex.no)}</div>`
+      : "") +
     (ex && ex.x
       ? `<p style="color:var(--rd);font-weight:700;margin:6px 0">${t("cgcanc")} · ${esc(ex.x.by)} · ${shDT(ex.x.at)}${ex.x.why ? `<br><span class="mut" style="font-weight:400">${esc(ex.x.why)}</span>` : ""}</p>`
       : "") +
@@ -12402,6 +12443,10 @@ async function sync() {
       updSt();
       if (ch) R();
       return;
+    }
+    if (cgNoFix()) {
+      store();
+      ch++;
     }
     let nref = 0;
     const OC = { onConflict: "company_id,kind,id" },

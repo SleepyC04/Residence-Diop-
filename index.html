@@ -3801,7 +3801,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 66;
+const APPV = 67;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5632,6 +5632,8 @@ const cgIN = (k) => {
   };
 // who each tax heading is paid to: always offered under "Paid to", and filled in when the heading is picked and the box is empty
 const CGP = { cnss: "CNSS", tva: "DGI", txs: "DGI" };
+// also always offered: the one name for small purchases at the corner shops, with no invoice (a signed BON instead)
+const CGPX = ["Boutique locale (sans facture)"];
 const cgC = (k) => CGC.find((c) => c[0] === k),
   cgFr = () => S.cfg.lang === "fr",
   cgN = (k) => {
@@ -7613,6 +7615,7 @@ function cgSug(v) {
     seen = new Set(),
     L = [];
   Object.values(CGP)
+    .concat(CGPX)
     .map((n) => ({ payee: n }))
     .concat(S.exps || [])
     .forEach((e) => {

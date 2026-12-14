@@ -5625,8 +5625,16 @@ const CGC = [
     "pers",
     "Charges du Personnel",
     "Staff costs",
-    "Salaires, primes, CNSS",
-    "Wages, bonuses, social security (CNSS)",
+    "Salaires, primes, RTS",
+    "Wages, bonuses, payroll tax (RTS)",
+  ],
+  [
+    "cnss",
+    "pers",
+    "Cotisations CNSS",
+    "CNSS contributions",
+    "Sécurité sociale versée à la CNSS (part salarié et part employeur)",
+    "Social security paid to CNSS (employee and employer shares)",
   ],
   [
     "impo",
@@ -6783,6 +6791,8 @@ function cgImpParse(rows) {
       // files made before the split use the old combined heading: tourist tax lines say so in their label
       if (!cat && /^reversement tva et taxe touristique$/.test(nz(g("cat"))))
         cat = /taxe touristique|tourist tax/.test(nz(lb)) ? "txs" : "tva";
+      // CNSS used to go under staff costs: the payee or label says CNSS
+      if (cat === "pers" && /\bcnss\b|securite sociale/.test(nz(who) + " " + nz(lb))) cat = "cnss";
       if (!cat) {
         bad.push(Object.assign(line, { why: t("cgimbc") }));
         continue;
@@ -6907,6 +6917,7 @@ const CGA = {
   ass: "625000",
   bnk: "631000",
   pers: "661100",
+  cnss: "664100",
   impo: "641000",
   div: "658800",
   tva: "444100",
@@ -6989,7 +7000,7 @@ function cgSig(from, to) {
     ca = s.goods + prod,
     cs = sum(conso),
     va = mc + prod - cs,
-    pe = (by.pers || 0) + (by.avs || 0),
+    pe = (by.pers || 0) + (by.cnss || 0) + (by.avs || 0),
     im = by.impo || 0,
     ebe = va - pe - im,
     ac = (by.div || 0) + sum(unk),
@@ -8492,7 +8503,7 @@ function cgSalClick(a, b) {
         m,
       ])
       .concat([
-        ["cnss", "CNSS " + cgMoL(mo), T.cs + T.cp, nx, 15, "pers", "bank"],
+        ["cnss", "CNSS " + cgMoL(mo), T.cs + T.cp, nx, 15, "cnss", "bank"],
         ["rts", "RTS " + cgMoL(mo), T.rts, nx, 15, "pers", "bank"],
         ["vfta", "VF + TA " + cgMoL(mo), T.vf + T.ta, nx, 15, "impo", "bank"],
       ]);

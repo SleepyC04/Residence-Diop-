@@ -852,6 +852,70 @@ html.cg main .two > div > label + :last-child {
 #rc .row {
   padding: 1px 0;
 }
+/* The day's room sheet (Réservations › Fiche des chambres du jour), printed for housekeeping */
+#rc .rsw {
+  font:
+    15px/1.4 -apple-system,
+    "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+}
+#rc .rsh {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+}
+#rc table.rsx {
+  width: 100%;
+  border-collapse: collapse;
+}
+#rc .rsx th,
+#rc .rsx td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 8px 5px 0;
+  border-bottom: 1px solid #ccc;
+}
+#rc .rsx th {
+  border-bottom: 1.5px solid #000;
+}
+#rc .rsx .rsn {
+  width: 3.2em;
+  font-size: 1.15em;
+}
+#rc .rsx .rsk {
+  width: 3em;
+  text-align: center;
+}
+#rc .rsx td.rsk span {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  border: 1.5px solid #000;
+  border-radius: 3px;
+}
+#rc .rst {
+  display: inline-block;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#rc .rs-arr {
+  color: #00873c;
+}
+#rc .rs-dep {
+  color: #c1121f;
+}
+#rc .rs-mv {
+  color: #1d4ed8;
+}
+#rc .rs-ret {
+  color: #00873c;
+}
+#rc .rs-aw {
+  color: #b7791f;
+}
 #rc .p.wide {
   max-width: 640px;
 }
@@ -3767,6 +3831,46 @@ Object.assign(L.en, {
   crdone: "Guest moved: {r}",
 });
 Object.assign(L.fr, {
+  rs_btn: "🖨 Fiche des chambres du jour",
+  rs_ttl: "Mouvements des chambres",
+  rs_room: "Chambre",
+  rs_night: "Cette nuit",
+  rs_mov: "Aujourd’hui",
+  rs_done: "Fait",
+  rs_arr: "Arrivée",
+  rs_dep: "Départ",
+  rs_stay: "Reste",
+  rs_free: "Libre",
+  rs_mvto: "Change → {r}",
+  rs_mvfrom: "Vient de {r}",
+  rs_away: "Absent · retour {d}",
+  rs_awst: "Part en absence · retour {d}",
+  rs_ret: "Retour",
+  rs_tmw: "Demain",
+  rs_none: "Aucun mouvement.",
+  rs_sum: "Occupées : {o} · Arrivées : {a} · Départs : {d} · Changements : {m}",
+});
+Object.assign(L.en, {
+  rs_btn: "🖨 Today’s room sheet",
+  rs_ttl: "Room movements",
+  rs_room: "Room",
+  rs_night: "Tonight",
+  rs_mov: "Today",
+  rs_done: "Done",
+  rs_arr: "Arriving",
+  rs_dep: "Leaving",
+  rs_stay: "Staying",
+  rs_free: "Free",
+  rs_mvto: "Moves → {r}",
+  rs_mvfrom: "From {r}",
+  rs_away: "Away · back {d}",
+  rs_awst: "Goes away · back {d}",
+  rs_ret: "Back",
+  rs_tmw: "Tomorrow",
+  rs_none: "No movements.",
+  rs_sum: "Occupied: {o} · Arriving: {a} · Leaving: {d} · Moving: {m}",
+});
+Object.assign(L.fr, {
   updnew: "Nouvelle version de Colony disponible",
   updmust: "Mise à jour de Colony nécessaire",
   updgo: "Actualiser",
@@ -3783,7 +3887,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 60;
+const APPV = 61;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -10511,7 +10615,7 @@ function vRes() {
     return a;
   });
   const mn = new Date(Y, Mo - 1, 1).toLocaleDateString(lc, { month: "long", year: "numeric" });
-  let o = `<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase() + mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="${SES && SES.role === "admin" ? "tri" : "two"}" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="blnew">${t("mt_new")}</button>` : ""}<button class="btn" data-a="bnew">${t("newbook")}</button></div>${roomTiles()}<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div>`;
+  let o = `<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase() + mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="${SES && SES.role === "admin" ? "tri" : "two"}" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="blnew">${t("mt_new")}</button>` : ""}<button class="btn" data-a="bnew">${t("newbook")}</button></div>${roomTiles()}<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div><button class="btn s" data-a="rsheet">${t("rs_btn")}</button>`;
   let tot = 0,
     mtn = 0,
     rows = "";
@@ -10548,6 +10652,136 @@ function vRes() {
     `<div class="card"><div class="row"><b>${t("occ")}</b><b>${pct}%</b></div><div class="bar"><i style="width:${pct}%"></i></div><div class="mut" style="margin-top:6px">${tot} / ${cap}${mtn ? ` · ${mtn} ${t("mt_nights")}` : ""}</div></div>` +
     bkList(today) +
     blkList(today)
+  );
+}
+// The day's room sheet for housekeeping: who sleeps in each room tonight, who arrives, leaves or changes room today,
+// then tomorrow's movements. Built by comparing who is in each room the night before, tonight and tomorrow night;
+// room changes come from the moves recorded on the bills, never from two guests having the same name.
+function rsDiff(d0, d1) {
+  const who = (c) =>
+      c && c.st !== "mt" && c.st !== "away"
+        ? String(c.name || "")
+            .trim()
+            .toLowerCase()
+        : "",
+    // a stay with no departure date shows only until tomorrow on the calendar: here the guest stays
+    open = (n, d) => {
+      const x = S.tabs.find(
+        (z) => z.type === "room" && !z.xo && z.nm && !z.out && String(z.label) === n && z.ar && z.ar <= d,
+      );
+      return x && !awayOn(x, d) ? { name: x.guest || rl(n), st: "inv", tid: x.into || x.id } : null;
+    },
+    cell = (n, d) => cellInfo(n, d) || open(String(n), d),
+    R = S.rooms.map((r) => {
+      const a = cell(r.n, d0),
+        b = cell(r.n, d1);
+      return { n: String(r.n), a, b, wa: who(a), wb: who(b) };
+    }),
+    arr = R.filter((x) => x.wb && x.wb !== x.wa),
+    dep = R.filter((x) => x.wa && x.wa !== x.wb),
+    at = (n) => R.find((x) => x.n === String(n)),
+    // a room change made in Colony (whole bill moved from a given night): the old bill keeps mv = { room, d }
+    mv = S.tabs
+      .concat(S.rec.filter((r) => !r.void))
+      .filter((x) => x.type === "room" && x.mv && x.mv.d === d1 && at(x.label) && at(x.mv.room))
+      .map((x) => ({ fr: at(x.label), to: at(x.mv.room), g: x.guest || "" }));
+  return {
+    R,
+    arr: arr.filter((x) => !mv.some((m) => m.to === x)),
+    dep: dep.filter((x) => !mv.some((m) => m.fr === x && (!x.wa || x.wa === m.g.trim().toLowerCase()))),
+    mv,
+  };
+}
+function roomSheet() {
+  const td = iso(new Date()),
+    yd = prevDay(td),
+    tm = nextDay(td),
+    lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB",
+    D = rsDiff(yd, td),
+    T = rsDiff(td, tm),
+    nm = (c) => (c ? String(c.name || "").replace(/^↩\s*/, "") : ""),
+    back = (n, d) => {
+      const x = S.tabs.find((z) => z.type === "room" && String(z.label) === n && awayOn(z, d));
+      return x ? dshort(awayNow(x, d).to) : "";
+    },
+    tag = (k, s) => `<span class="rst rs-${k}">${esc(s)}</span>`,
+    big = (s) => (s.length > 1 ? `<b>${esc(s)}</b>` : esc(s));
+  let occ = 0;
+  const rows = D.R.map((x) => {
+    const m = [],
+      mo = D.mv.find((q) => q.fr === x),
+      mi = D.mv.find((q) => q.to === x);
+    let night = "";
+    if (x.b && x.b.st === "mt")
+      night = `<i>${esc(t("mt_lbl"))}${x.b.name !== t("mt_lbl") ? " · " + esc(x.b.name) : ""}</i>`;
+    else if (x.b && x.b.st === "away") night = `<span class="mut">${esc(nm(x.b))}</span>`;
+    else if (x.wb) {
+      night = `<b>${esc(nm(x.b))}</b>`;
+      occ++;
+    } else night = `<span class="mut">${esc(t("rs_free"))}</span>`;
+    if (mo) m.push(tag("mv", t("rs_mvto").replace("{r}", mo.to.n) + " · " + (mo.g || nm(x.a))));
+    else if (D.dep.includes(x)) {
+      if (x.b && x.b.st === "away" && nm(x.b).toLowerCase() === x.wa)
+        m.push(tag("aw", t("rs_awst").replace("{d}", back(x.n, td))));
+      else m.push(tag("dep", t("rs_dep") + " · " + nm(x.a)));
+    }
+    if (mi) m.push(tag("mv", t("rs_mvfrom").replace("{r}", mi.fr.n)));
+    else if (D.arr.includes(x)) {
+      const rt = x.a && x.a.st === "away" && nm(x.a).toLowerCase() === x.wb;
+      m.push(tag(rt ? "ret" : "arr", t(rt ? "rs_ret" : "rs_arr")));
+    }
+    if (!m.length && x.b && x.b.st === "away" && !(x.a && x.a.st === "away" && x.a.name === x.b.name))
+      m.push(tag("aw", t("rs_awst").replace("{d}", back(x.n, td))));
+    else if (!m.length && x.b && x.b.st === "away")
+      m.push(tag("aw", t("rs_away").replace("{d}", back(x.n, td))));
+    else if (!m.length && x.wb) m.push(`<span class="mut">${esc(t("rs_stay"))}</span>`);
+    return `<tr><td class="rsn">${big(shn(x.n))}</td><td>${night}</td><td>${m.join("<br>")}</td><td class="rsk"><span></span></td></tr>`;
+  }).join("");
+  const sum = t("rs_sum")
+    .replace("{o}", occ)
+    .replace("{a}", D.arr.length)
+    .replace("{d}", D.dep.length)
+    .replace("{m}", D.mv.length);
+  // tomorrow: arrivals, returns, departures and room changes, like "À venir" on the bar's page
+  const ev = [];
+  T.arr.forEach((x) => {
+    const rt = x.a && x.a.st === "away" && nm(x.a).toLowerCase() === x.wb;
+    ev.push({ k: rt ? "ret" : "arr", n: x.n, s: rt ? t("rs_ret") : t("rs_arr"), g: nm(x.b) });
+  });
+  T.dep.forEach((x) => {
+    const aw = x.b && x.b.st === "away" && nm(x.b).toLowerCase() === x.wa;
+    ev.push({
+      k: aw ? "aw" : "dep",
+      n: x.n,
+      s: aw ? t("rs_awst").replace("{d}", back(x.n, tm)) : t("rs_dep"),
+      g: nm(x.a),
+    });
+  });
+  T.mv.forEach((q) => ev.push({ k: "mv", n: q.fr.n, s: t("rs_mvto").replace("{r}", q.to.n), g: q.g || nm(q.fr.a) }));
+  const K = { arr: 0, ret: 1, mv: 2, dep: 3, aw: 4 };
+  ev.sort((a, b) => K[a.k] - K[b.k] || a.n.localeCompare(b.n, undefined, { numeric: true }));
+  const dl = (d) => {
+    const s = new Date(d + "T12:00:00").toLocaleDateString(lc, {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+  showHtml(
+    `<div class="rsw"><div class="rsh"><div><b style="font-size:1.25em">${esc(t("rs_ttl"))}</b><br>${esc(dl(td))}</div><div style="text-align:right">${esc(S.cfg.name)}</div></div>` +
+      `<div class="mut" style="margin:4px 0 8px">${esc(sum)}</div>` +
+      `<table class="rsx"><tr><th>${t("rs_room")}</th><th>${t("rs_night")}</th><th>${t("rs_mov")}</th><th class="rsk">${t("rs_done")}</th></tr>${rows}</table>` +
+      `<div class="rsh" style="margin-top:14px;border-bottom:1.5px solid #000"><b>${esc(t("rs_tmw"))} · ${esc(dl(tm))}</b></div>` +
+      (ev.length
+        ? `<table class="rsx">${ev.map((e) => `<tr><td class="rsn">${big(shn(e.n))}</td><td>${tag(e.k, e.s)}</td><td>${esc(e.g || "—")}</td></tr>`).join("")}</table>`
+        : `<p class="mut">${t("rs_none")}</p>`) +
+      `</div>`,
+    1,
+    null,
+    "rsheet",
+    (S.cfg.lang === "fr" ? "Chambres-" : "Rooms-") + td,
   );
 }
 function blkList(today) {
@@ -13162,7 +13396,10 @@ document.addEventListener("click", async (e) => {
       dd = new Date(y0, m0 - 1 + (a === "mnext" ? 1 : -1), 1);
     RM = dd.getFullYear() + "-" + p2(dd.getMonth() + 1);
   } else if (a === "mtoday") RM = iso(new Date()).slice(0, 7);
-  else if (a === "bks") {
+  else if (a === "rsheet") {
+    roomSheet();
+    return;
+  } else if (a === "bks") {
     BK.st = b.dataset.v;
   } else if (a === "bkt") {
     const rm = b.dataset.r,

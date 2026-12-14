@@ -1,7 +1,12 @@
 {
-  "v": 60,
+  "v": 61,
   "min": 19,
   "notes": [
+    {
+      "v": 61,
+      "fr": "Résa : « Fiche des chambres du jour » imprime qui est dans chaque chambre ce soir, les arrivées, départs et changements de chambre, et les mouvements de demain.",
+      "en": "Bookings: \"Today's room sheet\" prints who is in each room tonight, today's arrivals, departures and room changes, and tomorrow's movements."
+    },
     {
       "v": 60,
       "fr": "Bar : si vous vous trompez de mode de paiement (Espèces, Orange Money, MoMo), changez-le dans la liste des paiements pendant votre service.",

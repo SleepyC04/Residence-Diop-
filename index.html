@@ -3860,7 +3860,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 70;
+const APPV = 71;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -10766,7 +10766,7 @@ function roomTiles() {
           return `<button class="it mtt" data-a="blopen" data-m="${mb.id}"><b>${esc(rl(r.n))}</b><span style="display:block;font-weight:700">${t("mt_lbl")}</span>${mb.why ? `<span style="display:block">${esc(mb.why)}</span>` : ""}<span style="display:block;font-size:12px">${t("mt_free")} ${dshort(mb.to)}</span>${awl(r)}</button>`;
         const bk = S.books.find((z) => z.room === String(r.n) && z.from <= tdy0 && tdy0 < z.to);
         if (bk)
-          return `<button class="it" style="border:2px solid ${bstat(bk) === "inv" ? "#00b050" : bstat(bk) === "paid" ? "#888" : "#c1121f"}" data-a="bedit" data-b="${bk.id}"><b>${esc(rl(r.n))}</b><span>${t("resv")} · ${esc(bk.name)}</span>${awl(r)}</button>`;
+          return `<button class="it" style="border:2px solid ${bstat(bk) === "inv" ? "#00b050" : bstat(bk) === "paid" ? "#888" : "#c1121f"}" data-a="bedit" data-b="${bk.id}"><b>${esc(rl(r.n))}</b><span>${t({ inv: "st_inv", paid: "st_paid" }[bstat(bk)] || "resv")} · ${esc(bk.name)}</span>${awl(r)}</button>`;
         return `<button class="it" data-a="rfree" data-n="${i}"><b>${esc(rl(r.n))}</b><span>${t("roomfree")}</span>${awl(r)}</button>`;
       })
       .join("") +
@@ -11115,6 +11115,12 @@ function setTva(o, B) {
     delete o.tvaref;
   }
 }
+// the status shown on a booking: what was picked, or more if the room's bill says so (open bill → account open,
+// closed room receipt covering the stay → paid), the same as the calendar and the room tiles (bstat)
+const bkSt = (B) => {
+  const s = B.id && B.room && B.from && B.to ? bstat(B) : B.st || "";
+  return s === "red" ? "" : s;
+};
 function vBook() {
   const B = BK;
   if (!B) {
@@ -11133,7 +11139,7 @@ function vBook() {
     ]
       .map(
         ([v, k, c]) =>
-          `<button class="${B.st === v ? "on " : ""}${c}" data-a="bks" data-v="${v}">${t(k)}</button>`,
+          `<button class="${bkSt(B) === v ? "on " : ""}${c}" data-a="bks" data-v="${v}">${t(k)}</button>`,
       )
       .join("")}</div>` +
     (B.id

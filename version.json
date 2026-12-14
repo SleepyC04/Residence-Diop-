@@ -1,7 +1,12 @@
 {
-  "v": 70,
-  "min": 70,
+  "v": 71,
+  "min": 71,
   "notes": [
+    {
+      "v": 71,
+      "fr": "Une réservation dont la chambre est payée et close s’affiche « Payé » sur la chambre et sur la fiche de réservation.",
+      "en": "A booking whose room is paid and closed now shows \"Paid\" on the room and on the booking page."
+    },
     {
       "v": 70,
       "fr": "Bar : les chambres occupées ont un contour vert ; une chambre payée et close est grise et propose d’ouvrir une note bar.",

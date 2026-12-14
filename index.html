@@ -3801,7 +3801,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 64;
+const APPV = 65;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5630,6 +5630,8 @@ const cgIN = (k) => {
     const c = CGI.find((z) => z[0] === k);
     return c ? c[3] : "471000";
   };
+// who each tax heading is paid to: always offered under "Paid to", and filled in when the heading is picked and the box is empty
+const CGP = { cnss: "CNSS", tva: "DGI", txs: "DGI" };
 const cgC = (k) => CGC.find((c) => c[0] === k),
   cgFr = () => S.cfg.lang === "fr",
   cgN = (k) => {
@@ -7585,6 +7587,14 @@ const cgVal = (k, v) =>
         : k === "d"
           ? dlabel(v)
           : String(v == null ? "" : v) || "—";
+// a tax heading picked with "Paid to" still empty: fill in who it is paid to (CNSS or DGI)
+function cgPayDef() {
+  const w = CGP[CE.cat],
+    el = document.querySelector('input[data-cg="payee"]');
+  if (!w || !el || String(CE.payee || "").trim()) return;
+  CE.payee = el.value = w;
+  if ($("cgsug")) $("cgsug").innerHTML = cgSug(w);
+}
 // payee suggestions as buttons under "Paid to" (the browser's own suggestion list kept a name stuck in the box on iPad)
 function cgSug(v) {
   const z = String(v || "")
@@ -7592,13 +7602,16 @@ function cgSug(v) {
       .toLowerCase(),
     seen = new Set(),
     L = [];
-  (S.exps || []).forEach((e) => {
-    const n = String(e.payee || "").trim(),
-      k = n.toLowerCase();
-    if (!n || seen.has(k)) return;
-    seen.add(k);
-    if (k !== z && (!z || k.includes(z))) L.push(n);
-  });
+  Object.values(CGP)
+    .map((n) => ({ payee: n }))
+    .concat(S.exps || [])
+    .forEach((e) => {
+      const n = String(e.payee || "").trim(),
+        k = n.toLowerCase();
+      if (!n || seen.has(k)) return;
+      seen.add(k);
+      if (k !== z && (!z || k.includes(z))) L.push(n);
+    });
   return L.slice(0, 6)
     .map((n) => `<button type="button" class="btn s" data-a="cgsug" data-v="${esc(n)}">${esc(n)}</button>`)
     .join("");
@@ -9393,6 +9406,7 @@ document.addEventListener("input", (e) => {
     if (dg.cg === "cat") {
       const hn = $("cghint");
       if (hn) hn.textContent = cgH(e.target.value);
+      cgPayDef();
     }
   }
   if (dg.co !== undefined && CO) CO[dg.co] = e.target.value;
@@ -14158,6 +14172,7 @@ document.addEventListener("change", (e) => {
       if (d.cg === "cat") {
         const hn = $("cghint");
         if (hn) hn.textContent = cgH(el.value);
+        cgPayDef();
       }
     }
     return;

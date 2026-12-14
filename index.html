@@ -2827,6 +2827,8 @@ Object.assign(L.en, {
 });
 Object.assign(L.fr, { payvd: "Date sur le relevé de banque" });
 Object.assign(L.en, { payvd: "Date on the bank statement" });
+Object.assign(L.fr, { assocwho: "Compte associé de", assocpick: "Choisissez l’associé" });
+Object.assign(L.en, { assocwho: "Partner account of", assocpick: "Choose the partner" });
 Object.assign(L.fr, {
   cgjopen: "Journal",
   cgjt: "Journal",
@@ -3832,7 +3834,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 68;
+const APPV = 69;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -3867,7 +3869,7 @@ const ASSOCS = [
   payNm = (p) => t(p.m) + (assocOf(p) ? " · " + assocOf(p).n : "");
 const payWas = (p) =>
   p.mx ? `<span class="mut" style="display:block;font-size:12px">(${t(p.mx)} → ${t(p.m)})</span>` : "";
-// "assoc" settles a note against the owner's current account (462000): no money comes in, admin only
+// "assoc" settles a note against a partner's current account (p.as: 462001 Ken Fagan / 462002 Zenab Diop; old ones 462000): no money comes in, admin only
 // "momo" is hidden everywhere new money is taken when Réglages › MTN MoMo utilisé is "Non" (cfg.momo = 0)
 const momoOn = () => S.cfg.momo !== 0,
   momoF = (m) => m !== "momo" || momoOn(),
@@ -4527,7 +4529,7 @@ function vTab() {
     x.pays
       .map(
         (p, i) =>
-          `<div class="row"><span>${payFix(p) ? payFixSel(x, p) : t(p.m)}${payWas(p)}${p.vd ? ` <span class="mut">· ${dshort(p.vd)}</span>` : ""}</span><span>${f(p.a)} ${isBar() ? "" : `<button class="lgb" data-a="rp" data-i="${i}">×</button>`}</span></div>`,
+          `<div class="row"><span>${payFix(p) ? payFixSel(x, p) : esc(payNm(p))}${payWas(p)}${p.vd ? ` <span class="mut">· ${dshort(p.vd)}</span>` : ""}</span><span>${f(p.a)} ${isBar() ? "" : `<button class="lgb" data-a="rp" data-i="${i}">×</button>`}</span></div>`,
       )
       .join("") +
     `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div>` +
@@ -9443,7 +9445,8 @@ document.addEventListener("touchstart", () => {}, { passive: true });
 // bank transfer, cheque or card: the date on the bank statement, when the payment is entered later
 const PVD = ["bank", "card"],
   payDateH = () =>
-    `<div id="pdw" style="display:none;margin-bottom:8px"><label style="margin-top:0">${t("payvd")}</label><input type="date" id="pd" value="${iso(new Date())}" max="${iso(new Date())}"></div>`;
+    `<div id="pdw" style="display:none;margin-bottom:8px"><label style="margin-top:0">${t("payvd")}</label><input type="date" id="pd" value="${iso(new Date())}" max="${iso(new Date())}"></div>` +
+    `<div id="pasw" style="display:none;margin-bottom:8px"><label style="margin-top:0">${t("assocwho")}</label><select id="pas"><option value="">${t("assocpick")}</option>${ASSOCS.map((z) => `<option value="${z.k}">${esc(z.n)} · ${z.acc}</option>`).join("")}</select></div>`;
 function updFee() {
   const e = $("fpv"),
     x = tab();
@@ -9451,6 +9454,7 @@ function updFee() {
   const m = $("pm").value,
     r = S.cfg.cardFee || 0;
   if ($("pdw")) $("pdw").style.display = PVD.includes(m) ? "" : "none";
+  if ($("pasw")) $("pasw").style.display = m === "assoc" ? "" : "none";
   if (m !== "card" || !r) {
     e.textContent = "";
     e.className = "mut";
@@ -13176,7 +13180,12 @@ document.addEventListener("click", async (e) => {
     toast("✓ " + n + " " + nn(am));
   } else if (a === "ap") {
     const m = $("pm").value,
-      am = Math.min(Math.round(+$("pa").value), Math.round(due(x)));
+      am = Math.min(Math.round(+$("pa").value), Math.round(due(x))),
+      as = m === "assoc" ? ASSOCS.find((z) => z.k === ($("pas") || {}).value) : null;
+    if (m === "assoc" && !as) {
+      toast(t("assocpick"));
+      return;
+    }
     if (am > 0 && METS().includes(m)) {
       const fee = m === "card" && S.cfg.cardFee > 0 ? Math.round((am * S.cfg.cardFee) / 100) : 0;
       if (fee) x.fee = (x.fee || 0) + fee;
@@ -13184,6 +13193,7 @@ document.addEventListener("click", async (e) => {
         pb = SES ? SES.name : "",
         py = fee ? { m, a: am + fee, fee, ts: pt, by: pb } : { m, a: am, ts: pt, by: pb };
       if (isBar() && x.type !== "bar") py.bar = 1;
+      if (as) py.as = as.k;
       const vd = PVD.includes(m) && $("pd") ? $("pd").value : "";
       if (/^\d{4}-\d{2}-\d{2}$/.test(vd) && vd < iso(new Date())) py.vd = vd;
       x.pays.push(py);

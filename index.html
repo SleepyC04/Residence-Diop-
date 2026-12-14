@@ -3025,7 +3025,8 @@ Object.assign(L.fr, {
   cgyearly: "Chaque année",
   cgplym: "Mois de paiement",
   cgauto: "auto",
-  cgtaxl: "TVA et taxe touristique de {m} à reverser",
+  cgtaxl: "TVA de {m} à reverser",
+  cgtourl: "Taxe touristique de {m} à reverser",
   cgsupow: "Dû au fournisseur",
   cgavs: "Avances sur salaire ce mois",
   cgnoavs: "Aucune avance ce mois.",
@@ -3133,7 +3134,8 @@ Object.assign(L.en, {
   cgyearly: "Every year",
   cgplym: "Payment month",
   cgauto: "auto",
-  cgtaxl: "VAT and tourist tax of {m} to pay over",
+  cgtaxl: "VAT of {m} to pay over",
+  cgtourl: "Tourist tax of {m} to pay over",
   cgsupow: "Owed to supplier",
   cgavs: "Salary advances this month",
   cgnoavs: "No advances this month.",
@@ -5653,10 +5655,18 @@ const CGC = [
   [
     "tva",
     "hc",
-    "Reversement TVA et taxe touristique",
-    "VAT and tourist tax paid over",
-    "TVA et taxe touristique versées à l’État",
-    "VAT and tourist tax paid to the State",
+    "Reversement TVA",
+    "VAT paid over",
+    "TVA collectée versée à l’État (moins la TVA déductible)",
+    "VAT collected, paid to the State (less deductible VAT)",
+  ],
+  [
+    "txs",
+    "hc",
+    "Reversement taxe touristique",
+    "Tourist tax paid over",
+    "Taxe touristique collectée versée à l’État",
+    "Tourist tax collected, paid to the State",
   ],
   [
     "invt",
@@ -6769,7 +6779,10 @@ function cgImpParse(rows) {
         continue;
       }
     } else {
-      const cat = catOf(g("cat")) || (/encaissement client/.test(ty) ? "encl" : "");
+      let cat = catOf(g("cat")) || (/encaissement client/.test(ty) ? "encl" : "");
+      // files made before the split use the old combined heading: tourist tax lines say so in their label
+      if (!cat && /^reversement tva et taxe touristique$/.test(nz(g("cat"))))
+        cat = /taxe touristique|tourist tax/.test(nz(lb)) ? "txs" : "tva";
       if (!cat) {
         bad.push(Object.assign(line, { why: t("cgimbc") }));
         continue;
@@ -6897,6 +6910,7 @@ const CGA = {
   impo: "641000",
   div: "658800",
   tva: "444100",
+  txs: "447800",
   invt: "2",
   emp: "162000",
   ret: "462000",
@@ -7822,12 +7836,16 @@ function cgAhead() {
     ded = cgOuts(pm + "-01", ld, 1)
       .filter((e) => e.cat === "tvad")
       .reduce((a, e) => a + e.amt, 0),
-    paid = cgR()
-      .filter((e) => !e.x && e.cat === "tva" && e.d.slice(0, 7) === mo)
-      .reduce((a, e) => a + (+e.amt || 0), 0),
-    tx = Math.max(0, Math.max(0, s.tva - ded) + s.tour - paid);
+    paid = (k) =>
+      cgR()
+        .filter((e) => !e.x && e.cat === k && e.d.slice(0, 7) === mo)
+        .reduce((a, e) => a + (+e.amt || 0), 0),
+    tx = Math.max(0, Math.max(0, s.tva - ded) - paid("tva")),
+    tt = Math.max(0, s.tour - paid("txs"));
   if (tx > 0)
     A.push({ g: "out", m: "bank", a: -tx, day: 10, lb: t("cgtaxl").replace("{m}", cgMoL(pm)), src: "tax" });
+  if (tt > 0)
+    A.push({ g: "out", m: "om", a: -tt, day: 10, lb: t("cgtourl").replace("{m}", cgMoL(pm)), src: "tax" });
   cgSup().forEach((z) => {
     if (z.bal > 0) A.push({ g: "out", m: "bank", a: -z.bal, lb: t("cgsupow") + " · " + z.n, src: "sup" });
   });

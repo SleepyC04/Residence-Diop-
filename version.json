@@ -1,9 +1,9 @@
 {
-  "v": 61,
+  "v": 62,
   "min": 19,
   "notes": [
     {
-      "v": 61,
+      "v": 62,
       "fr": "Résa : « Fiche des chambres du jour » imprime qui est dans chaque chambre ce soir, les arrivées, départs et changements de chambre, et les mouvements de demain.",
       "en": "Bookings: \"Today's room sheet\" prints who is in each room tonight, today's arrivals, departures and room changes, and tomorrow's movements."
     },

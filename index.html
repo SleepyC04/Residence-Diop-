@@ -3018,6 +3018,22 @@ Object.assign(L.fr, {
   cgsavacc: "Compte d’épargne",
   cgsavn: "Pour",
   cgsavt: "Montant à garder",
+  cgrdt: "Fiche RD · compte associé",
+  cgrdh:
+    "Chaque 25 du mois, la note est clôturée sur le compte associé : aucun argent n’entre en caisse, le compte associé est débité.",
+  cgrdpick: "Note réglée par le compte associé",
+  cgrdnone:
+    "Aucune note Fiche RD ouverte. Ouvrez la nouvelle note dans Colony (Clients mensuels), nommée « RD … ».",
+  cgrdlast: "Dernière clôture : {d} · reçu {n}",
+  cgrdset: "Enregistrer",
+  cgrddue: "À régler",
+  cgrdon: "Clôture le 25 {m}",
+  cgrdlate: "À clôturer (le 25 est passé)",
+  cgrdopen: "Voir la note",
+  cgrdgo: "Clôturer sur le compte associé",
+  cgrdok: "Confirmer : {a} sur le compte associé, et clôturer",
+  cgrdzero: "Rien à régler pour l’instant.",
+  cgrdchg: "Changer de note",
   cgsavex: "Impôts",
   cgsavreq: "Total à garder",
   cgsavok: "En plus",
@@ -3126,6 +3142,21 @@ Object.assign(L.en, {
   cgsavacc: "Savings account",
   cgsavn: "For",
   cgsavt: "Amount to keep",
+  cgrdt: "RD Fiche · partner account",
+  cgrdh:
+    "On the 25th of each month the note is closed against the partner account: no money comes into a till, the partner account is charged.",
+  cgrdpick: "Note paid from the partner account",
+  cgrdnone: 'No RD Fiche note is open. Open the new note in Colony (monthly clients), named "RD …".',
+  cgrdlast: "Last closed: {d} · receipt {n}",
+  cgrdset: "Save",
+  cgrddue: "To settle",
+  cgrdon: "Closes on 25 {m}",
+  cgrdlate: "To close (the 25th has passed)",
+  cgrdopen: "Open the note",
+  cgrdgo: "Close against the partner account",
+  cgrdok: "Confirm: {a} on the partner account, and close",
+  cgrdzero: "Nothing to settle yet.",
+  cgrdchg: "Change note",
   cgsavex: "Taxes",
   cgsavreq: "Total to keep",
   cgsavok: "Spare",
@@ -3801,7 +3832,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 67;
+const APPV = 68;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -7817,6 +7848,57 @@ function cgAhead() {
   });
   return A;
 }
+// RD Fiche: the owner's long-term note, closed on the 25th against the partner account ("Compte associé",
+// 462000) with no money coming in. The note is S.cig.rdf, or else the open long-term note named "RD …".
+let RDK = false;
+const rdTab = () => {
+  const f = (S.cig || {}).rdf;
+  return (
+    (f && S.tabs.find((x) => x.id === f)) ||
+    S.tabs.find((x) => x.type === "acct" && !x.into && /^rd\b/i.test(String(x.label || "").trim())) ||
+    null
+  );
+};
+// last receipt settled against the partner account for the RD note
+const rdLast = () =>
+  S.rec.find(
+    (r) =>
+      !r.void &&
+      (r.pays || []).some((p) => p.m === "assoc") &&
+      (r.id === (S.cig || {}).rdf || /^rd\b/i.test(String(r.label || "").trim())),
+  ) || null;
+function cgRdCard(mo) {
+  const ad = SES && SES.role === "admin",
+    x = rdTab(),
+    accts = S.tabs.filter((z) => z.type === "acct" && !z.into);
+  let o = `<div class="card"><div class="row" style="padding-top:0"><b>${t("cgrdt")}</b></div><p class="mut" style="font-size:13px;margin:2px 0 8px">${t("cgrdh")}</p>`;
+  const lr = rdLast(),
+    lst = lr
+      ? `<p class="mut" style="font-size:13px;margin:0 0 8px">${t("cgrdlast")
+          .replace("{d}", dlabel(iso(new Date(lr.ts))))
+          .replace("{n}", esc(lr.no))}</p>`
+      : "";
+  o += lst;
+  if (!x || RDK === "pick") {
+    if (!ad || !accts.length) return o + `<p class="mut" style="margin:0">${t("cgrdnone")}</p></div>`;
+    return (
+      o +
+      `<label style="margin-top:0">${t("cgrdpick")}</label><select id="cgrdsel">${accts.map((z) => `<option value="${esc(z.id)}"${x && x.id === z.id ? " selected" : ""}>${esc(z.label)}${z.guest ? " · " + esc(z.guest) : ""}</option>`).join("")}</select><button class="btn s" data-a="cgrds" style="margin-top:8px">${t("cgrdset")}</button></div>`
+    );
+  }
+  const d = Math.round(due(x)),
+    late = +iso(new Date()).slice(8, 10) >= 25;
+  o += `<div class="row" style="border-top:1px solid var(--bd)"><span>${esc(x.label)}<br><span class="mut" style="font-size:13px">${late && d > 0 ? `<b style="color:var(--rd)">${t("cgrdlate")}</b>` : t("cgrdon").replace("{m}", cgMoL(mo))}</span></span><b>${nn(d)}</b></div>`;
+  o += `<button class="btn s" data-a="open" data-id="${esc(x.id)}" style="margin-top:8px">${t("cgrdopen")}</button>`;
+  if (ad && d > 0 && lines(x).length)
+    o += RDK
+      ? `<button class="btn" data-a="cgrdgo" style="margin-top:8px">${t("cgrdok").replace("{a}", nn(d))}</button>`
+      : `<button class="btn" data-a="cgrdx" style="margin-top:8px">${t("cgrdgo")}</button>`;
+  else if (!(d > 0)) o += `<p class="mut" style="margin:8px 0 0">${t("cgrdzero")}</p>`;
+  if (ad)
+    o += `<button class="chip" data-a="cgrdc" style="margin-top:8px;min-height:34px">${t("cgrdchg")}</button>`;
+  return o + `</div>`;
+}
 function vCigMonth() {
   const ad = SES && SES.role === "admin",
     td = iso(new Date()),
@@ -7912,7 +7994,7 @@ function vCigMonth() {
   }
   return (
     cgHead("cgtmon") +
-    `<div class="cgw"><div>${ad ? `<div class="two"><button class="btn" data-a="cgpn">${t("cgplnew")}</button><button class="btn s" data-a="cgsal">${t("cgsal")}</button></div>` : ""}${sum}${grp("in", "cgexpin")}${grp("out", "cgexpout")}${grp("tr", "cgexptr")}</div><div>${svc}${avc}${spc}</div></div>`
+    `<div class="cgw"><div>${ad ? `<div class="two"><button class="btn" data-a="cgpn">${t("cgplnew")}</button><button class="btn s" data-a="cgsal">${t("cgsal")}</button></div>` : ""}${sum}${grp("in", "cgexpin")}${grp("out", "cgexpout")}${grp("tr", "cgexptr")}</div><div>${cgRdCard(mo)}${svc}${avc}${spc}</div></div>`
   );
 }
 function vCigPlan() {
@@ -8769,6 +8851,36 @@ function cigClick(a, b) {
     return false;
   }
   if (!ad || !cigOn()) return false;
+  if (a === "cgrdc") {
+    RDK = "pick";
+    return true;
+  }
+  if (a === "cgrds") {
+    const el = $("cgrdsel");
+    if (!el || !el.value || !SES || SES.role !== "admin") return false;
+    S.cig = Object.assign({ id: "cfg" }, S.cig || {}, { rdf: el.value });
+    RDK = false;
+    toast("✓ " + t("saved"));
+    return true;
+  }
+  if (a === "cgrdx") {
+    RDK = true;
+    return true;
+  }
+  if (a === "cgrdgo") {
+    const x = rdTab();
+    RDK = false;
+    if (!x || !SES || SES.role !== "admin") return true;
+    ADT = "";
+    if (isClosed(iso(new Date()))) {
+      toast("⛔ " + t("dayclosed"));
+      return true;
+    }
+    const d = Math.round(due(x));
+    if (d > 0) x.pays.push({ m: "assoc", a: d, ts: new Date().toISOString(), by: SES.name });
+    closeTab(x);
+    return false;
+  }
   if (a === "cgsug") {
     if (CE) CE.payee = b.dataset.v || "";
     return true;

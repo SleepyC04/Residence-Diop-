@@ -235,6 +235,26 @@ nav button:active {
 .it:active span {
   color: inherit;
 }
+.it.rocc {
+  border: 2px solid var(--ac);
+}
+.it.rpaid {
+  border: 2px solid #888;
+  background: #6b6b6b;
+  color: #eee;
+}
+.it.rpaid span {
+  color: #ddd;
+}
+.it.rpaid .rpl {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+}
+.prm {
+  border: 2px solid #888;
+  margin: 8px 0;
+}
 .fl {
   animation: fl 0.45s ease-out;
 }
@@ -2581,6 +2601,9 @@ Object.assign(L.fr, {
   nx_dep: "Départ",
   nx_none: "Personne n’arrive ni ne part d’ici après-demain.",
   nx_tdy: "Aujourd’hui",
+  prm_tile: "Payée · facture close",
+  prm_msg: "Séjour payé, facture clôturée. Pour une commande, ouvrez une note bar.",
+  prm_bar: "+ Ouvrir une note bar",
   nx_tmw: "Demain",
 });
 Object.assign(L.fr, {
@@ -3239,6 +3262,9 @@ Object.assign(L.en, {
   nx_dep: "Leaving",
   nx_none: "Nobody arrives or leaves before the day after tomorrow.",
   nx_tdy: "Today",
+  prm_tile: "Paid · bill closed",
+  prm_msg: "Stay paid, bill closed. For an order, open a bar bill.",
+  prm_bar: "+ Open a bar bill",
   nx_tmw: "Tomorrow",
 });
 Object.assign(L.en, {
@@ -3834,7 +3860,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 69;
+const APPV = 70;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -3993,6 +4019,9 @@ const accRecs = () =>
       return k >= RP.from.replace(/-/g, "") && k <= RP.to.replace(/-/g, "");
     });
 const BARA = [
+  "prm",
+  "prmok",
+  "prmbar",
   "bonrd",
   "bonadd",
   "bonv",
@@ -4023,6 +4052,9 @@ const BARA = [
   "shp",
 ];
 const BARX = [
+  "prm",
+  "prmok",
+  "prmbar",
   "bonadd",
   "bonv",
   "bonzx",
@@ -4259,21 +4291,54 @@ function barNext() {
     `</div>`
   );
 }
-// The bar's rooms: a guest who is away today is left out (nothing to serve); "À venir" shows when they come back
+// The bar's rooms: a guest who is away today is left out (nothing to serve); "À venir" shows when they come back.
+// Occupied rooms have a green outline. A room whose stay is paid and closed (room receipt covering tonight, no open
+// bill) shows grey: the bar can't open it, and a tap explains why and offers a bar bill (PRM, prmCard).
+let PRM = null;
+function barPaid(td) {
+  const o = [];
+  S.rec.forEach((r) => {
+    if (r.void || r.type !== "room") return;
+    if (recOcc(r, td)) o.push({ n: String(r.label), g: r.guest, no: r.no });
+    (r.also || []).forEach((a) => {
+      if (a.ar && a.ar <= td && td < a.out) o.push({ n: String(a.label), g: r.guest, no: r.no });
+    });
+  });
+  return o;
+}
+function prmCard() {
+  if (!PRM) return "";
+  return `<div class="card prm"><b>${esc(rl(PRM.n))}${PRM.g ? " · " + esc(PRM.g) : ""}</b><p style="margin:6px 0">${t("prm_msg")}</p><div class="two"><button class="btn" data-a="prmbar">${t("prm_bar")}</button><button class="btn s" data-a="prmok">OK</button></div></div>`;
+}
 function barRooms() {
   const td = iso(new Date()),
     rt = S.tabs.filter((x) => x.type === "room" && !(x.mv && isJoined(x)) && !awayOn(x, td)),
     tile = (x) =>
-      `<button class="it" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(x.label))}</b><span>${esc(x.guest) || "—"}</span></button>`,
-    inR = (x) => S.rooms.some((r) => String(r.n) === String(x.label));
+      `<button class="it rocc" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(x.label))}</b><span>${esc(x.guest) || "—"}</span></button>`,
+    ptile = (p) =>
+      `<button class="it rpaid" data-a="prm" data-n="${esc(p.n)}"><b>${esc(rl(p.n))}</b><span>${esc(p.g) || "—"}</span><span class="rpl">${t("prm_tile")}</span></button>`,
+    inR = (n) => S.rooms.some((r) => String(r.n) === String(n)),
+    hasT = (n) => S.tabs.some((x) => x.type === "room" && String(x.label) === String(n) && tabOcc(x, td)),
+    pd = barPaid(td).filter(
+      (p, i, a) =>
+        !hasT(p.n) && !rt.some((x) => String(x.label) === p.n) && a.findIndex((q) => q.n === p.n) === i,
+    );
   const l = S.rooms
-    .map((r) => rt.find((x) => String(x.label) === String(r.n)))
+    .map((r) => {
+      const x = rt.find((x) => String(x.label) === String(r.n));
+      if (x) return tile(x);
+      const p = pd.find((p) => p.n === String(r.n));
+      return p ? ptile(p) : "";
+    })
     .filter(Boolean)
-    .concat(rt.filter((x) => !inR(x)));
+    .concat(rt.filter((x) => !inR(x.label)).map(tile))
+    .concat(pd.filter((p) => !inR(p.n)).map(ptile));
+  if (PRM && !pd.some((p) => p.n === PRM.n)) PRM = null;
   return (
     `<div class="row" style="margin-top:22px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span style="font-size:22px;font-weight:700">${t("sec_room")}</span></div>` +
+    prmCard() +
     (l.length
-      ? `<div class="grid" style="margin:8px 0">${l.map(tile).join("")}</div>`
+      ? `<div class="grid" style="margin:8px 0">${l.join("")}</div>`
       : `<p class="mut" style="margin:4px 0">${t("none")}</p>`)
   );
 }
@@ -13090,7 +13155,38 @@ document.addEventListener("click", async (e) => {
     return;
   }
   wzCommit();
-  if (a === "nb" || a === "na") {
+  if (a === "prm") {
+    const p = barPaid(iso(new Date())).find((p) => p.n === b.dataset.n);
+    PRM = p || null;
+    R();
+    return;
+  }
+  if (a === "prmok") {
+    PRM = null;
+    R();
+    return;
+  }
+  if (a === "prmbar") {
+    const p = PRM,
+      id = sb ? "t" + rnd() : ++S.seq;
+    PRM = null;
+    S.tabs.push({
+      id,
+      type: "bar",
+      label: p ? rl(p.n) : "",
+      guest: (p && p.g) || "",
+      persons: 1,
+      nights: 1,
+      rate: S.cfg.roomRate,
+      ttc: 0,
+      ar: iso(new Date()),
+      nm: 1,
+      items: [],
+      pays: [],
+    });
+    CUR = id;
+    V = "tab";
+  } else if (a === "nb" || a === "na") {
     const id = sb ? "t" + rnd() : ++S.seq;
     S.tabs.push({
       id,

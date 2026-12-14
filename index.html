@@ -3030,8 +3030,8 @@ Object.assign(L.fr, {
   cgrdon: "Clôture le 25 {m}",
   cgrdlate: "À clôturer (le 25 est passé)",
   cgrdopen: "Voir la note",
-  cgrdgo: "Clôturer sur le compte associé",
-  cgrdok: "Confirmer : {a} sur le compte associé, et clôturer",
+  cgrdgo: "Clôturer sur le compte associé de :",
+  cgrdok: "Confirmer : {a} sur le compte de {n}, et clôturer",
   cgrdzero: "Rien à régler pour l’instant.",
   cgrdchg: "Changer de note",
   cgsavex: "Impôts",
@@ -3153,8 +3153,8 @@ Object.assign(L.en, {
   cgrdon: "Closes on 25 {m}",
   cgrdlate: "To close (the 25th has passed)",
   cgrdopen: "Open the note",
-  cgrdgo: "Close against the partner account",
-  cgrdok: "Confirm: {a} on the partner account, and close",
+  cgrdgo: "Close against the partner account of:",
+  cgrdok: "Confirm: {a} on {n}'s account, and close",
   cgrdzero: "Nothing to settle yet.",
   cgrdchg: "Change note",
   cgsavex: "Taxes",
@@ -3858,6 +3858,13 @@ const payFixSel = (x, p) =>
   )
     .map((m) => `<option value="${m}"${m === p.m ? " selected" : ""}>${t(m)}</option>`)
     .join("")}</select>`;
+// the two partners' current accounts, for "Compte associé" payments that name one (p.as)
+const ASSOCS = [
+    { k: "ken", n: "Ken Fagan", acc: "462001" },
+    { k: "diop", n: "Zenab Diop", acc: "462002" },
+  ],
+  assocOf = (p) => (p && p.m === "assoc" && ASSOCS.find((z) => z.k === p.as)) || null,
+  payNm = (p) => t(p.m) + (assocOf(p) ? " · " + assocOf(p).n : "");
 const payWas = (p) =>
   p.mx ? `<span class="mut" style="display:block;font-size:12px">(${t(p.mx)} → ${t(p.m)})</span>` : "";
 // "assoc" settles a note against the owner's current account (462000): no money comes in, admin only
@@ -7346,14 +7353,14 @@ function cgJournals(from, to) {
     );
   };
   const T = (m) => CGAT[m] || "",
-    tre = (m, d, ref, lb, amt, ctr, tiers, debitSide) =>
+    tre = (m, d, ref, lb, amt, ctr, tiers, debitSide, acc) =>
       add(
         CGJ[m] || m,
         d,
         ref,
         debitSide
           ? [
-              [T(m), lb, amt, 0],
+              [acc || T(m), lb, amt, 0],
               [ctr, lb, 0, amt, tiers],
             ]
           : [
@@ -7384,7 +7391,17 @@ function cgJournals(from, to) {
     (r.pays || []).forEach((p) => {
       const d = payBk(p, dOf(p.ts || r.at || r.ts));
       if (d && p.a && inr(d))
-        tre(cgIn(p.m), d, r.no, t("cgrecn") + " " + (r.no || "") + " · " + cli(r), +p.a, "411000", cli(r), 1);
+        tre(
+          cgIn(p.m),
+          d,
+          r.no,
+          t("cgrecn") + " " + (r.no || "") + " · " + cli(r),
+          +p.a,
+          "411000",
+          cli(r),
+          1,
+          (assocOf(p) || {}).acc,
+        );
     });
   });
   S.tabs.forEach((x) =>
@@ -7400,6 +7417,7 @@ function cgJournals(from, to) {
           "411000",
           String(x.guest || x.label || "").slice(0, 40),
           1,
+          (assocOf(p) || {}).acc,
         );
     }),
   );
@@ -7849,7 +7867,7 @@ function cgAhead() {
   return A;
 }
 // RD Fiche: the owner's long-term note, closed on the 25th against the partner account ("Compte associé",
-// 462000) with no money coming in. The note is S.cig.rdf, or else the open long-term note named "RD …".
+// 462001 Ken Fagan or 462002 Zenab Diop, picked at each close and kept in p.as) with no money coming in. The note is S.cig.rdf, or else the open long-term note named "RD …".
 let RDK = false;
 const rdTab = () => {
   const f = (S.cig || {}).rdf;
@@ -7891,9 +7909,18 @@ function cgRdCard(mo) {
   o += `<div class="row" style="border-top:1px solid var(--bd)"><span>${esc(x.label)}<br><span class="mut" style="font-size:13px">${late && d > 0 ? `<b style="color:var(--rd)">${t("cgrdlate")}</b>` : t("cgrdon").replace("{m}", cgMoL(mo))}</span></span><b>${nn(d)}</b></div>`;
   o += `<button class="btn s" data-a="open" data-id="${esc(x.id)}" style="margin-top:8px">${t("cgrdopen")}</button>`;
   if (ad && d > 0 && lines(x).length)
-    o += RDK
-      ? `<button class="btn" data-a="cgrdgo" style="margin-top:8px">${t("cgrdok").replace("{a}", nn(d))}</button>`
-      : `<button class="btn" data-a="cgrdx" style="margin-top:8px">${t("cgrdgo")}</button>`;
+    o += ASSOCS.find((z) => z.k === RDK)
+      ? `<button class="btn" data-a="cgrdgo" data-k="${RDK}" style="margin-top:8px">${t("cgrdok")
+          .replace("{a}", nn(d))
+          .replace(
+            "{n}",
+            ASSOCS.find((z) => z.k === RDK).n,
+          )}</button><button class="btn s" data-a="cgrdq" style="margin-top:8px">${t("shcan")}</button>`
+      : `<label style="margin-top:4px">${t("cgrdgo")}</label>` +
+        ASSOCS.map(
+          (z) =>
+            `<button class="btn${z.k === (S.cig || {}).rdas ? "" : " s"}" data-a="cgrdx" data-k="${z.k}" style="margin-top:8px">${esc(z.n)} · ${z.acc}</button>`,
+        ).join("");
   else if (!(d > 0)) o += `<p class="mut" style="margin:8px 0 0">${t("cgrdzero")}</p>`;
   if (ad)
     o += `<button class="chip" data-a="cgrdc" style="margin-top:8px;min-height:34px">${t("cgrdchg")}</button>`;
@@ -8864,12 +8891,18 @@ function cigClick(a, b) {
     return true;
   }
   if (a === "cgrdx") {
-    RDK = true;
+    RDK = b.dataset.k || false;
+    return true;
+  }
+  if (a === "cgrdq") {
+    RDK = false;
     return true;
   }
   if (a === "cgrdgo") {
-    const x = rdTab();
+    const x = rdTab(),
+      as = ASSOCS.find((z) => z.k === b.dataset.k);
     RDK = false;
+    if (!as) return true;
     if (!x || !SES || SES.role !== "admin") return true;
     ADT = "";
     if (isClosed(iso(new Date()))) {
@@ -8877,7 +8910,8 @@ function cigClick(a, b) {
       return true;
     }
     const d = Math.round(due(x));
-    if (d > 0) x.pays.push({ m: "assoc", a: d, ts: new Date().toISOString(), by: SES.name });
+    if (d > 0) x.pays.push({ m: "assoc", as: as.k, a: d, ts: new Date().toISOString(), by: SES.name });
+    S.cig = Object.assign({ id: "cfg" }, S.cig || {}, { rdas: as.k });
     closeTab(x);
     return false;
   }
@@ -10080,7 +10114,7 @@ function invPages(x, rd) {
   T(f(s.tot), R, 1, 13, "r");
   nl(20);
   x.pays.forEach((p) => {
-    T(t(p.m), M);
+    T(payNm(p), M);
     T(nn(p.a), R, 0, 10, "r");
     nl();
   });
@@ -12781,7 +12815,9 @@ function recHtml(x) {
     `</table><hr><div class="row"><span>${t("ht")}</span><span>${nn(s.ht)}</span></div>` +
     (s.on ? `<div class="row"><span>${t("tva")} ${s.rate}%</span><span>${nn(s.tva)}</span></div>` : "") +
     `<div class="net"><span>${t("net")}</span><span>${f(s.tot)}</span></div>` +
-    x.pays.map((p) => `<div class="row"><span>${t(p.m)}</span><span>${nn(p.a)}</span></div>`).join("") +
+    x.pays
+      .map((p) => `<div class="row"><span>${esc(payNm(p))}</span><span>${nn(p.a)}</span></div>`)
+      .join("") +
     (x.pf
       ? `<div class="row"><b>${t("left")}</b><b>${f(s.tot - x.pays.reduce((a, p) => a + p.a, 0))}</b></div>`
       : "") +

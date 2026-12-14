@@ -1498,6 +1498,22 @@ nav button.on::after {
   color: var(--tx);
   font: 600 14px inherit;
 }
+.cgsg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.cgsg:empty {
+  display: none;
+}
+.cgsg .btn {
+  width: auto;
+  margin: 0;
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
 .chip.on {
   background: var(--ac);
   border-color: var(--ac);
@@ -3785,7 +3801,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 63;
+const APPV = 64;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -7569,6 +7585,24 @@ const cgVal = (k, v) =>
         : k === "d"
           ? dlabel(v)
           : String(v == null ? "" : v) || "—";
+// payee suggestions as buttons under "Paid to" (the browser's own suggestion list kept a name stuck in the box on iPad)
+function cgSug(v) {
+  const z = String(v || "")
+      .trim()
+      .toLowerCase(),
+    seen = new Set(),
+    L = [];
+  (S.exps || []).forEach((e) => {
+    const n = String(e.payee || "").trim(),
+      k = n.toLowerCase();
+    if (!n || seen.has(k)) return;
+    seen.add(k);
+    if (k !== z && (!z || k.includes(z))) L.push(n);
+  });
+  return L.slice(0, 6)
+    .map((n) => `<button type="button" class="btn s" data-a="cgsug" data-v="${esc(n)}">${esc(n)}</button>`)
+    .join("");
+}
 function vCigForm() {
   const c = CE,
     ad = SES && SES.role === "admin",
@@ -7592,7 +7626,6 @@ function vCigForm() {
         .map((z) => `<option value="${z[0]}"${z[0] === c.cat ? " selected" : ""}>${esc(cgN(z[0]))}</option>`)
         .join("")}</optgroup>`,
   ).join("")}</select>`;
-  const payees = [...new Set((S.exps || []).filter((e) => e.payee).map((e) => e.payee))].slice(0, 100);
   let o =
     `<button class="btn s" data-a="cgb">${t("back")}</button><div class="card"><div class="ttl">${t(inn ? (ex ? "cgin1" : "cginnew") : inv ? (ex ? "cginv1" : "cginvnew") : ex ? (tr ? "cgtr1" : "cgexp1") : tr ? "cgtrnew" : "cgnewt")}</div>` +
     (ex && ex.x
@@ -7607,11 +7640,11 @@ function vCigForm() {
     o += `<label>${t("cgcat")}</label><select data-cg="cat"${dis}><option value="">${t("cgpick")}</option>${CGI.map((z) => `<option value="${z[0]}"${z[0] === c.cat ? " selected" : ""}>${esc(cgIN(z[0]))}</option>`).join("")}</select><label>${t("cginfrom")}</label><input data-cg="payee" value="${esc(c.payee)}" autocomplete="off"${dis}><label>${t("cgplacc")}</label>${mo("m", c.m)}<label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cginh")}</p>`;
   else if (inv)
     o +=
-      `<label>${t("cgcat")}</label>${cats}<label>${t("cgsup")}</label><input data-cg="payee" list="cgpl" value="${esc(c.payee)}" autocomplete="off"${dis}><datalist id="cgpl">${payees.map((p) => `<option value="${esc(p)}">`).join("")}</datalist><div class="two"><div><label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}></div><div><label>${t("cgech")}</label><input type="date" data-cg="ech" value="${esc(c.ech || "")}"${dis}></div></div><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cginvh")}</p>` +
+      `<label>${t("cgcat")}</label>${cats}<label>${t("cgsup")}</label><input data-cg="payee" value="${esc(c.payee)}" autocomplete="off" autocorrect="off"${dis}><div id="cgsug" class="cgsg">${ro ? "" : cgSug(c.payee)}</div><div class="two"><div><label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}></div><div><label>${t("cgech")}</label><input type="date" data-cg="ech" value="${esc(c.ech || "")}"${dis}></div></div><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cginvh")}</p>` +
       tvf;
   else
     o +=
-      `<label>${t("cgcat")}</label>${cats}<p class="mut" id="cghint" style="font-size:13px;margin:6px 0 0;min-height:1em">${esc(cgH(c.cat))}</p><label>${t("cgpayee")}</label><input data-cg="payee" list="cgpl" value="${esc(c.payee)}" autocomplete="off"${dis}><datalist id="cgpl">${payees.map((p) => `<option value="${esc(p)}">`).join("")}</datalist><label>${t("cgmeth")}</label>${mo("m", c.m)}<label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}><label>${t("cgadvq")}</label><select data-cg="adv"${dis}><option value="0"${c.adv === "1" ? "" : " selected"}>${t("no")}</option><option value="1"${c.adv === "1" ? " selected" : ""}>${t("yes")}</option></select>` +
+      `<label>${t("cgcat")}</label>${cats}<p class="mut" id="cghint" style="font-size:13px;margin:6px 0 0;min-height:1em">${esc(cgH(c.cat))}</p><label>${t("cgpayee")}</label><input data-cg="payee" value="${esc(c.payee)}" autocomplete="off" autocorrect="off"${dis}><div id="cgsug" class="cgsg">${ro ? "" : cgSug(c.payee)}</div><label>${t("cgmeth")}</label>${mo("m", c.m)}<label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}><label>${t("cgadvq")}</label><select data-cg="adv"${dis}><option value="0"${c.adv === "1" ? "" : " selected"}>${t("no")}</option><option value="1"${c.adv === "1" ? " selected" : ""}>${t("yes")}</option></select>` +
       tvf +
       fee;
   o +=
@@ -8710,6 +8743,10 @@ function cigClick(a, b) {
     return false;
   }
   if (!ad || !cigOn()) return false;
+  if (a === "cgsug") {
+    if (CE) CE.payee = b.dataset.v || "";
+    return true;
+  }
   if (["cgpn", "cgpd", "cgps", "cgpx", "cgpxn", "cgpp", "cgpu", "cgiv"].includes(a)) return cgPlClick(a, b);
   if (a === "cgsal" || a.startsWith("cgsl")) return cgSalClick(a, b);
   if (a === "cgmc") {
@@ -9352,6 +9389,7 @@ document.addEventListener("input", (e) => {
   const dg = e.target.dataset || {};
   if (dg.cg !== undefined && CE) {
     CE[dg.cg] = e.target.value;
+    if (dg.cg === "payee" && $("cgsug")) $("cgsug").innerHTML = cgSug(e.target.value);
     if (dg.cg === "cat") {
       const hn = $("cghint");
       if (hn) hn.textContent = cgH(e.target.value);

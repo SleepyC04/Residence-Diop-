@@ -1,7 +1,12 @@
 {
-  "v": 73,
-  "min": 73,
+  "v": 74,
+  "min": 74,
   "notes": [
+    {
+      "v": 74,
+      "fr": "Une réservation « Compte ouvert » dont la nuit est déjà payée n’ouvre plus une nouvelle note à payer pour la même nuit.",
+      "en": "A booking set to Account open whose night is already paid no longer opens a new bill for the same night."
+    },
     {
       "v": 73,
       "fr": "Nouveau look : icônes dans la barre du bas, tuiles des notes avec « À payer » ou « Payé », détails du séjour repliés sur la note, et le calendrier des réservations avec les chambres en lignes et les jours en colonnes.",
@@ -36,11 +41,6 @@
       "v": 58,
       "fr": "Bar : une chambre payée et clôturée dès l’arrivée ne s’affiche plus comme « Arrivée » dans « À venir ».",
       "en": "Bar: a room paid and closed on arrival no longer shows as “Arriving” under “Coming up”."
-    },
-    {
-      "v": 57,
-      "fr": "Bar : un client absent n’apparaît plus dans « Chambres » ; il est dans « À venir » le jour de son retour, puis revient dans « Chambres ».",
-      "en": "Bar: a guest who is away is no longer under “Rooms”; they show under “Coming up” on the day they return, then back under “Rooms”."
     }
   ]
 }

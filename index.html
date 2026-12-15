@@ -4196,7 +4196,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 73;
+const APPV = 74;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -11468,6 +11468,11 @@ function openAccount(room, B) {
     )
   )
     return false;
+  // nights already paid on a closed room receipt are not billed again: every night paid opens nothing,
+  // some paid starts the bill on the first unpaid night
+  const bp = bkPaid({ ...B, room: lb }),
+    ar = bp.ns.find((d) => !bp.paid.includes(d)) || B.from;
+  if (bp.all || ar > tdy) return false;
   const rr = S.rooms.find((z) => String(z.n) === lb),
     tt = B.ttc || (rr && rr.ttc) || 0,
     pp = B.persons || 1,
@@ -11482,8 +11487,8 @@ function openAccount(room, B) {
     rate: tt ? netFromTtc(tt, pp) : rr ? rr.r : S.cfg.roomRate,
     ttc: tt,
     pbk: B.ttc ? 1 : 0,
-    ar: B.from,
-    out: B.to > B.from ? B.to : "",
+    ar,
+    out: B.to > ar ? B.to : "",
     fx: 1,
     nm: 1,
     items: [],

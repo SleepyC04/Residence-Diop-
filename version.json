@@ -1,7 +1,12 @@
 {
-  "v": 72,
-  "min": 72,
+  "v": 73,
+  "min": 73,
   "notes": [
+    {
+      "v": 73,
+      "fr": "Nouveau look : icônes dans la barre du bas, tuiles des notes avec « À payer » ou « Payé », détails du séjour repliés sur la note, et le calendrier des réservations avec les chambres en lignes et les jours en colonnes.",
+      "en": "New look: icons in the bottom bar, note tiles marked To pay or Paid, stay details folded on the bill, and the bookings calendar with rooms as rows and days across."
+    },
     {
       "v": 71,
       "fr": "Une réservation dont la chambre est payée et close s’affiche « Payé » sur la chambre et sur la fiche de réservation.",
@@ -36,26 +41,6 @@
       "v": 57,
       "fr": "Bar : un client absent n’apparaît plus dans « Chambres » ; il est dans « À venir » le jour de son retour, puis revient dans « Chambres ».",
       "en": "Bar: a guest who is away is no longer under “Rooms”; they show under “Coming up” on the day they return, then back under “Rooms”."
-    },
-    {
-      "v": 56,
-      "fr": "Paiement par carte : les frais Visa et le total à passer sur la carte s’affichent en grand avant d’encaisser. MTN MoMo peut être retiré dans Réglages.",
-      "en": "Card payments: the Visa fee and the total to charge on the card show in large print before you take the payment. MTN MoMo can be turned off in Settings."
-    },
-    {
-      "v": 55,
-      "fr": "iPhone : la barre du bas reste en bas après avoir tapé un texte ou choisi une date.",
-      "en": "iPhone: the bottom bar stays at the bottom after typing or picking a date."
-    },
-    {
-      "v": 54,
-      "fr": "Admin : une note (par exemple RD) peut être réglée par « Compte associé ». Et sur toute note : « 🛒 Achat pour le client » pour ce qu’on achète dehors pour lui.",
-      "en": "Admin: a tab (for example RD) can be settled with “Owner’s account”. And on any tab: “🛒 Bought for the client” for things bought outside for them."
-    },
-    {
-      "v": 53,
-      "fr": "Chaque mise à jour affiche maintenant ce petit mot qui dit ce qu’elle apporte.",
-      "en": "Every update now shows this short note saying what it brings."
     }
   ]
 }

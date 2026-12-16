@@ -1,7 +1,12 @@
 {
-  "v": 75,
-  "min": 75,
+  "v": 76,
+  "min": 76,
   "notes": [
+    {
+      "v": 76,
+      "fr": "La copie client (PDF) peut porter le cachet et la signature de la direction : l’admin ajoute leur photo dans Réglages.",
+      "en": "The client copy (PDF) can carry the company stamp and signature: an admin adds a photo of them in Settings."
+    },
     {
       "v": 75,
       "fr": "Une chambre reste occupée jusqu’à l’heure de départ (9 h) le dernier matin, même payée à l’arrivée, et un départ tardif peut être ajouté sur la note avec son heure et un % d’une nuit.",

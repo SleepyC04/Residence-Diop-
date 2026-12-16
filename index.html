@@ -732,12 +732,12 @@ html.cg main .two > div > label + :last-child {
   font-weight: 700;
 }
 .nx .nx-arr {
-  background: var(--ac);
-  color: var(--acx);
+  background: #f08a24;
+  color: #2a1400;
 }
 .nx .nx-ret {
-  background: var(--aw);
-  color: #231500;
+  border: 1px solid #f08a24;
+  color: var(--aw);
 }
 .nx .nx-dep {
   border: 1px solid var(--bd);
@@ -4308,7 +4308,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 78;
+const APPV = 79;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -4323,17 +4323,42 @@ const esc = (s) =>
 const p2 = (n) => String(n).padStart(2, "0"),
   ymd = (d) => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
 const MET = ["cash", "om", "momo", "card", "bank", "assoc"];
-// The barman may correct the method of a payment he took himself in this service, between cash, Orange Money
-// and MoMo (same amount; card payments carry a fee and stay with the admin). The server allows exactly this.
-const PAYFIX = ["cash", "om", "momo"];
+// The barman may correct the method of a payment he took himself in this service, between cash, Orange Money,
+// MoMo and card (Visa). Switching to card adds the card fee to that payment and to the bill, switching back
+// takes it off again; the first method is kept in p.mx. The server allows exactly this.
+const PAYFIX = ["cash", "om", "momo"],
+  PAYFIXC = [...PAYFIX, "card"];
 const payFix = (p) =>
-  isBar() && !!SES && p.by === SES.name && PAYFIX.includes(p.m) && !p.fee && p.ts > shiftFrom();
+  isBar() &&
+  !!SES &&
+  p.by === SES.name &&
+  p.ts > shiftFrom() &&
+  ((PAYFIX.includes(p.m) && !p.fee) || (p.m === "card" && (!p.fee || PAYFIX.includes(p.mx))));
 const payFixSel = (x, p) =>
-  `<select class="pfx" data-pm="${x.pays.indexOf(p)}" aria-label="${t("pfixh")}">${PAYFIX.filter(
+  `<select class="pfx" data-pm="${x.pays.indexOf(p)}" aria-label="${t("pfixh")}">${PAYFIXC.filter(
     (m) => m === p.m || METS().includes(m),
   )
     .map((m) => `<option value="${m}"${m === p.m ? " selected" : ""}>${t(m)}</option>`)
     .join("")}</select>`;
+// switch payment p of bill x to method m (payFix(p) already checked)
+const payFixSet = (x, p, m) => {
+  if (p.fee) {
+    x.fee = Math.max(0, (x.fee || 0) - p.fee);
+    p.a -= p.fee;
+    delete p.fee;
+  }
+  if (!p.mx) p.mx = p.m;
+  p.m = m;
+  if (m === "card" && S.cfg.cardFee > 0) {
+    const fee = Math.round((p.a * S.cfg.cardFee) / 100);
+    if (fee) {
+      p.fee = fee;
+      p.a += fee;
+      x.fee = (x.fee || 0) + fee;
+    }
+  }
+  if (p.mx === p.m) delete p.mx;
+};
 // the two partners' current accounts, for "Compte associé" payments that name one (p.as)
 const ASSOCS = [
     { k: "ken", n: "Ken Fagan", acc: "462001" },
@@ -13346,7 +13371,7 @@ async function sync() {
         if (j < 0) m.items.push({ ...l });
         else if ((l.q || 0) > (m.items[j].q || 0)) m.items[j].q = l.q;
       });
-      const pk = (p) => [p.ts, p.a].join("|");
+      const pk = (p) => [p.ts, p.by || ""].join("|");
       m.pays = m.pays || [];
       (lc.pays || []).forEach((p) => {
         if (p.bar && !m.pays.some((z) => pk(z) === pk(p))) {
@@ -15344,10 +15369,8 @@ document.addEventListener("change", (e) => {
     x = tab();
   if (d.pm !== undefined && x) {
     const p = x.pays[+d.pm];
-    if (p && payFix(p) && PAYFIX.includes(el.value) && el.value !== p.m) {
-      if (!p.mx) p.mx = p.m;
-      p.m = el.value;
-      if (p.mx === p.m) delete p.mx;
+    if (p && payFix(p) && PAYFIXC.includes(el.value) && METS().includes(el.value) && el.value !== p.m) {
+      payFixSet(x, p, el.value);
       save();
       toast("✓ " + t(p.m) + " " + nn(p.a));
     }

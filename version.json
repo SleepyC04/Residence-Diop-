@@ -1,7 +1,12 @@
 {
-  "v": 78,
-  "min": 78,
+  "v": 79,
+  "min": 79,
   "notes": [
+    {
+      "v": 79,
+      "fr": "Au bar, un paiement pris par erreur en espèces ou Orange Money peut passer en carte (Visa), frais carte compris. Les arrivées sont en orange.",
+      "en": "At the bar, a payment taken by mistake as cash or Orange Money can be switched to card (Visa), card fee included. Arrivals are now orange."
+    },
     {
       "v": 78,
       "fr": "Le cachet et la signature figurent aussi sur les reçus et notes imprimés, au bar comme à la réception.",

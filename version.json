@@ -1,7 +1,12 @@
 {
-  "v": 74,
-  "min": 74,
+  "v": 75,
+  "min": 75,
   "notes": [
+    {
+      "v": 75,
+      "fr": "Une chambre reste occupée jusqu’à l’heure de départ (9 h) le dernier matin, même payée à l’arrivée, et un départ tardif peut être ajouté sur la note avec son heure et un % d’une nuit.",
+      "en": "A room stays occupied until checkout time (9:00) on the last morning, even when paid on arrival, and a late checkout can be added on the bill with its time and a % of one night."
+    },
     {
       "v": 74,
       "fr": "Une réservation « Compte ouvert » dont la nuit est déjà payée n’ouvre plus une nouvelle note à payer pour la même nuit.",

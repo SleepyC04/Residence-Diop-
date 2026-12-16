@@ -2175,7 +2175,19 @@ const CLOUD = {
       : null,
   KEY = "caisse-gn-v2",
   $ = (id) => document.getElementById(id),
-  NUM = ["rate", "tvaRoom", "tvaDirect", "tvaAcct", "ttc", "tour", "roomRate", "cardFee", "veille", "momo"];
+  NUM = [
+    "rate",
+    "tvaRoom",
+    "tvaDirect",
+    "tvaAcct",
+    "ttc",
+    "tour",
+    "roomRate",
+    "cardFee",
+    "veille",
+    "momo",
+    "lcp",
+  ];
 let S = {
   cfg: {
     name: "Mon Hôtel",
@@ -2192,6 +2204,9 @@ let S = {
     roomRate: 500000,
     cardFee: 3.6,
     momo: 1,
+    coh: "09:00",
+    lct: "14:00",
+    lcp: 0,
     till: "",
     foot: "Merci de votre visite !",
     lang: "fr",
@@ -4180,6 +4195,48 @@ Object.assign(L.en, {
   crdone: "Guest moved: {r}",
 });
 Object.assign(L.fr, {
+  occpaid: "Occupée · payée",
+  lcodep: "Départ",
+  lcott: "🕑 Départ tardif",
+  lcountil: "Départ tardif jusqu’à",
+  lcoh: "La chambre se libère à {h} le jour du départ ({d}). Un départ tardif la garde occupée jusqu’à l’heure choisie et ajoute un pourcentage d’une nuit à la note (0 % = offert).",
+  lcotime: "Jusqu’à",
+  lcopc: "% d’une nuit",
+  lcobase: "Une nuit :",
+  lcoadd: "Ajouter le départ tardif",
+  lcoupd: "Modifier le départ tardif",
+  lcodel: "Retirer le départ tardif",
+  lcodone0: "Départ tardif retiré",
+  lcon: "Départ tardif jusqu’à {h}",
+  lcoerr: "L’heure doit être après {h}",
+  hrs: "Heures de départ",
+  hrsh: "Une chambre reste occupée jusqu’à l’heure de départ le dernier matin, même si le séjour est déjà payé. Le départ tardif se règle sur la note, au moment de l’accorder.",
+  cohS: "Heure de départ",
+  lctS: "Départ tardif : heure proposée",
+  lcpS: "Départ tardif : % proposé",
+});
+Object.assign(L.en, {
+  occpaid: "Occupied · paid",
+  lcodep: "Leaves",
+  lcott: "🕑 Late checkout",
+  lcountil: "Late checkout until",
+  lcoh: "The room is free at {h} on the day the guest leaves ({d}). A late checkout keeps it occupied until the time chosen and adds a percentage of one night to the bill (0 % = free).",
+  lcotime: "Until",
+  lcopc: "% of one night",
+  lcobase: "One night:",
+  lcoadd: "Add the late checkout",
+  lcoupd: "Change the late checkout",
+  lcodel: "Remove the late checkout",
+  lcodone0: "Late checkout removed",
+  lcon: "Late checkout until {h}",
+  lcoerr: "The time must be after {h}",
+  hrs: "Checkout times",
+  hrsh: "A room stays occupied until checkout time on the last morning, even when the stay is already paid. Late checkout is set on the bill, when it is granted.",
+  cohS: "Checkout time",
+  lctS: "Late checkout: suggested time",
+  lcpS: "Late checkout: suggested %",
+});
+Object.assign(L.fr, {
   updnew: "Nouvelle version de Colony disponible",
   updmust: "Mise à jour de Colony nécessaire",
   updgo: "Actualiser",
@@ -4196,7 +4253,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 74;
+const APPV = 75;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -4593,7 +4650,9 @@ function vTabs() {
         `<div class="smc"><div class="mut">${l}</div><div class="smv">${v}${u ? ` <span class="mut">${u}</span>` : ""}</div></div>`;
     let h = sc(t("sm_due"), nn(left), S.cfg.cur);
     if (isHotel() && S.rooms.length) {
-      const occ = S.tabs.filter((x) => tabOcc(x, td)).length,
+      // rooms with a guest in them now: open bills and paid receipts, last night's until checkout time
+      const LN = lateNow(),
+        occ = S.rooms.filter((r) => roomInUse(r.n, LN)).length,
         cov = (x, b) =>
           String(x.label) === String(b.room) && x.ar && x.ar <= b.from && (!x.out || x.out > b.from),
         arr = S.books.filter(
@@ -4705,18 +4764,23 @@ function prmCard() {
   return `<div class="card prm"><b>${esc(rl(PRM.n))}${PRM.g ? " · " + esc(PRM.g) : ""}</b><p style="margin:6px 0">${t("prm_msg")}</p><div class="two"><button class="btn" data-a="prmbar">${t("prm_bar")}</button><button class="btn s" data-a="prmok">OK</button></div></div>`;
 }
 function barRooms() {
-  const td = iso(new Date()),
+  // last night's rooms stay on the list until checkout time (or a late checkout), paid ones too
+  const td = nightNow(),
+    LN = lateNow(),
     rt = S.tabs.filter((x) => x.type === "room" && !(x.mv && isJoined(x)) && !awayOn(x, td)),
     tile = (x) =>
       `<button class="it rocc" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(x.label))}</b><span>${esc(x.guest) || "—"}</span></button>`,
     ptile = (p) =>
       `<button class="it rpaid" data-a="prm" data-n="${esc(p.n)}"><b>${esc(rl(p.n))}</b><span>${esc(p.g) || "—"}</span><span class="rpl">${t("prm_tile")}</span></button>`,
     inR = (n) => S.rooms.some((r) => String(r.n) === String(n)),
-    hasT = (n) => S.tabs.some((x) => x.type === "room" && String(x.label) === String(n) && tabOcc(x, td)),
-    pd = barPaid(td).filter(
-      (p, i, a) =>
-        !hasT(p.n) && !rt.some((x) => String(x.label) === p.n) && a.findIndex((q) => q.n === p.n) === i,
-    );
+    hasT = (n) =>
+      S.tabs.some((x) => x.type === "room" && String(x.label) === String(n) && tabOcc(x, occDay(n, LN))),
+    pd = barPaid(td)
+      .concat(td === iso(new Date()) ? barPaid(prevDay(td)).filter((p) => LN[p.n]) : [])
+      .filter(
+        (p, i, a) =>
+          !hasT(p.n) && !rt.some((x) => String(x.label) === p.n) && a.findIndex((q) => q.n === p.n) === i,
+      );
   const l = S.rooms
     .map((r) => {
       const x = rt.find((x) => String(x.label) === String(r.n));
@@ -5015,6 +5079,7 @@ function vTab() {
     joinCard(x) +
     menuGrid() +
     (isBar() ? "" : dbForm()) +
+    lcoForm(x) +
     `</div><div class="tr"><div class="card">` +
     tabRows(c) +
     `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("ht")}</span><span>${f(c.ht)}</span></div>` +
@@ -5622,7 +5687,11 @@ function vSetL() {
     (isHotel() ? inp("tour", "tourS", 1) + inp("roomRate", "rr", 1) : "") +
     inp("cardFee", "cardfeeS", 1) +
     sel("momo", "momoS", YN) +
-    `<p class="mut">${t("chk")}</p></div><div class="card"><b>${t("dayclose")}</b><p class="mut">${t("dayhelp")}</p><input type="date" data-cd="1" value="${cdv()}"><p class="mut">${dayInfo()}</p><button class="btn" data-a="cday">${t("closeday")}</button>${
+    `<p class="mut">${t("chk")}</p></div>` +
+    (isHotel()
+      ? `<div class="card"><b>${t("hrs")}</b><p class="mut" style="margin:4px 0 0">${t("hrsh")}</p><label>${t("cohS")}</label><input data-c="coh" type="time" value="${esc(coT())}"><div class="two"><div><label>${t("lctS")}</label><input data-c="lct" type="time" value="${esc(hhmm(S.cfg.lct) || "14:00")}"></div><div><label>${t("lcpS")}</label><input data-c="lcp" type="number" inputmode="decimal" min="0" value="${esc(S.cfg.lcp || 0)}"></div></div></div>`
+      : "") +
+    `<div class="card"><b>${t("dayclose")}</b><p class="mut">${t("dayhelp")}</p><input type="date" data-cd="1" value="${cdv()}"><p class="mut">${dayInfo()}</p><button class="btn" data-a="cday">${t("closeday")}</button>${
       S.closed.length
         ? `<label>${t("closedlist")}</label>` +
           S.closed
@@ -9987,7 +10056,7 @@ function tabRows(c) {
   let o = "",
     last = null;
   const row = (l) =>
-    `<div class="row"><span>${esc(l.n)}${c.on && !l.tx ? " *" : ""}</span><span class="q">${l.ix !== undefined ? `${isBar() ? "" : `<button data-a="m" data-i="${l.ix}">−</button>`}${l.q}${l.db ? "" : `<button data-a="p" data-i="${l.ix}">+</button>`}` : "× " + l.q}</span><span>${nn(l.base)}</span></div>`;
+    `<div class="row"><span>${esc(l.n)}${c.on && !l.tx ? " *" : ""}</span><span class="q">${l.ix !== undefined ? `${isBar() ? "" : `<button data-a="m" data-i="${l.ix}">−</button>`}${l.q}${l.db || l.lco ? "" : `<button data-a="p" data-i="${l.ix}">+</button>`}` : "× " + l.q}</span><span>${nn(l.base)}</span></div>`;
   g.a.forEach((l) => {
     o += row(l);
   });
@@ -10169,6 +10238,74 @@ function tabOverlap(x, f, tt) {
   return false;
 }
 const recOcc = (r, d) => !!r.ar && r.ar <= d && d < (r.nm ? r.out : dep(r)) && !awayOn(r, d);
+// Checkout time (Réglages › Heures, default 09:00): until then last night still counts, so a guest booked 15 → 16,
+// paid or not, keeps the room until 09:00 on the 16th. A late checkout keeps it until its own time: an item with
+// lco: 1 on the bill (lt = until when, d = the departure day), still there on the receipt (snap.ls).
+const hhmm = (s) => (/^\d{1,2}:\d{2}$/.test(String(s || "")) ? String(s).padStart(5, "0") : "");
+const coT = () => hhmm(S.cfg.coh) || "09:00";
+const nowHm = () => {
+  const d = new Date();
+  return p2(d.getHours()) + ":" + p2(d.getMinutes());
+};
+const nightNow = () => (nowHm() < coT() ? prevDay(iso(new Date())) : iso(new Date()));
+// the late checkout line of a bill or receipt, if any
+const lcoLine = (z) => (z.snap ? z.snap.ls || [] : z.items || []).find((l) => l.lco);
+// the rooms whose guests are on a late checkout right now (departure day, before its time): label → until when
+function lateNow() {
+  const td = iso(new Date()),
+    hm = nowHm(),
+    o = {},
+    on = (l) => l && l.d === td && hm < hhmm(l.lt);
+  S.tabs.forEach((x) => {
+    if (x.type !== "room" || isJoined(x)) return;
+    const l = lcoLine(x);
+    if (!on(l)) return;
+    [x].concat(S.tabs.filter((y) => y.into === x.id)).forEach((y) => (o[String(y.label)] = hhmm(l.lt)));
+  });
+  S.rec.forEach((r) => {
+    if (r.void || r.type !== "room") return;
+    const l = lcoLine(r);
+    if (!on(l)) return;
+    [r].concat(r.also || []).forEach((y) => (o[String(y.label)] = hhmm(l.lt)));
+  });
+  return o;
+}
+// the night a room is on right now: last night until checkout (or until its late checkout), tonight after
+const occDay = (rm, LN) => ((LN || lateNow())[String(rm)] ? prevDay(iso(new Date())) : nightNow());
+// a room with a guest in it right now: an open bill or a paid receipt covering its night
+function roomInUse(rm, LN) {
+  const d = occDay(rm, LN),
+    n = String(rm);
+  return (
+    S.tabs.some((x) => String(x.label) === n && tabOcc(x, d)) ||
+    S.rec.some(
+      (r) =>
+        !r.void &&
+        r.type === "room" &&
+        ((String(r.label) === n && recOcc(r, d)) ||
+          (r.also || []).some((a) => String(a.label) === n && a.ar && a.ar <= d && d < a.out)),
+    )
+  );
+}
+// the day a bill's guest leaves, which a late checkout is for
+const lcoDay = (x) => (x.nm ? x.out || ADT || iso(new Date()) : dep(x));
+// the rooms' price for one night on this bill (with rooms joined to it), the base of the late checkout %
+const lcoBase = (x) =>
+  [x].concat(S.tabs.filter((y) => y.into === x.id && !y.mv)).reduce((a, y) => a + (roomP(y) || 0), 0);
+function lcoForm(x) {
+  if (x.type !== "room" || isBar() || isAcc()) return "";
+  const l = lcoLine(x),
+    h = (l && l.lt) || hhmm(S.cfg.lct) || "14:00",
+    pc = l ? l.pc || 0 : +S.cfg.lcp || 0;
+  return `<details class="card" id="lco"${l ? " open" : ""}><summary><b>${t("lcott")}</b>${l ? `<span class="mut"> · ${t("lcountil")} ${esc(hhmm(l.lt))}</span>` : ""}</summary><p class="mut" style="font-size:13px">${t(
+    "lcoh",
+  )
+    .replace("{h}", coT())
+    .replace(
+      "{d}",
+      dshort(lcoDay(x)),
+    )}</p><div class="two"><div><label>${t("lcotime")}</label><input id="lcot" type="time" value="${esc(h)}"></div><div><label>${t("lcopc")}</label><input id="lcop" type="number" inputmode="decimal" min="0" value="${pc}"></div></div><p class="mut" style="font-size:13px;margin:6px 0">${t("lcobase")} ${f(lcoBase(x))}</p><button class="btn s" data-a="lcoadd">${t(l ? "lcoupd" : "lcoadd")}</button>${l ? `<button class="btn s" data-a="lcodel" style="margin-top:6px">${t("lcodel")}</button>` : ""}</details>`;
+}
 const awOwn = (x, b) =>
   b.room === String(x.label) &&
   (b.tab === x.id ||
@@ -11218,7 +11355,10 @@ const shn = (n) =>
         .slice(0, 8);
 const prevDay = (d) => iso(new Date(new Date(d + "T12:00:00").getTime() - 864e5));
 function roomTiles() {
-  const tdy0 = iso(new Date()),
+  // each room is looked at on its current night: last night until checkout time (or its late checkout), then tonight
+  const LN = lateNow(),
+    tdy0 = nightNow(),
+    dOf = (r) => occDay(r.n, LN),
     nt = (x) => (x.nm ? stayNights(x).length : x.nights),
     paid = (x) => x.pays.reduce((a, p) => a + p.a, 0),
     tAmt = (x) => {
@@ -11239,41 +11379,57 @@ function roomTiles() {
     },
     used = new Set(),
     rt = S.tabs.filter((x) => x.type === "room"),
-    occ = (r) =>
-      rt.find((x) => (!x.out || x.out > tdy0) && String(x.label) === String(r.n) && !awayOn(x, tdy0)),
-    awl = (r) => {
-      const q = rt.find(
-        (x) => (!x.out || x.out > tdy0) && String(x.label) === String(r.n) && awayOn(x, tdy0),
-      );
+    occ = (r, d) => rt.find((x) => (!x.out || x.out > d) && String(x.label) === String(r.n) && !awayOn(x, d)),
+    awl = (r, d) => {
+      const q = rt.find((x) => (!x.out || x.out > d) && String(x.label) === String(r.n) && awayOn(x, d));
       return q
-        ? `<span style="display:block;font-size:12px;color:var(--aw);font-weight:600">↩ ${esc(q.guest || "—")} · ${dshort(awayNow(q, tdy0).to)}</span>`
+        ? `<span style="display:block;font-size:12px;color:var(--aw);font-weight:600">↩ ${esc(q.guest || "—")} · ${dshort(awayNow(q, d).to)}</span>`
         : "";
     },
-    tos = (r) =>
-      rt.find((x) => x.out && x.out <= tdy0 && String(x.label) === String(r.n) && !(x.mv && isJoined(x)));
+    tos = (r, d) =>
+      rt.find((x) => x.out && x.out <= d && String(x.label) === String(r.n) && !(x.mv && isJoined(x))),
+    // "Départ 16/12 · 09:00" on a room whose guest leaves today or tomorrow morning
+    lv = (r, to) =>
+      to && to <= nextDay(iso(new Date()))
+        ? `<span style="display:block;font-size:12px">${t("lcodep")} ${dshort(to)} · ${LN[String(r.n)] || coT()}</span>`
+        : "";
   let o =
     `<div class="row" style="margin-top:14px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span style="font-size:22px;font-weight:700">${t("sec_room")}</span><span class="mut">${t("left")} ${f(rt.reduce((a, x) => a + due(x), 0))}</span></div><div class="grid" style="margin:8px 0">` +
     S.rooms
       .map((r, i) => {
-        const x = occ(r);
+        const d0 = dOf(r),
+          x = occ(r, d0);
         if (x) {
           used.add(x);
           if (x.xo)
             return `<button class="it" style="border:2px solid #888" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest) || "—"}</span><span style="display:block">${t("xotile")}</span>${tAmt(x)}</button>`;
-          return `<button class="it" style="border:2px solid var(--ac)" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest) || "—"}</span><span style="display:block">${x.out && x.out > tdy0 ? t("bookeduntil") + " " + dlabel(x.out) : dlabel(x.ar) + " · " + nt(x) + " " + t("nightsw")}</span>${tAmt(x)}${awl(r)}</button>`;
+          return `<button class="it" style="border:2px solid var(--ac)" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest) || "—"}</span><span style="display:block">${x.out && x.out > d0 ? t("bookeduntil") + " " + dlabel(x.out) : dlabel(x.ar) + " · " + nt(x) + " " + t("nightsw")}</span>${lv(r, x.nm ? x.out : dep(x))}${tAmt(x)}${awl(r, d0)}</button>`;
         }
-        const y = tos(r);
+        const y = tos(r, d0);
         if (y) {
           used.add(y);
           return `<button class="it" style="border:2px solid #e8a317" data-a="open" data-id="${y.into || y.id}"><b>${esc(rl(r.n))}</b><span style="display:block;color:#b7791f;font-weight:700">${t("tosettleT")}</span><span style="display:block">${esc(y.guest) || "—"}</span>${tAmt(y)}</button>`;
         }
-        const mb = blkOn(r.n, tdy0);
+        // paid on a receipt (often paid on arrival): taken until checkout, grey like a paid booking
+        const ci = cellInfo(r.n, d0);
+        if (ci && ci.st === "paid") {
+          const rc = S.rec.find((z) => z.no === ci.rno),
+            bk0 = ci.bid ? S.books.find((z) => z.id === ci.bid) : null,
+            to = bk0
+              ? bk0.to
+              : rc
+                ? (rc.also || []).find((a) => String(a.label) === String(r.n))?.out ||
+                  (rc.nm ? rc.out : dep(rc))
+                : "";
+          return `<button class="it" style="border:2px solid #888" ${bk0 ? `data-a="bedit" data-b="${bk0.id}"` : `data-a="bc" data-r="${esc(r.n)}" data-d="${d0}" data-n="${esc(ci.rno || "")}"`}><b>${esc(rl(r.n))}</b><span style="display:block">${esc(ci.name) || "—"}</span><span style="display:block">${t("occpaid")}</span>${lv(r, to)}${awl(r, d0)}</button>`;
+        }
+        const mb = blkOn(r.n, d0);
         if (mb)
-          return `<button class="it mtt" data-a="blopen" data-m="${mb.id}"><b>${esc(rl(r.n))}</b><span style="display:block;font-weight:700">${t("mt_lbl")}</span>${mb.why ? `<span style="display:block">${esc(mb.why)}</span>` : ""}<span style="display:block;font-size:12px">${t("mt_free")} ${dshort(mb.to)}</span>${awl(r)}</button>`;
-        const bk = S.books.find((z) => z.room === String(r.n) && z.from <= tdy0 && tdy0 < z.to);
+          return `<button class="it mtt" data-a="blopen" data-m="${mb.id}"><b>${esc(rl(r.n))}</b><span style="display:block;font-weight:700">${t("mt_lbl")}</span>${mb.why ? `<span style="display:block">${esc(mb.why)}</span>` : ""}<span style="display:block;font-size:12px">${t("mt_free")} ${dshort(mb.to)}</span>${awl(r, d0)}</button>`;
+        const bk = S.books.find((z) => z.room === String(r.n) && z.from <= d0 && d0 < z.to);
         if (bk)
-          return `<button class="it" style="border:2px solid ${bstat(bk) === "inv" ? "#00b050" : bstat(bk) === "paid" ? "#888" : "#c1121f"}" data-a="bedit" data-b="${bk.id}"><b>${esc(rl(r.n))}</b><span>${t({ inv: "st_inv", paid: "st_paid" }[bstat(bk)] || "resv")} · ${esc(bk.name)}</span>${awl(r)}</button>`;
-        return `<button class="it" data-a="rfree" data-n="${i}"><b>${esc(rl(r.n))}</b><span>${t("roomfree")}</span>${awl(r)}</button>`;
+          return `<button class="it" style="border:2px solid ${bstat(bk) === "inv" ? "#00b050" : bstat(bk) === "paid" ? "#888" : "#c1121f"}" data-a="bedit" data-b="${bk.id}"><b>${esc(rl(r.n))}</b><span>${t({ inv: "st_inv", paid: "st_paid" }[bstat(bk)] || "resv")} · ${esc(bk.name)}</span>${awl(r, d0)}</button>`;
+        return `<button class="it" data-a="rfree" data-n="${i}"><b>${esc(rl(r.n))}</b><span>${t("roomfree")}</span>${awl(r, d0)}</button>`;
       })
       .join("") +
     `</div>`;
@@ -13801,6 +13957,37 @@ document.addEventListener("click", async (e) => {
       x.items.splice(i, 1);
       toast("✓ " + l0.n + " ✕");
     } else toast("✓ " + l0.n + " × " + l0.q);
+  } else if (a === "lcoadd" || a === "lcodel") {
+    // late checkout: one line per bill, x % of one night of the bill's rooms, keeps the room taken until its time
+    if (x.type !== "room" || isBar() || isAcc()) return;
+    const h = hhmm($("lcot") ? $("lcot").value : ""),
+      pc = Math.max(0, Math.min(100, +(($("lcop") || {}).value || 0) || 0)),
+      ix = x.items.findIndex((l) => l.lco);
+    if (a === "lcodel") {
+      if (ix >= 0) x.items.splice(ix, 1);
+      toast("✓ " + t("lcodone0"));
+    } else {
+      if (!h || h <= coT()) {
+        toast("✗ " + t("lcoerr").replace("{h}", coT()));
+        return;
+      }
+      const it = {
+        n: t("lcon").replace("{h}", h) + (pc ? " (" + String(pc).replace(".", ",") + " %)" : ""),
+        q: 1,
+        p: Math.round((lcoBase(x) * pc) / 100),
+        t: 1,
+        rm: 1,
+        lco: 1,
+        lt: h,
+        pc,
+        d: lcoDay(x),
+        e: new Date().toISOString(),
+        by: SES ? SES.name : "",
+      };
+      if (ix >= 0) x.items.splice(ix, 1, it);
+      else x.items.push(it);
+      toast("✓ " + t("lcountil") + " " + h);
+    }
   } else if (a === "dbadd") {
     const n = $("dbn").value.trim(),
       am = Math.round(+$("dba").value),

@@ -4286,7 +4286,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 76;
+const APPV = 77;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -13064,8 +13064,11 @@ async function sync() {
       h = S.cloud.h,
       first = !S.cloud.lp;
     let lp = S.cloud.lp || "1970-01-01T00:00:00Z";
-    // Cigale records were dropped from this device while someone without access was signed in: fetch them again
-    if (S.cloud.cgw && cgRole()) {
+    // Cigale records were dropped from this device while someone without access was signed in, or this device has not
+    // read them all today: fetch them all again (a record the sync by time once skipped comes back; a local change not
+    // sent yet is kept by cgApply)
+    const cgd = iso(new Date());
+    if (cgRole() && (S.cloud.cgw || S.cloud.cgd !== cgd)) {
       for (let pg = 0, from = 0; pg < 20; pg++, from += 1000) {
         const r = await sb
           .from("docs")
@@ -13081,6 +13084,7 @@ async function sync() {
         if (r.data.length < 1000) break;
       }
       delete S.cloud.cgw;
+      S.cloud.cgd = cgd;
     }
     for (let pg = 0; pg < 20; pg++) {
       const r = await sb

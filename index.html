@@ -852,6 +852,20 @@ html.cg main .two > div > label + :last-child {
   background: #fff;
   border-radius: 8px;
 }
+.sigr {
+  margin: 10px 0 0 auto;
+  width: 40mm;
+  text-align: center;
+  font-size: 11px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.sigr img {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  mix-blend-mode: multiply;
+}
 .rcx {
   width: 40px;
   height: 40px;
@@ -1185,6 +1199,10 @@ select.pfx {
   }
   #rc .nif {
     font-size: 8.5pt;
+  }
+  #rc .sigr {
+    width: 50mm;
+    font-size: 8pt;
   }
   #rc .net {
     font-size: 13pt;
@@ -2198,6 +2216,7 @@ const CLOUD = {
     "momo",
     "lcp",
     "sigOn",
+    "sigPr",
   ];
 let S = {
   cfg: {
@@ -2220,6 +2239,7 @@ let S = {
     lcp: 0,
     sig: "",
     sigOn: 1,
+    sigPr: 1,
     till: "",
     foot: "Merci de votre visite !",
     lang: "fr",
@@ -2347,12 +2367,13 @@ const L = {
     till: "Code caisse (1 à 3 lettres ou chiffres, ex. A)",
     foot: "Message en bas du reçu",
     sigt: "Cachet et signature",
-    sigh: "Pour la copie client (PDF) envoyée par WhatsApp ou e-mail : photographiez le cachet et la signature du Directeur Général sur une feuille blanche, bien éclairée. Colony enlève le fond. La copie papier imprimée reste à tamponner à la main.",
+    sigh: "Pour la copie client (PDF) envoyée par WhatsApp ou e-mail : photographiez le cachet et la signature du Directeur Général sur une feuille blanche, bien éclairée. Colony enlève le fond. Il peut aussi figurer sur les reçus et notes imprimés (bar compris).",
     sigadd: "📷 Ajouter la photo du cachet",
     sigchg: "📷 Changer la photo",
     sigdel: "Retirer",
     sigdelc: "Toucher encore pour retirer",
     sigOnS: "Sur la copie client (PDF)",
+    sigPrS: "Sur les reçus et notes imprimés",
     sigok: "Cachet enregistré",
     sigerr: "Photo illisible, réessayez sur fond blanc",
     siglab: "Cachet et signature",
@@ -2433,12 +2454,13 @@ const L = {
     till: "Till code (1 to 3 letters or digits, e.g. A)",
     foot: "Receipt footer message",
     sigt: "Stamp and signature",
-    sigh: "For the client copy (PDF) sent by WhatsApp or email: take a photo of the stamp and the Managing Director's signature on white paper, in good light. Colony removes the background. Printed paper copies are still stamped by hand.",
+    sigh: "For the client copy (PDF) sent by WhatsApp or email: take a photo of the stamp and the Managing Director's signature on white paper, in good light. Colony removes the background. It can also go on printed receipts and notes (the bar's too).",
     sigadd: "📷 Add a photo of the stamp",
     sigchg: "📷 Change the photo",
     sigdel: "Remove",
     sigdelc: "Tap again to remove",
     sigOnS: "On the client copy (PDF)",
+    sigPrS: "On printed receipts and notes",
     sigok: "Stamp saved",
     sigerr: "Could not read the photo, try again on white paper",
     siglab: "Stamp and signature",
@@ -4286,7 +4308,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 77;
+const APPV = 78;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5693,7 +5715,9 @@ const sigCard = () => {
   return (
     `<div class="card"><b>${t("sigt")}</b><p class="mut" style="margin:4px 0 0">${t("sigh")}</p>` +
     (g && g.u
-      ? `<div class="sigp"><img src="${g.u}" alt="${t("sigt")}"></div>` + sel("sigOn", "sigOnS", YN)
+      ? `<div class="sigp"><img src="${g.u}" alt="${t("sigt")}"></div>` +
+        sel("sigOn", "sigOnS", YN) +
+        sel("sigPr", "sigPrS", YN)
       : "") +
     `<label class="btn s" style="display:block;text-align:center">${t(g && g.u ? "sigchg" : "sigadd")}<input type="file" accept="image/*" id="sigf" style="display:none"></label>` +
     (g && g.u
@@ -13749,6 +13773,13 @@ function show(x) {
   showHtml(recHtml(x), 0, x);
 }
 // A receipt (or unclosed bill) as shown in the print window
+// the stamp and signature on the receipt or note on screen and on paper (Settings › "Sur les reçus et notes imprimés")
+const sigHtml = (x) => {
+  const g = S.cfg.sig;
+  return g && g.u && S.cfg.sigPr && !x.void
+    ? `<div class="sigr"><div>${t("siglab")}</div><img src="${g.u}" alt=""></div>`
+    : "";
+};
 function recHtml(x) {
   const h = hdOf(x),
     s = x.snap,
@@ -13786,6 +13817,7 @@ function recHtml(x) {
       : "") +
     (s.on ? `<div style="margin-top:6px">${t("notax")}</div>` : "") +
     (s.ex ? `<div style="margin-top:6px;font-weight:700">${esc(tvaExTxt(x))}</div>` : "") +
+    sigHtml(x) +
     `<hr><div class="c">${esc(h.foot)}</div>`;
   return o;
 }
@@ -16001,6 +16033,7 @@ if (navigator.standalone) {
   });
   setInterval(navPin, 1500);
 }
+
 
 </script>
 </body>

@@ -1,7 +1,12 @@
 {
-  "v": 77,
-  "min": 77,
+  "v": 78,
+  "min": 78,
   "notes": [
+    {
+      "v": 78,
+      "fr": "Le cachet et la signature figurent aussi sur les reçus et notes imprimés, au bar comme à la réception.",
+      "en": "The stamp and signature now also show on printed receipts and notes, at the bar and at reception."
+    },
     {
       "v": 76,
       "fr": "La copie client (PDF) peut porter le cachet et la signature de la direction : l’admin ajoute leur photo dans Réglages.",

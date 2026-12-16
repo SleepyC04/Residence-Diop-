@@ -2824,6 +2824,8 @@ Object.assign(L.fr, {
   checkinb: "Check-in (ouvrir le séjour)",
   cixo: "Ouvrir une note extras (nuit déjà payée)",
   bkpaid: "✓ Séjour payé · reçu",
+  bkpart1: "nuit(s) déjà payée(s) · reçu",
+  bkpart2: "nuit(s) pas encore payée(s) : Check-in ouvre la note à partir du",
   cibusy: "Check-in impossible ce soir : la chambre est occupée",
   cifrom: "Check-in possible à partir du",
   xonote: "Note extras : la nuit est déjà payée, elle n’est pas facturée ici.",
@@ -2849,6 +2851,8 @@ Object.assign(L.en, {
   checkinb: "Check in (open the stay)",
   cixo: "Open an extras bill (night already paid)",
   bkpaid: "✓ Stay paid · receipt",
+  bkpart1: "night(s) already paid · receipt",
+  bkpart2: "night(s) not paid yet: Check in opens the bill from",
   cibusy: "Can't check in tonight: the room is taken",
   cifrom: "Check-in possible from",
   xonote: "Extras bill: the night is already paid and isn't charged here.",
@@ -4308,7 +4312,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 79;
+const APPV = 80;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -11495,40 +11499,35 @@ function bkPaid(b) {
   for (let d = b.from, k = 0; d && d < b.to && k < 400; d = nextDay(d), k++) ns.push(d);
   let no = "";
   const paid = ns.filter((d) => {
-    const r = S.rec.find(
-      (r) => !r.void && r.type === "room" && !r.xo && String(r.label) === String(b.room) && recOcc(r, d),
-    );
+    const r = nightRec(b.room, d);
     if (r && !no) no = r.no;
     return !!r;
   });
   return { ns, paid, no, all: ns.length > 0 && paid.length === ns.length };
 }
-function bstat(b) {
+// the closed room receipt (not voided, not extras only) that paid night d in room rm, also as a second room
+const nightRec = (rm, d) =>
+  S.rec.find(
+    (r) =>
+      !r.void &&
+      r.type === "room" &&
+      !r.xo &&
+      ((String(r.label) === String(rm) && recOcc(r, d)) ||
+        (r.also || []).some((a) => String(a.label) === String(rm) && a.ar && a.ar <= d && d < a.out)),
+  );
+// The status of a booking, or of one of its nights (ds): an open bill on it → account open, paid on a closed room
+// receipt → paid. A whole booking is paid only when every night is: a stay paid for 3 nights and then extended
+// stays unpaid for the new nights, and the calendar shows each night with its own status.
+function bstat(b, ds) {
   const rk = { red: 0, inv: 1, paid: 2 };
   let st = b.st || "red";
-  const ov = (ar, en) => ar && ar < b.to && en > b.from;
+  if (ds && nightRec(b.room, ds)) return "paid";
   const tb = S.tabs.find(
-    (x) => x.type === "room" && String(x.label) === b.room && tabOverlap(x, b.from, b.to),
+    (x) =>
+      x.type === "room" && String(x.label) === b.room && tabOverlap(x, ds || b.from, ds ? nextDay(ds) : b.to),
   );
   if (tb && rk.inv > rk[st]) st = "inv";
-  if (
-    S.rec.some(
-      (r) =>
-        !r.void &&
-        r.type === "room" &&
-        ((String(r.label) === b.room &&
-          ov(r.ar, r.nm ? r.out : dep(r)) &&
-          (!r.away ||
-            !r.away.length ||
-            (() => {
-              for (let d = b.from, k = 0; d < b.to && k < 800; d = nextDay(d), k++)
-                if (recOcc(r, d)) return true;
-              return false;
-            })())) ||
-          (r.also || []).some((a) => String(a.label) === b.room && ov(a.ar, a.out))),
-    )
-  )
-    st = "paid";
+  if (!ds && bkPaid(b).all) st = "paid";
   return st;
 }
 // A new name on a room bill follows the guest: onto the rooms they stayed in before a move, and onto their bookings,
@@ -11567,7 +11566,7 @@ const blkOn = (rm, d) => (S.blks || []).find((m) => m.room === String(rm) && m.f
 function cellInfo(room, ds) {
   const rm = String(room),
     bk = S.books.find((b) => b.room === rm && b.from <= ds && ds < b.to);
-  if (bk) return { name: bk.name, st: bstat(bk), bid: bk.id };
+  if (bk) return { name: bk.name, st: bstat(bk, ds), bid: bk.id };
   const tb = S.tabs.find((x) => String(x.label) === rm && tabOcc(x, ds));
   if (tb) return { name: tb.guest || rl(rm), st: "inv", tid: tb.into || tb.id };
   const rc = S.rec.find(
@@ -11667,7 +11666,7 @@ function roomTiles() {
           return `<button class="it mtt" data-a="blopen" data-m="${mb.id}"><b>${esc(rl(r.n))}</b><span style="display:block;font-weight:700">${t("mt_lbl")}</span>${mb.why ? `<span style="display:block">${esc(mb.why)}</span>` : ""}<span style="display:block;font-size:12px">${t("mt_free")} ${dshort(mb.to)}</span>${awl(r, d0)}</button>`;
         const bk = S.books.find((z) => z.room === String(r.n) && z.from <= d0 && d0 < z.to);
         if (bk)
-          return `<button class="it" style="border:2px solid ${bstat(bk) === "inv" ? "#00b050" : bstat(bk) === "paid" ? "#888" : "#c1121f"}" data-a="bedit" data-b="${bk.id}"><b>${esc(rl(r.n))}</b><span>${t({ inv: "st_inv", paid: "st_paid" }[bstat(bk)] || "resv")} · ${esc(bk.name)}</span>${awl(r, d0)}</button>`;
+          return `<button class="it" style="border:2px solid ${bstat(bk, d0) === "inv" ? "#00b050" : bstat(bk, d0) === "paid" ? "#888" : "#c1121f"}" data-a="bedit" data-b="${bk.id}"><b>${esc(rl(r.n))}</b><span>${t({ inv: "st_inv", paid: "st_paid" }[bstat(bk, d0)] || "resv")} · ${esc(bk.name)}</span>${awl(r, d0)}</button>`;
         return `<button class="it" data-a="rfree" data-n="${i}"><b>${esc(rl(r.n))}</b><span>${t("roomfree")}</span>${awl(r, d0)}</button>`;
       })
       .join("") +
@@ -12077,7 +12076,9 @@ function vBook() {
     (B.id
       ? (bkPaid(B).all
           ? `<div class="mut" style="margin-top:12px;color:var(--ac);font-weight:600">${t("bkpaid")} ${esc(bkPaid(B).no)}</div>`
-          : "") +
+          : bkPaid(B).paid.length
+            ? `<div class="mut" style="margin-top:12px;font-weight:600"><span style="color:var(--ac)">✓ ${bkPaid(B).paid.length} ${t("bkpart1")} ${esc(bkPaid(B).no)}</span><br><span style="color:var(--rd)">${bkPaid(B).ns.length - bkPaid(B).paid.length} ${t("bkpart2")} ${dlabel(bkPaid(B).ns.find((d) => !bkPaid(B).paid.includes(d)))}</span></div>`
+            : "") +
         `<button class="btn s" data-a="bci">${t(bkPaid(B).all ? "cixo" : "checkinb")}</button><button class="btn s" style="color:var(--rd)" data-a="bdel">${B.cd ? t("delconf") : t("delbook")}</button>`
       : "") +
     `${errh()}</div><button class="btn s" data-a="bback">${t("back")}</button>`

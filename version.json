@@ -1,7 +1,12 @@
 {
-  "v": 79,
-  "min": 79,
+  "v": 80,
+  "min": 80,
   "notes": [
+    {
+      "v": 80,
+      "fr": "Une réservation prolongée après un séjour payé montre les nouvelles nuits comme non payées ; Check-in ouvre la note pour ces nuits seulement.",
+      "en": "A booking extended after a paid stay shows the new nights as unpaid; Check in opens a bill for those nights only."
+    },
     {
       "v": 79,
       "fr": "Au bar, un paiement pris par erreur en espèces ou Orange Money peut passer en carte (Visa), frais carte compris. Les arrivées sont en orange.",

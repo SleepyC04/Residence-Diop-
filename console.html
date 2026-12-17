@@ -188,6 +188,26 @@ tbody tr.co {
 tbody tr.co:hover {
   background: color-mix(in srgb, var(--ac) 6%, transparent);
 }
+td.ck,
+th.ck {
+  width: 34px;
+  padding-right: 0;
+}
+td.ck input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  cursor: pointer;
+}
+.selb {
+  padding: 10px 12px;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  background: color-mix(in srgb, #c0392b 6%, transparent);
+}
+.selb b {
+  margin-right: auto;
+}
 .bdg {
   display: inline-block;
   padding: 2px 9px;
@@ -344,7 +364,8 @@ let LANG = localStorage.getItem("bigant-console-lang") || "fr",
   MSG = "",
   ERR = "",
   CF = "",
-  PEND = null;
+  PEND = null,
+  SEL = new Set(); // companies ticked in the list, to delete together
 const L = {
   fr: {
     login: "Connexion BigAnt",
@@ -415,6 +436,13 @@ const L = {
     cf_tabn: "Confirmer les tablettes",
     cf_cg: "Confirmer Cigale",
     cf_del: "Supprimer définitivement ?",
+    cf_delm: "Supprimer ces entreprises définitivement ?",
+    cf_delmx: "Tout ce que contiennent ces entreprises sera effacé. Impossible d’annuler.",
+    selc: "%n sélectionnée(s)",
+    seld: "🗑 Supprimer la sélection",
+    selx: "Tout désélectionner",
+    delm_ok: "%n entreprise(s) supprimée(s).",
+    delm_part: "%n supprimée(s), puis arrêt : ",
     cf_delpw: "Mot de passe du propriétaire BigAnt",
     cf_delx: "Tout ce que contient cette entreprise sera effacé. Impossible d’annuler.",
     badpw: "Mot de passe incorrect.",
@@ -514,6 +542,13 @@ const L = {
     cf_tabn: "Confirm the tablets",
     cf_cg: "Confirm Cigale",
     cf_del: "Delete for good?",
+    cf_delm: "Delete these businesses for good?",
+    cf_delmx: "Everything in these businesses will be erased. This can't be undone.",
+    selc: "%n selected",
+    seld: "🗑 Delete selected",
+    selx: "Clear selection",
+    delm_ok: "%n business(es) deleted.",
+    delm_part: "%n deleted, then stopped: ",
     cf_delpw: "BigAnt owner's password",
     cf_delx: "Everything in this business will be erased. This can't be undone.",
     badpw: "Wrong password.",
@@ -660,16 +695,20 @@ function vList() {
   return (
     `<div class="sm"><div class="card"><span class="mut">${t("s_paid")}</span><b>${n(["paid"])}</b></div><div class="card"><span class="mut">${t("s_trial")}</span><b>${n(["trial"])}</b></div><div class="card"><span class="mut">${t("s_end")}</span><b>${n(["grace", "ro"])}</b></div><div class="card"><span class="mut">${t("s_month")}</span><b>${nn(month)} GNF</b></div></div>` +
     `<div class="bar">${fb("all", "all")}${fb("paid", "paid")}${fb("trial", "trial")}${fb("end", "ended")}<input id="q" placeholder="${t("search")}" value="${esc(Q)}"><button class="btn s" data-a="ref">⟳ ${t("refresh")}</button></div>` +
+    (MSG ? `<div class="ok">${esc(MSG)}</div>` : "") +
     (ERR ? `<div class="err">${esc(ERR)}</div>` : "") +
-    `<div class="card" style="padding:4px 8px"><table><thead><tr><th>${t("co")}</th><th>${t("st")}</th><th>${t("until")}</th><th class="r hide-s">${t("ppl")}</th><th class="hide-s">${t("last")}</th><th class="r hide-s">${t("tot")}</th></tr></thead><tbody>` +
+    (SEL.size
+      ? `<div class="bar selb"><b>${t("selc").replace("%n", SEL.size)}</b><button class="btn s" data-a="selx">${t("selx")}</button><button class="btn d" data-a="delm">${t("seld")}</button></div>`
+      : "") +
+    `<div class="card" style="padding:4px 8px"><table><thead><tr><th class="ck"></th><th>${t("co")}</th><th>${t("st")}</th><th>${t("until")}</th><th class="r hide-s">${t("ppl")}</th><th class="hide-s">${t("last")}</th><th class="r hide-s">${t("tot")}</th></tr></thead><tbody>` +
     (list.length
       ? list
           .map((c) => {
             const s = st(c);
-            return `<tr class="co" data-a="open" data-id="${c.id}"><td><b>${esc(c.name)}</b><br><span class="code mut">${esc(c.code)}</span>${(c.addons || []).includes("cigale") ? ' <span class="bdg grace">Cigale</span>' : ""}${c.tablets ? ` <span class="bdg paid">${c.tablets} ${t("tab1")}</span>` : ""}</td><td>${bdg(s)}</td><td>${dl(s.end)}</td><td class="r hide-s">${c.members}</td><td class="hide-s">${dt(c.last_at)}</td><td class="r hide-s">${nn(c.paid_total)} GNF</td></tr>`;
+            return `<tr class="co" data-a="open" data-id="${c.id}">${c.id === RD ? '<td class="ck"></td>' : `<td class="ck" data-a="pick" data-id="${c.id}"><input type="checkbox"${SEL.has(c.id) ? " checked" : ""}></td>`}<td><b>${esc(c.name)}</b><br><span class="code mut">${esc(c.code)}</span>${(c.addons || []).includes("cigale") ? ' <span class="bdg grace">Cigale</span>' : ""}${c.tablets ? ` <span class="bdg paid">${c.tablets} ${t("tab1")}</span>` : ""}</td><td>${bdg(s)}</td><td>${dl(s.end)}</td><td class="r hide-s">${c.members}</td><td class="hide-s">${dt(c.last_at)}</td><td class="r hide-s">${nn(c.paid_total)} GNF</td></tr>`;
           })
           .join("")
-      : `<tr><td colspan="6" class="mut">${t("none")}</td></tr>`) +
+      : `<tr><td colspan="7" class="mut">${t("none")}</td></tr>`) +
     `</tbody></table></div>`
   );
 }
@@ -719,15 +758,16 @@ function vCo() {
 }
 // the confirmation window: what is about to be saved, then Confirmer / Annuler
 function vCfm() {
-  const c = COS.find((z) => z.id === CUR) || {};
-  return `<div class="ov" data-a="cfmx"><div class="card" data-k="in"><h3>${t("cf_" + PEND.a)}</h3><div class="row"><span>${t("co")}</span><b>${esc(c.name)}</b></div>${PEND.rows.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}${PEND.a === "del" ? `<p class="err">${t("cf_delx")}</p><label>${t("cf_delpw")}</label><input id="cfpw" type="password" autocomplete="current-password">` : ""}${ERR && PEND ? `<div class="err">${esc(ERR)}</div>` : ""}<div class="btns"><button class="btn s" data-a="cfmx">${t("cf_no")}</button><button class="btn${PEND.a === "del" ? " d" : ""}" data-a="cfmok">${t("cf_ok")}</button></div></div></div>`;
+  const c = COS.find((z) => z.id === CUR) || {},
+    dk = PEND.a === "del" || PEND.a === "delm";
+  return `<div class="ov" data-a="cfmx"><div class="card" data-k="in"><h3>${t("cf_" + PEND.a)}</h3>${PEND.a === "delm" ? "" : `<div class="row"><span>${t("co")}</span><b>${esc(c.name)}</b></div>`}${PEND.rows.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}${dk ? `<p class="err">${t(PEND.a === "delm" ? "cf_delmx" : "cf_delx")}</p><label>${t("cf_delpw")}</label><input id="cfpw" type="password" autocomplete="current-password">` : ""}${ERR && PEND ? `<div class="err">${esc(ERR)}</div>` : ""}<div class="btns"><button class="btn s" data-a="cfmx">${t("cf_no")}</button><button class="btn${dk ? " d" : ""}" data-a="cfmok">${t("cf_ok")}</button></div></div></div>`;
 }
 function R() {
   $("lg").textContent = LANG === "fr" ? "EN" : "FR";
   $("out").textContent = t("out");
   document.documentElement.lang = LANG;
   $("app").innerHTML = (!ME ? vLogin() : CUR ? vCo() : vList()) + (PEND && ME ? vCfm() : "");
-  if (PEND && PEND.a === "del" && $("cfpw")) $("cfpw").focus();
+  if (PEND && $("cfpw")) $("cfpw").focus();
 }
 
 document.addEventListener("click", async (e) => {
@@ -758,6 +798,26 @@ document.addEventListener("click", async (e) => {
     MSG = ERR = "";
     R();
   };
+  // ticking companies in the list, to delete several at once
+  if (a === "pick") {
+    e.stopPropagation();
+    const id = b.dataset.id;
+    SEL.has(id) ? SEL.delete(id) : SEL.add(id);
+    MSG = "";
+    return R();
+  }
+  if (a === "selx") {
+    SEL.clear();
+    return R();
+  }
+  if (a === "delm") {
+    const cs = COS.filter((c) => SEL.has(c.id) && c.id !== RD);
+    if (!cs.length) return;
+    return ask(
+      cs.map((c) => [c.name, `${c.docs} ${t("docs").toLowerCase()} · ${c.members} ${t("ppl").toLowerCase()}`]),
+      { ids: cs.map((c) => c.id) },
+    );
+  }
   try {
     if (a === "in") {
       ERR = "";
@@ -876,6 +936,29 @@ document.addEventListener("click", async (e) => {
     } else if (k === "cg") {
       r = await sb.rpc("bigant_addon", { cid: CUR, a: "cigale", onoff: v.on });
       if (!r.error) MSG = v.on ? t("cg_on") : t("cg_off");
+    } else if (k === "delm") {
+      const pw = $("cfpw").value;
+      if (!pw) {
+        ERR = t("badpw");
+        return R();
+      }
+      let done = 0;
+      for (const id of v.ids) {
+        const c = COS.find((z) => z.id === id);
+        r = await sb.rpc("bigant_delete", { cid: id, confirm_name: c.name, pw });
+        if (r.error) break;
+        SEL.delete(id);
+        done++;
+      }
+      if (r.error && !done && /password/.test(r.error.message || "")) {
+        ERR = t("badpw");
+        return R();
+      }
+      PEND = null;
+      MSG = r.error ? "" : t("delm_ok").replace("%n", done);
+      ERR = r.error ? t("delm_part").replace("%n", done) + (r.error.message || r.error) : "";
+      await load();
+      return R();
     } else if (k === "del") {
       const pw = $("cfpw").value;
       if (!pw) {

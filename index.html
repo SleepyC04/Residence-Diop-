@@ -2234,7 +2234,7 @@ let S = {
     roomRate: 500000,
     cardFee: 3.6,
     momo: 1,
-    coh: "09:00",
+    coh: "06:00",
     lct: "14:00",
     lcp: 0,
     sig: "",
@@ -4312,7 +4312,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 80;
+const APPV = 81;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -10342,11 +10342,18 @@ function tabOverlap(x, f, tt) {
   return false;
 }
 const recOcc = (r, d) => !!r.ar && r.ar <= d && d < (r.nm ? r.out : dep(r)) && !awayOn(r, d);
-// Checkout time (Réglages › Heures, default 09:00): until then last night still counts, so a guest booked 15 → 16,
-// paid or not, keeps the room until 09:00 on the 16th. A late checkout keeps it until its own time: an item with
+// Checkout time (Réglages › Heures, default 06:00 since v81): until then last night still counts, so a guest booked
+// 15 → 16, paid or not, keeps the room until 06:00 on the 16th. A late checkout keeps it until its own time: an item with
 // lco: 1 on the bill (lt = until when, d = the departure day), still there on the receipt (snap.ls).
 const hhmm = (s) => (/^\d{1,2}:\d{2}$/.test(String(s || "")) ? String(s).padStart(5, "0") : "");
-const coT = () => hhmm(S.cfg.coh) || "09:00";
+const coT = () => hhmm(S.cfg.coh) || "06:00";
+// v81: settings still on the old 09:00 move to 06:00 once (cfg.coh6); a time chosen by hand afterwards is kept
+function cohFix() {
+  if (S.cfg.coh6) return false;
+  if (!hhmm(S.cfg.coh) || hhmm(S.cfg.coh) === "09:00") S.cfg.coh = "06:00";
+  S.cfg.coh6 = 1;
+  return true;
+}
 const nowHm = () => {
   const d = new Date();
   return p2(d.getHours()) + ":" + p2(d.getMinutes());
@@ -13157,6 +13164,7 @@ async function sync() {
                 if (z in S.cfg) m[z] = S.cfg[z];
               });
               S.cfg = m;
+              cohFix();
               ch++;
             }
             h[k] = n;
@@ -15800,6 +15808,7 @@ document.addEventListener("change", (e) => {
   toast(MSG || "✓ " + t("saved"));
   MSG = "";
 });
+if (cohFix()) store();
 R();
 setInterval(updSt, 5000);
 if (sb) {

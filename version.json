@@ -1,7 +1,12 @@
 {
-  "v": 80,
-  "min": 80,
+  "v": 81,
+  "min": 81,
   "notes": [
+    {
+      "v": 81,
+      "fr": "L’heure de départ passe à 6 h : à partir de 6 h le jour du départ, la chambre n’est plus comptée comme occupée.",
+      "en": "Checkout time is now 6 AM: from 6 AM on the day the guest leaves, the room no longer counts as occupied."
+    },
     {
       "v": 80,
       "fr": "Une réservation prolongée après un séjour payé montre les nouvelles nuits comme non payées ; Check-in ouvre la note pour ces nuits seulement.",

@@ -2167,6 +2167,81 @@ h1,
     margin-top: 0;
   }
 }
+/* subscription (v83) */
+.subb {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--card, #fff);
+  border: 1px solid var(--ac);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.subb > div {
+  flex: 1 1 220px;
+}
+.subb .btn {
+  margin: 0;
+  width: auto;
+}
+.subb.gr {
+  border-color: #d97706;
+  background: color-mix(in srgb, #d97706 10%, var(--card));
+}
+.subb.ro {
+  border-color: #b91c1c;
+  background: color-mix(in srgb, #b91c1c 10%, var(--card));
+}
+.subb.ro b {
+  flex-basis: 100%;
+}
+.subst.grace {
+  border-color: #d97706;
+}
+.subst.ro {
+  border-color: #b91c1c;
+  color: #b91c1c;
+}
+.subp {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.subc {
+  border: 1px solid var(--bd, #ddd);
+  border-radius: 12px;
+  padding: 12px;
+}
+.subc.on {
+  border-color: var(--ac);
+  box-shadow: 0 0 0 1px var(--ac);
+}
+.subn {
+  font-weight: 700;
+}
+.suba {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 4px 0;
+  white-space: nowrap;
+}
+.subm {
+  font-size: 13px;
+  color: var(--mut);
+}
+a.btn {
+  text-decoration: none;
+  display: block;
+  text-align: center;
+}
+.subbig {
+  font-size: 18px;
+  white-space: nowrap;
+}
 </style>
 </head>
 <body>
@@ -4356,12 +4431,83 @@ Object.assign(L.en, {
   pfmb: "📄 Pro forma for the stay",
   iv_nocard: "Card payment: take it on a bill (card fee).",
 });
+// subscription (v83)
+Object.assign(L.fr, {
+  sub: "Abonnement",
+  sub_tr: "Essai gratuit de Colony jusqu’au %d.",
+  sub_paid: "Abonnement payé jusqu’au %d.",
+  sub_soon: "Votre abonnement à Colony se termine le %d.",
+  sub_gr: "Abonnement terminé le %d. Colony passe en lecture seule le %r.",
+  sub_ro: "Colony est en lecture seule",
+  sub_ro_ad:
+    "L’abonnement est terminé. Vous voyez toujours vos reçus et rapports ; choisissez une formule pour tout retrouver.",
+  sub_ro_st:
+    "L’abonnement est terminé. Vous voyez toujours les reçus et rapports. Prévenez votre responsable.",
+  sub_choose: "Choisir une formule",
+  sub_renew: "Renouveler",
+  sub_see: "Voir les formules",
+  sub_plans: "Formules",
+  sub_1m: "Mensuel",
+  sub_6m: "6 mois",
+  sub_12m: "12 mois",
+  sub_pm: "/ mois",
+  sub_1md: "payé chaque mois",
+  sub_6md: "payé d’avance, −10 %",
+  sub_12md: "payé d’avance, 2 mois offerts",
+  sub_ht:
+    "Prix hors TVA. Toutes les fonctions de Colony, utilisateurs et appareils illimités, assistance WhatsApp.",
+  sub_how: "Comment payer",
+  sub_om: "Orange Money au",
+  sub_ref: "Indiquez en motif le code de votre entreprise :",
+  sub_wa: "Puis envoyez la capture du paiement par WhatsApp",
+  sub_wab: "Envoyer sur WhatsApp",
+  sub_act: "BigAnt active votre abonnement dès réception du paiement, en général dans la journée.",
+  sub_chk: "J’ai payé, vérifier",
+  sub_ok: "Abonnement à jour",
+  sub_no: "Paiement pas encore enregistré",
+  sub_cur: "Formule actuelle",
+  subjoin: "Cette entreprise n’a plus d’abonnement actif.",
+});
+Object.assign(L.en, {
+  sub: "Subscription",
+  sub_tr: "Free trial of Colony until %d.",
+  sub_paid: "Subscription paid until %d.",
+  sub_soon: "Your Colony subscription ends on %d.",
+  sub_gr: "Subscription ended on %d. Colony becomes read only on %r.",
+  sub_ro: "Colony is read only",
+  sub_ro_ad:
+    "The subscription has ended. You still see your receipts and reports; choose a plan to get everything back.",
+  sub_ro_st: "The subscription has ended. You still see receipts and reports. Let your manager know.",
+  sub_choose: "Choose a plan",
+  sub_renew: "Renew",
+  sub_see: "See the plans",
+  sub_plans: "Plans",
+  sub_1m: "Monthly",
+  sub_6m: "6 months",
+  sub_12m: "12 months",
+  sub_pm: "/ month",
+  sub_1md: "paid every month",
+  sub_6md: "paid in advance, −10 %",
+  sub_12md: "paid in advance, 2 months free",
+  sub_ht: "Prices excluding VAT. Every Colony feature, unlimited users and devices, WhatsApp support.",
+  sub_how: "How to pay",
+  sub_om: "Orange Money to",
+  sub_ref: "Put your business code as the payment reason:",
+  sub_wa: "Then send the payment screenshot on WhatsApp",
+  sub_wab: "Send on WhatsApp",
+  sub_act: "BigAnt switches your subscription on as soon as the payment arrives, usually the same day.",
+  sub_chk: "I have paid, check",
+  sub_ok: "Subscription up to date",
+  sub_no: "Payment not recorded yet",
+  sub_cur: "Current plan",
+  subjoin: "This business no longer has an active subscription.",
+});
 
 // ============================================================================
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 82;
+const APPV = 83;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -4489,11 +4635,40 @@ function vLogin() {
 const tab = () => S.tabs.find((x) => x.id === CUR);
 const isBar = () =>
   !!SES && SES.role !== "admin" && (SES.role === "bar" || (S.cfg.barIds || []).includes(SES.uid));
+// a company whose subscription has ended is read only for everyone, like the accountant (subRO)
 const isAcc = () =>
   !!SES &&
-  SES.role !== "admin" &&
-  !isBar() &&
-  (SES.role === "accountant" || (S.cfg.accIds || []).includes(SES.uid));
+  (subRO() ||
+    (SES.role !== "admin" &&
+      !isBar() &&
+      (SES.role === "accountant" || (S.cfg.accIds || []).includes(SES.uid))));
+// Subscription (v83): S.cloud.sub = { tu: trial_until, pu: paid_until, pl: plan } from the server (companies).
+// Same rule as co_active on the server: active during the trial, or until SUBG days after paid_until.
+// Nothing known yet (no server, or before the migration) = active; the server refuses writes anyway.
+const SUBG = 7,
+  SUBOM = "623139312",
+  SUBP = [
+    { k: "1m", m: 1, p: 1500000 },
+    { k: "6m", m: 6, p: 8100000 },
+    { k: "12m", m: 12, p: 15000000 },
+  ];
+const dPlus = (d, n) => iso(new Date(new Date(d + "T12:00:00").getTime() + n * 864e5));
+function subSt() {
+  const c = S.cloud.sub;
+  if (!CLOUD.url || !S.cloud.co || !c) return null;
+  const td = iso(new Date()),
+    tu = c.tu || "",
+    pu = c.pu || "";
+  if (pu && pu >= td)
+    return { st: "paid", end: pu, left: Math.round((Date.parse(pu) - Date.parse(td)) / 864e5) };
+  if (tu && tu >= td) return { st: "trial", end: tu };
+  if (pu && dPlus(pu, SUBG) >= td) return { st: "grace", end: pu, ro: dPlus(pu, SUBG + 1) };
+  return { st: "ro", end: pu || tu };
+}
+const subRO = () => {
+  const s = subSt();
+  return !!s && s.st === "ro";
+};
 const ACCA = [
   "ivo",
   "selon",
@@ -4534,6 +4709,8 @@ const ACCA = [
   "cgjx",
   "cgimp",
   "cgsc",
+  "sub",
+  "subchk",
 ];
 const lvOf = (u) => {
   const m = MEM.find((z) => z.user_id === u);
@@ -10176,7 +10353,7 @@ function shiftCards() {
   const ad = SES && SES.role === "admin",
     bar = isBar();
   let top = "";
-  if (ad || bar) {
+  if ((ad || bar) && !subRO()) {
     const fr = shiftFrom(),
       c = shiftCalc(fr, new Date().toISOString());
     top = `<div class="card"><b>${t("shift")}</b><p class="mut">${t("shsince")} ${shDT(fr)} · ${c.n} ${t(c.n === 1 ? "shrec1" : "shrecs")}</p><button class="btn" data-a="shc">${t(bar ? "shbtn" : "shbtnad")}</button></div>`;
@@ -13111,10 +13288,90 @@ function trashCard() {
   return `<div class="card"><b>${t("trash")}</b><p class="mut">${t("trashhelp")}</p>${l.length ? l.map(row).join("") : `<p class="mut">${t("trnone")}</p>`}</div>`;
 }
 function vSet() {
-  const h = vSetL();
+  const h = subCard() + vSetL();
   return CLOUD.url
     ? h.split(`<div class="card"><b>${t("users")}</b>`)[0] + vMembers() + trashCard()
     : h + trashCard();
+}
+// Subscription from the server's companies row; returns 1 when it changed
+function subSet(d) {
+  const n = { tu: d.trial_until || "", pu: d.paid_until || "", pl: d.plan || "" };
+  if (cj(n) === cj(S.cloud.sub || null)) return 0;
+  S.cloud.sub = n;
+  return 1;
+}
+// "J'ai payé, vérifier": ask the server now
+async function subChk() {
+  if (!sb || !S.cloud.co || !navigator.onLine) return toast(t("neednet"));
+  try {
+    const r = await sb
+      .from("companies")
+      .select("trial_until,paid_until,plan")
+      .eq("id", S.cloud.co)
+      .maybeSingle();
+    if (r.error || !r.data) return toast(t("fail"));
+    subSet(r.data);
+    store();
+    const s = subSt();
+    toast(t(s && s.st === "paid" ? "sub_ok" : "sub_no"));
+    R();
+    if (!subRO()) sync();
+  } catch (e) {
+    toast(t("fail"));
+  }
+}
+// the line at the top of every screen: trial and renewal reminders for admins, read only for everyone
+function subBar() {
+  const s = subSt();
+  if (!s || V === "sub") return "";
+  const ad = SES.role === "admin",
+    go = ad
+      ? `<button class="btn s" data-a="sub">${t(s.st === "trial" ? "sub_choose" : "sub_renew")}</button>`
+      : "";
+  if (s.st === "ro")
+    return `<div class="subb ro"><b>${t("sub_ro")}</b><div>${t(ad ? "sub_ro_ad" : "sub_ro_st")}</div>${go}</div>`;
+  if (!ad) return "";
+  if (s.st === "grace")
+    return `<div class="subb gr"><div>${t("sub_gr").replace("%d", dlabel(s.end)).replace("%r", dlabel(s.ro))}</div>${go}</div>`;
+  if (s.st === "trial")
+    return `<div class="subb"><div>${t("sub_tr").replace("%d", dlabel(s.end))}</div>${go}</div>`;
+  if (s.left <= 30)
+    return `<div class="subb"><div>${t("sub_soon").replace("%d", dlabel(s.end))}</div>${go}</div>`;
+  return "";
+}
+const subTxt = (s) =>
+  !s
+    ? ""
+    : s.st === "paid"
+      ? t("sub_paid").replace("%d", dlabel(s.end))
+      : s.st === "trial"
+        ? t("sub_tr").replace("%d", dlabel(s.end))
+        : s.st === "grace"
+          ? t("sub_gr").replace("%d", dlabel(s.end)).replace("%r", dlabel(s.ro))
+          : t("sub_ro");
+// Réglages: where the subscription stands
+function subCard() {
+  const s = subSt();
+  if (!s) return "";
+  return `<div class="card"><b>${t("sub")}</b><p>${subTxt(s)}</p><button class="btn s" data-a="sub">${t("sub_see")}</button></div>`;
+}
+// Abonnement page (admins): the plans and how to pay BigAnt
+function vSub() {
+  const s = subSt(),
+    pl = (S.cloud.sub || {}).pl,
+    om = SUBOM.replace(/^(\d{3})(\d{2})(\d{2})(\d{2})$/, "$1 $2 $3 $4"),
+    wa = `https://wa.me/224${SUBOM}?text=${encodeURIComponent(`Colony · ${S.cloud.coName || S.cfg.name || ""} · ${CODE || ""}`)}`;
+  return (
+    `<div class="pgh"><h2>${t("sub")}</h2></div>` +
+    (s ? `<div class="card subst ${s.st}">${subTxt(s)}</div>` : "") +
+    `<div class="card"><b>${t("sub_plans")}</b><div class="subp">` +
+    SUBP.map(
+      (p) =>
+        `<div class="subc${pl === p.k ? " on" : ""}"><div class="subn">${t("sub_" + p.k)}</div><div class="suba">${nn(p.p)} GNF</div><div class="subm">${p.m > 1 ? nn(p.p / p.m) + " GNF " + t("sub_pm") + " · " + t("sub_" + p.k + "d") : t("sub_1md")}</div>${pl === p.k ? `<div class="subm"><b>${t("sub_cur")}</b></div>` : ""}</div>`,
+    ).join("") +
+    `</div><p class="mut">${t("sub_ht")}</p></div>` +
+    `<div class="card"><b>${t("sub_how")}</b><p>${t("sub_om")} <b class="subbig">${om}</b></p><p>${t("sub_ref")} <b class="subbig">${esc(CODE || "…")}</b></p><p>${t("sub_wa")}</p><a class="btn s" href="${wa}" target="_blank" rel="noopener">${t("sub_wab")}</a><p class="mut">${t("sub_act")}</p><button class="btn" data-a="subchk">${t("sub_chk")}</button></div>`
+  );
 }
 async function loadMem() {
   if (!sb || !S.cloud.co || !navigator.onLine) return;
@@ -13535,7 +13792,13 @@ async function sync() {
       if (r.data.length < 1000) break;
     }
     try {
-      const ca = await sb.from("companies").select("addons").eq("id", co).maybeSingle();
+      // the subscription columns exist once migration 20261218100000 is applied; before that, add-ons only
+      let ca = await sb
+        .from("companies")
+        .select("addons,trial_until,paid_until,plan")
+        .eq("id", co)
+        .maybeSingle();
+      if (ca && ca.error) ca = await sb.from("companies").select("addons").eq("id", co).maybeSingle();
       if (ca && !ca.error && ca.data && Array.isArray(ca.data.addons)) {
         const ad0 = ca.data.addons;
         if (cj(ad0) !== cj(S.cloud.add || [])) {
@@ -13543,6 +13806,7 @@ async function sync() {
           ch++;
         }
       }
+      if (ca && !ca.error && ca.data && "paid_until" in ca.data) ch += subSet(ca.data);
     } catch (e) {}
     S.cloud.lp = lp;
     if (ch) S.rec.sort((a, b) => (a.ts < b.ts ? 1 : -1));
@@ -13895,9 +14159,9 @@ function R() {
   const ad = SES && SES.role === "admin",
     bar = isBar(),
     acc = isAcc();
-  if ((V === "set" || V === "edit" || V === "ivpay") && !ad) V = "tabs";
+  if ((V === "set" || V === "edit" || V === "ivpay" || V === "sub") && !ad) V = "tabs";
   if (V === "rep" && !ad && !bar && !acc) V = "tabs";
-  if (acc && !["rec", "rep", "cgday", "cgmon", "cig", "cgf", "cgcash", "cgrep", "cgjr"].includes(V))
+  if (acc && !["rec", "rep", "sub", "cgday", "cgmon", "cig", "cgf", "cgcash", "cgrep", "cgjr"].includes(V))
     V = "rep";
   if (CGV.includes(V) && !cgRole()) V = "tabs";
   if (
@@ -13910,7 +14174,7 @@ function R() {
     (["cgday", "cgmon", "cgpl", "cgsal", "cgf", "cgop", "cgcash", "cgrep", "cgjr"].includes(V) && !cigOn())
   )
     V = "cig";
-  if (ad && S.cfg.setup === "todo") V = "wiz";
+  if (ad && S.cfg.setup === "todo" && !subRO()) V = "wiz";
   if (V === "wiz" && !ad) V = "tabs";
   if (!isHotel() && (V === "res" || V === "book" || V === "blk")) V = "tabs";
   if (V === "blk" && !ad) V = "res";
@@ -13956,6 +14220,7 @@ function R() {
       b.dataset.v === V ||
         (V === "tab" && b.dataset.v === (tab() && tab().type === "room" && !isBar() ? "res" : "tabs")) ||
         ((V === "edit" || V === "ivpay") && b.dataset.v === "rec") ||
+        (V === "sub" && b.dataset.v === "set") ||
         (V === "shift" && b.dataset.v === "rep") ||
         ((V === "book" || V === "blk") && b.dataset.v === "res") ||
         (V === "cgf" && b.dataset.v === CGBK) ||
@@ -13968,6 +14233,7 @@ function R() {
     (!SES
       ? `<div style="display:flex;align-items:center;justify-content:center;gap:21px;margin:30px 0 14px"><svg viewBox="-1.5 -1.4 100 100" width="75" height="75" role="img" aria-label="Colony by BigAnt Solutions" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div style="display:flex;flex-direction:column;gap:6px;font-family:'Space Grotesk',system-ui,sans-serif"><div style="font-size:46px;line-height:.95;font-weight:700;letter-spacing:-.025em;color:var(--ac)">Colony</div><div style="font-size:10.5px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</div></div></div>`
       : "") +
+      (SES && V !== "wiz" ? subBar() : "") +
       (!SES
         ? vLogin()
         : V === "tabs"
@@ -14014,7 +14280,9 @@ function R() {
                                                   ? vCigSal()
                                                   : V === "cgjr"
                                                     ? vCigJr()
-                                                    : vSet()),
+                                                    : V === "sub"
+                                                      ? vSub()
+                                                      : vSet()),
   );
   if (FL) {
     const e = [...document.querySelectorAll("[data-a]")].find(
@@ -15409,6 +15677,15 @@ document.addEventListener("click", async (e) => {
       BK = null;
       V = "res";
     }
+  } else if (a === "sub") {
+    V = "sub";
+    R();
+    if (sb) loadMem();
+    window.scrollTo(0, 0);
+    return;
+  } else if (a === "subchk") {
+    await subChk();
+    return;
   } else if (a === "syncnow") {
     SYNT = 0;
     SYN = false;
@@ -15547,7 +15824,7 @@ document.addEventListener("click", async (e) => {
         a === "cc"
           ? await sb.rpc("create_company", { cname: v, uname: nm })
           : await sb.rpc("join_company", { jcode: v, uname: nm });
-      if (r.error) ERR = a === "cc" ? "fail" : "badcode";
+      if (r.error) ERR = a === "cc" ? "fail" : /sub:/.test(r.error.message || "") ? "subjoin" : "badcode";
       else {
         ERR = "";
         BOOT = true;

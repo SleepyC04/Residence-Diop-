@@ -1,7 +1,12 @@
 {
-  "v": 82,
-  "min": 82,
+  "v": 83,
+  "min": 83,
   "notes": [
+    {
+      "v": 83,
+      "fr": "Réglages › Abonnement : la date de fin de l’abonnement à Colony et les formules pour le renouveler.",
+      "en": "Settings › Subscription: when your Colony subscription ends and the plans to renew it."
+    },
     {
       "v": 82,
       "fr": "Clients mensuels : une note peut devenir une facture numérotée « À payer » avec sa date limite, payée plus tard (Reçus › Factures à encaisser) ; une réservation peut sortir une facture pro forma.",

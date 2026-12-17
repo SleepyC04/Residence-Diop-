@@ -1,7 +1,12 @@
 {
-  "v": 87,
-  "min": 87,
+  "v": 88,
+  "min": 88,
   "notes": [
+    {
+      "v": 88,
+      "fr": "Nouvel accès « Gestion des chambres » (Réglages › Utilisateurs) : la personne voit seulement les chambres et les réservations, peut ajouter une réservation mais ne peut rien modifier, annuler ni clôturer.",
+      "en": "New “Room management” access (Settings › Users): the person only sees the rooms and bookings, can add a booking but cannot change, cancel or close anything."
+    },
     {
       "v": 87,
       "fr": "Une heure après l’heure de départ (07:00), une note de chambre pas encore payée descend sous « Partis, non payés » et la chambre redevient libre. Au bar, une chambre ouvre toujours la note du client présent.",

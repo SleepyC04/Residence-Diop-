@@ -1237,6 +1237,12 @@ h1 {
   font-weight: 700;
   letter-spacing: -0.01em;
 }
+#bko {
+  min-height: 40px;
+}
+#bko:not([hidden]) + h1 {
+  margin: 0 auto 0 12px;
+}
 #stl {
   background: var(--card);
 }
@@ -2245,7 +2251,7 @@ a.btn {
 </style>
 </head>
 <body>
-<header><h1 id="ttl"></h1><div id="apps" style="display:none"></div><span><span class="mut" id="sy"></span> <button class="lgb" id="lo" data-a="out"></button> <button class="lgb" id="lg" data-a="lang"></button></span></header>
+<header><button class="lgb" id="bko" data-a="obk" hidden></button><h1 id="ttl"></h1><div id="apps" style="display:none"></div><span><span class="mut" id="sy"></span> <button class="lgb" id="lo" data-a="out"></button> <button class="lgb" id="lg" data-a="lang"></button></span></header>
 <div id="stl" data-a="syncnow" class="mut" style="padding:6px 16px;font-size:12px;border-bottom:1px solid var(--bd);cursor:pointer"></div>
 <main id="app"></main>
 <div id="brandf" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 16px 28px;font-family:'Space Grotesk',system-ui,sans-serif"><svg viewBox="-1.5 -1.4 100 100" width="20" height="20" aria-hidden="true" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><span style="font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ac)">Colony</span><span id="brandby" style="font-size:9px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</span></div>
@@ -2697,6 +2703,7 @@ Object.assign(L.fr, {
   yname: "Votre nom",
   cname: "Nom de l’entreprise",
   setupco: "Créer une entreprise (propriétaire)",
+  authas: "Connecté avec {e}",
   join: "Rejoindre une entreprise",
   joinb: "Rejoindre",
   code: "Code d’invitation",
@@ -2715,6 +2722,7 @@ Object.assign(L.en, {
   yname: "Your name",
   cname: "Business name",
   setupco: "Create a business (owner)",
+  authas: "Signed in as {e}",
   join: "Join a business",
   joinb: "Join",
   code: "Invite code",
@@ -4510,7 +4518,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 83;
+const APPV = 84;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -4585,6 +4593,7 @@ let V = "tabs",
   ERR = "",
   BOOT = !!sb,
   AUTHED = false,
+  AUTHEM = "",
   MEM = [],
   CODE = "",
   SYN = false,
@@ -13241,7 +13250,7 @@ function vCloud() {
   if (!sb) return `<p class="mut">${t("neednet")}</p>`;
   if (BOOT) return `<p class="mut">…</p>`;
   if (AUTHED)
-    return `<div class="card"><b>${t("setupco")}</b>${fld("cn", "cname")}${fld("un", "yname")}<button class="btn" data-a="cc">${t("create")}</button></div><div class="card"><b>${t("join")}</b>${fld("jc", "code")}${fld("un2", "yname")}<button class="btn s" data-a="jc">${t("joinb")}</button>${errh()}</div>`;
+    return `${AUTHEM ? `<p class="mut" style="margin:0 2px 12px;text-align:center;overflow-wrap:anywhere">${t("authas").replace("{e}", () => esc(AUTHEM))}</p>` : ""}<div class="card"><b>${t("setupco")}</b>${fld("cn", "cname")}${fld("un", "yname")}<button class="btn" data-a="cc">${t("create")}</button></div><div class="card"><b>${t("join")}</b>${fld("jc", "code")}${fld("un2", "yname")}<button class="btn s" data-a="jc">${t("joinb")}</button>${errh()}</div>`;
   return `<div class="card"><b>${t("login")}</b><label>${t("email")}</label><input id="em" type="email" autocomplete="username" autocapitalize="off"><label>${t("pw")}</label><input id="pw" type="password" autocomplete="current-password"><button class="btn" data-a="li">${t("enter")}</button><button class="btn s" data-a="su">${t("signup")}</button>${errh()}</div>`;
 }
 function vMembers() {
@@ -13553,6 +13562,7 @@ async function afterAuth() {
     }
     if (!m) {
       AUTHED = true;
+      AUTHEM = ss.user.email || "";
       SES = null;
       return;
     }
@@ -14186,6 +14196,9 @@ function R() {
     if (!["tabs", "tab", "rep", "shift"].includes(V)) V = "tabs";
     if (V === "tab" && !tab()) V = "tabs";
   }
+  // signed in but in no business yet ("create or join a business"): Back, top left, returns to the sign-in page
+  $("bko").textContent = t("back");
+  $("bko").hidden = !(AUTHED && !SES && !BOOT);
   $("lo").textContent = SES ? SES.name + " ⏻" : "";
   $("lo").style.display = SES ? "" : "none";
   document.querySelector("nav").style.display = SES && V !== "wiz" ? "" : "none";
@@ -15871,6 +15884,16 @@ document.addEventListener("click", async (e) => {
       V = "tabs";
       ERR = "";
     } else ERR = "bad";
+  } else if (a === "obk") {
+    // back to the sign-in page from "create or join a business": signs out on this device only
+    try {
+      await sb.auth.signOut({ scope: "local" });
+    } catch (e) {}
+    AUTHED = false;
+    AUTHEM = "";
+    SES = null;
+    V = "tabs";
+    ERR = "";
   } else if (a === "out") {
     if (sb)
       try {

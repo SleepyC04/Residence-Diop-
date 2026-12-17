@@ -292,6 +292,8 @@ const CLOUD = {
   sb = supabase.createClient(CLOUD.url, CLOUD.key, { auth: { storageKey: "bigant-console-auth" } }),
   GRACE = 7,
   PLANS = { "1m": 1500000, "6m": 8100000, "12m": 15000000 },
+  MONTHS = { "1m": 1, "6m": 6, "12m": 12 },
+  TABP = 250000, // one rented tablet, a month
   RD = "d4157422-02f1-4d12-9756-fa93117543e7",
   $ = (id) => document.getElementById(id);
 let LANG = localStorage.getItem("bigant-console-lang") || "fr",
@@ -350,6 +352,12 @@ const L = {
     meth: "Moyen",
     ref: "Référence",
     pay_t: "Enregistrer un paiement",
+    tabs: "Tablettes louées",
+    tabs_d: "dont tablettes : %a GNF (%n × 250 000 × %m mois)",
+    tabs_t: "Tablettes louées",
+    tabs_x: "Changer le nombre sans paiement (tablette rendue ou ajoutée en cours de formule).",
+    tabs_ok: "Tablettes louées : %n.",
+    tab1: "tabl.",
     "1m": "Mensuel",
     "6m": "6 mois",
     "12m": "12 mois",
@@ -431,6 +439,12 @@ const L = {
     meth: "Method",
     ref: "Reference",
     pay_t: "Record a payment",
+    tabs: "Rented tablets",
+    tabs_d: "of which tablets: %a GNF (%n × 250 000 × %m months)",
+    tabs_t: "Rented tablets",
+    tabs_x: "Change the number without a payment (a tablet given back or added mid-plan).",
+    tabs_ok: "Rented tablets: %n.",
+    tab1: "tabl.",
     "1m": "Monthly",
     "6m": "6 months",
     "12m": "12 months",
@@ -506,6 +520,22 @@ function st(c) {
   if (pu && plus(pu, GRACE) >= td) return { k: "grace", end: pu };
   return { k: "ro", end: pu || tu };
 }
+// plan price + rented tablets for the plan's months ("other": typed by hand)
+const amtOf = (pl, n) => (PLANS[pl] ? PLANS[pl] + TABP * MONTHS[pl] * (+n || 0) : 0);
+const tabHint = (pl, n) =>
+  MONTHS[pl] && +n > 0
+    ? t("tabs_d")
+        .replace("%a", nn(TABP * MONTHS[pl] * n))
+        .replace("%n", n)
+        .replace("%m", MONTHS[pl])
+    : "";
+function payCalc() {
+  const pl = $("pp").value,
+    n = $("pt").value;
+  if (PLANS[pl]) $("pa").value = nn(amtOf(pl, n));
+  $("ptd").textContent = tabHint(pl, n);
+  FORM.pa = $("pa").value;
+}
 const bdg = (s) => `<span class="bdg ${s.k}">${t(s.k)}</span>`;
 
 async function load() {
@@ -574,7 +604,7 @@ function vList() {
       ? list
           .map((c) => {
             const s = st(c);
-            return `<tr class="co" data-a="open" data-id="${c.id}"><td><b>${esc(c.name)}</b><br><span class="code mut">${esc(c.code)}</span>${(c.addons || []).includes("cigale") ? ' <span class="bdg grace">Cigale</span>' : ""}</td><td>${bdg(s)}</td><td>${dl(s.end)}</td><td class="r hide-s">${c.members}</td><td class="hide-s">${dt(c.last_at)}</td><td class="r hide-s">${nn(c.paid_total)} GNF</td></tr>`;
+            return `<tr class="co" data-a="open" data-id="${c.id}"><td><b>${esc(c.name)}</b><br><span class="code mut">${esc(c.code)}</span>${(c.addons || []).includes("cigale") ? ' <span class="bdg grace">Cigale</span>' : ""}${c.tablets ? ` <span class="bdg paid">${c.tablets} ${t("tab1")}</span>` : ""}</td><td>${bdg(s)}</td><td>${dl(s.end)}</td><td class="r hide-s">${c.members}</td><td class="hide-s">${dt(c.last_at)}</td><td class="r hide-s">${nn(c.paid_total)} GNF</td></tr>`;
           })
           .join("")
       : `<tr><td colspan="6" class="mut">${t("none")}</td></tr>`) +
@@ -596,15 +626,16 @@ function vCo() {
     `<h2>${esc(c.name)} ${bdg(s)}</h2>` +
     (MSG ? `<div class="ok">${esc(MSG)}</div>` : "") +
     (ERR ? `<div class="err">${esc(ERR)}</div>` : "") +
-    `<div class="card"><div class="f3"><div><label>${t("code")}</label><b class="code">${esc(c.code)}</b></div><div><label>${t("created")}</label>${dl(c.created_at)}</div><div><label>${t("trialu")}</label>${dl(c.trial_until)}</div><div><label>${t("paidu")}</label>${dl(c.paid_until)}</div><div><label>${t("plan")}</label>${c.plan ? t(c.plan) : "–"}</div><div><label>${t("docs")}</label>${c.docs}</div><div><label>${t("last")}</label>${dt(c.last_at)}</div><div><label>${t("tot")}</label>${nn(c.paid_total)} GNF</div></div></div>` +
+    `<div class="card"><div class="f3"><div><label>${t("code")}</label><b class="code">${esc(c.code)}</b></div><div><label>${t("created")}</label>${dl(c.created_at)}</div><div><label>${t("trialu")}</label>${dl(c.trial_until)}</div><div><label>${t("paidu")}</label>${dl(c.paid_until)}</div><div><label>${t("plan")}</label>${c.plan ? t(c.plan) : "–"}</div><div><label>${t("docs")}</label>${c.docs}</div><div><label>${t("last")}</label>${dt(c.last_at)}</div><div><label>${t("tot")}</label>${nn(c.paid_total)} GNF</div><div><label>${t("tabs")}</label>${c.tablets || 0}</div></div></div>` +
     `<div class="grid2"><div>` +
     // record a payment
-    `<div class="card"><b>${t("pay_t")}</b><div class="f3"><div><label>${t("plan")}</label><select id="pp">${["1m", "6m", "12m", "other"].map((k) => `<option value="${k}">${t(k)}</option>`).join("")}</select></div><div><label>${t("amt")} (GNF)</label><input id="pa" inputmode="numeric" value="${nn(PLANS["1m"])}"></div><div><label>${t("meth")}</label><select id="pm">${["om", "momo", "bank", "cash"].map((k) => `<option value="${k}">${t(k)}</option>`).join("")}</select></div><div><label>${t("ref")}</label><input id="pr"></div><div id="pew" style="display:none"><label>${t("end")}</label><input id="pe" type="date"></div></div><div class="acts"><button class="btn" data-a="pay">${sure("pay") ? t("sure") : t("save")}</button></div></div>` +
+    `<div class="card"><b>${t("pay_t")}</b><div class="f3"><div><label>${t("plan")}</label><select id="pp">${["1m", "6m", "12m", "other"].map((k) => `<option value="${k}">${t(k)}</option>`).join("")}</select></div><div><label>${t("tabs")}</label><input id="pt" type="number" min="0" step="1" inputmode="numeric" value="${c.tablets || 0}"></div><div><label>${t("amt")} (GNF)</label><input id="pa" inputmode="numeric" value="${nn(amtOf("1m", c.tablets))}"></div><div><label>${t("meth")}</label><select id="pm">${["om", "momo", "bank", "cash"].map((k) => `<option value="${k}">${t(k)}</option>`).join("")}</select></div><div><label>${t("ref")}</label><input id="pr"></div><div id="pew" style="display:none"><label>${t("end")}</label><input id="pe" type="date"></div></div><p class="mut" id="ptd">${tabHint("1m", c.tablets)}</p><div class="acts"><button class="btn" data-a="pay">${sure("pay") ? t("sure") : t("save")}</button></div></div>` +
     // free days
     `<div class="card"><b>${t("free_t")}</b><p class="mut">${t("free_d")}</p><input id="fd" type="date" value="${c.trial_until || plus(iso(new Date()), 14)}"><div class="acts"><button class="btn s" data-a="free">${sure("free") ? t("sure") : t("save")}</button></div></div>` +
     // fix paid date
     `<div class="card"><b>${t("fix_t")}</b><p class="mut">${t("fix_d")}</p><input id="xd" type="date" value="${c.paid_until || ""}"><div class="acts"><button class="btn s" data-a="fix">${sure("fix") ? t("sure") : t("save")}</button></div></div>` +
     // Cigale
+    `<div class="card"><b>${t("tabs_t")}</b><p class="mut">${t("tabs_x")}</p><input id="tn" type="number" min="0" step="1" value="${c.tablets || 0}"><div class="acts"><button class="btn s" data-a="tabn">${sure("tabn") ? t("sure") : t("save")}</button></div></div>` +
     `<div class="card"><b>${t("cg_t")}</b><p class="mut">${cg ? t("cg_on") : t("cg_off")}</p><button class="btn s" data-a="cg">${sure("cg") ? t("sure") : cg ? t("cg_b_off") : t("cg_b_on")}</button></div>` +
     `</div><div>` +
     `<div class="card"><b>${t("people")}</b>${
@@ -616,7 +647,7 @@ function vCo() {
     }</div>` +
     `<div class="card"><b>${t("pays")}</b>${
       d.payments.length
-        ? `<table><tr><th>${t("date")}</th><th>${t("period")}</th><th class="r">${t("amt")}</th></tr>${d.payments.map((p) => `<tr><td>${dl(p.created_at)}<br><span class="mut">${p.plan === "trial" ? t("free_t") : esc([t(p.plan), p.method ? t(p.method) : "", p.ref || ""].filter(Boolean).join(" · "))}</span></td><td>${dl(p.from_day)} → ${dl(p.to_day)}</td><td class="r">${nn(p.amount)}</td></tr>`).join("")}</table>`
+        ? `<table><tr><th>${t("date")}</th><th>${t("period")}</th><th class="r">${t("amt")}</th></tr>${d.payments.map((p) => `<tr><td>${dl(p.created_at)}<br><span class="mut">${p.plan === "trial" ? t("free_t") : esc([t(p.plan), p.tablets ? p.tablets + " " + t("tab1") : "", p.method ? t(p.method) : "", p.ref || ""].filter(Boolean).join(" · "))}</span></td><td>${dl(p.from_day)} → ${dl(p.to_day)}</td><td class="r">${nn(p.amount)}</td></tr>`).join("")}</table>`
         : `<p class="mut">${DET ? t("nopay") : t("load")}</p>`
     }</div>` +
     (c.id === RD
@@ -696,7 +727,14 @@ document.addEventListener("click", async (e) => {
       const pl = $("pp").value,
         amt = +$("pa").value.replace(/\D/g, "");
       if (pl === "other" && !$("pe").value) return;
-      const v = { pl, amt, m: $("pm").value, r: $("pr").value, e: $("pe").value };
+      const v = {
+        pl,
+        amt,
+        m: $("pm").value,
+        r: $("pr").value,
+        e: $("pe").value,
+        n: Math.max(0, +$("pt").value || 0),
+      };
       if (!twice()) return;
       const r = await sb.rpc("bigant_pay", {
         cid: CUR,
@@ -705,6 +743,7 @@ document.addEventListener("click", async (e) => {
         pmethod: v.m,
         pref: v.r,
         puntil: v.pl === "other" ? v.e : null,
+        ptablets: v.n,
       });
       if (r.error) throw r.error;
       MSG = t("paid_ok").replace("%d", dl(r.data));
@@ -722,6 +761,12 @@ document.addEventListener("click", async (e) => {
       const r = await sb.rpc("bigant_set_paid", { cid: CUR, puntil: d });
       if (r.error) throw r.error;
       MSG = t("fix_ok").replace("%d", dl(d));
+    } else if (a === "tabn") {
+      const n = Math.max(0, Math.floor(+$("tn").value || 0));
+      if (!twice()) return;
+      const r = await sb.rpc("bigant_tablets", { cid: CUR, n });
+      if (r.error) throw r.error;
+      MSG = t("tabs_ok").replace("%n", n);
     } else if (a === "cg") {
       const c = COS.find((z) => z.id === CUR),
         on = !(c.addons || []).includes("cigale");
@@ -771,14 +816,13 @@ document.addEventListener("input", (e) => {
     return;
   }
   if (e.target.id) FORM[e.target.id] = e.target.value;
+  if (e.target.id === "pt") payCalc();
 });
 document.addEventListener("change", (e) => {
   if (e.target.id) FORM[e.target.id] = e.target.value;
   if (e.target.id === "pp") {
-    const v = e.target.value;
-    $("pew").style.display = v === "other" ? "" : "none";
-    if (PLANS[v]) $("pa").value = nn(PLANS[v]);
-    FORM.pa = $("pa").value;
+    $("pew").style.display = e.target.value === "other" ? "" : "none";
+    payCalc();
   }
 });
 function keep() {
@@ -787,7 +831,10 @@ function keep() {
     if (el && k !== "q") el.value = v;
   });
   const pp = $("pp");
-  if (pp) $("pew").style.display = pp.value === "other" ? "" : "none";
+  if (pp) {
+    $("pew").style.display = pp.value === "other" ? "" : "none";
+    $("ptd").textContent = tabHint(pp.value, $("pt").value);
+  }
 }
 const R0 = R;
 R = function () {

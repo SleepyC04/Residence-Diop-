@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>BigAnt · Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root {
+  --bg: #f6f5f1;
+  --card: #fff;
+  --tx: #1d1d1b;
+  --mut: #6b6a66;
+  --ac: #0a7a4b;
+  --acx: #fff;
+  --bd: #e2e0d9;
+  --rd: #b3261e;
+  --or: #b45309;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615;
+    --card: #222221;
+    --tx: #f1f0ec;
+    --mut: #a5a39c;
+    --ac: #3fbf86;
+    --acx: #0b1f16;
+    --bd: #38372f;
+    --rd: #ff8a80;
+    --or: #f2a93b;
+    color-scheme: dark;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--card);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+header h1 {
+  margin: 0;
+  white-space: nowrap;
+  font: 700 20px "Space Grotesk", system-ui, sans-serif;
+  flex: 1;
+}
+header h1 span {
+  color: var(--ac);
+}
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px;
+}
+h2 {
+  font: 700 22px "Space Grotesk", system-ui, sans-serif;
+  margin: 0 0 12px;
+}
+h3 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.btn {
+  border: 1px solid var(--ac);
+  background: var(--ac);
+  color: var(--acx);
+  border-radius: 10px;
+  padding: 9px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+.btn.s {
+  background: transparent;
+  color: var(--tx);
+  border-color: var(--bd);
+}
+.btn.d {
+  background: var(--rd);
+  border-color: var(--rd);
+  color: #fff;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+input,
+select {
+  font: inherit;
+  color: var(--tx);
+  background: var(--bg);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  padding: 8px 10px;
+  width: 100%;
+}
+label {
+  display: block;
+  font-size: 13px;
+  color: var(--mut);
+  margin: 8px 0 3px;
+}
+.mut {
+  color: var(--mut);
+}
+.err {
+  color: var(--rd);
+  margin-top: 8px;
+}
+.ok {
+  color: var(--ac);
+  margin-top: 8px;
+}
+.sm {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.sm .card {
+  margin: 0;
+}
+.sm b {
+  display: block;
+  font: 700 26px "Space Grotesk", system-ui, sans-serif;
+  white-space: nowrap;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.bar input {
+  max-width: 260px;
+}
+.bar .btn.on {
+  border-color: var(--ac);
+  color: var(--ac);
+  font-weight: 600;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--bd);
+  vertical-align: top;
+}
+th {
+  font-size: 12px;
+  color: var(--mut);
+  font-weight: 600;
+}
+td.r,
+th.r {
+  text-align: right;
+  white-space: nowrap;
+}
+tbody tr.co {
+  cursor: pointer;
+}
+tbody tr.co:hover {
+  background: color-mix(in srgb, var(--ac) 6%, transparent);
+}
+.bdg {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bdg.paid {
+  background: color-mix(in srgb, var(--ac) 15%, transparent);
+  color: var(--ac);
+}
+.bdg.trial {
+  background: color-mix(in srgb, #2563eb 15%, transparent);
+  color: #3b82f6;
+}
+.bdg.grace {
+  background: color-mix(in srgb, var(--or) 18%, transparent);
+  color: var(--or);
+}
+.bdg.ro {
+  background: color-mix(in srgb, var(--rd) 15%, transparent);
+  color: var(--rd);
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 760px) {
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+  .hide-s,
+  #who {
+    display: none;
+  }
+  main {
+    padding: 14px;
+  }
+  header {
+    padding: 12px 14px;
+  }
+  .sm {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sm b {
+    font-size: 20px;
+  }
+  .bar input {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+  th,
+  td {
+    padding: 8px 5px;
+  }
+}
+.f3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0 10px;
+}
+.acts .btn {
+  margin-top: 12px;
+}
+.back {
+  background: none;
+  border: 0;
+  color: var(--ac);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 10px;
+}
+.code {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 13px;
+}
+.login {
+  max-width: 380px;
+  margin: 40px auto;
+}
+.login .btn {
+  width: 100%;
+  margin-top: 14px;
+}
+</style>
+</head>
+<body>
+<header><h1>BigAnt <span>Console</span></h1><span id="who" class="mut"></span><button class="btn s" id="lg">EN</button><button class="btn s" id="out" style="display:none"></button></header>
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// BigAnt console: every Colony customer company, its subscription and payments.
+// Opens only for the e-mails in bigant_admins (server: migration 20261218110000_bigant_console).
+// Its sign-in is kept apart from Colony's (storageKey), so using the console never signs the app out.
+const CLOUD = {
+    url: "https://iekcjkvuhfscwthmfodz.supabase.co",
+    key: "sb_publishable_ItTgXqzyPj2AjZxDZD02kw_ErnfXGCv",
+  },
+  sb = supabase.createClient(CLOUD.url, CLOUD.key, { auth: { storageKey: "bigant-console-auth" } }),
+  GRACE = 7,
+  PLANS = { "1m": 1500000, "6m": 8100000, "12m": 15000000 },
+  RD = "d4157422-02f1-4d12-9756-fa93117543e7",
+  $ = (id) => document.getElementById(id);
+let LANG = localStorage.getItem("bigant-console-lang") || "fr",
+  ME = null,
+  COS = [],
+  PAYS = [],
+  FIL = "all",
+  Q = "",
+  CUR = null,
+  DET = null,
+  MSG = "",
+  ERR = "",
+  CF = "";
+const L = {
+  fr: {
+    login: "Connexion BigAnt",
+    email: "E-mail",
+    pw: "Mot de passe",
+    enter: "Se connecter",
+    out: "Déconnexion",
+    authfail: "E-mail ou mot de passe incorrect.",
+    deny: "Ce compte n’a pas accès à la console BigAnt.",
+    s_paid: "Payées",
+    s_trial: "En essai",
+    s_end: "Terminées ou en délai",
+    s_month: "Reçu ce mois",
+    all: "Toutes",
+    paid: "Payée",
+    trial: "Essai",
+    grace: "Délai",
+    ro: "Lecture seule",
+    ended: "Terminées",
+    search: "Chercher une entreprise…",
+    co: "Entreprise",
+    code: "Code",
+    st: "Statut",
+    until: "Jusqu’au",
+    ppl: "Personnes",
+    last: "Dernière activité",
+    tot: "Payé en tout",
+    none: "Aucune entreprise.",
+    back: "‹ Toutes les entreprises",
+    created: "Créée le",
+    trialu: "Essai jusqu’au",
+    paidu: "Payé jusqu’au",
+    plan: "Formule",
+    docs: "Enregistrements",
+    people: "Personnes",
+    role: "Rôle",
+    lastin: "Dernière connexion",
+    pays: "Paiements",
+    nopay: "Aucun paiement.",
+    date: "Date",
+    period: "Période",
+    amt: "Montant",
+    meth: "Moyen",
+    ref: "Référence",
+    pay_t: "Enregistrer un paiement",
+    "1m": "Mensuel",
+    "6m": "6 mois",
+    "12m": "12 mois",
+    other: "Autre (date de fin)",
+    end: "Date de fin",
+    om: "Orange Money",
+    momo: "MTN MoMo",
+    bank: "Virement",
+    cash: "Espèces",
+    save: "Enregistrer",
+    sure: "Confirmer ?",
+    paid_ok: "Paiement enregistré. Abonnement jusqu’au %d.",
+    free_t: "Jours gratuits",
+    free_d: "Nouvelle fin de l’essai (une date passée termine l’essai).",
+    free_ok: "Essai jusqu’au %d.",
+    fix_t: "Corriger la fin de l’abonnement",
+    fix_d: "Change seulement la date, sans paiement.",
+    fix_ok: "Abonnement jusqu’au %d.",
+    cg_t: "Cigale",
+    cg_on: "Cigale activée pour cette entreprise.",
+    cg_off: "Cigale désactivée.",
+    cg_b_on: "Activer Cigale",
+    cg_b_off: "Désactiver Cigale",
+    del_t: "Supprimer l’entreprise",
+    del_d:
+      "Efface l’entreprise, ses notes, reçus et réglages. Les comptes des personnes restent. Tapez le nom exact pour confirmer.",
+    del_b: "Supprimer définitivement",
+    del_ok: "Entreprise supprimée.",
+    del_rd: "Résidence Diop ne peut pas être supprimée ici.",
+    fail: "Échec : ",
+    load: "Chargement…",
+    refresh: "Actualiser",
+    admin: "Admin",
+    staff: "Employé",
+    bar: "Bar",
+    accountant: "Comptable",
+  },
+  en: {
+    login: "BigAnt sign-in",
+    email: "Email",
+    pw: "Password",
+    enter: "Sign in",
+    out: "Sign out",
+    authfail: "Wrong email or password.",
+    deny: "This account has no access to the BigAnt console.",
+    s_paid: "Paid",
+    s_trial: "In trial",
+    s_end: "Ended or in grace",
+    s_month: "Received this month",
+    all: "All",
+    paid: "Paid",
+    trial: "Trial",
+    grace: "Grace",
+    ro: "Read only",
+    ended: "Ended",
+    search: "Search a business…",
+    co: "Business",
+    code: "Code",
+    st: "Status",
+    until: "Until",
+    ppl: "People",
+    last: "Last activity",
+    tot: "Paid in total",
+    none: "No business.",
+    back: "‹ All businesses",
+    created: "Created on",
+    trialu: "Trial until",
+    paidu: "Paid until",
+    plan: "Plan",
+    docs: "Records",
+    people: "People",
+    role: "Role",
+    lastin: "Last sign-in",
+    pays: "Payments",
+    nopay: "No payment.",
+    date: "Date",
+    period: "Period",
+    amt: "Amount",
+    meth: "Method",
+    ref: "Reference",
+    pay_t: "Record a payment",
+    "1m": "Monthly",
+    "6m": "6 months",
+    "12m": "12 months",
+    other: "Other (end date)",
+    end: "End date",
+    om: "Orange Money",
+    momo: "MTN MoMo",
+    bank: "Bank transfer",
+    cash: "Cash",
+    save: "Save",
+    sure: "Confirm?",
+    paid_ok: "Payment recorded. Subscription until %d.",
+    free_t: "Free days",
+    free_d: "New trial end (a past date ends the trial).",
+    free_ok: "Trial until %d.",
+    fix_t: "Correct the subscription end",
+    fix_d: "Changes the date only, no payment.",
+    fix_ok: "Subscription until %d.",
+    cg_t: "Cigale",
+    cg_on: "Cigale switched on for this business.",
+    cg_off: "Cigale switched off.",
+    cg_b_on: "Switch Cigale on",
+    cg_b_off: "Switch Cigale off",
+    del_t: "Delete the business",
+    del_d:
+      "Erases the business, its bills, receipts and settings. People's accounts stay. Type the exact name to confirm.",
+    del_b: "Delete for good",
+    del_ok: "Business deleted.",
+    del_rd: "Résidence Diop can't be deleted here.",
+    fail: "Failed: ",
+    load: "Loading…",
+    refresh: "Refresh",
+    admin: "Admin",
+    staff: "Staff",
+    bar: "Bar",
+    accountant: "Accountant",
+  },
+};
+const t = (k) => L[LANG][k] || k,
+  esc = (s) =>
+    String(s == null ? "" : s).replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    ),
+  nn = (n) =>
+    Math.round(+n || 0)
+      .toLocaleString("fr-FR")
+      .replace(/[\u202f\u00a0]/g, " "),
+  p2 = (n) => String(n).padStart(2, "0"),
+  iso = (d) => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()),
+  plus = (d, n) => iso(new Date(new Date(d + "T12:00:00").getTime() + n * 864e5)),
+  dl = (d) =>
+    d
+      ? new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString(LANG === "fr" ? "fr-FR" : "en-GB")
+      : "–",
+  dt = (d) =>
+    d
+      ? new Date(d).toLocaleString(LANG === "fr" ? "fr-FR" : "en-GB", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "–";
+// same rule as co_active on the server and subSt in Colony
+function st(c) {
+  const td = iso(new Date()),
+    pu = c.paid_until || "",
+    tu = c.trial_until || "";
+  if (pu && pu >= td) return { k: "paid", end: pu };
+  if (tu && tu >= td) return { k: "trial", end: tu };
+  if (pu && plus(pu, GRACE) >= td) return { k: "grace", end: pu };
+  return { k: "ro", end: pu || tu };
+}
+const bdg = (s) => `<span class="bdg ${s.k}">${t(s.k)}</span>`;
+
+async function load() {
+  const [a, b] = await Promise.all([sb.rpc("bigant_companies"), sb.rpc("bigant_payments_all")]);
+  if (a.error) throw a.error;
+  COS = a.data || [];
+  PAYS = (b && b.data) || [];
+}
+async function loadDet() {
+  DET = null;
+  const r = await sb.rpc("bigant_company", { cid: CUR });
+  if (r.error) throw r.error;
+  DET = r.data;
+}
+async function start() {
+  const { data } = await sb.auth.getSession();
+  ME = data.session;
+  $("out").style.display = ME ? "" : "none";
+  $("who").textContent = ME ? ME.user.email : "";
+  if (!ME) return R();
+  const ok = await sb.rpc("is_bigant");
+  if (ok.error || !ok.data) {
+    await sb.auth.signOut();
+    ME = null;
+    ERR = t("deny");
+    $("out").style.display = "none";
+    $("who").textContent = "";
+    return R();
+  }
+  $("app").innerHTML = `<p class="mut">${t("load")}</p>`;
+  try {
+    await load();
+  } catch (e) {
+    ERR = t("fail") + (e.message || e);
+  }
+  R();
+}
+
+function vLogin() {
+  return `<div class="card login"><h2>${t("login")}</h2><label>${t("email")}</label><input id="em" type="email" autocomplete="username"><label>${t("pw")}</label><input id="pw" type="password" autocomplete="current-password"><button class="btn" data-a="in">${t("enter")}</button>${ERR ? `<div class="err">${esc(ERR)}</div>` : ""}</div>`;
+}
+function vList() {
+  const m = iso(new Date()).slice(0, 7),
+    month = PAYS.filter((p) => String(p.created_at).slice(0, 7) === m).reduce(
+      (a, p) => a + (+p.amount || 0),
+      0,
+    ),
+    sts = COS.map((c) => st(c).k),
+    n = (k) => sts.filter((x) => k.includes(x)).length;
+  let list = COS.filter((c) => {
+    const k = st(c).k;
+    return FIL === "all" || (FIL === "end" ? k === "grace" || k === "ro" : k === FIL);
+  });
+  if (Q) {
+    const q = Q.toLowerCase();
+    list = list.filter((c) => (c.name + " " + c.code).toLowerCase().includes(q));
+  }
+  const fb = (k, l) =>
+    `<button class="btn s${FIL === k ? " on" : ""}" data-a="fil" data-k="${k}">${t(l)}</button>`;
+  return (
+    `<div class="sm"><div class="card"><span class="mut">${t("s_paid")}</span><b>${n(["paid"])}</b></div><div class="card"><span class="mut">${t("s_trial")}</span><b>${n(["trial"])}</b></div><div class="card"><span class="mut">${t("s_end")}</span><b>${n(["grace", "ro"])}</b></div><div class="card"><span class="mut">${t("s_month")}</span><b>${nn(month)} GNF</b></div></div>` +
+    `<div class="bar">${fb("all", "all")}${fb("paid", "paid")}${fb("trial", "trial")}${fb("end", "ended")}<input id="q" placeholder="${t("search")}" value="${esc(Q)}"><button class="btn s" data-a="ref">⟳ ${t("refresh")}</button></div>` +
+    (ERR ? `<div class="err">${esc(ERR)}</div>` : "") +
+    `<div class="card" style="padding:4px 8px"><table><thead><tr><th>${t("co")}</th><th>${t("st")}</th><th>${t("until")}</th><th class="r hide-s">${t("ppl")}</th><th class="hide-s">${t("last")}</th><th class="r hide-s">${t("tot")}</th></tr></thead><tbody>` +
+    (list.length
+      ? list
+          .map((c) => {
+            const s = st(c);
+            return `<tr class="co" data-a="open" data-id="${c.id}"><td><b>${esc(c.name)}</b><br><span class="code mut">${esc(c.code)}</span>${(c.addons || []).includes("cigale") ? ' <span class="bdg grace">Cigale</span>' : ""}</td><td>${bdg(s)}</td><td>${dl(s.end)}</td><td class="r hide-s">${c.members}</td><td class="hide-s">${dt(c.last_at)}</td><td class="r hide-s">${nn(c.paid_total)} GNF</td></tr>`;
+          })
+          .join("")
+      : `<tr><td colspan="6" class="mut">${t("none")}</td></tr>`) +
+    `</tbody></table></div>`
+  );
+}
+function vCo() {
+  const c = COS.find((z) => z.id === CUR);
+  if (!c) {
+    CUR = null;
+    return vList();
+  }
+  const s = st(c),
+    cg = (c.addons || []).includes("cigale"),
+    d = DET || { members: [], payments: [] },
+    sure = (k) => CF === k;
+  return (
+    `<button class="back" data-a="back">${t("back")}</button>` +
+    `<h2>${esc(c.name)} ${bdg(s)}</h2>` +
+    (MSG ? `<div class="ok">${esc(MSG)}</div>` : "") +
+    (ERR ? `<div class="err">${esc(ERR)}</div>` : "") +
+    `<div class="card"><div class="f3"><div><label>${t("code")}</label><b class="code">${esc(c.code)}</b></div><div><label>${t("created")}</label>${dl(c.created_at)}</div><div><label>${t("trialu")}</label>${dl(c.trial_until)}</div><div><label>${t("paidu")}</label>${dl(c.paid_until)}</div><div><label>${t("plan")}</label>${c.plan ? t(c.plan) : "–"}</div><div><label>${t("docs")}</label>${c.docs}</div><div><label>${t("last")}</label>${dt(c.last_at)}</div><div><label>${t("tot")}</label>${nn(c.paid_total)} GNF</div></div></div>` +
+    `<div class="grid2"><div>` +
+    // record a payment
+    `<div class="card"><b>${t("pay_t")}</b><div class="f3"><div><label>${t("plan")}</label><select id="pp">${["1m", "6m", "12m", "other"].map((k) => `<option value="${k}">${t(k)}</option>`).join("")}</select></div><div><label>${t("amt")} (GNF)</label><input id="pa" inputmode="numeric" value="${nn(PLANS["1m"])}"></div><div><label>${t("meth")}</label><select id="pm">${["om", "momo", "bank", "cash"].map((k) => `<option value="${k}">${t(k)}</option>`).join("")}</select></div><div><label>${t("ref")}</label><input id="pr"></div><div id="pew" style="display:none"><label>${t("end")}</label><input id="pe" type="date"></div></div><div class="acts"><button class="btn" data-a="pay">${sure("pay") ? t("sure") : t("save")}</button></div></div>` +
+    // free days
+    `<div class="card"><b>${t("free_t")}</b><p class="mut">${t("free_d")}</p><input id="fd" type="date" value="${c.trial_until || plus(iso(new Date()), 14)}"><div class="acts"><button class="btn s" data-a="free">${sure("free") ? t("sure") : t("save")}</button></div></div>` +
+    // fix paid date
+    `<div class="card"><b>${t("fix_t")}</b><p class="mut">${t("fix_d")}</p><input id="xd" type="date" value="${c.paid_until || ""}"><div class="acts"><button class="btn s" data-a="fix">${sure("fix") ? t("sure") : t("save")}</button></div></div>` +
+    // Cigale
+    `<div class="card"><b>${t("cg_t")}</b><p class="mut">${cg ? t("cg_on") : t("cg_off")}</p><button class="btn s" data-a="cg">${sure("cg") ? t("sure") : cg ? t("cg_b_off") : t("cg_b_on")}</button></div>` +
+    `</div><div>` +
+    `<div class="card"><b>${t("people")}</b>${
+      DET
+        ? d.members.length
+          ? `<table><tr><th></th><th>${t("role")}</th><th>${t("lastin")}</th></tr>${d.members.map((m) => `<tr><td><b>${esc(m.name)}</b><br><span class="mut">${esc(m.email)}</span></td><td>${t(m.role)}</td><td>${dt(m.last)}</td></tr>`).join("")}</table>`
+          : `<p class="mut">–</p>`
+        : `<p class="mut">${t("load")}</p>`
+    }</div>` +
+    `<div class="card"><b>${t("pays")}</b>${
+      d.payments.length
+        ? `<table><tr><th>${t("date")}</th><th>${t("period")}</th><th class="r">${t("amt")}</th></tr>${d.payments.map((p) => `<tr><td>${dl(p.created_at)}<br><span class="mut">${p.plan === "trial" ? t("free_t") : esc([t(p.plan), p.method ? t(p.method) : "", p.ref || ""].filter(Boolean).join(" · "))}</span></td><td>${dl(p.from_day)} → ${dl(p.to_day)}</td><td class="r">${nn(p.amount)}</td></tr>`).join("")}</table>`
+        : `<p class="mut">${DET ? t("nopay") : t("load")}</p>`
+    }</div>` +
+    (c.id === RD
+      ? ""
+      : `<div class="card"><b>${t("del_t")}</b><p class="mut">${t("del_d")}</p><input id="dn" placeholder="${esc(c.name)}" autocomplete="off"><div class="acts"><button class="btn d" data-a="del">${sure("del") ? t("sure") : t("del_b")}</button></div></div>`) +
+    `</div></div>`
+  );
+}
+function R() {
+  $("lg").textContent = LANG === "fr" ? "EN" : "FR";
+  $("out").textContent = t("out");
+  document.documentElement.lang = LANG;
+  $("app").innerHTML = !ME ? vLogin() : CUR ? vCo() : vList();
+}
+
+document.addEventListener("click", async (e) => {
+  if (e.target.id === "lg") {
+    LANG = LANG === "fr" ? "en" : "fr";
+    localStorage.setItem("bigant-console-lang", LANG);
+    return R();
+  }
+  if (e.target.id === "out") {
+    await sb.auth.signOut();
+    ME = null;
+    CUR = null;
+    return start();
+  }
+  const b = e.target.closest("[data-a]");
+  if (!b) return;
+  const a = b.dataset.a;
+  // a tap on anything else drops a pending "Confirmer ?"
+  const was = CF;
+  if (a !== was) CF = "";
+  const twice = () => {
+    if (was === a) return (CF = "") || true;
+    CF = a;
+    MSG = "";
+    ERR = "";
+    R();
+    keep();
+    return false;
+  };
+  try {
+    if (a === "in") {
+      ERR = "";
+      const r = await sb.auth.signInWithPassword({ email: $("em").value.trim(), password: $("pw").value });
+      if (r.error) {
+        ERR = t("authfail");
+        return R();
+      }
+      return start();
+    }
+    if (a === "fil") {
+      FIL = b.dataset.k;
+      return R();
+    }
+    if (a === "ref") {
+      ERR = "";
+      await load();
+      return R();
+    }
+    if (a === "open") {
+      CUR = b.dataset.id;
+      FORM = {};
+      MSG = ERR = CF = "";
+      R();
+      window.scrollTo(0, 0);
+      await loadDet();
+      return R();
+    }
+    if (a === "back") {
+      CUR = null;
+      MSG = ERR = CF = "";
+      return R();
+    }
+    if (a === "pay") {
+      const pl = $("pp").value,
+        amt = +$("pa").value.replace(/\D/g, "");
+      if (pl === "other" && !$("pe").value) return;
+      const v = { pl, amt, m: $("pm").value, r: $("pr").value, e: $("pe").value };
+      if (!twice()) return;
+      const r = await sb.rpc("bigant_pay", {
+        cid: CUR,
+        pplan: v.pl,
+        pamount: v.amt,
+        pmethod: v.m,
+        pref: v.r,
+        puntil: v.pl === "other" ? v.e : null,
+      });
+      if (r.error) throw r.error;
+      MSG = t("paid_ok").replace("%d", dl(r.data));
+    } else if (a === "free") {
+      const d = $("fd").value;
+      if (!d) return;
+      if (!twice()) return;
+      const r = await sb.rpc("bigant_trial", { cid: CUR, puntil: d });
+      if (r.error) throw r.error;
+      MSG = t("free_ok").replace("%d", dl(d));
+    } else if (a === "fix") {
+      const d = $("xd").value;
+      if (!d) return;
+      if (!twice()) return;
+      const r = await sb.rpc("bigant_set_paid", { cid: CUR, puntil: d });
+      if (r.error) throw r.error;
+      MSG = t("fix_ok").replace("%d", dl(d));
+    } else if (a === "cg") {
+      const c = COS.find((z) => z.id === CUR),
+        on = !(c.addons || []).includes("cigale");
+      if (!twice()) return;
+      const r = await sb.rpc("bigant_addon", { cid: CUR, a: "cigale", onoff: on });
+      if (r.error) throw r.error;
+      MSG = on ? t("cg_on") : t("cg_off");
+    } else if (a === "del") {
+      const c = COS.find((z) => z.id === CUR),
+        n = $("dn").value;
+      if (CUR === RD) return;
+      if (n.trim() !== c.name.trim()) {
+        ERR = (LANG === "fr" ? "Le nom ne correspond pas : " : "The name doesn't match: ") + c.name;
+        return R();
+      }
+      if (!twice()) return;
+      const r = await sb.rpc("bigant_delete", { cid: CUR, confirm_name: n });
+      if (r.error) throw r.error;
+      CUR = null;
+      MSG = "";
+      await load();
+      R();
+      ERR = "";
+      return;
+    } else return;
+    ERR = "";
+    FORM = {};
+    await load();
+    await loadDet();
+    R();
+  } catch (x) {
+    ERR = t("fail") + (x.message || x);
+    MSG = "";
+    R();
+  }
+});
+// the payment form keeps what was typed when the screen is redrawn for "Confirmer ?"
+let FORM = {};
+document.addEventListener("input", (e) => {
+  if (e.target.id === "q") {
+    Q = e.target.value;
+    const p = e.target.selectionStart;
+    R();
+    const q = $("q");
+    q.focus();
+    q.setSelectionRange(p, p);
+    return;
+  }
+  if (e.target.id) FORM[e.target.id] = e.target.value;
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id) FORM[e.target.id] = e.target.value;
+  if (e.target.id === "pp") {
+    const v = e.target.value;
+    $("pew").style.display = v === "other" ? "" : "none";
+    if (PLANS[v]) $("pa").value = nn(PLANS[v]);
+    FORM.pa = $("pa").value;
+  }
+});
+function keep() {
+  Object.entries(FORM).forEach(([k, v]) => {
+    const el = $(k);
+    if (el && k !== "q") el.value = v;
+  });
+  const pp = $("pp");
+  if (pp) $("pew").style.display = pp.value === "other" ? "" : "none";
+}
+const R0 = R;
+R = function () {
+  R0();
+  if (CUR) keep();
+  else FORM = {};
+};
+sb.auth.onAuthStateChange((ev) => {
+  if (ev === "SIGNED_OUT") {
+    ME = null;
+    R();
+  }
+});
+start();
+</script>
+</body>
+</html>

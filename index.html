@@ -4510,7 +4510,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 83;
+const APPV = 84;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -14156,7 +14156,8 @@ function R() {
   )
     store();
   $("ttl").textContent = SES ? S.cfg.name || "Colony" : "Colony";
-  if (window.UPD && UPD.v) updShow();
+  // redrawn on every render, so the language button also switches the update and "Nouveau" messages
+  if (window.UPD && (UPD.v || UPD.news)) updShow();
   $("lg").textContent = S.cfg.lang === "fr" ? "EN" : "FR";
   rcBtns();
   const ad = SES && SES.role === "admin",

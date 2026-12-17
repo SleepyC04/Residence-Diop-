@@ -1,7 +1,12 @@
 {
-  "v": 83,
-  "min": 83,
+  "v": 84,
+  "min": 84,
   "notes": [
+    {
+      "v": 84,
+      "fr": "Le message de nouvelle version s’affiche dans la langue choisie (FR ou EN) et change avec le bouton de langue.",
+      "en": "The new-version message now shows in the language you chose (FR or EN) and switches with the language button."
+    },
     {
       "v": 83,
       "fr": "Réglages › Abonnement : la date de fin de l’abonnement à Colony et les formules pour le renouveler.",

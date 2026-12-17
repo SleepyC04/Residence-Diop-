@@ -11,6 +11,7 @@ on:
 jobs:
   android:
     runs-on: ubuntu-latest
+    permissions: { contents: write }
     defaults: { run: { working-directory: app } }
     steps:
       - uses: actions/checkout@v4
@@ -26,22 +27,17 @@ jobs:
           name: colony-android-test
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
-      # Signed version for ManageEngine / Managed Google Play, only when the signing key is in the repository's secrets
-      - name: Signed release
-        env:
-          KS_B64: ${{ secrets.COLONY_KEYSTORE_B64 }}
-          COLONY_KEYSTORE_PASSWORD: ${{ secrets.COLONY_KEYSTORE_PASSWORD }}
-        if: env.KS_B64 != ''
+      # Release version, not signed: it is signed outside GitHub (the key is never stored in the repository) and
+      # uploaded to ManageEngine. Both files are kept on the branch "builds/android" (not part of the app or the site).
+      - run: cd android && ./gradlew assembleRelease --no-daemon -PcolonyV=$(node -p "require('../version.json').v")
+      - name: Keep the files on the builds/android branch
         run: |
-          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/colony.jks"
-          cd android && COLONY_KEYSTORE="$RUNNER_TEMP/colony.jks" ./gradlew assembleRelease --no-daemon -PcolonyV=$(node -p "require('../version.json').v")
-          rm "$RUNNER_TEMP/colony.jks"
-      - uses: actions/upload-artifact@v4
-        if: hashFiles('app/android/app/build/outputs/apk/release/app-release.apk') != ''
-        with:
-          name: colony-android-release
-          path: app/android/app/build/outputs/apk/release/app-release.apk
-          retention-days: 90
+          V=$(node -p "require('../version.json').v")
+          mkdir -p /tmp/out && cp android/app/build/outputs/apk/release/app-release-unsigned.apk /tmp/out/colony-v$V-unsigned.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/out/colony-v$V-test.apk
+          cd /tmp/out && git init -q -b builds/android && git add . \
+            && git -c user.name=colony-build -c user.email=actions@github.com commit -qm "Android v$V (${GITHUB_SHA::7})" \
+            && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds/android
 
   ios:
     runs-on: macos-latest

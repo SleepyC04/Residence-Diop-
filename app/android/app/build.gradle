@@ -23,7 +23,7 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // release signing key: given by the cloud build from the repository's secrets, never stored in the repository
+    // optional local signing (COLONY_KEYSTORE); the cloud build makes an unsigned release that is signed outside GitHub
     signingConfigs {
         release {
             if (System.getenv("COLONY_KEYSTORE")) {

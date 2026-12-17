@@ -1,7 +1,12 @@
 {
-  "v": 81,
-  "min": 81,
+  "v": 82,
+  "min": 82,
   "notes": [
+    {
+      "v": 82,
+      "fr": "Clients mensuels : une note peut devenir une facture numérotée « À payer » avec sa date limite, payée plus tard (Reçus › Factures à encaisser) ; une réservation peut sortir une facture pro forma.",
+      "en": "Monthly clients: a bill can become a numbered invoice marked “To pay” with its due date and be paid later (Receipts › Invoices to collect); a booking can print a pro forma invoice."
+    },
     {
       "v": 81,
       "fr": "L’heure de départ passe à 6 h : à partir de 6 h le jour du départ, la chambre n’est plus comptée comme occupée.",

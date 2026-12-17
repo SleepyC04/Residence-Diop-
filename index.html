@@ -2179,7 +2179,7 @@ h1,
 <div id="bkn" role="status" aria-live="polite"><div id="bknt"></div><button id="bknb" type="button"></button><button id="bknx" type="button" aria-label="×">×</button></div>
 <div id="upd" role="status" aria-live="polite"><span id="updt"></span><button id="updb" type="button"></button><button id="updx" type="button" aria-label="×">×</button></div>
 <div id="ss" hidden><div class="ssl" id="ssc0"><svg viewBox="-1.5 -1.4 100 100" class="ssm" role="img" aria-label="Colony"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div class="ssw"><div class="ssc">Colony</div></div></div><div class="ssl" id="ssg" hidden></div><div id="ssn" class="ssn"></div><div id="ssh" class="ssh"></div></div>
-<div id="rc"><div class="p"><div class="rctop no"><button class="rcx" data-a="cl" aria-label="Fermer / Close">✕</button></div><div id="rb"></div><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="prd" id="prdb" style="display:none"></button><button class="btn s no" data-a="wa" id="wab"></button><button class="btn s no" data-a="bonrd" id="rdb" style="display:none"></button><button class="btn s no" data-a="dl" id="dlb"></button><div id="bonw" class="no"></div><div class="rcmin no"><button class="btn s" data-a="ed" id="edb"></button><button class="btn s" data-a="vd" id="vdb" style="color:#b00020"></button></div><button class="btn s no" data-a="cl" id="clb"></button></div></div>
+<div id="rc"><div class="p"><div class="rctop no"><button class="rcx" data-a="cl" aria-label="Fermer / Close">✕</button></div><div id="rb"></div><button class="btn no" data-a="ivpay" id="ipb" style="display:none"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="prd" id="prdb" style="display:none"></button><button class="btn s no" data-a="wa" id="wab"></button><button class="btn s no" data-a="bonrd" id="rdb" style="display:none"></button><button class="btn s no" data-a="dl" id="dlb"></button><div id="bonw" class="no"></div><div class="rcmin no"><button class="btn s" data-a="ed" id="edb"></button><button class="btn s" data-a="vd" id="vdb" style="color:#b00020"></button></div><button class="btn s no" data-a="cl" id="clb"></button></div></div>
 <input type="file" id="bonf" accept="image/*" style="display:none"><div id="bonz" data-a="bonzx"><img alt=""></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -4307,12 +4307,61 @@ Object.assign(L.en, {
   updgo: "Refresh",
   newst: "New in Colony (v{v})",
 });
+// Invoices paid later (long-term clients)
+Object.assign(L.fr, {
+  iv_t: "🧾 Facture à payer plus tard",
+  iv_d: "Pour un client qui paie sur facture : la note devient une facture numérotée « À payer », avec sa date limite. Les paiements s’ajoutent ensuite sur la facture (Reçus › Factures à encaisser).",
+  iv_due: "À payer avant le",
+  iv_go: "Émettre la facture",
+  iv_cf_t: "Émettre la facture ?",
+  iv_cf_d:
+    "La note est clôturée en facture numérotée, reste à payer {a}. Ensuite, seul un administrateur pourra la corriger.",
+  iv_cf_y: "Oui, émettre la facture",
+  iv_st0: "À payer",
+  iv_st1: "Payée",
+  iv_late: "En retard",
+  iv_dl: "Échéance",
+  iv_list: "Factures à encaisser",
+  iv_pay: "💰 Encaisser un paiement",
+  iv_payd: "Date du paiement",
+  iv_save: "Enregistrer le paiement",
+  iv_rest: "Reste à payer",
+  iv_over: "Le montant dépasse le reste à payer.",
+  pfmt: "FACTURE PRO FORMA",
+  pfmd: "Montant prévu pour le séjour réservé. Ce document n’est pas une facture.",
+  pfmb: "📄 Pro forma du séjour",
+  iv_nocard: "Paiement par carte : encaissez-le sur une note (frais carte).",
+});
+Object.assign(L.en, {
+  iv_t: "🧾 Invoice, paid later",
+  iv_d: "For a client who pays on invoice: the bill becomes a numbered invoice marked “To pay”, with its due date. Payments are added to the invoice later (Receipts › Invoices to collect).",
+  iv_due: "Pay by",
+  iv_go: "Issue the invoice",
+  iv_cf_t: "Issue the invoice?",
+  iv_cf_d:
+    "The bill is closed as a numbered invoice, {a} still to pay. After that, only an admin can correct it.",
+  iv_cf_y: "Yes, issue the invoice",
+  iv_st0: "To pay",
+  iv_st1: "Paid",
+  iv_late: "Overdue",
+  iv_dl: "Due date",
+  iv_list: "Invoices to collect",
+  iv_pay: "💰 Record a payment",
+  iv_payd: "Payment date",
+  iv_save: "Save the payment",
+  iv_rest: "Balance due",
+  iv_over: "The amount is more than the balance due.",
+  pfmt: "PRO FORMA INVOICE",
+  pfmd: "Expected amount for the booked stay. This document is not an invoice.",
+  pfmb: "📄 Pro forma for the stay",
+  iv_nocard: "Card payment: take it on a bill (card fee).",
+});
 
 // ============================================================================
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 81;
+const APPV = 82;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -4379,7 +4428,8 @@ const momoOn = () => S.cfg.momo !== 0,
   METS = () => MET.filter((m) => (m !== "assoc" || !SES || SES.role === "admin") && momoF(m)),
   metOpts = (l, v) =>
     l.map((m) => `<option value="${m}"${m === v ? " selected" : ""}>${t(m)}</option>`).join(""),
-  pmOpts = () => metOpts(METS());
+  pmOpts = () => metOpts(METS()),
+  IVM = () => METS().filter((m) => m !== "card");
 let V = "tabs",
   CUR = null,
   SES = null,
@@ -4392,6 +4442,7 @@ let V = "tabs",
   iso = (d) => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()),
   RP = { from: iso(new Date()), to: iso(new Date()) },
   ER = null,
+  IVP = null,
   CURR = null,
   ADT = "",
   STAYO = null,
@@ -4444,6 +4495,7 @@ const isAcc = () =>
   !isBar() &&
   (SES.role === "accountant" || (S.cfg.accIds || []).includes(SES.uid));
 const ACCA = [
+  "ivo",
   "selon",
   "seloff",
   "selday",
@@ -4640,6 +4692,19 @@ function calc(x) {
   return { ls, ht, tva, tot: ht + tva, on: !!on, rate: c.rate, ex: on0 && !!x.notva };
 }
 const due = (x) => Math.max(0, calc(x).tot - x.pays.reduce((a, p) => a + p.a, 0));
+// An invoice paid later: a receipt closed with money still owed (r.inv = 1, r.dl = due date). Payments are added
+// to it afterwards (admin), each counted on its own date. invLeft is what is still owed on it.
+const invLeft = (r) =>
+    r && r.inv && !r.void ? Math.max(0, r.snap.tot - (r.pays || []).reduce((a, p) => a + p.a, 0)) : 0,
+  invOpen = () => S.rec.filter((r) => invLeft(r) > 0),
+  invLate = (r) => invLeft(r) > 0 && r.dl && r.dl < iso(new Date()),
+  invSt = (r) =>
+    !r.inv || r.void
+      ? ""
+      : invLeft(r) > 0
+        ? `<span class="bdg ${invLate(r) ? "d" : "e"}">${t(invLate(r) ? "iv_late" : "iv_st0")}</span>`
+        : `<span class="bdg p">${t("iv_st1")}</span>`,
+  invDays = () => Math.max(0, Math.round(+S.cfg.ivd || 15));
 // Each device numbers its receipts with its own two-letter till code. A new code avoids every code already on a receipt.
 function newTill() {
   const used = new Set(S.rec.map((r) => String(r.no || "").split("-")[1]));
@@ -4733,6 +4798,13 @@ function vTabs() {
       sc = (l, v, u) =>
         `<div class="smc"><div class="mut">${l}</div><div class="smv">${v}${u ? ` <span class="mut">${u}</span>` : ""}</div></div>`;
     let h = sc(t("sm_due"), nn(left), S.cfg.cur);
+    // invoices paid later, still owed: a line under "still to collect", taps open the list in Receipts
+    const ivo = invOpen();
+    if (ivo.length)
+      h = h.replace(
+        /<\/div>$/,
+        `<div class="mut" style="font-size:12px;margin-top:6px;cursor:pointer" data-a="ivl">+ ${t("iv_list")} (${ivo.length}) : ${nn(ivo.reduce((a, r) => a + invLeft(r), 0))}</div></div>`,
+      );
     if (isHotel() && S.rooms.length) {
       // rooms with a guest in them now: open bills and paid receipts, last night's until checkout time
       const LN = lateNow(),
@@ -5079,6 +5151,19 @@ function svHtml(pr) {
       .join("")
   );
 }
+// Long-term client: close the bill as an invoice paid later, with its due date (second tap to confirm)
+const IVDL = {};
+const ivDl = (x) => IVDL[x.id] || iso(new Date(Date.now() + invDays() * 864e5));
+function ivCard(x, left) {
+  const dl = ivDl(x),
+    who = esc(x.label || "") + (x.guest ? " · " + esc(x.guest) : "");
+  if (CFM && CFM.id === x.id && CFM.a === "inv")
+    return (
+      `<div class="cfm"><b>${t("iv_cf_t")}</b><div style="margin:4px 0 2px">${who} — <b>${f(left)}</b> · ${t("iv_dl")} ${dshort(dl)}</div><p class="mut" style="margin:0 0 10px">${t("iv_cf_d").replace("{a}", f(left))}</p>` +
+      `<div class="two"><button class="btn s" data-a="cfmx">${t("cf_no")}</button><button class="btn" data-a="ivgo" data-ok="1">${t("iv_cf_y")}</button></div></div>`
+    );
+  return `<div class="ivc" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)"><b>${t("iv_t")}</b><p class="mut" style="font-size:13px;margin:4px 0 0">${t("iv_d")}</p><label>${t("iv_due")}</label><input type="date" data-ivdl="${esc(x.id)}" value="${dl}" min="${iso(new Date())}"><button class="btn s" style="margin-top:8px" data-a="ivgo">${t("iv_go")}</button></div>`;
+}
 // Closing or cancelling a bill takes a second, deliberate tap on a box that says what will happen
 const cfmOn = (x) => !!CFM && CFM.id === x.id;
 function cfmBox(x, c) {
@@ -5182,7 +5267,8 @@ function vTab() {
       ? `<div class="two"><select id="pm">${pmOpts()}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn s" data-a="ap">${t("addpay")}</button>`
       : "") +
     `<div class="mut" style="font-size:12px;margin-top:12px">${t("billopen")}</div><div class="two"><button class="btn s" style="margin-top:6px" data-a="bill">${t("billbtn")}</button><button class="btn s" style="margin-top:6px" data-a="billpdf">${t("billpdf")}</button></div>` +
-    (cfmOn(x)
+    (x.type === "acct" && left > 0 && c.ls.length && SES && SES.role === "admin" ? ivCard(x, left) : "") +
+    (cfmOn(x) && CFM.a !== "inv"
       ? cfmBox(x, c)
       : `<button class="btn" data-a="close"${left > 0 || !c.ls.length ? " disabled" : ""}>${t("close")}</button>` +
         (x.pays.length || isBar() ? "" : `<button class="btn s" data-a="del">${t("cancel")}</button>`)) +
@@ -5226,6 +5312,46 @@ function vSel() {
       : `<p class="mut">${t("selno")}</p>`)
   );
 }
+// Invoices still owed, oldest due date first (admin, reception and accountant)
+function ivList() {
+  const l = invOpen().sort((a, b) => ((a.dl || "9") < (b.dl || "9") ? -1 : 1));
+  if (!l.length) return "";
+  return (
+    `<div class="card"><div class="row"><b>${t("iv_list")} (${l.length})</b><b>${f(l.reduce((a, r) => a + invLeft(r), 0))}</b></div>` +
+    l
+      .map(
+        (r) =>
+          `<div class="row" style="border-top:1px solid var(--bd);padding-top:8px;cursor:pointer" data-a="ivo" data-no="${esc(r.no)}"><span style="min-width:0"><b>${esc(rlab(r))}</b>${r.guest ? " · " + esc(r.guest) : ""} ${invSt(r)}<br><span class="mut" style="font-size:13px">${r.no}${r.dl ? " · " + t("iv_dl") + " " + dshort(r.dl) : ""}</span></span><b style="white-space:nowrap${invLate(r) ? ";color:var(--rd)" : ""}">${f(invLeft(r))}</b></div>`,
+      )
+      .join("") +
+    `</div>`
+  );
+}
+// Record a payment on an invoice paid later (admin): method, amount, the day the money came in
+function vIvPay() {
+  const r = IVP && S.rec.find((z) => z.no === IVP.no);
+  if (!r || invLeft(r) <= 0) {
+    V = "rec";
+    return vRec();
+  }
+  const left = invLeft(r),
+    paid = r.snap.tot - left,
+    td = iso(new Date());
+  return (
+    `<button class="btn s" data-a="ivx">${t("back")}</button><div class="card"><b>${t("inv")} N° ${r.no}</b> ${invSt(r)}<div style="margin-top:6px">${esc(rlab(r))}${r.guest ? " · " + esc(r.guest) : ""}</div>${r.dl ? `<div class="mut">${t("iv_dl")} : ${dshort(r.dl)}</div>` : ""}<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("net")}</span><span>${f(r.snap.tot)}</span></div>` +
+    r.pays
+      .map(
+        (p) =>
+          `<div class="row mut"><span>${esc(payNm(p))} · ${dshort(iso(new Date(p.ts)))}</span><span>${nn(p.a)}</span></div>`,
+      )
+      .join("") +
+    (paid ? `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div>` : "") +
+    `<div class="row tot big"><span>${t("iv_rest")}</span><span>${f(left)}</span></div></div>` +
+    `<div class="card"><b>${t("iv_pay")}</b><div class="two"><select id="ipm">${metOpts(IVM())}</select><input id="ipa" type="number" inputmode="numeric" value="${left}"></div>` +
+    `<div id="ipasw" style="display:none;margin-top:8px"><label style="margin-top:0">${t("assocwho")}</label><select id="ipas"><option value="">${t("assocpick")}</option>${ASSOCS.map((z) => `<option value="${z.k}">${esc(z.n)} · ${z.acc}</option>`).join("")}</select></div>` +
+    `<label>${t("iv_payd")}</label><input type="date" id="ipd" value="${td}" max="${td}" min="${iso(new Date(r.ts))}"><div class="mut" style="font-size:12px;margin-top:6px">${t("iv_nocard")}</div>${IVP.err ? `<p style="color:var(--rd)">${esc(IVP.err)}</p>` : ""}<button class="btn" data-a="ivsave">${t("iv_save")}</button></div>`
+  );
+}
 function vRec() {
   if (SEL) return vSel();
   if (isAcc()) {
@@ -5233,9 +5359,10 @@ function vRec() {
       ok = L2.filter(([r]) => !r.void);
     return (
       `<div class="card"><b>${t("rec")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div><div class="mut" style="margin-top:8px">${ok.length} · ${f(ok.reduce((a, [r]) => a + r.snap.tot, 0))}</div><button class="btn" data-a="exp">${t("exp")}</button><button class="btn s" data-a="selon">${t("selon")}</button></div>` +
+      ivList() +
       L2.map(
         ([r, i]) =>
-          `<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void ? ` <span style="color:var(--rd)">${t("voidl")}</span>` : r.hist ? ` <span class="mut">✎</span>` : ""}${BONS && BONS.has(bonId(r)) ? ` <span title="${t("bon")}">📎</span>` : ""}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void ? ` style="text-decoration:line-through"` : ""}>${f(r.snap.tot)}</b></div>`,
+          `<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void ? ` <span style="color:var(--rd)">${t("voidl")}</span>` : r.hist ? ` <span class="mut">✎</span>` : ""}${BONS && BONS.has(bonId(r)) ? ` <span title="${t("bon")}">📎</span>` : ""} ${invSt(r)}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void ? ` style="text-decoration:line-through"` : ""}>${f(r.snap.tot)}</b></div>`,
       ).join("")
     );
   }
@@ -5243,11 +5370,12 @@ function vRec() {
     td = S.rec.filter((r) => r.no.startsWith(k) && !r.void);
   return (
     `<div class="card"><div class="mut">${t("today")} : ${td.length} · ${f(td.reduce((a, r) => a + r.snap.tot, 0))}</div><button class="btn" data-a="exp">${t("exp")}</button><button class="btn s" data-a="selon">${t("selon")}</button></div>` +
+    ivList() +
     S.rec
       .slice(0, 100)
       .map(
         (r, i) =>
-          `<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void ? ` <span style="color:var(--rd)">${t("voidl")}</span>` : r.hist ? ` <span class="mut">✎</span>` : ""}${BONS && BONS.has(bonId(r)) ? ` <span title="${t("bon")}">📎</span>` : ""}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void ? ` style="text-decoration:line-through"` : ""}>${f(r.snap.tot)}</b></div>`,
+          `<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void ? ` <span style="color:var(--rd)">${t("voidl")}</span>` : r.hist ? ` <span class="mut">✎</span>` : ""}${BONS && BONS.has(bonId(r)) ? ` <span title="${t("bon")}">📎</span>` : ""} ${invSt(r)}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void ? ` style="text-decoration:line-through"` : ""}>${f(r.snap.tot)}</b></div>`,
       )
       .join("")
   );
@@ -5524,7 +5652,7 @@ async function bonRd(x) {
 const bonCard = (x) => (bonSee() ? `<div class="card" id="bonv">${bonHtml(x, 1)}</div>` : "");
 function bonDraw() {
   const w = $("bonw"),
-    on = CURR && bonSee() && $("rc").style.display === "flex";
+    on = CURR && !CURR.pfm && bonSee() && $("rc").style.display === "flex";
   if (w) w.innerHTML = on ? bonHtml(CURR) : "";
   const pb = $("prdb"),
     rb = $("rdb"),
@@ -5905,6 +6033,7 @@ function rcBtns() {
   $("wab").textContent = "📄 " + t(WK === "menu" ? "menupdf" : "clipdf");
   $("rdb").textContent = "📄 " + t("bon_rd").replace("{rd}", rdTag());
   $("dlb").textContent = "⬇ " + t("dlpdf");
+  $("ipb").textContent = t("iv_pay");
 }
 function showHtml(h, w, x, wk, nm) {
   CURR = x || null;
@@ -5926,10 +6055,11 @@ function showHtml(h, w, x, wk, nm) {
   $("dlb").style.display = x || wk === "menu" ? "none" : "";
   $("edb").style.display = ad ? "" : "none";
   $("vdb").style.display = ad ? "" : "none";
+  $("ipb").style.display = ad && invLeft(x) > 0 ? "" : "none";
   $("rc").style.display = "flex";
   BONDEL = "";
   bonDraw();
-  if (x) bonLoad(x);
+  if (x && !x.pfm) bonLoad(x);
 }
 function printMenu() {
   const c = S.cfg;
@@ -5982,13 +6112,24 @@ function repData() {
       if (l.fee) fee += l.base;
       if (l.db) db += l.base;
     });
-    r.pays.forEach((p) => {
-      by[p.m] = (by[p.m] || 0) + p.a;
-    });
+    if (!r.inv)
+      r.pays.forEach((p) => {
+        by[p.m] = (by[p.m] || 0) + p.a;
+      });
   });
+  // an invoice paid later: each payment counts on the day it came in, whenever the invoice was issued
+  if (!isBar())
+    S.rec.forEach((r) => {
+      if (!r.inv || r.void) return;
+      (r.pays || []).forEach((p) => {
+        const k = ymd(new Date(p.ts || r.ts));
+        if (k >= a && k <= b) by[p.m] = (by[p.m] || 0) + p.a;
+      });
+    });
   const op = S.tabs
     .filter((x) => (!isBar() || x.type === "bar") && !isJoined(x))
-    .map((x) => ({ x, due: due(x), tot: calc(x).tot }));
+    .map((x) => ({ x, due: due(x), tot: calc(x).tot }))
+    .concat(isBar() ? [] : invOpen().map((r) => ({ x: r, due: invLeft(r), tot: r.snap.tot })));
   return { rs, ht, tva, tour, fee, db, tot, by, bt, op, owed: op.reduce((z, q) => z + q.due, 0) };
 }
 const sumRows = (d) =>
@@ -6004,6 +6145,7 @@ const sumRows = (d) =>
 const opJn = (x) => S.tabs.filter((z) => z.into === x.id && !z.mv).map((z) => String(z.label)),
   opLb = (x) =>
     (x.type === "room" ? rl(x.label) : String(x.label)) +
+    (x.inv ? " · " + t("inv").toLowerCase() + " " + x.no : "") +
     opJn(x)
       .map((n) => " + " + n)
       .join("");
@@ -10986,13 +11128,17 @@ function invPages(x, rd) {
     nl(12);
   }
   hr();
-  T(x.pf ? t("billt") : t("inv"), 0, 0, 11, "c");
+  T(docT(x), 0, 0, 11, "c");
   nl(16);
-  T((x.pf ? "" : "N° ") + x.no, 0, 1, 14, "c");
+  T((x.pf && !x.pfm ? "" : "N° ") + x.no, 0, 1, 14, "c");
   nl(20);
   T(d.toLocaleDateString(lc), M);
   T(d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" }), R, 0, 10, "r");
   nl();
+  if (x.inv && x.dl) {
+    T(t("iv_dl") + " : " + dlabel(x.dl), M, 1);
+    nl();
+  }
   T(t(x.type) + " " + rlab(x), M, 1);
   nl();
   if (x.type === "room" && x.ar) {
@@ -11063,15 +11209,31 @@ function invPages(x, rd) {
   T(f(s.tot), R, 1, 13, "r");
   nl(20);
   x.pays.forEach((p) => {
-    T(payNm(p), M);
+    T(payNm(p) + (x.inv ? " · " + dlabel(iso(new Date(p.ts || x.ts))) : ""), M);
     T(nn(p.a), R, 0, 10, "r");
     nl();
   });
-  if (x.pf) {
+  if ((x.pf && !x.pfm) || x.inv) {
     const lf = s.tot - x.pays.reduce((a, p) => a + p.a, 0);
     nl(4);
     T(t("left"), M, 1);
     T(f(lf), R, 1, 10, "r");
+    nl();
+  }
+  if (x.pfm) {
+    nl(6);
+    T(t("pfmd"), M);
+    nl();
+  }
+  if (x.inv && !x.void) {
+    nl(4);
+    T(
+      invLeft(x) ? t("iv_st0").toUpperCase() : t("iv_st1").toUpperCase() + (x.pd ? " · " + dlabel(x.pd) : ""),
+      0,
+      1,
+      11,
+      "c",
+    );
     nl();
   }
   if (s.on) {
@@ -11215,9 +11377,65 @@ function noteOf(x) {
     by: SES ? SES.name : "",
   };
 }
+// A pro forma for a booking, before the guest arrives: the stay as Check-in would bill it (nights, tourist tax,
+// VAT), not numbered as an invoice and not kept anywhere. Number PF-<first night>-<room>.
+function bkPf(B) {
+  const rr = S.rooms.find((z) => String(z.n) === String(B.room)),
+    c0 = S.cfg,
+    x = {
+      id: "pf-" + B.id,
+      type: "room",
+      label: String(B.room),
+      guest: String(B.name || "").trim(),
+      persons: B.persons || 1,
+      nights: 1,
+      rate: B.ttc || (rr && rr.ttc) ? netFromTtc(B.ttc || rr.ttc, B.persons || 1) : rr ? rr.r : c0.roomRate,
+      ttc: B.ttc || (rr && rr.ttc) || 0,
+      pbk: B.ttc ? 1 : 0,
+      ar: B.from,
+      out: B.to,
+      fx: 1,
+      nm: 1,
+      items: [],
+      pays: [],
+      ...bkTva(B),
+    };
+  return {
+    ...x,
+    pf: 1,
+    pfm: 1,
+    no: "PF-" + B.from.replace(/-/g, "") + "-" + String(B.room).replace(/[^A-Za-z0-9]+/g, ""),
+    ts: new Date().toISOString(),
+    hd: { name: c0.name, addr: c0.addr, nif: c0.nif, cle: c0.cle, foot: c0.foot },
+    snap: pfSnap(calc(x)),
+    by: SES ? SES.name : "",
+  };
+}
+// one line per kind (room nights, tourist tax) instead of one per night: the stay dates are in the header
+function pfSnap(c) {
+  const m = {};
+  c.ls.forEach((l) => {
+    const k = [l.n, l.q ? l.base / l.q : 0, l.tx ? 1 : 0, l.tour ? 1 : 0].join("|");
+    if (!m[k]) {
+      m[k] = { ...l, q: 0, base: 0, v: 0 };
+      delete m[k].d;
+      delete m[k].ix;
+    }
+    m[k].q += l.q;
+    m[k].base += l.base;
+    m[k].v += l.v || 0;
+  });
+  return { ...c, ls: Object.values(m) };
+}
+const docT = (x) => (x.pfm ? t("pfmt") : x.pf ? t("billt") : t("inv"));
 // PDF file names: a receipt by its number, a note by its bill, client and day
 const invName = (x) =>
-  (x.pf ? "Note-" + x.label + (x.guest ? "-" + x.guest : "") + "-" + iso(new Date(x.ts)) : "Facture-" + x.no)
+  (x.pfm
+    ? "ProForma-" + rl(x.label) + (x.guest ? "-" + x.guest : "") + "-" + x.ar
+    : x.pf
+      ? "Note-" + x.label + (x.guest ? "-" + x.guest : "") + "-" + iso(new Date(x.ts))
+      : "Facture-" + x.no
+  )
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^A-Za-z0-9_-]+/g, "-")
@@ -11229,7 +11447,7 @@ async function sharePdf(x) {
     await pdfOut(
       blob,
       nm,
-      hdOf(x).name + " - " + (x.pf ? t("billt") : t("inv") + " " + x.no) + " - " + f(x.snap.tot),
+      hdOf(x).name + " - " + (x.pf ? docT(x) : t("inv") + " " + x.no) + " - " + f(x.snap.tot),
     );
   } catch (e) {
     if (e && e.name === "AbortError") return;
@@ -12086,6 +12304,9 @@ function vBook() {
           : bkPaid(B).paid.length
             ? `<div class="mut" style="margin-top:12px;font-weight:600"><span style="color:var(--ac)">✓ ${bkPaid(B).paid.length} ${t("bkpart1")} ${esc(bkPaid(B).no)}</span><br><span style="color:var(--rd)">${bkPaid(B).ns.length - bkPaid(B).paid.length} ${t("bkpart2")} ${dlabel(bkPaid(B).ns.find((d) => !bkPaid(B).paid.includes(d)))}</span></div>`
             : "") +
+        (B.from && B.to > B.from && !isBar()
+          ? `<button class="btn s" data-a="bpf">${t("pfmb")}</button>`
+          : "") +
         `<button class="btn s" data-a="bci">${t(bkPaid(B).all ? "cixo" : "checkinb")}</button><button class="btn s" style="color:var(--rd)" data-a="bdel">${B.cd ? t("delconf") : t("delbook")}</button>`
       : "") +
     `${errh()}</div><button class="btn s" data-a="bback">${t("back")}</button>`
@@ -13674,7 +13895,7 @@ function R() {
   const ad = SES && SES.role === "admin",
     bar = isBar(),
     acc = isAcc();
-  if ((V === "set" || V === "edit") && !ad) V = "tabs";
+  if ((V === "set" || V === "edit" || V === "ivpay") && !ad) V = "tabs";
   if (V === "rep" && !ad && !bar && !acc) V = "tabs";
   if (acc && !["rec", "rep", "cgday", "cgmon", "cig", "cgf", "cgcash", "cgrep", "cgjr"].includes(V))
     V = "rep";
@@ -13734,7 +13955,7 @@ function R() {
       "on",
       b.dataset.v === V ||
         (V === "tab" && b.dataset.v === (tab() && tab().type === "room" && !isBar() ? "res" : "tabs")) ||
-        (V === "edit" && b.dataset.v === "rec") ||
+        ((V === "edit" || V === "ivpay") && b.dataset.v === "rec") ||
         (V === "shift" && b.dataset.v === "rep") ||
         ((V === "book" || V === "blk") && b.dataset.v === "res") ||
         (V === "cgf" && b.dataset.v === CGBK) ||
@@ -13757,41 +13978,43 @@ function R() {
               ? vRec()
               : V === "edit"
                 ? vEdit()
-                : V === "res"
-                  ? vRes()
-                  : V === "book"
-                    ? vBook()
-                    : V === "blk"
-                      ? vBlk()
-                      : V === "rep"
-                        ? vRep()
-                        : V === "shift"
-                          ? vShift()
-                          : V === "wiz"
-                            ? vWiz()
-                            : V === "cig"
-                              ? vCig()
-                              : V === "cgcash"
-                                ? vCigCash()
-                                : V === "cgrep"
-                                  ? vCigRep()
-                                  : V === "cgf"
-                                    ? vCigForm()
-                                    : V === "cgop"
-                                      ? vCigOpen()
-                                      : V === "cgday"
-                                        ? vCigDay()
-                                        : V === "cgmon"
-                                          ? vCigMonth()
-                                          : V === "cgpl"
-                                            ? vCigPlan()
-                                            : V === "cgacc"
-                                              ? vCigAcc()
-                                              : V === "cgsal"
-                                                ? vCigSal()
-                                                : V === "cgjr"
-                                                  ? vCigJr()
-                                                  : vSet()),
+                : V === "ivpay"
+                  ? vIvPay()
+                  : V === "res"
+                    ? vRes()
+                    : V === "book"
+                      ? vBook()
+                      : V === "blk"
+                        ? vBlk()
+                        : V === "rep"
+                          ? vRep()
+                          : V === "shift"
+                            ? vShift()
+                            : V === "wiz"
+                              ? vWiz()
+                              : V === "cig"
+                                ? vCig()
+                                : V === "cgcash"
+                                  ? vCigCash()
+                                  : V === "cgrep"
+                                    ? vCigRep()
+                                    : V === "cgf"
+                                      ? vCigForm()
+                                      : V === "cgop"
+                                        ? vCigOpen()
+                                        : V === "cgday"
+                                          ? vCigDay()
+                                          : V === "cgmon"
+                                            ? vCigMonth()
+                                            : V === "cgpl"
+                                              ? vCigPlan()
+                                              : V === "cgacc"
+                                                ? vCigAcc()
+                                                : V === "cgsal"
+                                                  ? vCigSal()
+                                                  : V === "cgjr"
+                                                    ? vCigJr()
+                                                    : vSet()),
   );
   if (FL) {
     const e = [...document.querySelectorAll("[data-a]")].find(
@@ -13819,7 +14042,7 @@ function recHtml(x) {
     s = x.snap,
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB",
     d = new Date(x.ts);
-  let o = `<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${x.pf ? t("billt") : t("inv")}<div class="rn">${x.pf ? "" : "N° "}${x.no}</div></div><div class="row"><span>${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div><div>${t(x.type)} ${esc(rlab(x))}</div>${x.type === "room" && x.ar ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
+  let o = `<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}<div>${t(x.type)} ${esc(rlab(x))}</div>${x.type === "room" && x.ar ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
   {
     const g = grp(s.ls);
     let last = null;
@@ -13844,10 +14067,17 @@ function recHtml(x) {
     (s.on ? `<div class="row"><span>${t("tva")} ${s.rate}%</span><span>${nn(s.tva)}</span></div>` : "") +
     `<div class="net"><span>${t("net")}</span><span>${f(s.tot)}</span></div>` +
     x.pays
-      .map((p) => `<div class="row"><span>${esc(payNm(p))}</span><span>${nn(p.a)}</span></div>`)
+      .map(
+        (p) =>
+          `<div class="row"><span>${esc(payNm(p))}${x.inv ? " · " + dlabel(iso(new Date(p.ts || x.ts))) : ""}</span><span>${nn(p.a)}</span></div>`,
+      )
       .join("") +
-    (x.pf
+    ((x.pf && !x.pfm) || x.inv
       ? `<div class="row"><b>${t("left")}</b><b>${f(s.tot - x.pays.reduce((a, p) => a + p.a, 0))}</b></div>`
+      : "") +
+    (x.pfm ? `<div style="margin-top:8px">${t("pfmd")}</div>` : "") +
+    (x.inv && !x.void
+      ? `<div class="c" style="margin-top:6px;font-weight:700">${invLeft(x) ? t("iv_st0").toUpperCase() : t("iv_st1").toUpperCase() + (x.pd ? " · " + dlabel(x.pd) : "")}</div>`
       : "") +
     (s.on ? `<div style="margin-top:6px">${t("notax")}</div>` : "") +
     (s.ex ? `<div style="margin-top:6px;font-weight:700">${esc(tvaExTxt(x))}</div>` : "") +
@@ -13915,8 +14145,10 @@ async function selOpen() {
 // ============================================================================
 // 23. Closing a bill, CSV export
 // ============================================================================
-function closeTab(x) {
-  if (due(x) > 0 || !lines(x).length) return;
+// iv: issue an invoice paid later (admin, long-term client) with the due date dl; otherwise the bill must be paid
+function closeTab(x, iv, dl) {
+  if (!lines(x).length) return;
+  if (due(x) > 0 && !(iv && x.type === "acct" && SES && SES.role === "admin")) return;
   const c = S.cfg,
     wd = ADT || iso(new Date()),
     nw = new Date(),
@@ -13938,6 +14170,10 @@ function closeTab(x) {
   x.at = nw.toISOString();
   x.hd = { name: c.name, addr: c.addr, nif: c.nif, cle: c.cle, foot: c.foot };
   x.by = SES ? SES.name : "";
+  if (iv && due(x) > 0) {
+    x.inv = 1;
+    x.dl = /^\d{4}-\d{2}-\d{2}$/.test(dl || "") ? dl : "";
+  }
   S.rec.unshift(x);
   S.tabs = S.tabs.filter((y) => y !== x && y.into !== x.id);
   ADT = "";
@@ -14061,7 +14297,7 @@ document.addEventListener("click", async (e) => {
   const a = b.dataset.a,
     i = +b.dataset.i,
     x = tab();
-  if (CFM && a !== "close" && a !== "del" && a !== "cfmx") CFM = null;
+  if (CFM && a !== "close" && a !== "del" && a !== "cfmx" && a !== "ivgo") CFM = null;
   if (isAcc() && !ACCA.includes(a)) return;
   if (isBar()) {
     if (!BARA.includes(a)) return;
@@ -14102,6 +14338,9 @@ document.addEventListener("click", async (e) => {
       "bktog",
       "blt",
       "bondel",
+      "ivgo",
+      "ivpay",
+      "ivsave",
     ].includes(a) &&
     !(SES && SES.role === "admin")
   )
@@ -14321,6 +14560,72 @@ document.addEventListener("click", async (e) => {
     CFM = null;
     closeTab(x);
     return;
+  } else if (a === "ivgo" && !(b.dataset.ok && CFM && CFM.a === "inv" && CFM.id === x.id)) {
+    if (!x || x.type !== "acct" || due(x) <= 0 || !lines(x).length) return;
+    CFM = { a: "inv", id: x.id, t: Date.now() };
+    R();
+    return;
+  } else if (a === "ivgo") {
+    if (Date.now() - CFM.t < 600) return;
+    CFM = null;
+    const dl = ivDl(x);
+    delete IVDL[x.id];
+    closeTab(x, 1, dl);
+    return;
+  } else if (a === "ivo") {
+    const r = S.rec.find((z) => z.no === b.dataset.no);
+    if (r) show(r);
+    return;
+  } else if (a === "ivl") {
+    V = "rec";
+    window.scrollTo(0, 0);
+  } else if (a === "ivx") {
+    IVP = null;
+    V = "rec";
+  } else if (a === "ivpay") {
+    if (!CURR || invLeft(CURR) <= 0) return;
+    IVP = { no: CURR.no, err: "" };
+    $("rc").style.display = "none";
+    V = "ivpay";
+  } else if (a === "ivsave") {
+    const r = IVP && S.rec.find((z) => z.no === IVP.no);
+    if (!r) return;
+    const m = $("ipm").value,
+      am = Math.round(+$("ipa").value || 0),
+      dd = $("ipd").value,
+      td = iso(new Date()),
+      as = m === "assoc" ? ASSOCS.find((z) => z.k === ($("ipas") || {}).value) : null;
+    if (!IVM().includes(m) || !(am > 0)) return;
+    if (am > invLeft(r)) {
+      IVP.err = t("iv_over");
+      R();
+      return;
+    }
+    if (m === "assoc" && !as) {
+      toast(t("assocpick"));
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dd) || dd > td || dd < iso(new Date(r.ts))) return;
+    if (isClosed(dd)) {
+      toast("⛔ " + t("dayclosed"));
+      return;
+    }
+    const nw = new Date(),
+      ts = dd === td ? nw.toISOString() : new Date(dd + "T12:00:00").toISOString(),
+      py = { m, a: am, ts, by: SES.name, iv: 1 };
+    if (as) py.as = as.k;
+    if (PVD.includes(m) && dd < td) py.vd = dd;
+    r.pays.push(py);
+    if (!invLeft(r)) r.pd = dd;
+    r.mt = nw.toISOString();
+    delete r._s;
+    IVP = null;
+    V = "rec";
+    save();
+    R();
+    show(r);
+    toast("✓ " + t(m) + " " + nn(am));
+    return;
   } else if (a === "rc") {
     show(S.rec[i]);
     return;
@@ -14422,7 +14727,10 @@ document.addEventListener("click", async (e) => {
       c = ecalc(w);
     if (!ER.reason.trim()) ERR = "reasonreq";
     else if (!c.ls.some((l) => l.q > 0)) ERR = "nolines";
-    else if (w.pays.reduce((z, p) => z + p.a, 0) !== c.tot) ERR = "paymm";
+    else if (
+      x0.inv ? w.pays.reduce((z, p) => z + p.a, 0) > c.tot : w.pays.reduce((z, p) => z + p.a, 0) !== c.tot
+    )
+      ERR = x0.inv ? "iv_over" : "paymm";
     else {
       x0.hist = (x0.hist || []).concat([
         {
@@ -14438,6 +14746,10 @@ document.addEventListener("click", async (e) => {
       x0.pays = w.pays.filter((p) => p.a > 0);
       x0.snap = { ...x0.snap, ls: c.ls.filter((l) => l.q > 0), ht: c.ht, tva: c.tva, tot: c.tot };
       fixStayAfterEdit(x0);
+      if (x0.inv) {
+        if (invLeft(x0)) delete x0.pd;
+        else if (!x0.pd) x0.pd = iso(new Date());
+      }
       x0.mt = new Date().toISOString();
       delete x0._s;
       ER = null;
@@ -15085,6 +15397,10 @@ document.addEventListener("click", async (e) => {
     BK = null;
     V = "tab";
     ADT = "";
+  } else if (a === "bpf") {
+    if (!BK || !BK.id || !(BK.to > BK.from)) return;
+    show(bkPf(BK));
+    return;
   } else if (a === "bdel") {
     if (!BK.cd) {
       BK.cd = 1;
@@ -15384,6 +15700,14 @@ document.addEventListener("change", (e) => {
       toast("✓ " + t(p.m) + " " + nn(p.a));
     }
     R();
+    return;
+  }
+  if (d.ivdl !== undefined) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(el.value)) IVDL[d.ivdl] = el.value;
+    return;
+  }
+  if (el.id === "ipm") {
+    if ($("ipasw")) $("ipasw").style.display = el.value === "assoc" ? "" : "none";
     return;
   }
   if (d.sel !== undefined && SEL) {
@@ -16066,8 +16390,6 @@ if (navigator.standalone) {
   });
   setInterval(navPin, 1500);
 }
-
-
 </script>
 </body>
 </html>

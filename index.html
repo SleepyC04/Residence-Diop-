@@ -2665,6 +2665,8 @@ Object.assign(L.fr, {
   bon_rdh: "COPIE {rd} — usage interne",
   bon_prd: "Imprimer avec le bon",
   bon_prdn: "Imprimer avec les bons",
+  bon_prno: "Imprimer sans les bons",
+  bon_ld: "Les photos des bons se chargent encore. Réessayez dans un instant.",
 });
 Object.assign(L.en, {
   bon: "Slip",
@@ -2682,6 +2684,8 @@ Object.assign(L.en, {
   bon_rdh: "{rd} COPY — internal use",
   bon_prd: "Print with the slip",
   bon_prdn: "Print with the slips",
+  bon_prno: "Print without the slips",
+  bon_ld: "The slip photos are still loading. Try again in a moment.",
 });
 Object.assign(L.fr, {
   login: "Connexion",
@@ -4585,7 +4589,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 88;
+const APPV = 89;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -6008,6 +6012,7 @@ function bonDraw() {
   if (pb) {
     pb.style.display = hb ? "" : "none";
     pb.textContent = "🖨 " + t((BONC[bonId(CURR)] || []).length > 1 ? "bon_prdn" : "bon_prd");
+    $("prb").textContent = "🖨 " + (hb ? t("bon_prno") : S.cfg.lang === "fr" ? "Imprimer" : "Print");
   }
   if (rb) rb.style.display = hb ? "" : "none";
   const v = $("bonv"),
@@ -6387,6 +6392,7 @@ function showHtml(h, w, x, wk, nm) {
   CURR = x || null;
   WK = wk || "";
   DLN = nm || "";
+  document.body.classList.remove("rdp");
   rcBtns();
   const ad = SES && SES.role === "admin" && x && !x.void && !x.pf,
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB";
@@ -16287,8 +16293,14 @@ document.addEventListener("click", async (e) => {
     dlPdf();
     return;
   } else if (a === "prd") {
+    // every photo must be on screen first: a print waits for nothing
+    if ([...document.querySelectorAll("#bonw img")].some((z) => !z.complete || !z.naturalWidth)) {
+      toast(t("bon_ld"));
+      return;
+    }
+    // "rdp" only changes the paper. It stays on until the next print, or until this window is closed or shows another
+    // bill: iPhone and iPad fire "afterprint" before they draw the page, so taking it off there printed no bon.
     document.body.classList.add("rdp");
-    window.addEventListener("afterprint", () => document.body.classList.remove("rdp"), { once: true });
     window.print();
     return;
   }

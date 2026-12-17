@@ -1,7 +1,12 @@
 {
-  "v": 88,
-  "min": 88,
+  "v": 89,
+  "min": 89,
   "notes": [
+    {
+      "v": 89,
+      "fr": "Corrigé : « Imprimer avec les bons » imprime bien les bons sur iPad et iPhone. L’autre bouton s’appelle maintenant « Imprimer sans les bons ».",
+      "en": "Fixed: “Print with the slips” now prints the slips on iPad and iPhone. The other button is now called “Print without the slips”."
+    },
     {
       "v": 88,
       "fr": "Nouvelle carte « Ménage » sous les chambres : touchez une chambre quand elle est nettoyée. Nouvel accès « Gestion des chambres » (Réglages › Utilisateurs) : chambres, réservations et ménage seulement, sans pouvoir modifier, annuler ni clôturer.",

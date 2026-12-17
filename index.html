@@ -1592,6 +1592,14 @@ nav button.on::after {
   border-color: var(--ac);
   color: var(--acx);
 }
+.cln .chip.cl0 {
+  border: 2px dashed #e8a317;
+  color: #b7791f;
+}
+.cln .clt {
+  font-weight: 400;
+  font-size: 12px;
+}
 #rc .row > span:first-child {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -2359,6 +2367,7 @@ let S = {
   rooms: [],
   books: [],
   blks: [],
+  clean: {},
   closed: [],
   tariffs: [],
   tabs: [],
@@ -3958,10 +3967,30 @@ Object.assign(L.en, {
   cigopt: "Optional add-on, by subscription.",
 });
 Object.assign(L.en, {
+  rmonly: "Room management",
+  rmhelp:
+    "“Room management”: this person only sees the rooms and the bookings calendar, without bills, the bar or amounts. They can add bookings, but not change them, check in, cancel or close anything.",
+  rmro: "Read only: to change, cancel or check in this booking, ask reception.",
+  rmocc: "Occupied",
+  cl_ttl: "Housekeeping",
+  cl_ok: "clean",
+  cl_h: "Tap a room once it is cleaned. It goes back to “to clean” after a night someone stayed in it.",
+  cl_yes: "cleaned",
+  cl_no: "to clean",
   bkmoved: "Bill moved: {a} → {b}",
   bkmvbill: "This guest is already checked in: move them from their bill (“↪ Change room”).",
 });
 Object.assign(L.fr, {
+  rmonly: "Gestion des chambres",
+  rmhelp:
+    "« Gestion des chambres » : cette personne voit seulement les chambres et le calendrier des réservations, sans les notes, le bar ni les montants. Elle peut ajouter des réservations, mais pas les modifier, faire le check-in, annuler ou clôturer.",
+  rmro: "Lecture seule : pour modifier, annuler ou faire le check-in de cette réservation, demandez à la réception.",
+  rmocc: "Occupée",
+  cl_ttl: "Ménage",
+  cl_ok: "propres",
+  cl_h: "Touchez une chambre quand elle est nettoyée. Elle repasse « à nettoyer » après une nuit occupée.",
+  cl_yes: "nettoyée",
+  cl_no: "à nettoyer",
   baronly: "Bar seulement",
   barfull: "Accès complet",
   barhelp:
@@ -4556,7 +4585,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 87;
+const APPV = 88;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -4685,6 +4714,9 @@ function vLogin() {
 const tab = () => S.tabs.find((x) => x.id === CUR);
 const isBar = () =>
   !!SES && SES.role !== "admin" && (SES.role === "bar" || (S.cfg.barIds || []).includes(SES.uid));
+// "Gestion des chambres" (v88, role rooms): the rooms and the bookings calendar only, no bills, no bar, no money;
+// may add new bookings, never change, check in, cancel or close anything. The server allows exactly this.
+const isRm = () => !!SES && SES.role === "rooms" && !subRO();
 // a company whose subscription has ended is read only for everyone, like the accountant (subRO)
 const isAcc = () =>
   !!SES &&
@@ -4765,6 +4797,7 @@ const ACCA = [
 const lvOf = (u) => {
   const m = MEM.find((z) => z.user_id === u);
   if (m && m.role === "bar") return "bar";
+  if (m && m.role === "rooms") return "rooms";
   if (m && m.role === "accountant") return "acc";
   if (m && m.role === "admin") return "full";
   return (S.cfg.barIds || []).includes(u) ? "bar" : (S.cfg.accIds || []).includes(u) ? "acc" : "full";
@@ -4776,6 +4809,59 @@ const accRecs = () =>
       const k = ymd(new Date(r.ts));
       return k >= RP.from.replace(/-/g, "") && k <= RP.to.replace(/-/g, "");
     });
+const RMA = [
+  "cln",
+  "mprev",
+  "mnext",
+  "mtoday",
+  "bnew",
+  "bc",
+  "bkt",
+  "bback",
+  "bsave",
+  "bedit",
+  "bpf",
+  "rfree",
+  "open",
+  "blopen",
+  "cl",
+  "pr",
+  "dl",
+  "wa",
+  "out",
+  "lang",
+  "syncnow",
+  "sub",
+  "subchk",
+];
+// Gestion des chambres: a tap on an occupied room or a night of a bill or receipt opens its booking (read only);
+// without a booking, a message gives the guest and the departure day. No amounts.
+function rmOcc(tid, rno, rm, ds) {
+  const x = tid !== undefined && tid !== "" ? S.tabs.find((z) => String(z.id) === String(tid)) : null,
+    r = !x && rno ? S.rec.find((z) => z.no === rno) : null,
+    q = x || r;
+  if (!q) return;
+  const room = String(rm || q.label),
+    from = ds || q.ar,
+    to = ds ? nextDay(ds) : x ? stayEnd(x) : q.nm ? q.out : dep(q),
+    k = S.books.find((z) => z.room === room && z.from < to && z.to > from);
+  if (k) {
+    BK = { ...k, cd: 0 };
+    V = "book";
+    ERR = "";
+    R();
+    window.scrollTo(0, 0);
+    return;
+  }
+  const out = x ? stayEnd(x) : q.nm ? q.out : dep(q);
+  toast(
+    rl(room) +
+      " · " +
+      t("rmocc") +
+      (q.guest ? " · " + q.guest : "") +
+      (out ? " · " + t("lcodep") + " " + dshort(out) : ""),
+  );
+}
 const BARA = [
   "prm",
   "prmok",
@@ -6083,7 +6169,7 @@ function wzBody(k) {
       S.users
         .map((u) => `<div class="row"><span>${esc(u.name)}</span><span class="mut">${t(u.role)}</span></div>`)
         .join("") +
-      `<label>${t("name")}</label><input id="nu"><label>${t("role")}</label><select id="nrl"><option value="staff">${t("staff")}</option><option value="bar">${t("baronly")}</option><option value="accountant">${t("accountant")}</option><option value="admin">${t("admin")}</option></select>` +
+      `<label>${t("name")}</label><input id="nu"><label>${t("role")}</label><select id="nrl"><option value="staff">${t("staff")}</option><option value="bar">${t("baronly")}</option><option value="rooms">${t("rmonly")}</option><option value="accountant">${t("accountant")}</option><option value="admin">${t("admin")}</option></select>` +
       fld("np", "pin", "password") +
       `<button class="btn s" data-a="au">${t("adduser")}</button>${errh()}<p class="mut">${t("wzlocalh")}</p></div>`
     );
@@ -6206,7 +6292,7 @@ function vSetL() {
           `<div class="mr" style="grid-template-columns:1fr 90px 44px 30px"><span>${esc(u.name)}<br><span class="mut">${t(u.role)}</span></span><input id="pu${i}" type="password" inputmode="numeric" placeholder="${t("newpin")}"><button style="color:var(--ac)" data-a="pu" data-i="${i}">OK</button>${u === SES ? "<span></span>" : `<button data-a="du" data-i="${i}">×</button>`}</div>`,
       )
       .join("") +
-    `<label>${t("name")}</label><input id="nu"><label>${t("role")}</label><select id="nrl"><option value="staff">${t("staff")}</option><option value="bar">${t("baronly")}</option><option value="accountant">${t("accountant")}</option><option value="admin">${t("admin")}</option></select>` +
+    `<label>${t("name")}</label><input id="nu"><label>${t("role")}</label><select id="nrl"><option value="staff">${t("staff")}</option><option value="bar">${t("baronly")}</option><option value="rooms">${t("rmonly")}</option><option value="accountant">${t("accountant")}</option><option value="admin">${t("admin")}</option></select>` +
     fld("np", "pin", "password") +
     `<button class="btn s" data-a="au">${t("adduser")}</button>${errh()}<p class="mut">${t("sec")}</p></div>`
   );
@@ -12064,6 +12150,35 @@ function guestFollow(x, old) {
 // A room an admin has taken out of service (repairs, painting…): from = first night blocked, to = the day it is free again.
 // Nobody can book it, check a guest in or move a guest into it on those nights; everyone sees it.
 const blkOn = (rm, d) => (S.blks || []).find((m) => m.room === String(rm) && m.from <= d && d < m.to);
+// Room cleaning (v88): S.clean[room] = { room, ok, d (day ticked), at, by }, one "cln" record per room.
+// A room is clean once ticked, and needs cleaning again after a night someone stayed in it (from the night of
+// the day it was ticked up to last night). Never ticked, or ticked off again = to clean.
+const clnCan = () => !!SES && !isBar() && !isAcc() && isHotel();
+function clnOk(rm) {
+  const c = (S.clean || {})[String(rm)];
+  if (!c || !c.ok || !c.d) return false;
+  const tdy = iso(new Date());
+  for (let d = c.d, k = 0; d < tdy && k < 60; d = nextDay(d), k++) {
+    const ci = cellInfo(rm, d);
+    if (ci && ci.st !== "away" && ci.st !== "mt") return false;
+  }
+  return true;
+}
+function clnCard() {
+  if (!clnCan() || !S.rooms.length) return "";
+  const ok = S.rooms.filter((r) => clnOk(r.n)).length;
+  return (
+    `<div class="card cln"><div class="row"><b>🧹 ${t("cl_ttl")}</b><span class="mut">${ok} / ${S.rooms.length} ${t("cl_ok")}</span></div><p class="mut" style="font-size:13px;margin:4px 0 8px">${t("cl_h")}</p><div class="chips">` +
+    S.rooms
+      .map((r) => {
+        const c = S.clean[String(r.n)],
+          y = clnOk(r.n);
+        return `<button class="chip${y ? " on" : " cl0"}" data-a="cln" data-r="${esc(r.n)}">${y ? "✓ " : ""}${esc(shn(r.n))}${y && c.at ? `<span class="clt"> · ${c.d === iso(new Date()) ? hmT(c.at) : dshort(c.d)}${c.by ? " · " + esc(c.by) : ""}</span>` : ""}</button>`;
+      })
+      .join("") +
+    `</div></div>`
+  );
+}
 function cellInfo(room, ds) {
   const rm = String(room),
     bk = S.books.find((b) => b.room === rm && b.from <= ds && ds < b.to);
@@ -12100,7 +12215,9 @@ function roomTiles() {
     dOf = (r) => occDay(r.n, LN),
     nt = (x) => (x.nm ? stayNights(x).length : x.nights),
     paid = (x) => x.pays.reduce((a, p) => a + p.a, 0),
+    rmo = isRm(),
     tAmt = (x) => {
+      if (rmo) return "";
       if (isJoined(x)) {
         const p0 = S.tabs.find((z) => z.id === x.into);
         return `<span style="display:block;font-size:12px">↳ ${esc(rl(p0.label))}</span>`;
@@ -12136,7 +12253,7 @@ function roomTiles() {
         ? `<span style="display:block;font-size:12px">${t("lcodep")} ${dshort(to)} · ${LN[String(r.n)] || coT()}</span>`
         : "";
   let o =
-    `<div class="row" style="margin-top:14px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span style="font-size:22px;font-weight:700">${t("sec_room")}</span><span class="mut">${t("left")} ${f(rt.reduce((a, x) => a + due(x), 0))}</span></div><div class="grid" style="margin:8px 0">` +
+    `<div class="row" style="margin-top:14px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span style="font-size:22px;font-weight:700">${t("sec_room")}</span><span class="mut">${rmo ? "" : t("left") + " " + f(rt.reduce((a, x) => a + due(x), 0))}</span></div><div class="grid" style="margin:8px 0">` +
     S.rooms
       .map((r, i) => {
         const d0 = dOf(r),
@@ -12188,11 +12305,11 @@ function roomTiles() {
     );
   if (awy.length)
     o +=
-      `<div class="row" style="margin-top:18px;align-items:flex-end;border-bottom:2px solid #e8a317;padding-bottom:3px"><span><span style="font-size:20px;font-weight:700">${t("absents")} (${awy.length})</span><div class="mut" style="font-size:13px">${t("absentsh")}</div></span><span class="mut">${t("left")} ${f(awy.reduce((a, x) => a + due(x), 0))}</span></div><div class="grid" style="margin:8px 0">` +
+      `<div class="row" style="margin-top:18px;align-items:flex-end;border-bottom:2px solid #e8a317;padding-bottom:3px"><span><span style="font-size:20px;font-weight:700">${t("absents")} (${awy.length})</span><div class="mut" style="font-size:13px">${t("absentsh")}</div></span><span class="mut">${rmo ? "" : t("left") + " " + f(awy.reduce((a, x) => a + due(x), 0))}</span></div><div class="grid" style="margin:8px 0">` +
       awy
         .map(
           (x) =>
-            `<button class="it" style="border:2px solid #e8a317" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(x.label))}</b><span style="display:block">${esc(x.guest) || "—"}</span><span style="display:block;color:var(--aw);font-weight:600">${t("backon")} ${dshort(awayNow(x, tdy0).to)}</span><span style="display:block;font-size:12px">${t("left")}</span><span style="display:block;color:var(--tx);font-weight:700;white-space:nowrap">${f(due(x))}</span></button>`,
+            `<button class="it" style="border:2px solid #e8a317" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(x.label))}</b><span style="display:block">${esc(x.guest) || "—"}</span><span style="display:block;color:var(--aw);font-weight:600">${t("backon")} ${dshort(awayNow(x, tdy0).to)}</span>${rmo ? "" : `<span style="display:block;font-size:12px">${t("left")}</span><span style="display:block;color:var(--tx);font-weight:700;white-space:nowrap">${f(due(x))}</span>`}</button>`,
         )
         .join("") +
       `</div>`;
@@ -12201,11 +12318,10 @@ function roomTiles() {
     oth
       .map(
         (x) =>
-          `<div class="card row" style="margin:6px 0" data-a="open" data-id="${x.id}"><span><b>${esc(tabRooms(x))}</b><br><span class="mut">${esc(x.guest)}</span>${awayNow(x, tdy0) ? `<br><span style="font-size:13px;color:var(--aw);font-weight:600">${t("awayuntil")} ${dshort(awayNow(x, tdy0).to)}</span>` : ""}</span><b>${f(calc(x).tot)}</b></div>`,
+          `<div class="card row" style="margin:6px 0" data-a="open" data-id="${x.id}"><span><b>${esc(tabRooms(x))}</b><br><span class="mut">${esc(x.guest)}</span>${awayNow(x, tdy0) ? `<br><span style="font-size:13px;color:var(--aw);font-weight:600">${t("awayuntil")} ${dshort(awayNow(x, tdy0).to)}</span>` : ""}</span><b>${rmo ? "" : f(calc(x).tot)}</b></div>`,
       )
       .join("") +
-    leftSec(lft) +
-    ivSec()
+    (rmo ? "" : leftSec(lft) + ivSec())
   );
 }
 // "Chambre 3 + 4 + 8 + 12": the rooms on one bill (not the ones a guest only moved out of)
@@ -12263,7 +12379,7 @@ function vRes() {
     return a;
   });
   const mn = new Date(Y, Mo - 1, 1).toLocaleDateString(lc, { month: "long", year: "numeric" });
-  let o = `<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase() + mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="${SES && SES.role === "admin" ? "tri" : "two"}" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="blnew">${t("mt_new")}</button>` : ""}<button class="btn" data-a="bnew">${t("newbook")}</button></div>${roomTiles()}<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg ivd"></i>${t("st_ivd")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div>`;
+  let o = `<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase() + mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="${SES && SES.role === "admin" ? "tri" : "two"}" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="blnew">${t("mt_new")}</button>` : ""}<button class="btn" data-a="bnew">${t("newbook")}</button></div>${roomTiles()}${clnCard()}<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg ivd"></i>${t("st_ivd")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div>`;
   // Calme: rooms are rows and the days run across (the table scrolls sideways), totals in the last row
   let tot = 0,
     mtn = 0;
@@ -12596,38 +12712,51 @@ function vBook() {
     V = "res";
     return vRes();
   }
+  // Gestion des chambres: a booking already saved is read only (every field locked, no save, check-in or cancel)
+  const ro = isRm() && !!B.id,
+    rmo = isRm();
   const nn2 =
     B.from && B.to && B.to > B.from
       ? Math.round((new Date(B.to + "T12:00:00") - new Date(B.from + "T12:00:00")) / 864e5)
       : 0;
-  return (
-    `<button class="btn s" data-a="bback">${t("back")}</button><div class="card">${!B.id && B.tid === undefined ? bkSw(0) : ""}<div class="ttl">${t(B.id ? "editbook" : "newbook")}</div><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}" autocomplete="off"><div class="two dts"><div><label>${t("bkin")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("bkout")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${nn2} ${t("nightsw")}</div><label>${t("ttcn")}</label><div class="two"><select data-bk="tariff"><option value="">${t("tarifpick")}</option>${S.tariffs.map((z) => `<option value="${z.t}"${B.ttc === z.t ? " selected" : ""}>${esc(z.n)} · ${nn(z.t)}</option>`).join("")}</select><input data-bk="ttc" type="number" inputmode="numeric" placeholder="${t("ttcph")}" value="${B.ttc || ""}"></div><label>${t("pers")}</label><input data-bk="persons" type="number" inputmode="numeric" value="${B.persons || 1}">${S.cfg.tvaRoom ? (SES && SES.role === "admin" ? `<label>${t("tvamode")}</label><select data-bk="notva"><option value="0"${B.notva ? "" : " selected"}>${t("tva_yes")}</option><option value="1"${B.notva ? " selected" : ""}>${t("tva_no")}</option></select>${B.notva ? `<input data-bk="tvaref" value="${esc(B.tvaref || "")}" placeholder="${t("tvarefp")}" style="margin-top:6px">` : ""}` : B.notva ? `<div class="mut" style="margin-top:8px">${esc(tvaExTxt(B))}</div>` : "") : ""}<div class="mut" id="bkcalc" style="margin-top:8px;font-size:13px">${bkCalc(B)}</div><label>${t("status")}</label><div class="seg">${[
-      ["", "st_red", "red"],
-      ["inv", "st_inv", "inv"],
-      ["paid", "st_paid", "paid"],
-    ]
-      .map(
-        ([v, k, c]) =>
-          `<button class="${bkSt(B) === v ? "on " : ""}${c}" data-a="bks" data-v="${v}">${t(k)}</button>`,
-      )
-      .join("")}</div>` +
+  const h =
+    `<button class="btn s" data-a="bback">${t("back")}</button><div class="card">${!B.id && B.tid === undefined ? bkSw(0) : ""}<div class="ttl">${ro ? "🔒 " + t("resv") : t(B.id ? "editbook" : "newbook")}</div><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}" autocomplete="off"><div class="two dts"><div><label>${t("bkin")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("bkout")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${nn2} ${t("nightsw")}</div><label>${t("ttcn")}</label><div class="two"><select data-bk="tariff"><option value="">${t("tarifpick")}</option>${S.tariffs.map((z) => `<option value="${z.t}"${B.ttc === z.t ? " selected" : ""}>${esc(z.n)} · ${nn(z.t)}</option>`).join("")}</select><input data-bk="ttc" type="number" inputmode="numeric" placeholder="${t("ttcph")}" value="${B.ttc || ""}"></div><label>${t("pers")}</label><input data-bk="persons" type="number" inputmode="numeric" value="${B.persons || 1}">${S.cfg.tvaRoom ? (SES && SES.role === "admin" ? `<label>${t("tvamode")}</label><select data-bk="notva"><option value="0"${B.notva ? "" : " selected"}>${t("tva_yes")}</option><option value="1"${B.notva ? " selected" : ""}>${t("tva_no")}</option></select>${B.notva ? `<input data-bk="tvaref" value="${esc(B.tvaref || "")}" placeholder="${t("tvarefp")}" style="margin-top:6px">` : ""}` : B.notva ? `<div class="mut" style="margin-top:8px">${esc(tvaExTxt(B))}</div>` : "") : ""}<div class="mut" id="bkcalc" style="margin-top:8px;font-size:13px">${bkCalc(B)}</div>${
+      rmo
+        ? ""
+        : `<label>${t("status")}</label><div class="seg">${[
+            ["", "st_red", "red"],
+            ["inv", "st_inv", "inv"],
+            ["paid", "st_paid", "paid"],
+          ]
+            .map(
+              ([v, k, c]) =>
+                `<button class="${bkSt(B) === v ? "on " : ""}${c}" data-a="bks" data-v="${v}">${t(k)}</button>`,
+            )
+            .join("")}</div>`
+    }` +
     (B.id
       ? `<label>${t("room")}</label><select data-bk="room">${S.rooms.map((r) => `<option value="${esc(r.n)}"${String(r.n) === B.room ? " selected" : ""}>${esc(rl(r.n))}</option>`).join("")}</select>`
       : `<label>${t("rooms")}</label><div class="chips">${S.rooms.map((r) => `<button class="chip${B.rooms.includes(String(r.n)) ? " on" : ""}" data-a="bkt" data-r="${esc(r.n)}">${esc(shn(r.n))}</button>`).join("")}</div>`) +
-    `<button class="btn" data-a="bsave" style="margin-top:16px">${t("save")}</button>` +
+    (ro
+      ? `<p class="mut" style="margin-top:14px;font-weight:600">🔒 ${t("rmro")}</p>`
+      : `<button class="btn" data-a="bsave" style="margin-top:16px">${t("save")}</button>`) +
     (B.id
-      ? (bkPaid(B).all
-          ? `<div class="mut" style="margin-top:12px;color:var(--ac);font-weight:600">${t(invLeft(S.rec.find((z) => z.no === bkPaid(B).no)) > 0 ? "bkinv" : "bkpaid")} ${esc(bkPaid(B).no)}</div>`
-          : bkPaid(B).paid.length
-            ? `<div class="mut" style="margin-top:12px;font-weight:600"><span style="color:var(--ac)">✓ ${bkPaid(B).paid.length} ${t("bkpart1")} ${esc(bkPaid(B).no)}</span><br><span style="color:var(--rd)">${bkPaid(B).ns.length - bkPaid(B).paid.length} ${t("bkpart2")} ${dlabel(bkPaid(B).ns.find((d) => !bkPaid(B).paid.includes(d)))}</span></div>`
-            : "") +
+      ? (rmo
+          ? ""
+          : bkPaid(B).all
+            ? `<div class="mut" style="margin-top:12px;color:var(--ac);font-weight:600">${t(invLeft(S.rec.find((z) => z.no === bkPaid(B).no)) > 0 ? "bkinv" : "bkpaid")} ${esc(bkPaid(B).no)}</div>`
+            : bkPaid(B).paid.length
+              ? `<div class="mut" style="margin-top:12px;font-weight:600"><span style="color:var(--ac)">✓ ${bkPaid(B).paid.length} ${t("bkpart1")} ${esc(bkPaid(B).no)}</span><br><span style="color:var(--rd)">${bkPaid(B).ns.length - bkPaid(B).paid.length} ${t("bkpart2")} ${dlabel(bkPaid(B).ns.find((d) => !bkPaid(B).paid.includes(d)))}</span></div>`
+              : "") +
         (B.from && B.to > B.from && !isBar()
           ? `<button class="btn s" data-a="bpf">${t("pfmb")}</button>`
           : "") +
-        `<button class="btn s" data-a="bci">${t(bkPaid(B).all ? "cixo" : "checkinb")}</button><button class="btn s" style="color:var(--rd)" data-a="bdel">${B.cd ? t("delconf") : t("delbook")}</button>`
+        (rmo
+          ? ""
+          : `<button class="btn s" data-a="bci">${t(bkPaid(B).all ? "cixo" : "checkinb")}</button><button class="btn s" style="color:var(--rd)" data-a="bdel">${B.cd ? t("delconf") : t("delbook")}</button>`)
       : "") +
-    `${errh()}</div><button class="btn s" data-a="bback">${t("back")}</button>`
-  );
+    `${errh()}</div><button class="btn s" data-a="bback">${t("back")}</button>`;
+  return ro ? h.replace(/<(input|select) data-bk=/g, "<$1 disabled data-bk=") : h;
 }
 
 // ============================================================================
@@ -13246,6 +13375,10 @@ function pend() {
   S.tabs.forEach((x) => {
     if (h["tab|" + x.id] !== cj(x)) n++;
   });
+  if (clnCan())
+    Object.keys(S.clean || {}).forEach((rm) => {
+      if (h["cln|" + rm] !== cj(S.clean[rm])) n++;
+    });
   S.books.forEach((b) => {
     if (h["book|" + b.id] !== cj(b)) n++;
   });
@@ -13386,10 +13519,10 @@ function vMembers() {
     `<div class="card"><b>${t("users")}</b>${CODE ? `<p>${t("code")} : <b>${esc(CODE)}</b></p>` : ""}` +
     MEM.map(
       (m) =>
-        `<div class="row"><span>${esc(m.name)}<br><span class="mut">${t(m.role === "bar" || m.role === "accountant" ? "staff" : m.role)}${m.role !== "admin" && lvOf(m.user_id) === "bar" ? " · " + t("baronly") : ""}${m.role !== "admin" && lvOf(m.user_id) === "acc" ? " · " + t("accountant") : ""}</span></span>${m.user_id === SES.uid ? "" : `<span>${m.role !== "admin" ? `<select data-lv="${m.user_id}" style="width:auto;padding:4px 6px;font-size:13px"><option value="full"${lvOf(m.user_id) === "full" ? " selected" : ""}>${t("barfull")}</option><option value="bar"${lvOf(m.user_id) === "bar" ? " selected" : ""}>${t("baronly")}</option><option value="acc"${lvOf(m.user_id) === "acc" ? " selected" : ""}>${t("accountant")}</option></select> ` : ""}<button class="lgb" data-a="mr" data-u="${m.user_id}" data-r="${m.role === "admin" ? "staff" : "admin"}">→ ${t(m.role === "admin" ? "staff" : "admin")}</button> <button class="lgb" data-a="mx" data-u="${m.user_id}">×</button></span>`}</div>`,
+        `<div class="row"><span>${esc(m.name)}<br><span class="mut">${t(m.role === "bar" || m.role === "accountant" || m.role === "rooms" ? "staff" : m.role)}${m.role !== "admin" && lvOf(m.user_id) === "bar" ? " · " + t("baronly") : ""}${lvOf(m.user_id) === "rooms" ? " · " + t("rmonly") : ""}${m.role !== "admin" && lvOf(m.user_id) === "acc" ? " · " + t("accountant") : ""}</span></span>${m.user_id === SES.uid ? "" : `<span>${m.role !== "admin" ? `<select data-lv="${m.user_id}" style="width:auto;padding:4px 6px;font-size:13px"><option value="full"${lvOf(m.user_id) === "full" ? " selected" : ""}>${t("barfull")}</option><option value="bar"${lvOf(m.user_id) === "bar" ? " selected" : ""}>${t("baronly")}</option><option value="rooms"${lvOf(m.user_id) === "rooms" ? " selected" : ""}>${t("rmonly")}</option><option value="acc"${lvOf(m.user_id) === "acc" ? " selected" : ""}>${t("accountant")}</option></select> ` : ""}<button class="lgb" data-a="mr" data-u="${m.user_id}" data-r="${m.role === "admin" ? "staff" : "admin"}">→ ${t(m.role === "admin" ? "staff" : "admin")}</button> <button class="lgb" data-a="mx" data-u="${m.user_id}">×</button></span>`}</div>`,
     ).join("") +
     errh() +
-    `<p class="mut">${t("barhelp")}</p><p class="mut">${t("acchelp")}</p><p class="mut">${t("cinfo")}</p></div>`
+    `<p class="mut">${t("barhelp")}</p><p class="mut">${t("rmhelp")}</p><p class="mut">${t("acchelp")}</p><p class="mut">${t("cinfo")}</p></div>`
   );
 }
 function trashCard() {
@@ -13866,6 +13999,16 @@ async function sync() {
               bkNote("mod", was, d.data);
             }
           }
+        } else if (d.kind === "cln") {
+          // last tick wins: the server's value unless this device has a tick not sent yet
+          S.clean = S.clean || {};
+          const l = S.clean[d.id];
+          if (d.deleted) delete S.clean[d.id];
+          else if (d.data && (!l || h[k] === undefined || cj(l) === h[k])) {
+            if (!l || cj(l) !== cj(d.data)) ch++;
+            S.clean[d.id] = d.data;
+            h[k] = cj(d.data);
+          }
         } else if (d.kind === "blk") {
           S.blks = S.blks || [];
           const i = S.blks.findIndex((x) => x.id === d.id);
@@ -14179,6 +14322,21 @@ async function sync() {
         else h[u.k] = u.j;
       }
     });
+    if (clnCan()) {
+      const uc = [];
+      Object.keys(S.clean || {}).forEach((rm) => {
+        const z = S.clean[rm],
+          j = cj(z),
+          k = "cln|" + rm;
+        if (h[k] !== j)
+          uc.push({ row: { company_id: co, kind: "cln", id: rm, data: z, deleted: false }, k, j });
+      });
+      const rc = await push(uc);
+      uc.forEach((u) => {
+        if (u.ok) h[u.k] = u.j;
+      });
+      if (rc.length) nref += rc.length;
+    }
     if (ad) {
       const um = [];
       (S.blks || []).forEach((z) => {
@@ -14294,6 +14452,7 @@ function R() {
   if (
     !isBar() &&
     !isAcc() &&
+    !isRm() &&
     reconcileOut() + reconcilePrices() + (!sb || (SES && SES.role === "admin") ? reconcileRec() : 0)
   )
     store();
@@ -14330,6 +14489,7 @@ function R() {
     if (!["tabs", "tab", "rep", "shift"].includes(V)) V = "tabs";
     if (V === "tab" && !tab()) V = "tabs";
   }
+  if (isRm() && !["res", "book"].includes(V)) V = "res";
   if (lock) V = "sub";
   // signed in but in no business yet ("create or join a business"): Back, top left, returns to the sign-in page
   $("bko").textContent = t("back");
@@ -14362,6 +14522,7 @@ function R() {
       (b.dataset.v === "rep" && !ad && !bar && !acc) ||
       (acc && (b.dataset.v === "tabs" || b.dataset.v === "res")) ||
       (bar && (b.dataset.v === "res" || b.dataset.v === "rec")) ||
+      (isRm() && b.dataset.v !== "res") ||
       (b.dataset.v === "res" && !isHotel()) ||
       (!!b.dataset.g && !cgRole())
         ? "none"
@@ -14718,6 +14879,15 @@ document.addEventListener("click", async (e) => {
     x = tab();
   if (CFM && a !== "close" && a !== "del" && a !== "cfmx" && a !== "ivgo") CFM = null;
   if (isAcc() && !ACCA.includes(a)) return;
+  if (isRm()) {
+    if (!RMA.includes(a)) return;
+    // a bill or a receipt is not shown: its booking opens read only, or a short message says who is in the room
+    if (a === "open" || (a === "bc" && !b.dataset.b && (b.dataset.t !== undefined || b.dataset.n))) {
+      rmOcc(b.dataset.id || b.dataset.t, b.dataset.n, b.dataset.r, b.dataset.d);
+      return;
+    }
+    if (a === "bsave" && BK && BK.id) return;
+  }
   if (isBar()) {
     if (!BARA.includes(a)) return;
     if (a === "open" && !S.tabs.some((z) => String(z.id) === String(b.dataset.id))) return;
@@ -15234,6 +15404,15 @@ document.addEventListener("click", async (e) => {
   } else if (a === "mtoday") RM = iso(new Date()).slice(0, 7);
   else if (a === "bks") {
     BK.st = b.dataset.v;
+  } else if (a === "cln") {
+    if (!clnCan()) return;
+    const rm = String(b.dataset.r),
+      y = clnOk(rm);
+    S.clean = S.clean || {};
+    S.clean[rm] = y
+      ? { ...S.clean[rm], ok: 0, at: new Date().toISOString(), by: SES.name }
+      : { room: rm, ok: 1, d: iso(new Date()), at: new Date().toISOString(), by: SES.name };
+    toast(y ? "↺ " + rl(rm) + " · " + t("cl_no") : "✓ " + rl(rm) + " · " + t("cl_yes"));
   } else if (a === "bkt") {
     const rm = b.dataset.r,
       i2 = BK.rooms.indexOf(rm);
@@ -15470,7 +15649,7 @@ document.addEventListener("click", async (e) => {
       rooms: [String(r.n)],
       from: iso(new Date()),
       to: tom(),
-      st: "inv",
+      st: isRm() ? "" : "inv",
       ttc: 0,
       persons: 1,
     };
@@ -15727,7 +15906,7 @@ document.addEventListener("click", async (e) => {
                 from: B.from,
                 to: B.to,
                 name: B.name.trim(),
-                st: B.st,
+                st: isRm() ? "" : B.st,
                 ttc: B.ttc || 0,
                 persons: B.persons || 1,
                 by: SES ? SES.name : "",
@@ -15735,7 +15914,7 @@ document.addEventListener("click", async (e) => {
               }),
             );
           RM = B.from.slice(0, 7);
-          rms.forEach((rm) => priceToTab(rm, B));
+          if (!isRm()) rms.forEach((rm) => priceToTab(rm, B));
           if (tvch)
             rms.forEach((rm) =>
               S.tabs.forEach((x) => {
@@ -15744,7 +15923,7 @@ document.addEventListener("click", async (e) => {
               }),
             );
           let opn = 0;
-          if (B.st === "inv" && B.tid === undefined && !fit)
+          if (B.st === "inv" && B.tid === undefined && !fit && !isRm())
             rms.forEach((rm) => {
               if (openAccount(rm, B)) opn++;
             });
@@ -16218,7 +16397,7 @@ document.addEventListener("change", (e) => {
     if (!(SES && SES.role === "admin")) return;
     const u = d.lv,
       v = el.value,
-      nr = v === "bar" ? "bar" : v === "acc" ? "accountant" : "staff";
+      nr = v === "bar" ? "bar" : v === "rooms" ? "rooms" : v === "acc" ? "accountant" : "staff";
     S.cfg.barIds = (S.cfg.barIds || []).filter((z) => z !== u);
     S.cfg.accIds = (S.cfg.accIds || []).filter((z) => z !== u);
     if (v === "bar") S.cfg.barIds.push(u);
@@ -16331,6 +16510,7 @@ document.addEventListener("change", (e) => {
     return;
   }
   if (d.bk !== undefined && BK) {
+    if (isRm() && BK.id) return;
     const k = d.bk;
     if (k === "notva") {
       if (!(SES && SES.role === "admin")) return;

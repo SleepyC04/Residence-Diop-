@@ -1,7 +1,12 @@
 {
-  "v": 87,
-  "min": 87,
+  "v": 88,
+  "min": 88,
   "notes": [
+    {
+      "v": 88,
+      "fr": "Nouvelle carte « Ménage » sous les chambres : touchez une chambre quand elle est nettoyée. Nouvel accès « Gestion des chambres » (Réglages › Utilisateurs) : chambres, réservations et ménage seulement, sans pouvoir modifier, annuler ni clôturer.",
+      "en": "New “Housekeeping” card under the rooms: tap a room once it is cleaned. New “Room management” access (Settings › Users): rooms, bookings and housekeeping only, without changing, cancelling or closing anything."
+    },
     {
       "v": 87,
       "fr": "Une heure après l’heure de départ (07:00), une note de chambre pas encore payée descend sous « Partis, non payés » et la chambre redevient libre. Au bar, une chambre ouvre toujours la note du client présent.",

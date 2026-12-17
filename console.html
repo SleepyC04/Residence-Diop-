@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>BigAnt · Console</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%2314211C' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 18 L36 8 L30 4'/%3E%3Cpath d='M56 18 L64 8 L70 4'/%3E%3Cpath d='M43 38 L26 28 L20 17'/%3E%3Cpath d='M57 38 L74 28 L80 17'/%3E%3Cpath d='M42 46 L23 46 L15 39'/%3E%3Cpath d='M58 46 L77 46 L85 39'/%3E%3Cpath d='M43 53 L26 61 L19 72'/%3E%3Cpath d='M57 53 L74 61 L81 72'/%3E%3C/g%3E%3Cg fill='%2314211C'%3E%3Ccircle cx='50' cy='26' r='11'/%3E%3Cellipse cx='50' cy='45' rx='8.5' ry='9'/%3E%3Cellipse cx='50' cy='70' rx='14' ry='17'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -59,7 +60,38 @@ header h1 {
   font: 700 20px "Space Grotesk", system-ui, sans-serif;
   flex: 1;
 }
-header h1 span {
+header h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header h1 .bam {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+header h1 .baw {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+header h1 .baw b {
+  font-size: 21px;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: #14211c;
+}
+header h1 .baw small {
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.4em;
+  color: var(--ac);
+}
+header h1 .bac {
+  margin-left: 6px;
+  padding-left: 12px;
+  border-left: 1px solid var(--bd);
   color: var(--ac);
 }
 main {
@@ -335,7 +367,7 @@ td.ck input {
 </style>
 </head>
 <body>
-<header><h1>BigAnt <span>Console</span></h1><span id="who" class="mut"></span><button class="btn s" id="lg">EN</button><button class="btn s" id="out" style="display:none"></button></header>
+<header><h1><svg class="bam" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#14211C" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M44 18 L36 8 L30 4"/><path d="M56 18 L64 8 L70 4"/><path d="M43 38 L26 28 L20 17"/><path d="M57 38 L74 28 L80 17"/><path d="M42 46 L23 46 L15 39"/><path d="M58 46 L77 46 L85 39"/><path d="M43 53 L26 61 L19 72"/><path d="M57 53 L74 61 L81 72"/></g><g fill="#14211C"><circle cx="50" cy="26" r="11"/><ellipse cx="50" cy="45" rx="8.5" ry="9"/><ellipse cx="50" cy="70" rx="14" ry="17"/></g></svg><span class="baw"><b>BigAnt</b><small>SOLUTIONS</small></span><span class="bac">Console</span></h1><span id="who" class="mut"></span><button class="btn s" id="lg">EN</button><button class="btn s" id="out" style="display:none"></button></header>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>

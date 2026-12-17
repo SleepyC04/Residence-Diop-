@@ -1,7 +1,12 @@
 {
-  "v": 86,
-  "min": 86,
+  "v": 87,
+  "min": 87,
   "notes": [
+    {
+      "v": 87,
+      "fr": "Une heure après l’heure de départ (07:00), une note de chambre pas encore payée descend sous « Partis, non payés » et la chambre redevient libre. Au bar, une chambre ouvre toujours la note du client présent.",
+      "en": "One hour after checkout time (07:00), a room bill not paid yet drops down under “Booked out, not paid” and the room becomes free. At the bar, a room always opens the bill of the guest who is in it."
+    },
     {
       "v": 86,
       "fr": "Une note de chambre peut devenir une « Facture à payer plus tard » (admin) ; les factures pas encore payées s’affichent sous « Factures émises, non payées » et en bleu dans le calendrier. Enregistrer une réservation le jour du départ n’ouvre plus une deuxième note.",

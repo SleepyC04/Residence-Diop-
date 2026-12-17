@@ -1977,6 +1977,9 @@ details.stay > summary .mut {
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 12px;
 }
+.ntg + .leg {
+  margin-top: 16px;
+}
 .ntl {
   display: flex;
   flex-direction: column;
@@ -4427,6 +4430,11 @@ Object.assign(L.fr, {
   iv_dl: "Échéance",
   iv_list: "Factures à encaisser",
   iv_sec: "Factures émises, non payées",
+  iv_none:
+    "Aucune pour l’instant. Ouvrez une note et touchez « Émettre la facture » : elle descend ici jusqu’au paiement.",
+  lf_sec: "Partis, non payés",
+  lf_h: "Chambres libérées · la note reste ouverte jusqu’au paiement",
+  lf_on: "Parti le",
   occinv: "Occupée · facture à payer",
   bkinv: "🧾 Séjour facturé, pas encore payé · facture",
   iv_pay: "💰 Encaisser un paiement",
@@ -4454,6 +4462,10 @@ Object.assign(L.en, {
   iv_dl: "Due date",
   iv_list: "Invoices to collect",
   iv_sec: "Bills invoiced, not paid",
+  iv_none: "None for now. Open a bill and tap “Issue the invoice”: it drops down here until it is paid.",
+  lf_sec: "Booked out, not paid",
+  lf_h: "Rooms free again · the bill stays open until it is paid",
+  lf_on: "Left",
   occinv: "Occupied · invoice to pay",
   bkinv: "🧾 Stay invoiced, not paid yet · invoice",
   iv_pay: "💰 Record a payment",
@@ -4544,7 +4556,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 86;
+const APPV = 87;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5052,7 +5064,7 @@ function vTabs() {
       ? `<div class="ntg">${l2.map(tile).join("")}</div>`
       : `<p class="mut" style="margin:4px 0">${t("none")}</p>`;
   }
-  o += ivSec();
+  o += ivSec(1);
   if (bo) o += barRooms() + barNext();
   return o;
 }
@@ -5139,7 +5151,7 @@ function barRooms() {
   // last night's rooms stay on the list until checkout time (or a late checkout), paid ones too
   const td = nightNow(),
     LN = lateNow(),
-    rt = S.tabs.filter((x) => x.type === "room" && !(x.mv && isJoined(x)) && !awayOn(x, td)),
+    rt = S.tabs.filter((x) => x.type === "room" && !(x.mv && isJoined(x)) && !awayOn(x, td) && !dropped(x)),
     tile = (x) =>
       `<button class="it rocc" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(x.label))}</b><span>${esc(x.guest) || "—"}</span></button>`,
     ptile = (p) =>
@@ -5155,7 +5167,9 @@ function barRooms() {
       );
   const l = S.rooms
     .map((r) => {
-      const x = rt.find((x) => String(x.label) === String(r.n));
+      // two bills on one room (the last guest's, not paid yet, and the new guest's): the guest in the room now
+      const rs = rt.filter((x) => String(x.label) === String(r.n)),
+        x = rs.find((x) => tabOcc(x, occDay(r.n, LN))) || rs[0];
       if (x) return tile(x);
       const p = pd.find((p) => p.n === String(r.n));
       return p ? ptile(p) : "";
@@ -5551,10 +5565,14 @@ function ivList() {
 // Bills invoiced but not paid yet, under their own heading on the Notes page and under the rooms: one tile per
 // invoice (rooms billed together on one line), what is left to pay; a tap opens the invoice (admins take the
 // payment there). Not for the bar.
-function ivSec() {
+// always = 1 (Notes page): admins see the heading even when it is empty, with how a bill gets there.
+function ivSec(always) {
   if (isBar()) return "";
   const l = invOpen().sort((a, b) => ((a.dl || "9") < (b.dl || "9") ? -1 : 1));
-  if (!l.length) return "";
+  if (!l.length)
+    return always && SES && SES.role === "admin"
+      ? `<div class="sech"><h2>${t("iv_sec")}</h2><span class="mut">0</span></div><p class="mut" style="margin:4px 0">${t("iv_none")}</p>`
+      : "";
   const nm = (r) =>
     r.type === "room"
       ? rl(r.label) + (r.also && r.also.length ? " + " + r.also.map((a) => a.label).join(" + ") : "")
@@ -10745,6 +10763,17 @@ const nowHm = () => {
   return p2(d.getHours()) + ":" + p2(d.getMinutes());
 };
 const nightNow = () => (nowHm() < coT() ? prevDay(iso(new Date())) : iso(new Date()));
+// v87: guests gone, bill not closed. Until one hour after checkout time (07:00 when checkout is 06:00) the orange
+// "Parti · à encaisser" tile holds the room's place; then the bill drops under "Partis, non payés" (leftSec) and the
+// room shows as free. A late checkout is looked at first (occDay), so its room never drops before its own time.
+const dropT = () => {
+  const [h, m] = coT().split(":");
+  return +h >= 23 ? "23:59" : p2(+h + 1) + ":" + m;
+};
+const dropped = (x) => {
+  const td = iso(new Date());
+  return x.type === "room" && !!x.out && (x.out < td || (x.out === td && nowHm() >= dropT()));
+};
 // the late checkout line of a bill or receipt, if any
 const lcoLine = (z) => (z.snap ? z.snap.ls || [] : z.items || []).find((l) => l.lco);
 // the rooms whose guests are on a late checkout right now (departure day, before its time): label → until when
@@ -12097,7 +12126,10 @@ function roomTiles() {
         : "";
     },
     tos = (r, d) =>
-      rt.find((x) => x.out && x.out <= d && String(x.label) === String(r.n) && !(x.mv && isJoined(x))),
+      rt.find(
+        (x) =>
+          x.out && x.out <= d && !dropped(x) && String(x.label) === String(r.n) && !(x.mv && isJoined(x)),
+      ),
     // "Départ 16/12 · 09:00" on a room whose guest leaves today or tomorrow morning
     lv = (r, to) =>
       to && to <= nextDay(iso(new Date()))
@@ -12145,7 +12177,15 @@ function roomTiles() {
     `</div>`;
   const rest = rt.filter((x) => !used.has(x)),
     awy = rest.filter((x) => awayNow(x, tdy0)),
-    oth = rest.filter((x) => !awy.includes(x) && !(x.mv && isJoined(x)));
+    // gone and not paid: one tile per bill, once every room on it has been left
+    kids = (x) => S.tabs.filter((z) => z.into === x.id),
+    gone = (x) => !used.has(x) && !awy.includes(x) && dropped(x) && kids(x).every(gone),
+    lft = rest.filter((x) => !isJoined(x) && gone(x)),
+    // a room billed with another one has nothing of its own to show: it is named on that bill
+    oth = rest.filter(
+      (x) =>
+        !awy.includes(x) && !lft.includes(x) && !(isJoined(x) && (x.mv || !awy.some((z) => z.id === x.into))),
+    );
   if (awy.length)
     o +=
       `<div class="row" style="margin-top:18px;align-items:flex-end;border-bottom:2px solid #e8a317;padding-bottom:3px"><span><span style="font-size:20px;font-weight:700">${t("absents")} (${awy.length})</span><div class="mut" style="font-size:13px">${t("absentsh")}</div></span><span class="mut">${t("left")} ${f(awy.reduce((a, x) => a + due(x), 0))}</span></div><div class="grid" style="margin:8px 0">` +
@@ -12161,10 +12201,34 @@ function roomTiles() {
     oth
       .map(
         (x) =>
-          `<div class="card row" style="margin:6px 0" data-a="open" data-id="${x.id}"><span><b>${esc(rl(x.label))}</b><br><span class="mut">${esc(x.guest)}</span>${awayNow(x, tdy0) ? `<br><span style="font-size:13px;color:var(--aw);font-weight:600">${t("awayuntil")} ${dshort(awayNow(x, tdy0).to)}</span>` : ""}</span><b>${f(calc(x).tot)}</b></div>`,
+          `<div class="card row" style="margin:6px 0" data-a="open" data-id="${x.id}"><span><b>${esc(tabRooms(x))}</b><br><span class="mut">${esc(x.guest)}</span>${awayNow(x, tdy0) ? `<br><span style="font-size:13px;color:var(--aw);font-weight:600">${t("awayuntil")} ${dshort(awayNow(x, tdy0).to)}</span>` : ""}</span><b>${f(calc(x).tot)}</b></div>`,
       )
       .join("") +
+    leftSec(lft) +
     ivSec()
+  );
+}
+// "Chambre 3 + 4 + 8 + 12": the rooms on one bill (not the ones a guest only moved out of)
+const tabRooms = (x) =>
+  rl(x.label) +
+  S.tabs
+    .filter((z) => z.into === x.id && !z.mv)
+    .sort((a, b) => String(a.label).localeCompare(String(b.label), "fr", { numeric: true }))
+    .map((z) => " + " + z.label)
+    .join("");
+// Bills of guests who have left without paying, under their own heading below the rooms; a tap opens the bill
+function leftSec(l) {
+  if (!l.length) return "";
+  const d = [...l].sort((a, b) => (a.out < b.out ? -1 : a.out > b.out ? 1 : 0));
+  return (
+    `<div class="sech"><h2>${t("lf_sec")}</h2><span class="mut">${d.length} · ${t("left").toLowerCase()} ${f(d.reduce((a, x) => a + due(x), 0))}</span></div><p class="mut" style="font-size:13px;margin:-4px 0 10px">${t("lf_h")}</p><div class="ntg">` +
+    d
+      .map((x) => {
+        const q = due(x);
+        return `<button class="ntl" data-a="open" data-id="${x.id}"><span class="ntt"><b>${esc(tabRooms(x))}</b><span class="bdg ${q > 0 ? "d" : "p"}">${t(q > 0 ? "nb_due" : "nb_paid")}</span></span><span class="mut">${[x.guest ? esc(x.guest) : "", t("lf_on") + " " + dshort(x.out)].filter(Boolean).join(" · ")}</span><span class="nta">${q > 0 ? t("nb_rest") + " " + f(q) : t("nb_allp")}</span></button>`;
+      })
+      .join("") +
+    `</div>`
   );
 }
 function vRes() {
@@ -16503,6 +16567,18 @@ document.addEventListener("change", (e) => {
 if (cohFix()) store();
 R();
 setInterval(updSt, 5000);
+// the rooms change by themselves at checkout time, and when unpaid bills drop down an hour later
+let DPH = "";
+setInterval(() => {
+  const h = nowHm(),
+    k = iso(new Date()) + (h < coT() ? 0 : h < dropT() ? 1 : 2),
+    a = document.activeElement;
+  if (DPH && k !== DPH) {
+    if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return;
+    if (SES && (V === "res" || V === "tabs")) R();
+  }
+  DPH = k;
+}, 20000);
 if (sb) {
   afterAuth()
     .catch(() => {})

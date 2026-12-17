@@ -345,6 +345,19 @@ nav button:active {
 .bk.paid {
   background: rgba(120, 120, 120, 0.3);
 }
+.bk.ivd {
+  background: rgba(43, 108, 176, 0.22);
+  color: #1d4f8a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bk.ivd {
+    background: rgba(66, 140, 220, 0.3);
+    color: #a9cdf5;
+  }
+  :root:not([data-theme="light"]) .gtx .bk.ivd:not(.bs) {
+    color: transparent;
+  }
+}
 .lg {
   display: inline-block;
   width: 12px;
@@ -360,6 +373,9 @@ nav button:active {
 }
 .lg.paid {
   background: #777;
+}
+.lg.ivd {
+  background: #2b6cb0;
 }
 .bk.away {
   background: repeating-linear-gradient(135deg, rgba(232, 163, 23, 0.22) 0 5px, transparent 5px 10px);
@@ -1508,6 +1524,9 @@ nav button.on::after {
 }
 .bkr.paid {
   border-left-color: #777;
+}
+.bkr.ivd {
+  border-left-color: #2b6cb0;
 }
 .seg {
   display: grid;
@@ -2904,6 +2923,7 @@ Object.assign(L.fr, {
   st_red: "Réservé, non payé",
   st_inv: "Compte ouvert, non payé",
   st_paid: "Payé",
+  st_ivd: "Facturé, non payé",
   checkinb: "Check-in (ouvrir le séjour)",
   cixo: "Ouvrir une note extras (nuit déjà payée)",
   bkpaid: "✓ Séjour payé · reçu",
@@ -2931,6 +2951,7 @@ Object.assign(L.en, {
   st_red: "Booked, unpaid",
   st_inv: "Account open, unpaid",
   st_paid: "Paid",
+  st_ivd: "Invoiced, unpaid",
   checkinb: "Check in (open the stay)",
   cixo: "Open an extras bill (night already paid)",
   bkpaid: "✓ Stay paid · receipt",
@@ -4405,6 +4426,9 @@ Object.assign(L.fr, {
   iv_late: "En retard",
   iv_dl: "Échéance",
   iv_list: "Factures à encaisser",
+  iv_sec: "Factures émises, non payées",
+  occinv: "Occupée · facture à payer",
+  bkinv: "🧾 Séjour facturé, pas encore payé · facture",
   iv_pay: "💰 Encaisser un paiement",
   iv_payd: "Date du paiement",
   iv_save: "Enregistrer le paiement",
@@ -4429,6 +4453,9 @@ Object.assign(L.en, {
   iv_late: "Overdue",
   iv_dl: "Due date",
   iv_list: "Invoices to collect",
+  iv_sec: "Bills invoiced, not paid",
+  occinv: "Occupied · invoice to pay",
+  bkinv: "🧾 Stay invoiced, not paid yet · invoice",
   iv_pay: "💰 Record a payment",
   iv_payd: "Payment date",
   iv_save: "Save the payment",
@@ -4449,8 +4476,7 @@ Object.assign(L.fr, {
   sub_ro: "Colony est bloqué",
   sub_ro_ad:
     "L’essai ou l’abonnement est terminé. Choisissez une formule et payez pour retrouver l’accès : vos données sont gardées.",
-  sub_ro_st:
-    "L’essai ou l’abonnement est terminé. Prévenez votre responsable : vos données sont gardées.",
+  sub_ro_st: "L’essai ou l’abonnement est terminé. Prévenez votre responsable : vos données sont gardées.",
   sub_choose: "Choisir une formule",
   sub_renew: "Renouveler",
   sub_see: "Voir les formules",
@@ -4518,7 +4544,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 85;
+const APPV = 86;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5026,6 +5052,7 @@ function vTabs() {
       ? `<div class="ntg">${l2.map(tile).join("")}</div>`
       : `<p class="mut" style="margin:4px 0">${t("none")}</p>`;
   }
+  o += ivSec();
   if (bo) o += barRooms() + barNext();
   return o;
 }
@@ -5343,9 +5370,14 @@ function svHtml(pr) {
 // Long-term client: close the bill as an invoice paid later, with its due date (second tap to confirm)
 const IVDL = {};
 const ivDl = (x) => IVDL[x.id] || iso(new Date(Date.now() + invDays() * 864e5));
+// Who may turn a bill into an invoice paid later: an admin, on a monthly client's note or a room bill (a company
+// paying for its guests' rooms, with the rooms joined on it billed together). A room joined to another bill is
+// invoiced with that bill.
+const ivOk = (x) =>
+  !!x && !!SES && SES.role === "admin" && (x.type === "acct" || (x.type === "room" && !isJoined(x)));
 function ivCard(x, left) {
   const dl = ivDl(x),
-    who = esc(x.label || "") + (x.guest ? " · " + esc(x.guest) : "");
+    who = esc(x.type === "room" ? rl(x.label) : x.label || "") + (x.guest ? " · " + esc(x.guest) : "");
   if (CFM && CFM.id === x.id && CFM.a === "inv")
     return (
       `<div class="cfm"><b>${t("iv_cf_t")}</b><div style="margin:4px 0 2px">${who} — <b>${f(left)}</b> · ${t("iv_dl")} ${dshort(dl)}</div><p class="mut" style="margin:0 0 10px">${t("iv_cf_d").replace("{a}", f(left))}</p>` +
@@ -5456,7 +5488,7 @@ function vTab() {
       ? `<div class="two"><select id="pm">${pmOpts()}</select><input id="pa" type="number" inputmode="numeric" value="${left}"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn s" data-a="ap">${t("addpay")}</button>`
       : "") +
     `<div class="mut" style="font-size:12px;margin-top:12px">${t("billopen")}</div><div class="two"><button class="btn s" style="margin-top:6px" data-a="bill">${t("billbtn")}</button><button class="btn s" style="margin-top:6px" data-a="billpdf">${t("billpdf")}</button></div>` +
-    (x.type === "acct" && left > 0 && c.ls.length && SES && SES.role === "admin" ? ivCard(x, left) : "") +
+    (ivOk(x) && left > 0 && c.ls.length ? ivCard(x, left) : "") +
     (cfmOn(x) && CFM.a !== "inv"
       ? cfmBox(x, c)
       : `<button class="btn" data-a="close"${left > 0 || !c.ls.length ? " disabled" : ""}>${t("close")}</button>` +
@@ -5511,6 +5543,29 @@ function ivList() {
       .map(
         (r) =>
           `<div class="row" style="border-top:1px solid var(--bd);padding-top:8px;cursor:pointer" data-a="ivo" data-no="${esc(r.no)}"><span style="min-width:0"><b>${esc(rlab(r))}</b>${r.guest ? " · " + esc(r.guest) : ""} ${invSt(r)}<br><span class="mut" style="font-size:13px">${r.no}${r.dl ? " · " + t("iv_dl") + " " + dshort(r.dl) : ""}</span></span><b style="white-space:nowrap${invLate(r) ? ";color:var(--rd)" : ""}">${f(invLeft(r))}</b></div>`,
+      )
+      .join("") +
+    `</div>`
+  );
+}
+// Bills invoiced but not paid yet, under their own heading on the Notes page and under the rooms: one tile per
+// invoice (rooms billed together on one line), what is left to pay; a tap opens the invoice (admins take the
+// payment there). Not for the bar.
+function ivSec() {
+  if (isBar()) return "";
+  const l = invOpen().sort((a, b) => ((a.dl || "9") < (b.dl || "9") ? -1 : 1));
+  if (!l.length) return "";
+  const nm = (r) =>
+    r.type === "room"
+      ? rl(r.label) + (r.also && r.also.length ? " + " + r.also.map((a) => a.label).join(" + ") : "")
+      : String(r.label || "");
+  return (
+    `<div class="sech"><h2>${t("iv_sec")}</h2><span class="mut">${l.length} · ${t("left").toLowerCase()} ${f(l.reduce((a, r) => a + invLeft(r), 0))}</span></div>` +
+    `<div class="ntg">` +
+    l
+      .map(
+        (r) =>
+          `<button class="ntl" data-a="ivo" data-no="${esc(r.no)}"><span class="ntt"><b>${esc(nm(r))}</b>${invSt(r)}</span><span class="mut">${[r.guest ? esc(r.guest) : "", r.dl ? t("iv_dl") + " " + dshort(r.dl) : ""].filter(Boolean).join(" · ") || "&nbsp;"}</span><span class="nta"${invLate(r) ? ' style="color:var(--rd)"' : ""}>${t("nb_rest")} ${f(invLeft(r))}</span></button>`,
       )
       .join("") +
     `</div>`
@@ -11935,13 +11990,16 @@ const nightRec = (rm, d) =>
 function bstat(b, ds) {
   const rk = { red: 0, inv: 1, paid: 2 };
   let st = b.st || "red";
-  if (ds && nightRec(b.room, ds)) return "paid";
+  if (ds) {
+    const r = nightRec(b.room, ds);
+    if (r) return invLeft(r) > 0 ? "ivd" : "paid";
+  }
   const tb = S.tabs.find(
     (x) =>
       x.type === "room" && String(x.label) === b.room && tabOverlap(x, ds || b.from, ds ? nextDay(ds) : b.to),
   );
   if (tb && rk.inv > rk[st]) st = "inv";
-  if (!ds && bkPaid(b).all) st = "paid";
+  if (!ds && bkPaid(b).all) st = bkPaid(b).ns.some((d) => invLeft(nightRec(b.room, d)) > 0) ? "ivd" : "paid";
   return st;
 }
 // A new name on a room bill follows the guest: onto the rooms they stayed in before a move, and onto their bookings,
@@ -11990,7 +12048,7 @@ function cellInfo(room, ds) {
       ((String(r.label) === rm && recOcc(r, ds)) ||
         (r.also || []).some((a) => String(a.label) === rm && a.ar && a.ar <= ds && ds < a.out)),
   );
-  if (rc) return { name: rc.guest || rl(rm), st: "paid", rno: rc.no };
+  if (rc) return { name: rc.guest || rl(rm), st: invLeft(rc) > 0 ? "ivd" : "paid", rno: rc.no };
   const mb = blkOn(rm, ds);
   if (mb) return { name: mb.why || t("mt_lbl"), st: "mt", mid: mb.id };
   const aw = S.tabs.find(
@@ -12064,7 +12122,7 @@ function roomTiles() {
         }
         // paid on a receipt (often paid on arrival): taken until checkout, grey like a paid booking
         const ci = cellInfo(r.n, d0);
-        if (ci && ci.st === "paid") {
+        if (ci && (ci.st === "paid" || ci.st === "ivd")) {
           const rc = S.rec.find((z) => z.no === ci.rno),
             bk0 = ci.bid ? S.books.find((z) => z.id === ci.bid) : null,
             to = bk0
@@ -12073,14 +12131,14 @@ function roomTiles() {
                 ? (rc.also || []).find((a) => String(a.label) === String(r.n))?.out ||
                   (rc.nm ? rc.out : dep(rc))
                 : "";
-          return `<button class="it" style="border:2px solid #888" ${bk0 ? `data-a="bedit" data-b="${bk0.id}"` : `data-a="bc" data-r="${esc(r.n)}" data-d="${d0}" data-n="${esc(ci.rno || "")}"`}><b>${esc(rl(r.n))}</b><span style="display:block">${esc(ci.name) || "—"}</span><span style="display:block">${t("occpaid")}</span>${lv(r, to)}${awl(r, d0)}</button>`;
+          return `<button class="it" style="border:2px solid ${ci.st === "ivd" ? "#2b6cb0" : "#888"}" ${bk0 ? `data-a="bedit" data-b="${bk0.id}"` : `data-a="bc" data-r="${esc(r.n)}" data-d="${d0}" data-n="${esc(ci.rno || "")}"`}><b>${esc(rl(r.n))}</b><span style="display:block">${esc(ci.name) || "—"}</span><span style="display:block">${t(invLeft(rc || nightRec(r.n, d0)) > 0 ? "occinv" : "occpaid")}</span>${lv(r, to)}${awl(r, d0)}</button>`;
         }
         const mb = blkOn(r.n, d0);
         if (mb)
           return `<button class="it mtt" data-a="blopen" data-m="${mb.id}"><b>${esc(rl(r.n))}</b><span style="display:block;font-weight:700">${t("mt_lbl")}</span>${mb.why ? `<span style="display:block">${esc(mb.why)}</span>` : ""}<span style="display:block;font-size:12px">${t("mt_free")} ${dshort(mb.to)}</span>${awl(r, d0)}</button>`;
         const bk = S.books.find((z) => z.room === String(r.n) && z.from <= d0 && d0 < z.to);
         if (bk)
-          return `<button class="it" style="border:2px solid ${bstat(bk, d0) === "inv" ? "#00b050" : bstat(bk, d0) === "paid" ? "#888" : "#c1121f"}" data-a="bedit" data-b="${bk.id}"><b>${esc(rl(r.n))}</b><span>${t({ inv: "st_inv", paid: "st_paid" }[bstat(bk, d0)] || "resv")} · ${esc(bk.name)}</span>${awl(r, d0)}</button>`;
+          return `<button class="it" style="border:2px solid ${bstat(bk, d0) === "inv" ? "#00b050" : bstat(bk, d0) === "paid" ? "#888" : bstat(bk, d0) === "ivd" ? "#2b6cb0" : "#c1121f"}" data-a="bedit" data-b="${bk.id}"><b>${esc(rl(r.n))}</b><span>${t({ inv: "st_inv", paid: "st_paid" }[bstat(bk, d0)] || "resv")} · ${esc(bk.name)}</span>${awl(r, d0)}</button>`;
         return `<button class="it" data-a="rfree" data-n="${i}"><b>${esc(rl(r.n))}</b><span>${t("roomfree")}</span>${awl(r, d0)}</button>`;
       })
       .join("") +
@@ -12105,7 +12163,8 @@ function roomTiles() {
         (x) =>
           `<div class="card row" style="margin:6px 0" data-a="open" data-id="${x.id}"><span><b>${esc(rl(x.label))}</b><br><span class="mut">${esc(x.guest)}</span>${awayNow(x, tdy0) ? `<br><span style="font-size:13px;color:var(--aw);font-weight:600">${t("awayuntil")} ${dshort(awayNow(x, tdy0).to)}</span>` : ""}</span><b>${f(calc(x).tot)}</b></div>`,
       )
-      .join("")
+      .join("") +
+    ivSec()
   );
 }
 function vRes() {
@@ -12140,7 +12199,7 @@ function vRes() {
     return a;
   });
   const mn = new Date(Y, Mo - 1, 1).toLocaleDateString(lc, { month: "long", year: "numeric" });
-  let o = `<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase() + mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="${SES && SES.role === "admin" ? "tri" : "two"}" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="blnew">${t("mt_new")}</button>` : ""}<button class="btn" data-a="bnew">${t("newbook")}</button></div>${roomTiles()}<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div>`;
+  let o = `<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase() + mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="${SES && SES.role === "admin" ? "tri" : "two"}" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="blnew">${t("mt_new")}</button>` : ""}<button class="btn" data-a="bnew">${t("newbook")}</button></div>${roomTiles()}<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg ivd"></i>${t("st_ivd")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div>`;
   // Calme: rooms are rows and the days run across (the table scrolls sideways), totals in the last row
   let tot = 0,
     mtn = 0;
@@ -12266,16 +12325,21 @@ const bkSw = (m) =>
   SES && SES.role === "admin"
     ? `<div class="seg sw"><button class="${m ? "" : "on"}"${m ? ' data-a="bktog"' : ""}>${t("mt_sw_bk")}</button><button class="${m ? "on" : ""}"${m ? "" : ' data-a="bltog"'}>${t("mt_lbl")}</button></div>`
     : "";
+// The open bill already on a booking's room: one covering the booking's nights, else the one in the room tonight.
+// On the departure day the guest's bill ends today but is still open: saving the booking again or checking in
+// again must find it, not open a second bill for the same stay (JESA, 17/12: rooms 3, 4, 8 and 12 doubled).
+function bkTab(rm, B, tdy) {
+  const l = S.tabs.filter((x) => x.type === "room" && String(x.label) === String(rm));
+  return (
+    l.find((x) => B.from && B.to && x.ar && x.ar < B.to && stayEnd(x) > B.from) ||
+    l.find((x) => (!x.out || x.out > tdy) && !awayOn(x, tdy))
+  );
+}
 function openAccount(room, B) {
   const tdy = iso(new Date()),
     lb = String(room);
   if (B.from > tdy) return false;
-  if (
-    S.tabs.some(
-      (x) => x.type === "room" && String(x.label) === lb && (!x.out || x.out > tdy) && !awayOn(x, tdy),
-    )
-  )
-    return false;
+  if (bkTab(lb, B, tdy)) return false;
   // nights already paid on a closed room receipt are not billed again: every night paid opens nothing,
   // some paid starts the bill on the first unpaid night
   const bp = bkPaid({ ...B, room: lb }),
@@ -12460,7 +12524,7 @@ function setTva(o, B) {
 // closed room receipt covering the stay → paid), the same as the calendar and the room tiles (bstat)
 const bkSt = (B) => {
   const s = B.id && B.room && B.from && B.to ? bstat(B) : B.st || "";
-  return s === "red" ? "" : s;
+  return s === "red" ? "" : s === "ivd" ? "inv" : s;
 };
 function vBook() {
   const B = BK;
@@ -12489,7 +12553,7 @@ function vBook() {
     `<button class="btn" data-a="bsave" style="margin-top:16px">${t("save")}</button>` +
     (B.id
       ? (bkPaid(B).all
-          ? `<div class="mut" style="margin-top:12px;color:var(--ac);font-weight:600">${t("bkpaid")} ${esc(bkPaid(B).no)}</div>`
+          ? `<div class="mut" style="margin-top:12px;color:var(--ac);font-weight:600">${t(invLeft(S.rec.find((z) => z.no === bkPaid(B).no)) > 0 ? "bkinv" : "bkpaid")} ${esc(bkPaid(B).no)}</div>`
           : bkPaid(B).paid.length
             ? `<div class="mut" style="margin-top:12px;font-weight:600"><span style="color:var(--ac)">✓ ${bkPaid(B).paid.length} ${t("bkpart1")} ${esc(bkPaid(B).no)}</span><br><span style="color:var(--rd)">${bkPaid(B).ns.length - bkPaid(B).paid.length} ${t("bkpart2")} ${dlabel(bkPaid(B).ns.find((d) => !bkPaid(B).paid.includes(d)))}</span></div>`
             : "") +
@@ -14439,7 +14503,7 @@ async function selOpen() {
 // iv: issue an invoice paid later (admin, long-term client) with the due date dl; otherwise the bill must be paid
 function closeTab(x, iv, dl) {
   if (!lines(x).length) return;
-  if (due(x) > 0 && !(iv && x.type === "acct" && SES && SES.role === "admin")) return;
+  if (due(x) > 0 && !(iv && ivOk(x))) return;
   const c = S.cfg,
     wd = ADT || iso(new Date()),
     nw = new Date(),
@@ -14852,7 +14916,7 @@ document.addEventListener("click", async (e) => {
     closeTab(x);
     return;
   } else if (a === "ivgo" && !(b.dataset.ok && CFM && CFM.a === "inv" && CFM.id === x.id)) {
-    if (!x || x.type !== "acct" || due(x) <= 0 || !lines(x).length) return;
+    if (!x || !ivOk(x) || due(x) <= 0 || !lines(x).length) return;
     CFM = { a: "inv", id: x.id, t: Date.now() };
     R();
     return;
@@ -15639,13 +15703,7 @@ document.addEventListener("click", async (e) => {
   } else if (a === "bci") {
     const B = BK,
       tdy = iso(new Date()),
-      ex = S.tabs.find(
-        (z) =>
-          z.type === "room" &&
-          (!z.out || z.out > tdy) &&
-          String(z.label) === String(B.room) &&
-          !awayOn(z, tdy),
-      );
+      ex = bkTab(B.room, B, tdy);
     const bp = B.id ? bkPaid(B) : { ns: [], paid: [], all: false },
       // the bill starts on the first night not yet paid; a booking that starts later checks in today (early
       // arrival) only if the room is free tonight

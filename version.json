@@ -1,7 +1,12 @@
 {
-  "v": 85,
-  "min": 85,
+  "v": 86,
+  "min": 86,
   "notes": [
+    {
+      "v": 86,
+      "fr": "Une note de chambre peut devenir une « Facture à payer plus tard » (admin) ; les factures pas encore payées s’affichent sous « Factures émises, non payées » et en bleu dans le calendrier. Enregistrer une réservation le jour du départ n’ouvre plus une deuxième note.",
+      "en": "A room bill can become an “Invoice, paid later” (admin); invoices not paid yet show under “Bills invoiced, not paid” and in blue on the calendar. Saving a booking on the departure day no longer opens a second bill."
+    },
     {
       "v": 85,
       "fr": "Quand l’essai gratuit ou l’abonnement est terminé, Colony est bloqué jusqu’au paiement ; vos données sont gardées.",

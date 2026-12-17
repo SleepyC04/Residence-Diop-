@@ -67,3 +67,25 @@ revoke execute on function public.bigant_pay(uuid, text, numeric, text, text, da
   public.bigant_companies(), public.bigant_tablets(uuid, int) from public, anon;
 grant execute on function public.bigant_pay(uuid, text, numeric, text, text, date, int),
   public.bigant_companies(), public.bigant_tablets(uuid, int) to authenticated;
+
+-- Deleting a company also asks for the BigAnt account's own password, checked here against auth.users
+-- (pgcrypto's crypt, in the extensions schema on Supabase). The old two-argument version is removed.
+drop function if exists public.bigant_delete(uuid, text);
+create or replace function public.bigant_delete(cid uuid, confirm_name text, pw text) returns void
+  language plpgsql security definer set search_path = public, extensions, auth
+as $$
+declare n text; h text;
+begin
+  perform public.bigant_check();
+  select encrypted_password into h from auth.users where id = auth.uid();
+  if h is null or coalesce(pw, '') = '' or extensions.crypt(pw, h) <> h then
+    raise exception 'bigant: wrong password' using errcode = '42501';
+  end if;
+  select name into n from companies where id = cid;
+  if n is null then raise exception 'no such company'; end if;
+  if cid = 'd4157422-02f1-4d12-9756-fa93117543e7' then raise exception 'protected company'; end if;
+  if trim(confirm_name) is distinct from trim(n) then raise exception 'name does not match'; end if;
+  delete from companies where id = cid;            -- members, docs, payments go with it (on delete cascade)
+end $$;
+revoke execute on function public.bigant_delete(uuid, text, text) from public, anon;
+grant execute on function public.bigant_delete(uuid, text, text) to authenticated;

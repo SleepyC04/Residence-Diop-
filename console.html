@@ -267,6 +267,43 @@ tbody tr.co:hover {
   font-family: ui-monospace, Menlo, monospace;
   font-size: 13px;
 }
+.ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 10;
+}
+.ov .card {
+  max-width: 440px;
+  width: 100%;
+  margin: 0;
+}
+.ov h3 {
+  margin-top: 0;
+  font: 700 18px "Space Grotesk", system-ui, sans-serif;
+}
+.ov .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--bd);
+}
+.ov .row span:first-child {
+  color: var(--mut);
+}
+.ov .btns {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.ov .btns .btn {
+  flex: 1;
+}
 .login {
   max-width: 380px;
   margin: 40px auto;
@@ -306,7 +343,8 @@ let LANG = localStorage.getItem("bigant-console-lang") || "fr",
   DET = null,
   MSG = "",
   ERR = "",
-  CF = "";
+  CF = "",
+  PEND = null;
 const L = {
   fr: {
     login: "Connexion BigAnt",
@@ -369,6 +407,18 @@ const L = {
     cash: "Espèces",
     save: "Enregistrer",
     sure: "Confirmer ?",
+    cf_ok: "Confirmer",
+    cf_no: "Annuler",
+    cf_pay: "Confirmer le paiement",
+    cf_free: "Confirmer les jours gratuits",
+    cf_fix: "Confirmer la nouvelle fin",
+    cf_tabn: "Confirmer les tablettes",
+    cf_cg: "Confirmer Cigale",
+    cf_del: "Supprimer définitivement ?",
+    cf_delpw: "Votre mot de passe BigAnt",
+    cf_delx: "Tout ce que contient cette entreprise sera effacé. Impossible d’annuler.",
+    badpw: "Mot de passe incorrect.",
+    newend: "Nouvelle fin",
     paid_ok: "Paiement enregistré. Abonnement jusqu’au %d.",
     free_t: "Jours gratuits",
     free_d: "Nouvelle fin de l’essai (une date passée termine l’essai).",
@@ -456,6 +506,18 @@ const L = {
     cash: "Cash",
     save: "Save",
     sure: "Confirm?",
+    cf_ok: "Confirm",
+    cf_no: "Cancel",
+    cf_pay: "Confirm the payment",
+    cf_free: "Confirm the free days",
+    cf_fix: "Confirm the new end",
+    cf_tabn: "Confirm the tablets",
+    cf_cg: "Confirm Cigale",
+    cf_del: "Delete for good?",
+    cf_delpw: "Your BigAnt password",
+    cf_delx: "Everything in this business will be erased. This can't be undone.",
+    badpw: "Wrong password.",
+    newend: "New end",
     paid_ok: "Payment recorded. Subscription until %d.",
     free_t: "Free days",
     free_d: "New trial end (a past date ends the trial).",
@@ -619,8 +681,7 @@ function vCo() {
   }
   const s = st(c),
     cg = (c.addons || []).includes("cigale"),
-    d = DET || { members: [], payments: [] },
-    sure = (k) => CF === k;
+    d = DET || { members: [], payments: [] };
   return (
     `<button class="back" data-a="back">${t("back")}</button>` +
     `<h2>${esc(c.name)} ${bdg(s)}</h2>` +
@@ -629,14 +690,14 @@ function vCo() {
     `<div class="card"><div class="f3"><div><label>${t("code")}</label><b class="code">${esc(c.code)}</b></div><div><label>${t("created")}</label>${dl(c.created_at)}</div><div><label>${t("trialu")}</label>${dl(c.trial_until)}</div><div><label>${t("paidu")}</label>${dl(c.paid_until)}</div><div><label>${t("plan")}</label>${c.plan ? t(c.plan) : "–"}</div><div><label>${t("docs")}</label>${c.docs}</div><div><label>${t("last")}</label>${dt(c.last_at)}</div><div><label>${t("tot")}</label>${nn(c.paid_total)} GNF</div><div><label>${t("tabs")}</label>${c.tablets || 0}</div></div></div>` +
     `<div class="grid2"><div>` +
     // record a payment
-    `<div class="card"><b>${t("pay_t")}</b><div class="f3"><div><label>${t("plan")}</label><select id="pp">${["1m", "6m", "12m", "other"].map((k) => `<option value="${k}">${t(k)}</option>`).join("")}</select></div><div><label>${t("tabs")}</label><input id="pt" type="number" min="0" step="1" inputmode="numeric" value="${c.tablets || 0}"></div><div><label>${t("amt")} (GNF)</label><input id="pa" inputmode="numeric" value="${nn(amtOf("1m", c.tablets))}"></div><div><label>${t("meth")}</label><select id="pm">${["om", "momo", "bank", "cash"].map((k) => `<option value="${k}">${t(k)}</option>`).join("")}</select></div><div><label>${t("ref")}</label><input id="pr"></div><div id="pew" style="display:none"><label>${t("end")}</label><input id="pe" type="date"></div></div><p class="mut" id="ptd">${tabHint("1m", c.tablets)}</p><div class="acts"><button class="btn" data-a="pay">${sure("pay") ? t("sure") : t("save")}</button></div></div>` +
+    `<div class="card"><b>${t("pay_t")}</b><div class="f3"><div><label>${t("plan")}</label><select id="pp">${["1m", "6m", "12m", "other"].map((k) => `<option value="${k}">${t(k)}</option>`).join("")}</select></div><div><label>${t("tabs")}</label><input id="pt" type="number" min="0" step="1" inputmode="numeric" value="${c.tablets || 0}"></div><div><label>${t("amt")} (GNF)</label><input id="pa" inputmode="numeric" value="${nn(amtOf("1m", c.tablets))}"></div><div><label>${t("meth")}</label><select id="pm">${["om", "momo", "bank", "cash"].map((k) => `<option value="${k}">${t(k)}</option>`).join("")}</select></div><div><label>${t("ref")}</label><input id="pr"></div><div id="pew" style="display:none"><label>${t("end")}</label><input id="pe" type="date"></div></div><p class="mut" id="ptd">${tabHint("1m", c.tablets)}</p><div class="acts"><button class="btn" data-a="pay">${t("save")}</button></div></div>` +
     // free days
-    `<div class="card"><b>${t("free_t")}</b><p class="mut">${t("free_d")}</p><input id="fd" type="date" value="${c.trial_until || plus(iso(new Date()), 14)}"><div class="acts"><button class="btn s" data-a="free">${sure("free") ? t("sure") : t("save")}</button></div></div>` +
+    `<div class="card"><b>${t("free_t")}</b><p class="mut">${t("free_d")}</p><input id="fd" type="date" value="${c.trial_until || plus(iso(new Date()), 14)}"><div class="acts"><button class="btn s" data-a="free">${t("save")}</button></div></div>` +
     // fix paid date
-    `<div class="card"><b>${t("fix_t")}</b><p class="mut">${t("fix_d")}</p><input id="xd" type="date" value="${c.paid_until || ""}"><div class="acts"><button class="btn s" data-a="fix">${sure("fix") ? t("sure") : t("save")}</button></div></div>` +
+    `<div class="card"><b>${t("fix_t")}</b><p class="mut">${t("fix_d")}</p><input id="xd" type="date" value="${c.paid_until || ""}"><div class="acts"><button class="btn s" data-a="fix">${t("save")}</button></div></div>` +
     // Cigale
-    `<div class="card"><b>${t("tabs_t")}</b><p class="mut">${t("tabs_x")}</p><input id="tn" type="number" min="0" step="1" value="${c.tablets || 0}"><div class="acts"><button class="btn s" data-a="tabn">${sure("tabn") ? t("sure") : t("save")}</button></div></div>` +
-    `<div class="card"><b>${t("cg_t")}</b><p class="mut">${cg ? t("cg_on") : t("cg_off")}</p><button class="btn s" data-a="cg">${sure("cg") ? t("sure") : cg ? t("cg_b_off") : t("cg_b_on")}</button></div>` +
+    `<div class="card"><b>${t("tabs_t")}</b><p class="mut">${t("tabs_x")}</p><input id="tn" type="number" min="0" step="1" value="${c.tablets || 0}"><div class="acts"><button class="btn s" data-a="tabn">${t("save")}</button></div></div>` +
+    `<div class="card"><b>${t("cg_t")}</b><p class="mut">${cg ? t("cg_on") : t("cg_off")}</p><button class="btn s" data-a="cg">${cg ? t("cg_b_off") : t("cg_b_on")}</button></div>` +
     `</div><div>` +
     `<div class="card"><b>${t("people")}</b>${
       DET
@@ -652,15 +713,21 @@ function vCo() {
     }</div>` +
     (c.id === RD
       ? ""
-      : `<div class="card"><b>${t("del_t")}</b><p class="mut">${t("del_d")}</p><input id="dn" placeholder="${esc(c.name)}" autocomplete="off"><div class="acts"><button class="btn d" data-a="del">${sure("del") ? t("sure") : t("del_b")}</button></div></div>`) +
+      : `<div class="card"><b>${t("del_t")}</b><p class="mut">${t("del_d")}</p><input id="dn" placeholder="${esc(c.name)}" autocomplete="off"><div class="acts"><button class="btn d" data-a="del">${t("del_b")}</button></div></div>`) +
     `</div></div>`
   );
+}
+// the confirmation window: what is about to be saved, then Confirmer / Annuler
+function vCfm() {
+  const c = COS.find((z) => z.id === CUR) || {};
+  return `<div class="ov" data-a="cfmx"><div class="card" data-k="in"><h3>${t("cf_" + PEND.a)}</h3><div class="row"><span>${t("co")}</span><b>${esc(c.name)}</b></div>${PEND.rows.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}${PEND.a === "del" ? `<p class="err">${t("cf_delx")}</p><label>${t("cf_delpw")}</label><input id="cfpw" type="password" autocomplete="current-password">` : ""}${ERR && PEND ? `<div class="err">${esc(ERR)}</div>` : ""}<div class="btns"><button class="btn s" data-a="cfmx">${t("cf_no")}</button><button class="btn${PEND.a === "del" ? " d" : ""}" data-a="cfmok">${t("cf_ok")}</button></div></div></div>`;
 }
 function R() {
   $("lg").textContent = LANG === "fr" ? "EN" : "FR";
   $("out").textContent = t("out");
   document.documentElement.lang = LANG;
-  $("app").innerHTML = !ME ? vLogin() : CUR ? vCo() : vList();
+  $("app").innerHTML = (!ME ? vLogin() : CUR ? vCo() : vList()) + (PEND && ME ? vCfm() : "");
+  if (PEND && PEND.a === "del" && $("cfpw")) $("cfpw").focus();
 }
 
 document.addEventListener("click", async (e) => {
@@ -678,17 +745,18 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-a]");
   if (!b) return;
   const a = b.dataset.a;
-  // a tap on anything else drops a pending "Confirmer ?"
-  const was = CF;
-  if (a !== was) CF = "";
-  const twice = () => {
-    if (was === a) return (CF = "") || true;
-    CF = a;
-    MSG = "";
+  // inside the confirmation window, only its own buttons act
+  if (PEND && !["cfmx", "cfmok"].includes(a)) return;
+  if (a === "cfmx") {
+    if (e.target.closest('[data-k="in"]') && b.classList.contains("ov")) return;
+    PEND = null;
     ERR = "";
+    return R();
+  }
+  const ask = (rows, v) => {
+    PEND = { a, rows, v };
+    MSG = ERR = "";
     R();
-    keep();
-    return false;
   };
   try {
     if (a === "in") {
@@ -712,7 +780,7 @@ document.addEventListener("click", async (e) => {
     if (a === "open") {
       CUR = b.dataset.id;
       FORM = {};
-      MSG = ERR = CF = "";
+      MSG = ERR = "";
       R();
       window.scrollTo(0, 0);
       await loadDet();
@@ -720,23 +788,73 @@ document.addEventListener("click", async (e) => {
     }
     if (a === "back") {
       CUR = null;
-      MSG = ERR = CF = "";
+      MSG = ERR = "";
       return R();
     }
+    const c = COS.find((z) => z.id === CUR);
+    // first tap: show what will be saved
     if (a === "pay") {
       const pl = $("pp").value,
-        amt = +$("pa").value.replace(/\D/g, "");
+        amt = +$("pa").value.replace(/\D/g, ""),
+        n = Math.max(0, Math.floor(+$("pt").value || 0));
       if (pl === "other" && !$("pe").value) return;
-      const v = {
-        pl,
-        amt,
-        m: $("pm").value,
-        r: $("pr").value,
-        e: $("pe").value,
-        n: Math.max(0, +$("pt").value || 0),
-      };
-      if (!twice()) return;
-      const r = await sb.rpc("bigant_pay", {
+      return ask(
+        [
+          [t("plan"), t(pl)],
+          [t("tabs"), String(n)],
+          [t("amt"), nn(amt) + " GNF"],
+          [t("meth"), t($("pm").value)],
+          [t("ref"), $("pr").value.trim() || "–"],
+        ].concat(pl === "other" ? [[t("end"), dl($("pe").value)]] : []),
+        { pl, amt, n, m: $("pm").value, r: $("pr").value, e: $("pe").value },
+      );
+    }
+    if (a === "free") {
+      const d = $("fd").value;
+      if (!d) return;
+      return ask([[t("trialu"), dl(d)]], { d });
+    }
+    if (a === "fix") {
+      const d = $("xd").value;
+      if (!d) return;
+      return ask(
+        [
+          [t("paidu"), dl(c.paid_until)],
+          [t("newend"), dl(d)],
+        ],
+        { d },
+      );
+    }
+    if (a === "tabn") {
+      const n = Math.max(0, Math.floor(+$("tn").value || 0));
+      return ask([[t("tabs"), (c.tablets || 0) + " → " + n]], { n });
+    }
+    if (a === "cg") {
+      const on = !(c.addons || []).includes("cigale");
+      return ask([[t("cg_t"), on ? t("cg_b_on") : t("cg_b_off")]], { on });
+    }
+    if (a === "del") {
+      const n = $("dn").value;
+      if (CUR === RD) return;
+      if (n.trim() !== c.name.trim()) {
+        ERR = (LANG === "fr" ? "Le nom ne correspond pas : " : "The name doesn't match: ") + c.name;
+        return R();
+      }
+      return ask(
+        [
+          [t("docs"), String(c.docs)],
+          [t("ppl"), String(c.members)],
+        ],
+        { n },
+      );
+    }
+    if (a !== "cfmok" || !PEND) return;
+    // second step: the confirmation window's "Confirmer"
+    const { a: k, v } = PEND;
+    b.disabled = true;
+    let r;
+    if (k === "pay") {
+      r = await sb.rpc("bigant_pay", {
         cid: CUR,
         pplan: v.pl,
         pamount: v.amt,
@@ -745,59 +863,50 @@ document.addEventListener("click", async (e) => {
         puntil: v.pl === "other" ? v.e : null,
         ptablets: v.n,
       });
-      if (r.error) throw r.error;
-      MSG = t("paid_ok").replace("%d", dl(r.data));
-    } else if (a === "free") {
-      const d = $("fd").value;
-      if (!d) return;
-      if (!twice()) return;
-      const r = await sb.rpc("bigant_trial", { cid: CUR, puntil: d });
-      if (r.error) throw r.error;
-      MSG = t("free_ok").replace("%d", dl(d));
-    } else if (a === "fix") {
-      const d = $("xd").value;
-      if (!d) return;
-      if (!twice()) return;
-      const r = await sb.rpc("bigant_set_paid", { cid: CUR, puntil: d });
-      if (r.error) throw r.error;
-      MSG = t("fix_ok").replace("%d", dl(d));
-    } else if (a === "tabn") {
-      const n = Math.max(0, Math.floor(+$("tn").value || 0));
-      if (!twice()) return;
-      const r = await sb.rpc("bigant_tablets", { cid: CUR, n });
-      if (r.error) throw r.error;
-      MSG = t("tabs_ok").replace("%n", n);
-    } else if (a === "cg") {
-      const c = COS.find((z) => z.id === CUR),
-        on = !(c.addons || []).includes("cigale");
-      if (!twice()) return;
-      const r = await sb.rpc("bigant_addon", { cid: CUR, a: "cigale", onoff: on });
-      if (r.error) throw r.error;
-      MSG = on ? t("cg_on") : t("cg_off");
-    } else if (a === "del") {
-      const c = COS.find((z) => z.id === CUR),
-        n = $("dn").value;
-      if (CUR === RD) return;
-      if (n.trim() !== c.name.trim()) {
-        ERR = (LANG === "fr" ? "Le nom ne correspond pas : " : "The name doesn't match: ") + c.name;
+      if (!r.error) MSG = t("paid_ok").replace("%d", dl(r.data));
+    } else if (k === "free") {
+      r = await sb.rpc("bigant_trial", { cid: CUR, puntil: v.d });
+      if (!r.error) MSG = t("free_ok").replace("%d", dl(v.d));
+    } else if (k === "fix") {
+      r = await sb.rpc("bigant_set_paid", { cid: CUR, puntil: v.d });
+      if (!r.error) MSG = t("fix_ok").replace("%d", dl(v.d));
+    } else if (k === "tabn") {
+      r = await sb.rpc("bigant_tablets", { cid: CUR, n: v.n });
+      if (!r.error) MSG = t("tabs_ok").replace("%n", v.n);
+    } else if (k === "cg") {
+      r = await sb.rpc("bigant_addon", { cid: CUR, a: "cigale", onoff: v.on });
+      if (!r.error) MSG = v.on ? t("cg_on") : t("cg_off");
+    } else if (k === "del") {
+      const pw = $("cfpw").value;
+      if (!pw) {
+        ERR = t("badpw");
         return R();
       }
-      if (!twice()) return;
-      const r = await sb.rpc("bigant_delete", { cid: CUR, confirm_name: n });
-      if (r.error) throw r.error;
-      CUR = null;
-      MSG = "";
-      await load();
-      R();
-      ERR = "";
-      return;
-    } else return;
+      r = await sb.rpc("bigant_delete", { cid: CUR, confirm_name: v.n, pw });
+      if (r.error && /password/.test(r.error.message || "")) {
+        ERR = t("badpw");
+        return R();
+      }
+      if (!r.error) {
+        PEND = null;
+        CUR = null;
+        MSG = ERR = "";
+        await load();
+        return R();
+      }
+    }
+    if (r && r.error) {
+      PEND = null;
+      throw r.error;
+    }
+    PEND = null;
     ERR = "";
     FORM = {};
     await load();
     await loadDet();
     R();
   } catch (x) {
+    PEND = null;
     ERR = t("fail") + (x.message || x);
     MSG = "";
     R();

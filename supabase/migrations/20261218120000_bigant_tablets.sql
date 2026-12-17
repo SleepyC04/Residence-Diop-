@@ -68,8 +68,13 @@ revoke execute on function public.bigant_pay(uuid, text, numeric, text, text, da
 grant execute on function public.bigant_pay(uuid, text, numeric, text, text, date, int),
   public.bigant_companies(), public.bigant_tablets(uuid, int) to authenticated;
 
--- Deleting a company also asks for the BigAnt account's own password, checked here against auth.users
--- (pgcrypto's crypt, in the extensions schema on Supabase). The old two-argument version is removed.
+-- Deleting a company also asks for the OWNER's password (the bigant_admins row marked owner, DEE's
+-- nouhouconde@bigantsolutions.com), whoever is signed in: another BigAnt person can't delete with their own.
+-- Checked against auth.users with pgcrypto's crypt (extensions schema on Supabase).
+-- The old two-argument version is removed.
+alter table public.bigant_admins add column if not exists owner boolean not null default false;
+update public.bigant_admins set owner = true where email = 'nouhouconde@bigantsolutions.com';
+create unique index if not exists bigant_admins_one_owner on public.bigant_admins (owner) where owner;
 drop function if exists public.bigant_delete(uuid, text);
 create or replace function public.bigant_delete(cid uuid, confirm_name text, pw text) returns void
   language plpgsql security definer set search_path = public, extensions, auth
@@ -77,7 +82,10 @@ as $$
 declare n text; h text;
 begin
   perform public.bigant_check();
-  select encrypted_password into h from auth.users where id = auth.uid();
+  select u.encrypted_password into h
+    from auth.users u join public.bigant_admins a on lower(u.email) = a.email
+   where a.owner
+   order by u.created_at limit 1;
   if h is null or coalesce(pw, '') = '' or extensions.crypt(pw, h) <> h then
     raise exception 'bigant: wrong password' using errcode = '42501';
   end if;

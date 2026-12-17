@@ -4455,7 +4455,8 @@ Object.assign(L.fr, {
   sub_6md: "payé d’avance, −10 %",
   sub_12md: "payé d’avance, 2 mois offerts",
   sub_ht:
-    "Prix hors TVA. Toutes les fonctions de Colony, utilisateurs et appareils illimités, assistance WhatsApp.",
+    "Colony + Cigale (dès sa sortie). Prix hors TVA. Utilisateurs et appareils illimités, assistance WhatsApp.",
+  sub_tab: "En option : tablette louée et configurée par BigAnt, 250 000 GNF par tablette et par mois.",
   sub_how: "Comment payer",
   sub_om: "Orange Money au",
   sub_ref: "Indiquez en motif le code de votre entreprise :",
@@ -4489,7 +4490,9 @@ Object.assign(L.en, {
   sub_1md: "paid every month",
   sub_6md: "paid in advance, −10 %",
   sub_12md: "paid in advance, 2 months free",
-  sub_ht: "Prices excluding VAT. Every Colony feature, unlimited users and devices, WhatsApp support.",
+  sub_ht:
+    "Colony + Cigale (once released). Prices excluding VAT. Unlimited users and devices, WhatsApp support.",
+  sub_tab: "Optional: a tablet rented and set up by BigAnt, 250 000 GNF per tablet a month.",
   sub_how: "How to pay",
   sub_om: "Orange Money to",
   sub_ref: "Put your business code as the payment reason:",
@@ -13369,7 +13372,7 @@ function vSub() {
       (p) =>
         `<div class="subc${pl === p.k ? " on" : ""}"><div class="subn">${t("sub_" + p.k)}</div><div class="suba">${nn(p.p)} GNF</div><div class="subm">${p.m > 1 ? nn(p.p / p.m) + " GNF " + t("sub_pm") + " · " + t("sub_" + p.k + "d") : t("sub_1md")}</div>${pl === p.k ? `<div class="subm"><b>${t("sub_cur")}</b></div>` : ""}</div>`,
     ).join("") +
-    `</div><p class="mut">${t("sub_ht")}</p></div>` +
+    `</div><p class="mut">${t("sub_ht")}</p><p class="mut">${t("sub_tab")}</p></div>` +
     `<div class="card"><b>${t("sub_how")}</b><p>${t("sub_om")} <b class="subbig">${om}</b></p><p>${t("sub_ref")} <b class="subbig">${esc(CODE || "…")}</b></p><p>${t("sub_wa")}</p><a class="btn s" href="${wa}" target="_blank" rel="noopener">${t("sub_wab")}</a><p class="mut">${t("sub_act")}</p><button class="btn" data-a="subchk">${t("sub_chk")}</button></div>`
   );
 }

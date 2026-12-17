@@ -1592,6 +1592,14 @@ nav button.on::after {
   border-color: var(--ac);
   color: var(--acx);
 }
+.cln .chip.cl0 {
+  border: 2px dashed #e8a317;
+  color: #b7791f;
+}
+.cln .clt {
+  font-weight: 400;
+  font-size: 12px;
+}
 #rc .row > span:first-child {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -2359,6 +2367,7 @@ let S = {
   rooms: [],
   books: [],
   blks: [],
+  clean: {},
   closed: [],
   tariffs: [],
   tabs: [],
@@ -3963,6 +3972,11 @@ Object.assign(L.en, {
     "“Room management”: this person only sees the rooms and the bookings calendar, without bills, the bar or amounts. They can add bookings, but not change them, check in, cancel or close anything.",
   rmro: "Read only: to change, cancel or check in this booking, ask reception.",
   rmocc: "Occupied",
+  cl_ttl: "Housekeeping",
+  cl_ok: "clean",
+  cl_h: "Tap a room once it is cleaned. It goes back to “to clean” after a night someone stayed in it.",
+  cl_yes: "cleaned",
+  cl_no: "to clean",
   bkmoved: "Bill moved: {a} → {b}",
   bkmvbill: "This guest is already checked in: move them from their bill (“↪ Change room”).",
 });
@@ -3972,6 +3986,11 @@ Object.assign(L.fr, {
     "« Gestion des chambres » : cette personne voit seulement les chambres et le calendrier des réservations, sans les notes, le bar ni les montants. Elle peut ajouter des réservations, mais pas les modifier, faire le check-in, annuler ou clôturer.",
   rmro: "Lecture seule : pour modifier, annuler ou faire le check-in de cette réservation, demandez à la réception.",
   rmocc: "Occupée",
+  cl_ttl: "Ménage",
+  cl_ok: "propres",
+  cl_h: "Touchez une chambre quand elle est nettoyée. Elle repasse « à nettoyer » après une nuit occupée.",
+  cl_yes: "nettoyée",
+  cl_no: "à nettoyer",
   baronly: "Bar seulement",
   barfull: "Accès complet",
   barhelp:
@@ -4791,6 +4810,7 @@ const accRecs = () =>
       return k >= RP.from.replace(/-/g, "") && k <= RP.to.replace(/-/g, "");
     });
 const RMA = [
+  "cln",
   "mprev",
   "mnext",
   "mtoday",
@@ -12130,6 +12150,35 @@ function guestFollow(x, old) {
 // A room an admin has taken out of service (repairs, painting…): from = first night blocked, to = the day it is free again.
 // Nobody can book it, check a guest in or move a guest into it on those nights; everyone sees it.
 const blkOn = (rm, d) => (S.blks || []).find((m) => m.room === String(rm) && m.from <= d && d < m.to);
+// Room cleaning (v88): S.clean[room] = { room, ok, d (day ticked), at, by }, one "cln" record per room.
+// A room is clean once ticked, and needs cleaning again after a night someone stayed in it (from the night of
+// the day it was ticked up to last night). Never ticked, or ticked off again = to clean.
+const clnCan = () => !!SES && !isBar() && !isAcc() && isHotel();
+function clnOk(rm) {
+  const c = (S.clean || {})[String(rm)];
+  if (!c || !c.ok || !c.d) return false;
+  const tdy = iso(new Date());
+  for (let d = c.d, k = 0; d < tdy && k < 60; d = nextDay(d), k++) {
+    const ci = cellInfo(rm, d);
+    if (ci && ci.st !== "away" && ci.st !== "mt") return false;
+  }
+  return true;
+}
+function clnCard() {
+  if (!clnCan() || !S.rooms.length) return "";
+  const ok = S.rooms.filter((r) => clnOk(r.n)).length;
+  return (
+    `<div class="card cln"><div class="row"><b>🧹 ${t("cl_ttl")}</b><span class="mut">${ok} / ${S.rooms.length} ${t("cl_ok")}</span></div><p class="mut" style="font-size:13px;margin:4px 0 8px">${t("cl_h")}</p><div class="chips">` +
+    S.rooms
+      .map((r) => {
+        const c = S.clean[String(r.n)],
+          y = clnOk(r.n);
+        return `<button class="chip${y ? " on" : " cl0"}" data-a="cln" data-r="${esc(r.n)}">${y ? "✓ " : ""}${esc(shn(r.n))}${y && c.at ? `<span class="clt"> · ${c.d === iso(new Date()) ? hmT(c.at) : dshort(c.d)}${c.by ? " · " + esc(c.by) : ""}</span>` : ""}</button>`;
+      })
+      .join("") +
+    `</div></div>`
+  );
+}
 function cellInfo(room, ds) {
   const rm = String(room),
     bk = S.books.find((b) => b.room === rm && b.from <= ds && ds < b.to);
@@ -12330,7 +12379,7 @@ function vRes() {
     return a;
   });
   const mn = new Date(Y, Mo - 1, 1).toLocaleDateString(lc, { month: "long", year: "numeric" });
-  let o = `<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase() + mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="${SES && SES.role === "admin" ? "tri" : "two"}" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="blnew">${t("mt_new")}</button>` : ""}<button class="btn" data-a="bnew">${t("newbook")}</button></div>${roomTiles()}<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg ivd"></i>${t("st_ivd")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div>`;
+  let o = `<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase() + mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="${SES && SES.role === "admin" ? "tri" : "two"}" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="blnew">${t("mt_new")}</button>` : ""}<button class="btn" data-a="bnew">${t("newbook")}</button></div>${roomTiles()}${clnCard()}<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg ivd"></i>${t("st_ivd")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div>`;
   // Calme: rooms are rows and the days run across (the table scrolls sideways), totals in the last row
   let tot = 0,
     mtn = 0;
@@ -13326,6 +13375,10 @@ function pend() {
   S.tabs.forEach((x) => {
     if (h["tab|" + x.id] !== cj(x)) n++;
   });
+  if (clnCan())
+    Object.keys(S.clean || {}).forEach((rm) => {
+      if (h["cln|" + rm] !== cj(S.clean[rm])) n++;
+    });
   S.books.forEach((b) => {
     if (h["book|" + b.id] !== cj(b)) n++;
   });
@@ -13946,6 +13999,16 @@ async function sync() {
               bkNote("mod", was, d.data);
             }
           }
+        } else if (d.kind === "cln") {
+          // last tick wins: the server's value unless this device has a tick not sent yet
+          S.clean = S.clean || {};
+          const l = S.clean[d.id];
+          if (d.deleted) delete S.clean[d.id];
+          else if (d.data && (!l || h[k] === undefined || cj(l) === h[k])) {
+            if (!l || cj(l) !== cj(d.data)) ch++;
+            S.clean[d.id] = d.data;
+            h[k] = cj(d.data);
+          }
         } else if (d.kind === "blk") {
           S.blks = S.blks || [];
           const i = S.blks.findIndex((x) => x.id === d.id);
@@ -14259,6 +14322,21 @@ async function sync() {
         else h[u.k] = u.j;
       }
     });
+    if (clnCan()) {
+      const uc = [];
+      Object.keys(S.clean || {}).forEach((rm) => {
+        const z = S.clean[rm],
+          j = cj(z),
+          k = "cln|" + rm;
+        if (h[k] !== j)
+          uc.push({ row: { company_id: co, kind: "cln", id: rm, data: z, deleted: false }, k, j });
+      });
+      const rc = await push(uc);
+      uc.forEach((u) => {
+        if (u.ok) h[u.k] = u.j;
+      });
+      if (rc.length) nref += rc.length;
+    }
     if (ad) {
       const um = [];
       (S.blks || []).forEach((z) => {
@@ -15326,6 +15404,15 @@ document.addEventListener("click", async (e) => {
   } else if (a === "mtoday") RM = iso(new Date()).slice(0, 7);
   else if (a === "bks") {
     BK.st = b.dataset.v;
+  } else if (a === "cln") {
+    if (!clnCan()) return;
+    const rm = String(b.dataset.r),
+      y = clnOk(rm);
+    S.clean = S.clean || {};
+    S.clean[rm] = y
+      ? { ...S.clean[rm], ok: 0, at: new Date().toISOString(), by: SES.name }
+      : { room: rm, ok: 1, d: iso(new Date()), at: new Date().toISOString(), by: SES.name };
+    toast(y ? "↺ " + rl(rm) + " · " + t("cl_no") : "✓ " + rl(rm) + " · " + t("cl_yes"));
   } else if (a === "bkt") {
     const rm = b.dataset.r,
       i2 = BK.rooms.indexOf(rm);

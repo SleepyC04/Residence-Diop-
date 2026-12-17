@@ -4,8 +4,8 @@
   "notes": [
     {
       "v": 88,
-      "fr": "Nouvel accès « Gestion des chambres » (Réglages › Utilisateurs) : la personne voit seulement les chambres et les réservations, peut ajouter une réservation mais ne peut rien modifier, annuler ni clôturer.",
-      "en": "New “Room management” access (Settings › Users): the person only sees the rooms and bookings, can add a booking but cannot change, cancel or close anything."
+      "fr": "Nouvelle carte « Ménage » sous les chambres : touchez une chambre quand elle est nettoyée. Nouvel accès « Gestion des chambres » (Réglages › Utilisateurs) : chambres, réservations et ménage seulement, sans pouvoir modifier, annuler ni clôturer.",
+      "en": "New “Housekeeping” card under the rooms: tap a room once it is cleaned. New “Room management” access (Settings › Users): rooms, bookings and housekeeping only, without changing, cancelling or closing anything."
     },
     {
       "v": 87,

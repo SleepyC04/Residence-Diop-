@@ -87,6 +87,7 @@ Always fetch and update `main` first: more than one Claude chat works on this re
 - **v79:** "Arrivée" under "À venir" is orange (`.nx-arr`), "Retour" an orange outline. The barman can also switch his own cash/OM/MoMo payment to card (Visa) and back (`PAYFIXC`, `payFixSet`): the card fee is added to the payment and the bill, and taken off again. Server: migration `20261216190000_bar_pay_to_card`. The bar refusal fallback now matches payments by time and who took them (`pk`).
 
 - **v80:** a booking is "paid" only when every night is paid on a closed room receipt (`bstat(b)` uses `bkPaid(b).all`); the calendar and room tiles take each night's own status (`bstat(b, ds)`, `nightRec(rm, d)`, also rooms counted), so a paid stay extended shows the new nights red. The booking page says how many nights are paid and that Check-in opens the bill from the first unpaid night.
+- **v81:** checkout time is 06:00 (default `cfg.coh` and `coT()` fallback). `cohFix()` moves settings still on 09:00 to 06:00 once and sets `cfg.coh6`, so a time later chosen by hand in Réglages is kept.
 
 ## On hold (wait for the owner)
 

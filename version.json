@@ -1,7 +1,12 @@
 {
-  "v": 84,
-  "min": 84,
+  "v": 85,
+  "min": 85,
   "notes": [
+    {
+      "v": 85,
+      "fr": "Quand l’essai gratuit ou l’abonnement est terminé, Colony est bloqué jusqu’au paiement ; vos données sont gardées.",
+      "en": "When the free trial or subscription has ended, Colony is locked until payment; your data is kept."
+    },
     {
       "v": 83,
       "fr": "Réglages › Abonnement : la date de fin de l’abonnement à Colony et les formules pour le renouveler.",

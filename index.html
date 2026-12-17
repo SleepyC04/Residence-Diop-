@@ -4445,12 +4445,12 @@ Object.assign(L.fr, {
   sub_tr: "Essai gratuit de Colony jusqu’au %d.",
   sub_paid: "Abonnement payé jusqu’au %d.",
   sub_soon: "Votre abonnement à Colony se termine le %d.",
-  sub_gr: "Abonnement terminé le %d. Colony passe en lecture seule le %r.",
-  sub_ro: "Colony est en lecture seule",
+  sub_gr: "Abonnement terminé le %d. Colony sera bloqué le %r.",
+  sub_ro: "Colony est bloqué",
   sub_ro_ad:
-    "L’abonnement est terminé. Vous voyez toujours vos reçus et rapports ; choisissez une formule pour tout retrouver.",
+    "L’essai ou l’abonnement est terminé. Choisissez une formule et payez pour retrouver l’accès : vos données sont gardées.",
   sub_ro_st:
-    "L’abonnement est terminé. Vous voyez toujours les reçus et rapports. Prévenez votre responsable.",
+    "L’essai ou l’abonnement est terminé. Prévenez votre responsable : vos données sont gardées.",
   sub_choose: "Choisir une formule",
   sub_renew: "Renouveler",
   sub_see: "Voir les formules",
@@ -4482,11 +4482,11 @@ Object.assign(L.en, {
   sub_tr: "Free trial of Colony until %d.",
   sub_paid: "Subscription paid until %d.",
   sub_soon: "Your Colony subscription ends on %d.",
-  sub_gr: "Subscription ended on %d. Colony becomes read only on %r.",
-  sub_ro: "Colony is read only",
+  sub_gr: "Subscription ended on %d. Colony will be locked on %r.",
+  sub_ro: "Colony is locked",
   sub_ro_ad:
-    "The subscription has ended. You still see your receipts and reports; choose a plan to get everything back.",
-  sub_ro_st: "The subscription has ended. You still see receipts and reports. Let your manager know.",
+    "The trial or subscription has ended. Choose a plan and pay to get access back: your data is kept.",
+  sub_ro_st: "The trial or subscription has ended. Let your manager know: your data is kept.",
   sub_choose: "Choose a plan",
   sub_renew: "Renew",
   sub_see: "See the plans",
@@ -4518,7 +4518,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 84;
+const APPV = 85;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -13375,7 +13375,11 @@ function vSub() {
     wa = `https://wa.me/224${SUBOM}?text=${encodeURIComponent(`Colony · ${S.cloud.coName || S.cfg.name || ""} · ${CODE || ""}`)}`;
   return (
     `<div class="pgh"><h2>${t("sub")}</h2></div>` +
-    (s ? `<div class="card subst ${s.st}">${subTxt(s)}</div>` : "") +
+    (s
+      ? s.st === "ro"
+        ? `<div class="card subst ro"><b>🔒 ${t("sub_ro")}</b><p>${t(SES.role === "admin" ? "sub_ro_ad" : "sub_ro_st")}</p></div>`
+        : `<div class="card subst ${s.st}">${subTxt(s)}</div>`
+      : "") +
     `<div class="card"><b>${t("sub_plans")}</b><div class="subp">` +
     SUBP.map(
       (p) =>
@@ -14172,7 +14176,7 @@ function R() {
   const ad = SES && SES.role === "admin",
     bar = isBar(),
     acc = isAcc();
-  if ((V === "set" || V === "edit" || V === "ivpay" || V === "sub") && !ad) V = "tabs";
+  if ((V === "set" || V === "edit" || V === "ivpay" || (V === "sub" && !subRO())) && !ad) V = "tabs";
   if (V === "rep" && !ad && !bar && !acc) V = "tabs";
   if (acc && !["rec", "rep", "sub", "cgday", "cgmon", "cig", "cgf", "cgcash", "cgrep", "cgjr"].includes(V))
     V = "rep";
@@ -14188,6 +14192,8 @@ function R() {
   )
     V = "cig";
   if (ad && S.cfg.setup === "todo" && !subRO()) V = "wiz";
+  // locked (v85): trial over, or plan ended more than SUBG days ago: only the Abonnement page, for everyone
+  const lock = !!SES && subRO();
   if (V === "wiz" && !ad) V = "tabs";
   if (!isHotel() && (V === "res" || V === "book" || V === "blk")) V = "tabs";
   if (V === "blk" && !ad) V = "res";
@@ -14196,12 +14202,13 @@ function R() {
     if (!["tabs", "tab", "rep", "shift"].includes(V)) V = "tabs";
     if (V === "tab" && !tab()) V = "tabs";
   }
+  if (lock) V = "sub";
   // signed in but in no business yet ("create or join a business"): Back, top left, returns to the sign-in page
   $("bko").textContent = t("back");
   $("bko").hidden = !(AUTHED && !SES && !BOOT);
   $("lo").textContent = SES ? SES.name + " ⏻" : "";
   $("lo").style.display = SES ? "" : "none";
-  document.querySelector("nav").style.display = SES && V !== "wiz" ? "" : "none";
+  document.querySelector("nav").style.display = SES && V !== "wiz" && !lock ? "" : "none";
   const gm = inCig() && !!SES;
   document.documentElement.classList.toggle("cg", gm);
   if (SES && V !== "wiz") {
@@ -14213,7 +14220,7 @@ function R() {
   {
     const ap = $("apps");
     if (ap) {
-      const sh = !!SES && cigSee() && V !== "wiz";
+      const sh = !!SES && cigSee() && V !== "wiz" && !lock;
       ap.style.display = sh ? "" : "none";
       if (sh) ap.innerHTML = appsHtml();
     }

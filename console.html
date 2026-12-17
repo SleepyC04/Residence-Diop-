@@ -188,6 +188,15 @@ tbody tr.co {
 tbody tr.co:hover {
   background: color-mix(in srgb, var(--ac) 6%, transparent);
 }
+.pdx {
+  margin-top: 4px;
+  border: 1px solid var(--bd);
+  background: none;
+  border-radius: 8px;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
 td.ck,
 th.ck {
   width: 34px;
@@ -365,6 +374,7 @@ let LANG = localStorage.getItem("bigant-console-lang") || "fr",
   ERR = "",
   CF = "",
   PEND = null,
+  OWN = false, // the signed-in person is the BigAnt owner (only they can delete a payment)
   SEL = new Set(); // companies ticked in the list, to delete together
 const L = {
   fr: {
@@ -438,6 +448,11 @@ const L = {
     cf_del: "Supprimer définitivement ?",
     cf_delm: "Supprimer ces entreprises définitivement ?",
     cf_delmx: "Tout ce que contiennent ces entreprises sera effacé. Impossible d’annuler.",
+    cf_pdel: "Supprimer ce paiement ?",
+    cf_pdelx:
+      "La ligne sera effacée de l’historique. Si c’est le dernier paiement, la date de fin revient au paiement précédent.",
+    pdel_b: "Supprimer le paiement",
+    pdel_ok: "Paiement supprimé.",
     selc: "%n sélectionnée(s)",
     seld: "🗑 Supprimer la sélection",
     selx: "Tout désélectionner",
@@ -544,6 +559,10 @@ const L = {
     cf_del: "Delete for good?",
     cf_delm: "Delete these businesses for good?",
     cf_delmx: "Everything in these businesses will be erased. This can't be undone.",
+    cf_pdel: "Delete this payment?",
+    cf_pdelx: "The line will be erased from the history. If it is the latest payment, the end date goes back to the one before.",
+    pdel_b: "Delete the payment",
+    pdel_ok: "Payment deleted.",
     selc: "%n selected",
     seld: "🗑 Delete selected",
     selx: "Clear selection",
@@ -663,6 +682,8 @@ async function start() {
     return R();
   }
   $("app").innerHTML = `<p class="mut">${t("load")}</p>`;
+  const ow = await sb.rpc("bigant_is_owner");
+  OWN = !ow.error && !!ow.data;
   try {
     await load();
   } catch (e) {
@@ -747,7 +768,7 @@ function vCo() {
     }</div>` +
     `<div class="card"><b>${t("pays")}</b>${
       d.payments.length
-        ? `<table><tr><th>${t("date")}</th><th>${t("period")}</th><th class="r">${t("amt")}</th></tr>${d.payments.map((p) => `<tr><td>${dl(p.created_at)}<br><span class="mut">${p.plan === "trial" ? t("free_t") : esc([t(p.plan), p.tablets ? p.tablets + " " + t("tab1") : "", p.method ? t(p.method) : "", p.ref || ""].filter(Boolean).join(" · "))}</span></td><td>${dl(p.from_day)} → ${dl(p.to_day)}</td><td class="r">${nn(p.amount)}</td></tr>`).join("")}</table>`
+        ? `<table><tr><th>${t("date")}</th><th>${t("period")}</th><th class="r">${t("amt")}</th></tr>${d.payments.map((p) => `<tr><td>${dl(p.created_at)}<br><span class="mut">${p.plan === "trial" ? t("free_t") : esc([t(p.plan), p.tablets ? p.tablets + " " + t("tab1") : "", p.method ? t(p.method) : "", p.ref || ""].filter(Boolean).join(" · "))}</span></td><td>${dl(p.from_day)} → ${dl(p.to_day)}</td><td class="r">${nn(p.amount)}${OWN ? `<br><button class="pdx" data-a="pdel" data-id="${p.id}" title="${t("pdel_b")}" aria-label="${t("pdel_b")}">🗑</button>` : ""}</td></tr>`).join("")}</table>`
         : `<p class="mut">${DET ? t("nopay") : t("load")}</p>`
     }</div>` +
     (c.id === RD
@@ -759,8 +780,8 @@ function vCo() {
 // the confirmation window: what is about to be saved, then Confirmer / Annuler
 function vCfm() {
   const c = COS.find((z) => z.id === CUR) || {},
-    dk = PEND.a === "del" || PEND.a === "delm";
-  return `<div class="ov" data-a="cfmx"><div class="card" data-k="in"><h3>${t("cf_" + PEND.a)}</h3>${PEND.a === "delm" ? "" : `<div class="row"><span>${t("co")}</span><b>${esc(c.name)}</b></div>`}${PEND.rows.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}${dk ? `<p class="err">${t(PEND.a === "delm" ? "cf_delmx" : "cf_delx")}</p><label>${t("cf_delpw")}</label><input id="cfpw" type="password" autocomplete="current-password">` : ""}${ERR && PEND ? `<div class="err">${esc(ERR)}</div>` : ""}<div class="btns"><button class="btn s" data-a="cfmx">${t("cf_no")}</button><button class="btn${dk ? " d" : ""}" data-a="cfmok">${t("cf_ok")}</button></div></div></div>`;
+    dk = PEND.a === "del" || PEND.a === "delm" || PEND.a === "pdel";
+  return `<div class="ov" data-a="cfmx"><div class="card" data-k="in"><h3>${t("cf_" + PEND.a)}</h3>${PEND.a === "delm" ? "" : `<div class="row"><span>${t("co")}</span><b>${esc(c.name)}</b></div>`}${PEND.rows.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}${dk ? `<p class="err">${t(PEND.a === "delm" ? "cf_delmx" : PEND.a === "pdel" ? "cf_pdelx" : "cf_delx")}</p><label>${t("cf_delpw")}</label><input id="cfpw" type="password" autocomplete="current-password">` : ""}${ERR && PEND ? `<div class="err">${esc(ERR)}</div>` : ""}<div class="btns"><button class="btn s" data-a="cfmx">${t("cf_no")}</button><button class="btn${dk ? " d" : ""}" data-a="cfmok">${t("cf_ok")}</button></div></div></div>`;
 }
 function R() {
   $("lg").textContent = LANG === "fr" ? "EN" : "FR";
@@ -809,6 +830,20 @@ document.addEventListener("click", async (e) => {
   if (a === "selx") {
     SEL.clear();
     return R();
+  }
+  if (a === "pdel") {
+    if (!OWN) return;
+    const p = ((DET || {}).payments || []).find((z) => String(z.id) === b.dataset.id);
+    if (!p) return;
+    return ask(
+      [
+        [t("date"), dl(p.created_at)],
+        [t("period"), `${dl(p.from_day)} → ${dl(p.to_day)}`],
+        [t("amt"), nn(p.amount) + " GNF"],
+        ...(p.ref ? [[t("ref"), p.ref]] : []),
+      ],
+      { pid: p.id },
+    );
   }
   if (a === "delm") {
     const cs = COS.filter((c) => SEL.has(c.id) && c.id !== RD);
@@ -936,6 +971,18 @@ document.addEventListener("click", async (e) => {
     } else if (k === "cg") {
       r = await sb.rpc("bigant_addon", { cid: CUR, a: "cigale", onoff: v.on });
       if (!r.error) MSG = v.on ? t("cg_on") : t("cg_off");
+    } else if (k === "pdel") {
+      const pw = $("cfpw").value;
+      if (!pw) {
+        ERR = t("badpw");
+        return R();
+      }
+      r = await sb.rpc("bigant_pay_delete", { pid: v.pid, pw });
+      if (r.error && /password/.test(r.error.message || "")) {
+        ERR = t("badpw");
+        return R();
+      }
+      if (!r.error) MSG = t("pdel_ok");
     } else if (k === "delm") {
       const pw = $("cfpw").value;
       if (!pw) {

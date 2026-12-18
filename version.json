@@ -1,7 +1,12 @@
 {
-  "v": 93,
-  "min": 93,
+  "v": 94,
+  "min": 94,
   "notes": [
+    {
+      "v": 94,
+      "fr": "Une chambre en maintenance est rayée partout : chambres, Ménage et nouvelle réservation, avec un rappel quelques jours avant.",
+      "en": "A room under maintenance is striped everywhere: rooms, Housekeeping and new bookings, with a heads-up a few days before."
+    },
     {
       "v": 92,
       "fr": "Facture client : on peut aussi ajouter les reçus d’un client sans réservation (par exemple parti puis revenu), en cherchant son nom ou le n° de reçu. Nouveau bouton « Facture client » dans Reçus.",

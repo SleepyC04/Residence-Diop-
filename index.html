@@ -3979,6 +3979,8 @@ Object.assign(L.en, {
 Object.assign(L.en, {
   rmonly: "Room management",
   vwonly: "View only",
+  vwpn: "Price per night",
+  vwtot: "Stay total",
   vwro: "View only: you can look at everything, but not change anything.",
   rmhelp:
     "“Room management”: this person only sees the rooms and the bookings calendar, without bills, the bar or amounts. They can add bookings, but not change them, check in, cancel or close anything.",
@@ -3995,6 +3997,8 @@ Object.assign(L.en, {
 Object.assign(L.fr, {
   rmonly: "Gestion des chambres",
   vwonly: "Lecture seule",
+  vwpn: "Prix par nuit",
+  vwtot: "Total du séjour",
   vwro: "Lecture seule : vous pouvez tout consulter, mais rien modifier.",
   rmhelp:
     "« Gestion des chambres » : cette personne voit seulement les chambres et le calendrier des réservations, sans les notes, le bar ni les montants. Elle peut ajouter des réservations, mais pas les modifier, faire le check-in, annuler ou clôturer.",
@@ -13242,6 +13246,30 @@ const bkSt = (B) => {
   const s = B.id && B.room && B.from && B.to ? bstat(B) : B.st || "";
   return s === "red" ? "" : s === "ivd" ? "inv" : s;
 };
+// Lecture seule: the booking as plain text (no form at all), what is paid, and the pro forma to print
+function vBookRo(B) {
+  const n = B.from && B.to > B.from ? ndays(B.from, B.to) : 0,
+    pd = bkPaid(B),
+    row = (l, v) => (v ? `<div class="row"><span class="mut">${l}</span><b>${v}</b></div>` : "");
+  return (
+    `<button class="btn s" data-a="bback">${t("back")}</button><div class="card"><div class="ttl">${esc(B.name || "—")}</div>` +
+    `<p class="mut" style="margin:0 0 8px;font-weight:600">🔒 ${t("vwro")}</p>` +
+    row(t("room"), esc(rl(B.room))) +
+    row(t("arr"), dlabel(B.from)) +
+    row(t("outd"), dlabel(B.to)) +
+    row(t("nights"), String(n)) +
+    row(t("pers"), String(B.persons || 1)) +
+    row(t("status"), t({ inv: "st_inv", paid: "st_paid" }[bkSt(B)] || "st_red")) +
+    (B.ttc ? row(t("vwpn"), nn(B.ttc) + " TTC") + row(t("vwtot"), nn(B.ttc * n) + " " + S.cfg.cur) : "") +
+    (pd.all
+      ? `<div class="mut" style="margin-top:12px;color:var(--ac);font-weight:600">${t(invLeft(S.rec.find((z) => z.no === pd.no)) > 0 ? "bkinv" : "bkpaid")} ${esc(pd.no)}</div>`
+      : pd.paid.length
+        ? `<div class="mut" style="margin-top:12px;font-weight:600"><span style="color:var(--ac)">✓ ${pd.paid.length} ${t("bkpart1")} ${esc(pd.no)}</span></div>`
+        : "") +
+    (n ? `<button class="btn s" data-a="bpf" style="margin-top:12px">${t("pfmb")}</button>` : "") +
+    `</div><button class="btn s" data-a="bback">${t("back")}</button>`
+  );
+}
 function vBook() {
   const B = BK;
   if (!B) {
@@ -13249,9 +13277,8 @@ function vBook() {
     return vRes();
   }
   // Gestion des chambres: a booking already saved is read only (every field locked, no save, check-in or cancel)
-  // Lecture seule: every booking is read only, with its status and what is paid, and the pro forma
-  const vw = isVw(),
-    ro = (isRm() && !!B.id) || vw,
+  if (isVw()) return vBookRo(B);
+  const ro = isRm() && !!B.id,
     rmo = isRm();
   const nn2 =
     B.from && B.to && B.to > B.from
@@ -13261,24 +13288,22 @@ function vBook() {
     `<button class="btn s" data-a="bback">${t("back")}</button><div class="card">${!B.id && B.tid === undefined ? bkSw(0) : ""}<div class="ttl">${ro ? "🔒 " + t("resv") : t(B.id ? "editbook" : "newbook")}</div><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}" autocomplete="off"><div class="two dts"><div><label>${t("bkin")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("bkout")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${nn2} ${t("nightsw")}</div><label>${t("ttcn")}</label><div class="two"><select data-bk="tariff"><option value="">${t("tarifpick")}</option>${S.tariffs.map((z) => `<option value="${z.t}"${B.ttc === z.t ? " selected" : ""}>${esc(z.n)} · ${nn(z.t)}</option>`).join("")}</select><input data-bk="ttc" type="number" inputmode="numeric" placeholder="${t("ttcph")}" value="${B.ttc || ""}"></div><label>${t("pers")}</label><input data-bk="persons" type="number" inputmode="numeric" value="${B.persons || 1}">${S.cfg.tvaRoom ? (SES && SES.role === "admin" ? `<label>${t("tvamode")}</label><select data-bk="notva"><option value="0"${B.notva ? "" : " selected"}>${t("tva_yes")}</option><option value="1"${B.notva ? " selected" : ""}>${t("tva_no")}</option></select>${B.notva ? `<input data-bk="tvaref" value="${esc(B.tvaref || "")}" placeholder="${t("tvarefp")}" style="margin-top:6px">` : ""}` : B.notva ? `<div class="mut" style="margin-top:8px">${esc(tvaExTxt(B))}</div>` : "") : ""}<div class="mut" id="bkcalc" style="margin-top:8px;font-size:13px">${bkCalc(B)}</div>${
       rmo
         ? ""
-        : vw
-          ? `<label>${t("status")}</label><div style="font-weight:600">${t({ inv: "st_inv", paid: "st_paid" }[bkSt(B)] || "st_red")}</div>`
-          : `<label>${t("status")}</label><div class="seg">${[
-              ["", "st_red", "red"],
-              ["inv", "st_inv", "inv"],
-              ["paid", "st_paid", "paid"],
-            ]
-              .map(
-                ([v, k, c]) =>
-                  `<button class="${bkSt(B) === v ? "on " : ""}${c}" data-a="bks" data-v="${v}">${t(k)}</button>`,
-              )
-              .join("")}</div>`
+        : `<label>${t("status")}</label><div class="seg">${[
+            ["", "st_red", "red"],
+            ["inv", "st_inv", "inv"],
+            ["paid", "st_paid", "paid"],
+          ]
+            .map(
+              ([v, k, c]) =>
+                `<button class="${bkSt(B) === v ? "on " : ""}${c}" data-a="bks" data-v="${v}">${t(k)}</button>`,
+            )
+            .join("")}</div>`
     }` +
     (B.id
       ? `<label>${t("room")}</label><select data-bk="room">${S.rooms.map((r) => `<option value="${esc(r.n)}"${String(r.n) === B.room ? " selected" : ""}>${esc(rl(r.n))}</option>`).join("")}</select>`
       : `<label>${t("rooms")}</label><div class="chips">${S.rooms.map((r) => `<button class="chip${B.rooms.includes(String(r.n)) ? " on" : ""}" data-a="bkt" data-r="${esc(r.n)}">${esc(shn(r.n))}</button>`).join("")}</div>`) +
     (ro
-      ? `<p class="mut" style="margin-top:14px;font-weight:600">🔒 ${t(vw ? "vwro" : "rmro")}</p>`
+      ? `<p class="mut" style="margin-top:14px;font-weight:600">🔒 ${t("rmro")}</p>`
       : `<button class="btn" data-a="bsave" style="margin-top:16px">${t("save")}</button>`) +
     (B.id
       ? (rmo
@@ -13294,7 +13319,7 @@ function vBook() {
         (B.from && B.to > B.from && SES && SES.role === "admin"
           ? `<button class="btn s" data-a="bki">${t("bki_b")}</button>`
           : "") +
-        (rmo || vw
+        (rmo
           ? ""
           : `<button class="btn s" data-a="bci">${t(bkPaid(B).all ? "cixo" : "checkinb")}</button><button class="btn s" style="color:var(--rd)" data-a="bdel">${B.cd ? t("delconf") : t("delbook")}</button>`)
       : "") +
@@ -14169,7 +14194,7 @@ const subTxt = (s) =>
 function subCard() {
   const s = subSt();
   if (!s) return "";
-  return `<div class="card"><b>${t("sub")}</b><p>${subTxt(s)}</p>${isVw() ? "" : `<button class="btn s" data-a="sub">${t("sub_see")}</button>`}</div>`;
+  return `<div class="card"><b>${t("sub")}</b><p>${subTxt(s)}</p><button class="btn s" data-a="sub">${t("sub_see")}</button></div>`;
 }
 // Abonnement page (admins): the plans and how to pay BigAnt
 function vSub() {
@@ -15006,16 +15031,12 @@ function R() {
   const ad = SES && SES.role === "admin",
     bar = isBar(),
     acc = isAcc();
-  if (
-    (V === "set" || V === "edit" || V === "ivpay" || V === "bki" || (V === "sub" && !subRO())) &&
-    !ad &&
-    !(V === "set" && isVw())
-  )
+  if ((V === "set" || V === "edit" || V === "ivpay" || V === "bki" || (V === "sub" && !subRO())) && !ad)
     V = "tabs";
   if (V === "rep" && !ad && !bar && !acc) V = "tabs";
   if (
     acc &&
-    !(isVw() && ["tabs", "tab", "res", "book", "set"].includes(V)) &&
+    !(isVw() && ["tabs", "tab", "res", "book"].includes(V)) &&
     !["rec", "rep", "sub", "cgday", "cgmon", "cig", "cgf", "cgcash", "cgrep", "cgjr"].includes(V)
   )
     V = "rep";
@@ -15070,7 +15091,7 @@ function R() {
     b.style.display =
       !!b.dataset.g !== gm ||
       (gm && !cigOn()) ||
-      (b.dataset.v === "set" && !ad && !isVw()) ||
+      (b.dataset.v === "set" && !ad) ||
       (b.dataset.v === "rep" && !ad && !bar && !acc) ||
       (acc && !isVw() && (b.dataset.v === "tabs" || b.dataset.v === "res")) ||
       (bar && (b.dataset.v === "res" || b.dataset.v === "rec")) ||
@@ -15151,15 +15172,11 @@ function R() {
                                                         ? vSub()
                                                         : vSet()),
   );
-  // Lecture seule: no button that would change something (tiles stay: a tap on them does nothing),
-  // and Réglages and bookings shown with every field locked
-  if (isVw()) {
+  // Lecture seule: no button that would change something (tiles stay: a tap on them does nothing)
+  if (isVw())
     document.querySelectorAll("#app button[data-a]:not(.ntl):not(.it)").forEach((e) => {
       if (!VWA.includes(e.dataset.a)) e.style.display = "none";
     });
-    if (V === "set" || V === "book")
-      document.querySelectorAll("#app input, #app select, #app textarea").forEach((e) => (e.disabled = true));
-  }
 
   if (FL) {
     const e = [...document.querySelectorAll("[data-a]")].find(

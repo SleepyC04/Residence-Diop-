@@ -1,7 +1,12 @@
 {
-  "v": 92,
-  "min": 92,
+  "v": 93,
+  "min": 93,
   "notes": [
+    {
+      "v": 93,
+      "fr": "Nouvel accès « Lecture seule » (Réglages › Utilisateurs) : la personne voit les notes, les chambres, les réservations, les reçus et les rapports, sans pouvoir rien modifier.",
+      "en": "New “View only” access (Settings › Users): the person sees notes, rooms, bookings, receipts and reports, without being able to change anything."
+    },
     {
       "v": 92,
       "fr": "Facture client : on peut aussi ajouter les reçus d’un client sans réservation (par exemple parti puis revenu), en cherchant son nom ou le n° de reçu. Nouveau bouton « Facture client » dans Reçus.",

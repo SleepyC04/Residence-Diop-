@@ -3978,6 +3978,8 @@ Object.assign(L.en, {
 });
 Object.assign(L.en, {
   rmonly: "Room management",
+  vwonly: "View only",
+  vwro: "View only: you can look at everything, but not change anything.",
   rmhelp:
     "“Room management”: this person only sees the rooms and the bookings calendar, without bills, the bar or amounts. They can add bookings, but not change them, check in, cancel or close anything.",
   rmro: "Read only: to change, cancel or check in this booking, ask reception.",
@@ -3992,6 +3994,8 @@ Object.assign(L.en, {
 });
 Object.assign(L.fr, {
   rmonly: "Gestion des chambres",
+  vwonly: "Lecture seule",
+  vwro: "Lecture seule : vous pouvez tout consulter, mais rien modifier.",
   rmhelp:
     "« Gestion des chambres » : cette personne voit seulement les chambres et le calendrier des réservations, sans les notes, le bar ni les montants. Elle peut ajouter des réservations, mais pas les modifier, faire le check-in, annuler ou clôturer.",
   rmro: "Lecture seule : pour modifier, annuler ou faire le check-in de cette réservation, demandez à la réception.",
@@ -4645,7 +4649,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 92;
+const APPV = 93;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -4779,13 +4783,16 @@ const isBar = () =>
 // "Gestion des chambres" (v88, role rooms): the rooms and the bookings calendar only, no bills, no bar, no money;
 // may add new bookings, never change, check in, cancel or close anything. The server allows exactly this.
 const isRm = () => !!SES && SES.role === "rooms" && !subRO();
+// Lecture seule (v93, role viewer): sees notes, rooms, bookings, receipts and reports like an admin, changes nothing.
+// Works like the accountant (isAcc), plus the Notes and Résa pages; the server refuses every write (no viewer rule).
+const isVw = () => !!SES && SES.role === "viewer" && !subRO();
 // a company whose subscription has ended is read only for everyone, like the accountant (subRO)
 const isAcc = () =>
   !!SES &&
   (subRO() ||
     (SES.role !== "admin" &&
       !isBar() &&
-      (SES.role === "accountant" || (S.cfg.accIds || []).includes(SES.uid))));
+      (SES.role === "accountant" || SES.role === "viewer" || (S.cfg.accIds || []).includes(SES.uid))));
 // Subscription (v83): S.cloud.sub = { tu: trial_until, pu: paid_until, pl: plan } from the server (companies).
 // Same rule as co_active on the server: active during the trial, or until SUBG days after paid_until.
 // Nothing known yet (no server, or before the migration) = active; the server refuses writes anyway.
@@ -4856,8 +4863,24 @@ const ACCA = [
   "sub",
   "subchk",
 ];
+// Lecture seule: the accountant's taps, plus opening notes, bookings and the calendar (never an empty night: that makes a booking)
+const VWA = ACCA.concat([
+  "open",
+  "back",
+  "mprev",
+  "mnext",
+  "mtoday",
+  "bc",
+  "bedit",
+  "bback",
+  "bpf",
+  "ivl",
+  "bill",
+  "billpdf",
+]);
 const lvOf = (u) => {
   const m = MEM.find((z) => z.user_id === u);
+  if (m && m.role === "viewer") return "view";
   if (m && m.role === "bar") return "bar";
   if (m && m.role === "rooms") return "rooms";
   if (m && m.role === "accountant") return "acc";
@@ -5167,7 +5190,7 @@ function vTabs() {
   const bo = isBar(),
     td = iso(new Date());
   // Calme: page title with today's date, the two "new note" buttons beside it
-  let o = `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(td))}</div><h1>${t("tabs")}</h1></div><div class="pga"><button class="btn s" data-a="na">${t("na")}</button><button class="btn" data-a="nb">${t("nb")}</button></div></div>`;
+  let o = `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(td))}</div><h1>${t("tabs")}</h1></div>${isVw() ? "" : `<div class="pga"><button class="btn s" data-a="na">${t("na")}</button><button class="btn" data-a="nb">${t("nb")}</button></div>`}</div>`;
   // summary cards: what is still to collect, rooms taken tonight, guests still to arrive today
   if (!bo) {
     const op = S.tabs.filter((x) => !isJoined(x)),
@@ -5606,6 +5629,7 @@ function vTab() {
     return vTabs();
   }
   if (isBar() && x.type !== "bar") return vTabLite(x);
+  if (isVw()) return vTabRo(x);
   if (isJoined(x)) {
     const p = S.tabs.find((z) => z.id === x.into);
     return `<button class="btn s" data-a="back">${t("back")}</button><div class="card"><b>${esc(rl(x.label))}</b> · ${esc(x.guest) || "—"}<p>${t("joinedto")} <b>${esc(rl(p.label))}</b> ${esc(p.guest)}</p><button class="btn" data-a="open" data-id="${p.id}">${t("openbill")}</button><button class="btn s" data-a="unjoin" data-id="${x.id}">${t("unjoin")}</button></div>`;
@@ -5659,6 +5683,44 @@ function vTab() {
         (x.pays.length || isBar() ? "" : `<button class="btn s" data-a="del">${t("cancel")}</button>`)) +
     `</div>`;
   return h + bonCard(x) + `</div></div><button class="btn s" data-a="back">${t("back")}</button>`;
+}
+
+// Lecture seule: the bill as it stands, nothing to type or tap except printing the note and seeing its bons
+function vTabRo(x) {
+  if (isJoined(x)) {
+    const p = S.tabs.find((z) => z.id === x.into);
+    return `<button class="btn s" data-a="back">${t("back")}</button><div class="card"><b>${esc(rl(x.label))}</b> · ${esc(x.guest) || "—"}<p>${t("joinedto")} <b>${esc(rl(p.label))}</b> ${esc(p.guest)}</p><button class="btn" data-a="open" data-id="${p.id}">${t("openbill")}</button></div>`;
+  }
+  const c = calc(x),
+    paid = x.pays.reduce((a, p) => a + p.a, 0),
+    left = Math.max(0, c.tot - paid),
+    jn = S.tabs.filter((z) => z.into === x.id);
+  return (
+    tabHead(x, c, left) +
+    `<div class="card"><p class="mut" style="margin:0;font-weight:600">🔒 ${t("vwro")}</p>` +
+    (x.type === "room" ? `<div class="mut" style="margin-top:6px">${esc(staySum(x, 1))}</div>` : "") +
+    (jn.length
+      ? `<div class="mut" style="margin-top:6px">+ ${jn.map((z) => esc(rl(z.label))).join(", ")}</div>`
+      : "") +
+    (x.notva ? `<div class="mut" style="margin-top:6px">${esc(tvaExTxt(x))}</div>` : "") +
+    `</div><div class="card">` +
+    tabRows(c, 1) +
+    `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("ht")}</span><span>${f(c.ht)}</span></div>` +
+    (c.on ? `<div class="row"><span>${t("tva")} ${c.rate}%</span><span>${f(c.tva)}</span></div>` : "") +
+    (c.ex ? `<div class="row"><span>${t("tva")}</span><span>${t("tva_no")}</span></div>` : "") +
+    `<div class="row tot"><span>${t("net")}</span><span>${f(c.tot)}</span></div></div>` +
+    `<div class="card"><b>${t("pay")}</b>` +
+    x.pays
+      .map(
+        (p) =>
+          `<div class="row"><span>${esc(payNm(p))}${payWas(p)}${p.vd ? ` <span class="mut">· ${dshort(p.vd)}</span>` : ""}${p.by ? ` <span class="mut">· ${esc(p.by)}</span>` : ""}</span><span>${f(p.a)}</span></div>`,
+      )
+      .join("") +
+    `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot big"><span>${t("left")}</span><span>${f(left)}</span></div>` +
+    `<div class="two"><button class="btn s" style="margin-top:6px" data-a="bill">${t("billbtn")}</button><button class="btn s" style="margin-top:6px" data-a="billpdf">${t("billpdf")}</button></div></div>` +
+    bonCard(x) +
+    `<button class="btn s" data-a="back">${t("back")}</button>`
+  );
 }
 
 // ============================================================================
@@ -10120,7 +10182,7 @@ function cigClick(a, b) {
   if (a === "cgapp") {
     const g = b.dataset.app === "cigale";
     if (g === inCig()) return true;
-    V = g ? (cigOn() ? LASTG || "cgday" : "cig") : LASTC || (isAcc() ? "rep" : "tabs");
+    V = g ? (cigOn() ? LASTG || "cgday" : "cig") : LASTC || (isAcc() && !isVw() ? "rep" : "tabs");
     CE = null;
     CO = null;
     ERR = "";
@@ -10722,20 +10784,21 @@ function dbLines() {
     no: no || "",
   })).filter((z) => z.a > 0);
 }
-function tabRows(c) {
+function tabRows(c, ro) {
   const g = grp(c.ls);
   let o = "",
     last = null;
   const row = (l) =>
-    `<div class="row"><span>${esc(l.n)}${c.on && !l.tx ? " *" : ""}</span><span class="q">${l.ix !== undefined ? `${isBar() ? "" : `<button data-a="m" data-i="${l.ix}">−</button>`}${l.q}${l.db || l.lco ? "" : `<button data-a="p" data-i="${l.ix}">+</button>`}` : "× " + l.q}</span><span>${nn(l.base)}</span></div>`;
+    `<div class="row"><span>${esc(l.n)}${c.on && !l.tx ? " *" : ""}</span><span class="q">${l.ix !== undefined && !ro ? `${isBar() ? "" : `<button data-a="m" data-i="${l.ix}">−</button>`}${l.q}${l.db || l.lco ? "" : `<button data-a="p" data-i="${l.ix}">+</button>`}` : "× " + l.q}</span><span>${nn(l.base)}</span></div>`;
   g.a.forEach((l) => {
     o += row(l);
   });
   g.b.forEach((l) => {
     if (l.d && l.d !== last) {
-      o += isBar()
-        ? `<div class="row" style="margin-top:8px"><b>${dlabel(l.d)}</b></div>`
-        : `<div class="row" style="margin-top:8px"><input type="date" data-gd="${l.d}" value="${l.d}" style="width:auto;padding:6px 8px;font-weight:700"><button class="lgb" data-a="gadd" data-d="${l.d}">+</button></div>`;
+      o +=
+        isBar() || ro
+          ? `<div class="row" style="margin-top:8px"><b>${dlabel(l.d)}</b></div>`
+          : `<div class="row" style="margin-top:8px"><input type="date" data-gd="${l.d}" value="${l.d}" style="width:auto;padding:6px 8px;font-weight:700"><button class="lgb" data-a="gadd" data-d="${l.d}">+</button></div>`;
       last = l.d;
     }
     o += row(l);
@@ -12852,7 +12915,7 @@ function vRes() {
     return a;
   });
   const mn = new Date(Y, Mo - 1, 1).toLocaleDateString(lc, { month: "long", year: "numeric" });
-  let o = `<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase() + mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="${SES && SES.role === "admin" ? "tri" : "two"}" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="blnew">${t("mt_new")}</button>` : ""}<button class="btn" data-a="bnew">${t("newbook")}</button></div>${roomTiles()}${clnCard()}<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg ivd"></i>${t("st_ivd")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div>`;
+  let o = `<div class="rh"><button class="ib" data-a="mprev">‹</button><div class="rt">${mn.charAt(0).toUpperCase() + mn.slice(1)}</div><button class="ib" data-a="mnext">›</button></div><div class="${SES && SES.role === "admin" ? "tri" : isVw() ? "" : "two"}" style="margin:10px 0 6px"><button class="btn s" data-a="mtoday">${t("today")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="blnew">${t("mt_new")}</button>` : ""}${isVw() ? "" : `<button class="btn" data-a="bnew">${t("newbook")}</button>`}</div>${roomTiles()}${clnCard()}<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg ivd"></i>${t("st_ivd")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div>`;
   // Calme: rooms are rows and the days run across (the table scrolls sideways), totals in the last row
   let tot = 0,
     mtn = 0;
@@ -13186,7 +13249,9 @@ function vBook() {
     return vRes();
   }
   // Gestion des chambres: a booking already saved is read only (every field locked, no save, check-in or cancel)
-  const ro = isRm() && !!B.id,
+  // Lecture seule: every booking is read only, with its status and what is paid, and the pro forma
+  const vw = isVw(),
+    ro = (isRm() && !!B.id) || vw,
     rmo = isRm();
   const nn2 =
     B.from && B.to && B.to > B.from
@@ -13196,22 +13261,24 @@ function vBook() {
     `<button class="btn s" data-a="bback">${t("back")}</button><div class="card">${!B.id && B.tid === undefined ? bkSw(0) : ""}<div class="ttl">${ro ? "🔒 " + t("resv") : t(B.id ? "editbook" : "newbook")}</div><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}" autocomplete="off"><div class="two dts"><div><label>${t("bkin")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("bkout")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${nn2} ${t("nightsw")}</div><label>${t("ttcn")}</label><div class="two"><select data-bk="tariff"><option value="">${t("tarifpick")}</option>${S.tariffs.map((z) => `<option value="${z.t}"${B.ttc === z.t ? " selected" : ""}>${esc(z.n)} · ${nn(z.t)}</option>`).join("")}</select><input data-bk="ttc" type="number" inputmode="numeric" placeholder="${t("ttcph")}" value="${B.ttc || ""}"></div><label>${t("pers")}</label><input data-bk="persons" type="number" inputmode="numeric" value="${B.persons || 1}">${S.cfg.tvaRoom ? (SES && SES.role === "admin" ? `<label>${t("tvamode")}</label><select data-bk="notva"><option value="0"${B.notva ? "" : " selected"}>${t("tva_yes")}</option><option value="1"${B.notva ? " selected" : ""}>${t("tva_no")}</option></select>${B.notva ? `<input data-bk="tvaref" value="${esc(B.tvaref || "")}" placeholder="${t("tvarefp")}" style="margin-top:6px">` : ""}` : B.notva ? `<div class="mut" style="margin-top:8px">${esc(tvaExTxt(B))}</div>` : "") : ""}<div class="mut" id="bkcalc" style="margin-top:8px;font-size:13px">${bkCalc(B)}</div>${
       rmo
         ? ""
-        : `<label>${t("status")}</label><div class="seg">${[
-            ["", "st_red", "red"],
-            ["inv", "st_inv", "inv"],
-            ["paid", "st_paid", "paid"],
-          ]
-            .map(
-              ([v, k, c]) =>
-                `<button class="${bkSt(B) === v ? "on " : ""}${c}" data-a="bks" data-v="${v}">${t(k)}</button>`,
-            )
-            .join("")}</div>`
+        : vw
+          ? `<label>${t("status")}</label><div style="font-weight:600">${t({ inv: "st_inv", paid: "st_paid" }[bkSt(B)] || "st_red")}</div>`
+          : `<label>${t("status")}</label><div class="seg">${[
+              ["", "st_red", "red"],
+              ["inv", "st_inv", "inv"],
+              ["paid", "st_paid", "paid"],
+            ]
+              .map(
+                ([v, k, c]) =>
+                  `<button class="${bkSt(B) === v ? "on " : ""}${c}" data-a="bks" data-v="${v}">${t(k)}</button>`,
+              )
+              .join("")}</div>`
     }` +
     (B.id
       ? `<label>${t("room")}</label><select data-bk="room">${S.rooms.map((r) => `<option value="${esc(r.n)}"${String(r.n) === B.room ? " selected" : ""}>${esc(rl(r.n))}</option>`).join("")}</select>`
       : `<label>${t("rooms")}</label><div class="chips">${S.rooms.map((r) => `<button class="chip${B.rooms.includes(String(r.n)) ? " on" : ""}" data-a="bkt" data-r="${esc(r.n)}">${esc(shn(r.n))}</button>`).join("")}</div>`) +
     (ro
-      ? `<p class="mut" style="margin-top:14px;font-weight:600">🔒 ${t("rmro")}</p>`
+      ? `<p class="mut" style="margin-top:14px;font-weight:600">🔒 ${t(vw ? "vwro" : "rmro")}</p>`
       : `<button class="btn" data-a="bsave" style="margin-top:16px">${t("save")}</button>`) +
     (B.id
       ? (rmo
@@ -13227,7 +13294,7 @@ function vBook() {
         (B.from && B.to > B.from && SES && SES.role === "admin"
           ? `<button class="btn s" data-a="bki">${t("bki_b")}</button>`
           : "") +
-        (rmo
+        (rmo || vw
           ? ""
           : `<button class="btn s" data-a="bci">${t(bkPaid(B).all ? "cixo" : "checkinb")}</button><button class="btn s" style="color:var(--rd)" data-a="bdel">${B.cd ? t("delconf") : t("delbook")}</button>`)
       : "") +
@@ -13995,7 +14062,7 @@ function vMembers() {
     `<div class="card"><b>${t("users")}</b>${CODE ? `<p>${t("code")} : <b>${esc(CODE)}</b></p>` : ""}` +
     MEM.map(
       (m) =>
-        `<div class="row"><span>${esc(m.name)}<br><span class="mut">${t(m.role === "bar" || m.role === "accountant" || m.role === "rooms" ? "staff" : m.role)}${m.role !== "admin" && lvOf(m.user_id) === "bar" ? " · " + t("baronly") : ""}${lvOf(m.user_id) === "rooms" ? " · " + t("rmonly") : ""}${m.role !== "admin" && lvOf(m.user_id) === "acc" ? " · " + t("accountant") : ""}</span></span>${m.user_id === SES.uid ? "" : `<span>${m.role !== "admin" ? `<select data-lv="${m.user_id}" style="width:auto;padding:4px 6px;font-size:13px"><option value="full"${lvOf(m.user_id) === "full" ? " selected" : ""}>${t("barfull")}</option><option value="bar"${lvOf(m.user_id) === "bar" ? " selected" : ""}>${t("baronly")}</option><option value="rooms"${lvOf(m.user_id) === "rooms" ? " selected" : ""}>${t("rmonly")}</option><option value="acc"${lvOf(m.user_id) === "acc" ? " selected" : ""}>${t("accountant")}</option></select> ` : ""}<button class="lgb" data-a="mr" data-u="${m.user_id}" data-r="${m.role === "admin" ? "staff" : "admin"}">→ ${t(m.role === "admin" ? "staff" : "admin")}</button> <button class="lgb" data-a="mx" data-u="${m.user_id}">×</button></span>`}</div>`,
+        `<div class="row"><span>${esc(m.name)}<br><span class="mut">${t(m.role === "bar" || m.role === "accountant" || m.role === "rooms" || m.role === "viewer" ? "staff" : m.role)}${m.role !== "admin" && lvOf(m.user_id) === "bar" ? " · " + t("baronly") : ""}${lvOf(m.user_id) === "rooms" ? " · " + t("rmonly") : ""}${m.role !== "admin" && lvOf(m.user_id) === "acc" ? " · " + t("accountant") : ""}${lvOf(m.user_id) === "view" ? " · " + t("vwonly") : ""}</span></span>${m.user_id === SES.uid ? "" : `<span>${m.role !== "admin" ? `<select data-lv="${m.user_id}" style="width:auto;padding:4px 6px;font-size:13px"><option value="full"${lvOf(m.user_id) === "full" ? " selected" : ""}>${t("barfull")}</option><option value="bar"${lvOf(m.user_id) === "bar" ? " selected" : ""}>${t("baronly")}</option><option value="rooms"${lvOf(m.user_id) === "rooms" ? " selected" : ""}>${t("rmonly")}</option><option value="acc"${lvOf(m.user_id) === "acc" ? " selected" : ""}>${t("accountant")}</option><option value="view"${lvOf(m.user_id) === "view" ? " selected" : ""}>${t("vwonly")}</option></select> ` : ""}<button class="lgb" data-a="mr" data-u="${m.user_id}" data-r="${m.role === "admin" ? "staff" : "admin"}">→ ${t(m.role === "admin" ? "staff" : "admin")}</button> <button class="lgb" data-a="mx" data-u="${m.user_id}">×</button></span>`}</div>`,
     ).join("") +
     errh() +
     `<p class="mut">${t("barhelp")}</p><p class="mut">${t("rmhelp")}</p><p class="mut">${t("acchelp")}</p><p class="mut">${t("cinfo")}</p></div>`
@@ -14102,7 +14169,7 @@ const subTxt = (s) =>
 function subCard() {
   const s = subSt();
   if (!s) return "";
-  return `<div class="card"><b>${t("sub")}</b><p>${subTxt(s)}</p><button class="btn s" data-a="sub">${t("sub_see")}</button></div>`;
+  return `<div class="card"><b>${t("sub")}</b><p>${subTxt(s)}</p>${isVw() ? "" : `<button class="btn s" data-a="sub">${t("sub_see")}</button>`}</div>`;
 }
 // Abonnement page (admins): the plans and how to pay BigAnt
 function vSub() {
@@ -14221,7 +14288,7 @@ function wipe() {
   S.cfg.lang = l;
 }
 // Cigale (expenses, wages, cash position) is only for admins and the accountant; the server refuses it to everyone else
-const cgRole = () => !!SES && (SES.role === "admin" || SES.role === "accountant");
+const cgRole = () => !!SES && (SES.role === "admin" || SES.role === "accountant" || SES.role === "viewer");
 // one Cigale record from the server ("exp" or "cig"); a local change not yet sent is kept
 function cgApply(d, h) {
   const k = d.kind + "|" + d.id;
@@ -14939,10 +15006,18 @@ function R() {
   const ad = SES && SES.role === "admin",
     bar = isBar(),
     acc = isAcc();
-  if ((V === "set" || V === "edit" || V === "ivpay" || V === "bki" || (V === "sub" && !subRO())) && !ad)
+  if (
+    (V === "set" || V === "edit" || V === "ivpay" || V === "bki" || (V === "sub" && !subRO())) &&
+    !ad &&
+    !(V === "set" && isVw())
+  )
     V = "tabs";
   if (V === "rep" && !ad && !bar && !acc) V = "tabs";
-  if (acc && !["rec", "rep", "sub", "cgday", "cgmon", "cig", "cgf", "cgcash", "cgrep", "cgjr"].includes(V))
+  if (
+    acc &&
+    !(isVw() && ["tabs", "tab", "res", "book", "set"].includes(V)) &&
+    !["rec", "rep", "sub", "cgday", "cgmon", "cig", "cgf", "cgcash", "cgrep", "cgjr"].includes(V)
+  )
     V = "rep";
   if (CGV.includes(V) && !cgRole()) V = "tabs";
   if (
@@ -14995,9 +15070,9 @@ function R() {
     b.style.display =
       !!b.dataset.g !== gm ||
       (gm && !cigOn()) ||
-      (b.dataset.v === "set" && !ad) ||
+      (b.dataset.v === "set" && !ad && !isVw()) ||
       (b.dataset.v === "rep" && !ad && !bar && !acc) ||
-      (acc && (b.dataset.v === "tabs" || b.dataset.v === "res")) ||
+      (acc && !isVw() && (b.dataset.v === "tabs" || b.dataset.v === "res")) ||
       (bar && (b.dataset.v === "res" || b.dataset.v === "rec")) ||
       (isRm() && b.dataset.v !== "res") ||
       (b.dataset.v === "res" && !isHotel()) ||
@@ -15076,6 +15151,16 @@ function R() {
                                                         ? vSub()
                                                         : vSet()),
   );
+  // Lecture seule: no button that would change something (tiles stay: a tap on them does nothing),
+  // and Réglages and bookings shown with every field locked
+  if (isVw()) {
+    document.querySelectorAll("#app button[data-a]:not(.ntl):not(.it)").forEach((e) => {
+      if (!VWA.includes(e.dataset.a)) e.style.display = "none";
+    });
+    if (V === "set" || V === "book")
+      document.querySelectorAll("#app input, #app select, #app textarea").forEach((e) => (e.disabled = true));
+  }
+
   if (FL) {
     const e = [...document.querySelectorAll("[data-a]")].find(
       (z) => z.dataset.a + "|" + (z.dataset.i || "") + "|" + (z.dataset.u || "") === FL,
@@ -15367,7 +15452,10 @@ document.addEventListener("click", async (e) => {
     i = +b.dataset.i,
     x = tab();
   if (CFM && a !== "close" && a !== "del" && a !== "cfmx" && a !== "ivgo" && a !== "bkigo") CFM = null;
-  if (isAcc() && !ACCA.includes(a)) return;
+  if (isVw()) {
+    if (!VWA.includes(a)) return;
+    if (a === "bc" && (b.dataset.m || (!b.dataset.b && b.dataset.t === undefined && !b.dataset.n))) return;
+  } else if (isAcc() && !ACCA.includes(a)) return;
   if (isRm()) {
     if (!RMA.includes(a)) return;
     // a bill or a receipt is not shown: its booking opens read only, or a short message says who is in the room
@@ -16607,8 +16695,10 @@ document.addEventListener("click", async (e) => {
   } else if (a === "addr") S.rooms.push({ n: String(S.rooms.length + 1), r: S.cfg.roomRate });
   else if (a === "delr") S.rooms.splice(i, 1);
   else if (a === "bill" || a === "billpdf") {
-    x.billed = 1;
-    save();
+    if (!isAcc()) {
+      x.billed = 1;
+      save();
+    }
     if (a === "bill") show(noteOf(x));
     else sharePdf(noteOf(x));
     return;
@@ -16953,7 +17043,16 @@ document.addEventListener("change", (e) => {
     if (!(SES && SES.role === "admin")) return;
     const u = d.lv,
       v = el.value,
-      nr = v === "bar" ? "bar" : v === "rooms" ? "rooms" : v === "acc" ? "accountant" : "staff";
+      nr =
+        v === "bar"
+          ? "bar"
+          : v === "rooms"
+            ? "rooms"
+            : v === "acc"
+              ? "accountant"
+              : v === "view"
+                ? "viewer"
+                : "staff";
     S.cfg.barIds = (S.cfg.barIds || []).filter((z) => z !== u);
     S.cfg.accIds = (S.cfg.accIds || []).filter((z) => z !== u);
     if (v === "bar") S.cfg.barIds.push(u);

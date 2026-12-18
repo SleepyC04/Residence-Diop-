@@ -408,6 +408,32 @@ nav button:active {
 .it.mtt b {
   color: var(--tx);
 }
+/* a maintenance block coming up in the next days (v94): striped line on the room tile */
+.mtn {
+  display: block;
+  margin-top: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mut);
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(120, 120, 120, 0.28) 0 5px,
+    rgba(120, 120, 120, 0.08) 5px 10px
+  );
+}
+/* room chips (cleaning, new booking) for a room under maintenance */
+.chip.mtc,
+.cln .chip.mtc {
+  border: 2px dashed var(--mut);
+  color: var(--mut);
+  background: repeating-linear-gradient(135deg, rgba(120, 120, 120, 0.22) 0 5px, transparent 5px 10px);
+}
+.chip.mtc.on {
+  border-style: solid;
+  border-color: var(--ac);
+}
 .seg.sw {
   grid-template-columns: 1fr 1fr;
   margin: 0 0 14px;
@@ -3838,6 +3864,7 @@ Object.assign(L.fr, {
   mt_sw_bk: "Réservation",
   mt_saved: "Chambre bloquée",
   mt_ended: "Chambre libérée",
+  mt_soon: "Maintenance dès le",
 });
 Object.assign(L.en, {
   mt_lbl: "Maintenance",
@@ -3856,6 +3883,7 @@ Object.assign(L.en, {
   mt_list: "Blocked rooms",
   mt_sw_bk: "Booking",
   mt_saved: "Room blocked",
+  mt_soon: "Maintenance from",
   mt_ended: "Room is free again",
 });
 Object.assign(L.fr, {
@@ -4659,7 +4687,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 93;
+const APPV = 94;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -12698,6 +12726,19 @@ function guestFollow(x, old) {
 // A room an admin has taken out of service (repairs, painting…): from = first night blocked, to = the day it is free again.
 // Nobody can book it, check a guest in or move a guest into it on those nights; everyone sees it.
 const blkOn = (rm, d) => (S.blks || []).find((m) => m.room === String(rm) && m.from <= d && d < m.to);
+// the next block on a room starting after night d and within n days (shown ahead on room tiles, v94)
+const blkSoon = (rm, d, n = 7) => {
+  let e = d;
+  for (let k = 0; k < n; k++) e = nextDay(e);
+  return (S.blks || [])
+    .filter((m) => m.room === String(rm) && m.from > d && m.from <= e && m.to > m.from)
+    .sort((a, b) => (a.from < b.from ? -1 : 1))[0];
+};
+// a block on a room for any night from f up to (not incl.) tt
+const blkIn = (rm, f, tt) =>
+  (S.blks || []).find(
+    (m) => m.room === String(rm) && f && m.from < (tt && tt > f ? tt : nextDay(f)) && m.to > f,
+  );
 // Room cleaning (v88): S.clean[room] = { room, ok, d (day ticked), at, by }, one "cln" record per room.
 // A room is clean once ticked, and needs cleaning again after a night someone stayed in it (from the night of
 // the day it was ticked up to last night). Never ticked, or ticked off again = to clean.
@@ -12723,8 +12764,9 @@ function clnCard() {
       .map((r) => {
         const c = S.clean[String(r.n)],
           y = clnOk(r.n);
-        const tag = vw ? "span" : "button";
-        return `<${tag} class="chip${y ? " on" : " cl0"}"${vw ? "" : ` data-a="cln" data-r="${esc(r.n)}"`}>${y ? "✓ " : ""}${esc(shn(r.n))}${y && c.at ? `<span class="clt"> · ${c.d === iso(new Date()) ? hmT(c.at) : dshort(c.d)}${c.by ? " · " + esc(c.by) : ""}</span>` : ""}</${tag}>`;
+        const tag = vw ? "span" : "button",
+          mb = blkOn(r.n, nightNow());
+        return `<${tag} class="chip${mb ? " mtc" : y ? " on" : " cl0"}"${mb ? ` title="${esc(t("mt_lbl"))}"` : ""}${vw ? "" : ` data-a="cln" data-r="${esc(r.n)}"`}>${mb ? "🛠 " : y ? "✓ " : ""}${esc(shn(r.n))}${!mb && y && c.at ? `<span class="clt"> · ${c.d === iso(new Date()) ? hmT(c.at) : dshort(c.d)}${c.by ? " · " + esc(c.by) : ""}</span>` : ""}</${tag}>`;
       })
       .join("") +
     `</div></div>`
@@ -12802,7 +12844,14 @@ function roomTiles() {
     lv = (r, to) =>
       to && to <= nextDay(iso(new Date()))
         ? `<span style="display:block;font-size:12px">${t("lcodep")} ${dshort(to)} · ${LN[String(r.n)] || coT()}</span>`
+        : "",
+    // maintenance coming up on this room: shown on its tile, whatever is in it tonight
+    mtl = (r, d) => {
+      const m = blkSoon(r.n, d);
+      return m
+        ? `<span class="mtn">🛠 ${t("mt_soon")} ${dshort(m.from)} · ${t("mt_free")} ${dshort(m.to)}</span>`
         : "";
+    };
   let o =
     `<div class="row" style="margin-top:14px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span style="font-size:22px;font-weight:700">${t("sec_room")}</span><span class="mut">${rmo ? "" : t("left") + " " + f(rt.reduce((a, x) => a + due(x), 0))}</span></div><div class="grid" style="margin:8px 0">` +
     S.rooms
@@ -12812,13 +12861,13 @@ function roomTiles() {
         if (x) {
           used.add(x);
           if (x.xo)
-            return `<button class="it" style="border:2px solid #888" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest) || "—"}</span><span style="display:block">${t("xotile")}</span>${tAmt(x)}</button>`;
-          return `<button class="it" style="border:2px solid var(--ac)" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest) || "—"}</span><span style="display:block">${x.out && x.out > d0 ? t("bookeduntil") + " " + dlabel(x.out) : dlabel(x.ar) + " · " + nt(x) + " " + t("nightsw")}</span>${lv(r, x.nm ? x.out : dep(x))}${tAmt(x)}${awl(r, d0)}</button>`;
+            return `<button class="it" style="border:2px solid #888" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest) || "—"}</span><span style="display:block">${t("xotile")}</span>${tAmt(x)}${mtl(r, d0)}</button>`;
+          return `<button class="it" style="border:2px solid var(--ac)" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(r.n))}</b><span style="display:block">${esc(x.guest) || "—"}</span><span style="display:block">${x.out && x.out > d0 ? t("bookeduntil") + " " + dlabel(x.out) : dlabel(x.ar) + " · " + nt(x) + " " + t("nightsw")}</span>${lv(r, x.nm ? x.out : dep(x))}${tAmt(x)}${awl(r, d0)}${mtl(r, d0)}</button>`;
         }
         const y = tos(r, d0);
         if (y) {
           used.add(y);
-          return `<button class="it" style="border:2px solid #e8a317" data-a="open" data-id="${y.into || y.id}"><b>${esc(rl(r.n))}</b><span style="display:block;color:#b7791f;font-weight:700">${t("tosettleT")}</span><span style="display:block">${esc(y.guest) || "—"}</span>${tAmt(y)}</button>`;
+          return `<button class="it" style="border:2px solid #e8a317" data-a="open" data-id="${y.into || y.id}"><b>${esc(rl(r.n))}</b><span style="display:block;color:#b7791f;font-weight:700">${t("tosettleT")}</span><span style="display:block">${esc(y.guest) || "—"}</span>${tAmt(y)}${mtl(r, d0)}</button>`;
         }
         // paid on a receipt (often paid on arrival): taken until checkout, grey like a paid booking
         const ci = cellInfo(r.n, d0);
@@ -12831,15 +12880,15 @@ function roomTiles() {
                 ? (rc.also || []).find((a) => String(a.label) === String(r.n))?.out ||
                   (rc.nm ? rc.out : dep(rc))
                 : "";
-          return `<button class="it" style="border:2px solid ${ci.st === "ivd" ? "#2b6cb0" : "#888"}" ${bk0 ? `data-a="bedit" data-b="${bk0.id}"` : `data-a="bc" data-r="${esc(r.n)}" data-d="${d0}" data-n="${esc(ci.rno || "")}"`}><b>${esc(rl(r.n))}</b><span style="display:block">${esc(ci.name) || "—"}</span><span style="display:block">${t(invLeft(rc || nightRec(r.n, d0)) > 0 ? "occinv" : "occpaid")}</span>${lv(r, to)}${awl(r, d0)}</button>`;
+          return `<button class="it" style="border:2px solid ${ci.st === "ivd" ? "#2b6cb0" : "#888"}" ${bk0 ? `data-a="bedit" data-b="${bk0.id}"` : `data-a="bc" data-r="${esc(r.n)}" data-d="${d0}" data-n="${esc(ci.rno || "")}"`}><b>${esc(rl(r.n))}</b><span style="display:block">${esc(ci.name) || "—"}</span><span style="display:block">${t(invLeft(rc || nightRec(r.n, d0)) > 0 ? "occinv" : "occpaid")}</span>${lv(r, to)}${awl(r, d0)}${mtl(r, d0)}</button>`;
         }
         const mb = blkOn(r.n, d0);
         if (mb)
           return `<button class="it mtt" data-a="blopen" data-m="${mb.id}"><b>${esc(rl(r.n))}</b><span style="display:block;font-weight:700">${t("mt_lbl")}</span>${mb.why ? `<span style="display:block">${esc(mb.why)}</span>` : ""}<span style="display:block;font-size:12px">${t("mt_free")} ${dshort(mb.to)}</span>${awl(r, d0)}</button>`;
         const bk = S.books.find((z) => z.room === String(r.n) && z.from <= d0 && d0 < z.to);
         if (bk)
-          return `<button class="it" style="border:2px solid ${bstat(bk, d0) === "inv" ? "#00b050" : bstat(bk, d0) === "paid" ? "#888" : bstat(bk, d0) === "ivd" ? "#2b6cb0" : "#c1121f"}" data-a="bedit" data-b="${bk.id}"><b>${esc(rl(r.n))}</b><span>${t({ inv: "st_inv", paid: "st_paid" }[bstat(bk, d0)] || "resv")} · ${esc(bk.name)}</span>${awl(r, d0)}</button>`;
-        return `<button class="it" data-a="rfree" data-n="${i}"><b>${esc(rl(r.n))}</b><span>${t("roomfree")}</span>${awl(r, d0)}</button>`;
+          return `<button class="it" style="border:2px solid ${bstat(bk, d0) === "inv" ? "#00b050" : bstat(bk, d0) === "paid" ? "#888" : bstat(bk, d0) === "ivd" ? "#2b6cb0" : "#c1121f"}" data-a="bedit" data-b="${bk.id}"><b>${esc(rl(r.n))}</b><span>${t({ inv: "st_inv", paid: "st_paid" }[bstat(bk, d0)] || "resv")} · ${esc(bk.name)}</span>${awl(r, d0)}${mtl(r, d0)}</button>`;
+        return `<button class="it" data-a="rfree" data-n="${i}"><b>${esc(rl(r.n))}</b><span>${t("roomfree")}</span>${awl(r, d0)}${mtl(r, d0)}</button>`;
       })
       .join("") +
     `</div>`;
@@ -13310,8 +13359,8 @@ function vBook() {
             .join("")}</div>`
     }` +
     (B.id
-      ? `<label>${t("room")}</label><select data-bk="room">${S.rooms.map((r) => `<option value="${esc(r.n)}"${String(r.n) === B.room ? " selected" : ""}>${esc(rl(r.n))}</option>`).join("")}</select>`
-      : `<label>${t("rooms")}</label><div class="chips">${S.rooms.map((r) => `<button class="chip${B.rooms.includes(String(r.n)) ? " on" : ""}" data-a="bkt" data-r="${esc(r.n)}">${esc(shn(r.n))}</button>`).join("")}</div>`) +
+      ? `<label>${t("room")}</label><select data-bk="room">${S.rooms.map((r) => `<option value="${esc(r.n)}"${String(r.n) === B.room ? " selected" : ""}>${esc(rl(r.n))}${blkIn(r.n, B.from, B.to) ? " · 🛠 " + esc(t("mt_lbl")) : ""}</option>`).join("")}</select>`
+      : `<label>${t("rooms")}</label><div class="chips">${S.rooms.map((r) => `<button class="chip${B.rooms.includes(String(r.n)) ? " on" : ""}${blkIn(r.n, B.from, B.to) ? " mtc" : ""}" data-a="bkt" data-r="${esc(r.n)}">${blkIn(r.n, B.from, B.to) ? "🛠 " : ""}${esc(shn(r.n))}</button>`).join("")}</div>`) +
     (ro
       ? `<p class="mut" style="margin-top:14px;font-weight:600">🔒 ${t("rmro")}</p>`
       : `<button class="btn" data-a="bsave" style="margin-top:16px">${t("save")}</button>`) +

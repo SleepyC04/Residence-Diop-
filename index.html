@@ -4867,8 +4867,8 @@ const ACCA = [
   "sub",
   "subchk",
 ];
-// Lecture seule: the accountant's taps, plus opening notes, bookings and the calendar (never an empty night: that makes a booking)
-const VWA = ACCA.concat([
+// Lecture seule: the accountant's taps (not the bank statement import, which adds records), plus opening notes, bookings and the calendar (never an empty night: that makes a booking)
+const VWA = ACCA.filter((a) => a !== "cgimp").concat([
   "open",
   "back",
   "mprev",

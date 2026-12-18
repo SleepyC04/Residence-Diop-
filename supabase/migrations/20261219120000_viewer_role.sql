@@ -1,7 +1,7 @@
 -- Colony v93: "Lecture seule" (role viewer)
 --   viewer  reads everything staff reads (docs_sel, bons_read): notes, bookings, receipts, reports.
 --           Writes nothing: docs_ins and docs_upd fall to "else false" for any role they do not name,
---           and bons_add only lets admin, staff and bar add photos. Cigale records (exp, cig) stay
+--           and bons_add only lets admin, staff and bar add photos. Cigale records (exp, cig)
 --           are readable by viewer too (below), like admin and accountant.
 
 alter table public.members drop constraint if exists members_role_check;

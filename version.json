@@ -1,7 +1,12 @@
 {
-  "v": 90,
-  "min": 90,
+  "v": 91,
+  "min": 91,
   "notes": [
+    {
+      "v": 91,
+      "fr": "Facture client : on peut aussi ajouter des chambres déjà payées. Elles s’affichent « déjà réglé » avec leur n° de reçu, sans être facturées deux fois. Si tout est déjà payé, Colony fait un relevé des séjours.",
+      "en": "Client invoice: rooms already paid can be added too. They show as “already paid” with their receipt number and are not billed twice. If everything is paid, Colony makes a statement of stays."
+    },
     {
       "v": 90,
       "fr": "Facture client depuis une réservation : une seule facture « À payer » pour plusieurs chambres, séjours ou clients, sans ouvrir ni fermer de note. Reçus › Sélectionner plusieurs reçus : chercher par client (plusieurs possibles) pour tout envoyer dans un seul PDF.",

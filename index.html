@@ -3989,7 +3989,6 @@ Object.assign(L.en, {
   vwonly: "View only",
   vwpn: "Price per night",
   vwtot: "Stay total",
-  vwro: "View only: you can look at everything, but not change anything.",
   rmhelp:
     "“Room management”: this person only sees the rooms and the bookings calendar, without bills, the bar or amounts. They can add bookings, but not change them, check in, cancel or close anything.",
   rmro: "Read only: to change, cancel or check in this booking, ask reception.",
@@ -4007,7 +4006,6 @@ Object.assign(L.fr, {
   vwonly: "Lecture seule",
   vwpn: "Prix par nuit",
   vwtot: "Total du séjour",
-  vwro: "Lecture seule : vous pouvez tout consulter, mais rien modifier.",
   rmhelp:
     "« Gestion des chambres » : cette personne voit seulement les chambres et le calendrier des réservations, sans les notes, le bar ni les montants. Elle peut ajouter des réservations, mais pas les modifier, faire le check-in, annuler ou clôturer.",
   rmro: "Lecture seule : pour modifier, annuler ou faire le check-in de cette réservation, demandez à la réception.",
@@ -5706,16 +5704,18 @@ function vTabRo(x) {
   const c = calc(x),
     paid = x.pays.reduce((a, p) => a + p.a, 0),
     left = Math.max(0, c.tot - paid),
-    jn = S.tabs.filter((z) => z.into === x.id);
+    jn = S.tabs.filter((z) => z.into === x.id),
+    inf = [
+      x.type === "room" ? staySum(x, 1) : "",
+      jn.length ? "+ " + jn.map((z) => rl(z.label)).join(", ") : "",
+      x.notva ? tvaExTxt(x) : "",
+    ].filter(Boolean);
   return (
     tabHead(x, c, left) +
-    `<div class="card"><p class="mut" style="margin:0;font-weight:600">🔒 ${t("vwro")}</p>` +
-    (x.type === "room" ? `<div class="mut" style="margin-top:6px">${esc(staySum(x, 1))}</div>` : "") +
-    (jn.length
-      ? `<div class="mut" style="margin-top:6px">+ ${jn.map((z) => esc(rl(z.label))).join(", ")}</div>`
+    (inf.length
+      ? `<div class="card">${inf.map((z) => `<div class="mut">${esc(z)}</div>`).join("")}</div>`
       : "") +
-    (x.notva ? `<div class="mut" style="margin-top:6px">${esc(tvaExTxt(x))}</div>` : "") +
-    `</div><div class="card">` +
+    `<div class="card">` +
     tabRows(c, 1) +
     `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("ht")}</span><span>${f(c.ht)}</span></div>` +
     (c.on ? `<div class="row"><span>${t("tva")} ${c.rate}%</span><span>${f(c.tva)}</span></div>` : "") +
@@ -13264,7 +13264,6 @@ function vBookRo(B) {
     row = (l, v) => (v ? `<div class="row"><span class="mut">${l}</span><b>${v}</b></div>` : "");
   return (
     `<button class="btn s" data-a="bback">${t("back")}</button><div class="card"><div class="ttl">${esc(B.name || "—")}</div>` +
-    `<p class="mut" style="margin:0 0 8px;font-weight:600">🔒 ${t("vwro")}</p>` +
     row(t("room"), esc(rl(B.room))) +
     row(t("arr"), dlabel(B.from)) +
     row(t("outd"), dlabel(B.to)) +

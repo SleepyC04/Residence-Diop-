@@ -2613,8 +2613,8 @@ Object.assign(L.fr, {
   selgon: "Ouvrir les {n} reçus",
   selx: "Terminer",
   selno: "Aucun reçu ce jour-là.",
-  selwho: "Ou par client (tous les jours)",
-  selwhop: "Nom du client ou de l’entreprise",
+  selwho: "Ou chercher par client (tous les jours, plusieurs clients possibles)",
+  selwhop: "Nom du client, de l’entreprise ou n° de reçu",
   selnoq: "Aucun reçu pour ce client.",
   selwait: "Préparation des reçus…",
   selhd: "{n} reçus",
@@ -2633,8 +2633,8 @@ Object.assign(L.en, {
   selgon: "Open the {n} receipts",
   selx: "Done",
   selno: "No receipts that day.",
-  selwho: "Or by client (any day)",
-  selwhop: "Client or company name",
+  selwho: "Or search by client (any day, several clients possible)",
+  selwhop: "Client or company name, or receipt no.",
   selnoq: "No receipts for this client.",
   selwait: "Preparing the receipts…",
   selhd: "{n} receipts",
@@ -4487,8 +4487,11 @@ Object.assign(L.fr, {
   bki_b: "🧾 Facture client (à payer plus tard)",
   bki_t: "🧾 Facture client",
   bki_d:
-    "Une seule facture numérotée « À payer » pour une ou plusieurs réservations du client (plusieurs chambres ou séjours). Aucune note n’est ouverte ni fermée : les nuits passent en bleu « Facturé, non payé » et les paiements s’ajoutent dans Reçus › Factures à encaisser.",
-  bki_who: "Client / Entreprise",
+    "Une seule facture numérotée « À payer » pour une ou plusieurs réservations, d’un ou de plusieurs clients (plusieurs chambres ou séjours). Aucune note n’est ouverte ni fermée : les nuits passent en bleu « Facturé, non payé » et les paiements s’ajoutent dans Reçus › Factures à encaisser.",
+  bki_who: "Facturer à (client ou entreprise)",
+  bki_q: "Ajouter des réservations d’autres clients",
+  bki_qp: "Nom ou chambre",
+  bki_none: "Aucune réservation à facturer pour cette recherche.",
   bki_n: "{n} réservation(s) sur la facture",
   bki_paid: "Déjà payé ou facturé",
   bki_tab: "Note ouverte : émettre la facture depuis la note",
@@ -4529,8 +4532,11 @@ Object.assign(L.en, {
   bki_b: "🧾 Client invoice (paid later)",
   bki_t: "🧾 Client invoice",
   bki_d:
-    "One numbered invoice marked “To pay” for one or more of the client’s bookings (several rooms or stays). No bill is opened or closed: the nights turn blue “Invoiced, unpaid” and payments are added in Receipts › Invoices to collect.",
-  bki_who: "Client / Company",
+    "One numbered invoice marked “To pay” for one or more bookings, of one or several clients (several rooms or stays). No bill is opened or closed: the nights turn blue “Invoiced, unpaid” and payments are added in Receipts › Invoices to collect.",
+  bki_who: "Bill to (client or company)",
+  bki_q: "Add bookings of other clients",
+  bki_qp: "Name or room",
+  bki_none: "No booking to invoice for this search.",
   bki_n: "{n} booking(s) on the invoice",
   bki_paid: "Already paid or invoiced",
   bki_tab: "Bill open: issue the invoice from the bill",
@@ -5646,9 +5652,14 @@ function selDay(day) {
 }
 // By client (SEL.q): every receipt and invoice of that client, any day, to send them together in one PDF
 const recWho = (r) => nmKey([r.guest, r.label, rlab(r)].concat((r.also || []).map((a) => a.guest)).join(" "));
-const selList = () =>
+const selList = (hits) =>
   (SEL.q && nmKey(SEL.q)
-    ? S.rec.filter((r) => recWho(r).includes(nmKey(SEL.q)))
+    ? S.rec.filter(
+        (r) =>
+          recWho(r).includes(nmKey(SEL.q)) ||
+          String(r.no).includes(SEL.q.trim()) ||
+          (!hits && SEL.ids.has(r.no)),
+      )
     : S.rec.filter((r) => recDay(r) === SEL.day.replace(/-/g, ""))
   ).sort((a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0));
 function vSel() {
@@ -10848,8 +10859,6 @@ document.addEventListener("input", (e) => {
     SEL.q = e.target.value;
     clearTimeout(BKIT);
     BKIT = setTimeout(() => {
-      if (nmKey(SEL.q)) SEL.ids = new Set(selList().map((r) => r.no));
-      else selDay(SEL.day);
       R();
       const n = document.querySelector('[data-sel="q"]');
       if (n) {
@@ -10858,14 +10867,15 @@ document.addEventListener("input", (e) => {
       }
     }, 400);
   }
-  if (dg.bki === "name" && BKI) {
-    BKI.name = e.target.value;
+  if ((dg.bki === "to" || dg.bki === "q") && BKI) {
+    const w = dg.bki;
+    BKI[w] = e.target.value;
     clearTimeout(BKIT);
     BKIT = setTimeout(() => {
       const el = document.activeElement,
-        pos = el && el.dataset && el.dataset.bki === "name" ? el.selectionStart : -1;
+        pos = el && el.dataset && el.dataset.bki === w ? el.selectionStart : -1;
       R();
-      const n = document.querySelector('[data-bki="name"]');
+      const n = document.querySelector('[data-bki="' + w + '"]');
       if (n && pos >= 0) {
         n.focus();
         n.setSelectionRange(pos, pos);
@@ -11872,17 +11882,28 @@ function bkiPart(b) {
   if (i < 0 || !ns.slice(i).every(free)) return { n: 0, why: ns.some(onTab) ? "tab" : "paid" };
   return { n: ns.length - i, ar: ns[i] };
 }
+// The bookings shown in the picker: the ticked ones, and those matching the search (client name or room), or the
+// bill-to name when nothing is searched. Bookings of several clients can go on one invoice (a company's guests).
+function bkiRow(b, ref) {
+  const p = bkiPart(b);
+  if (p.n && ref && !!b.notva !== !!ref.notva) p.why = "tva";
+  return { b, p, tot: p.n ? calc(bkBill(b, p.ar)).tot : 0 };
+}
+const bkiRef = () =>
+  S.books.find((b) => BKI.sel.includes(b.id) && bkiPart(b).n) || S.books.find((b) => b.id === BKI.bk);
 function bkiList() {
-  const k = nmKey(BKI.name),
-    me = S.books.find((b) => b.id === BKI.bk);
+  const q = nmKey(BKI.q),
+    me = S.books.find((b) => b.id === BKI.bk),
+    k = nmKey(me ? me.name : BKI.to),
+    ref = bkiRef(),
+    hit = (b) =>
+      q
+        ? nmKey(b.name).includes(q) || nmKey(rl(b.room)).includes(q) || String(b.room) === BKI.q.trim()
+        : b.id === BKI.bk || (k && nmKey(b.name).includes(k));
   return S.books
-    .filter((b) => b.from && b.to > b.from && (b.id === BKI.bk || (k && nmKey(b.name).includes(k))))
-    .map((b) => {
-      const p = bkiPart(b);
-      if (p.n && me && !!b.notva !== !!me.notva) p.why = "tva";
-      return { b, p, tot: p.n ? calc(bkBill(b, p.ar)).tot : 0 };
-    })
-    .filter((o) => o.p.n || o.p.why === "tab" || o.b.id === BKI.bk)
+    .filter((b) => b.from && b.to > b.from && (BKI.sel.includes(b.id) || hit(b)))
+    .map((b) => bkiRow(b, ref))
+    .filter((o) => o.p.n || o.p.why === "tab" || BKI.sel.includes(o.b.id))
     .sort(
       (a, b) =>
         a.b.from.localeCompare(b.b.from) ||
@@ -11890,8 +11911,20 @@ function bkiList() {
     );
 }
 const bkiOn = (o) => !!o.p.n && o.p.why !== "tva" && BKI.sel.includes(o.b.id);
+const bkiSel = () => {
+  const ref = bkiRef();
+  return S.books
+    .filter((b) => BKI.sel.includes(b.id))
+    .map((b) => bkiRow(b, ref))
+    .filter(bkiOn)
+    .sort(
+      (a, b) =>
+        a.b.from.localeCompare(b.b.from) ||
+        String(a.b.room).localeCompare(String(b.b.room), undefined, { numeric: true }),
+    );
+};
 function bkiMake(dl) {
-  const os = bkiList().filter(bkiOn),
+  const os = bkiSel(),
     wd = iso(new Date());
   if (!os.length) return null;
   if (isClosed(wd)) {
@@ -11902,7 +11935,7 @@ function bkiMake(dl) {
     x = ys[0],
     c = S.cfg,
     nw = new Date(),
-    tag = (y) => (l) => ({ ...l, g: y.g });
+    tag = (y) => (l) => ({ ...l, g: y.g, gn: y.guest });
   x.id = sb ? "t" + rnd() : ++S.seq;
   delete x.g;
   if (ys.length > 1)
@@ -11913,8 +11946,12 @@ function bkiMake(dl) {
     ys.slice(1).flatMap((y) => ownLines(y).map(tag(y))),
   );
   x.snap.ls.forEach((l) => {
-    if (l.g === undefined) l.g = 0;
+    if (l.g === undefined) {
+      l.g = 0;
+      l.gn = x.guest;
+    }
   });
+  x.guest = String(BKI.to || "").trim() || x.guest;
   x.no = nextNo(nw);
   x.ts = nw.toISOString();
   x.at = x.ts;
@@ -11929,7 +11966,7 @@ function bkiMake(dl) {
 }
 // On paper and in the PDF, an invoice from bookings shows one line per room and kind (nights, tourist tax) with
 // the dates, instead of one line per night
-function bkiSnap(s) {
+function bkiSnap(s, who) {
   const m = {};
   s.ls.forEach((l) => {
     const k = [l.g || 0, l.rm ? 1 : 0, l.tour ? 1 : 0, l.q ? l.base / l.q : 0, l.n].join("|");
@@ -11946,6 +11983,7 @@ function bkiSnap(s) {
     ls: Object.values(m).map((z) => {
       const r = { ...z };
       if (z.rm && z.d0) r.n = z.n + " · " + dshort(z.d0) + " → " + dshort(nextDay(z.d1));
+      if (z.rm && z.gn && nmKey(z.gn) !== nmKey(who)) r.n += " · " + z.gn;
       if (z.tour && !/ · /.test(z.n)) {
         const y = s.ls.find((l) => (l.g || 0) === (z.g || 0) && l.rm);
         if (y) r.n = y.n + " · " + z.n;
@@ -11957,7 +11995,7 @@ function bkiSnap(s) {
     }),
   };
 }
-const snapOf = (x) => (x.bki ? bkiSnap(x.snap) : x.snap);
+const snapOf = (x) => (x.bki ? bkiSnap(x.snap, x.guest) : x.snap);
 function vBki() {
   const me = S.books.find((b) => b.id === BKI.bk);
   if (!me) {
@@ -11966,12 +12004,12 @@ function vBki() {
     return vRes();
   }
   const l = bkiList(),
-    on = l.filter(bkiOn),
+    on = bkiSel(),
     tot = on.reduce((a, o) => a + o.tot, 0),
     dl = BKI.dl || iso(new Date(Date.now() + invDays() * 864e5)),
     cf = CFM && CFM.a === "bki";
   return (
-    `<button class="btn s" data-a="bkix">${t("back")}</button><div class="card"><div class="ttl">${t("bki_t")}</div><p class="mut" style="font-size:13px;margin:4px 0 0">${t("bki_d")}</p><label>${t("bki_who")}</label><input data-bki="name" value="${esc(BKI.name)}" autocomplete="off"></div>` +
+    `<button class="btn s" data-a="bkix">${t("back")}</button><div class="card"><div class="ttl">${t("bki_t")}</div><p class="mut" style="font-size:13px;margin:4px 0 0">${t("bki_d")}</p><label>${t("bki_who")}</label><input data-bki="to" value="${esc(BKI.to)}" autocomplete="off"><label>${t("bki_q")}</label><input data-bki="q" value="${esc(BKI.q)}" placeholder="${t("bki_qp")}" autocomplete="off"></div>` +
     l
       .map((o) => {
         const ok = !!o.p.n && o.p.why !== "tva",
@@ -11980,9 +12018,10 @@ function vBki() {
         return `<div class="card row selc${sel ? " on" : ""}"${ok ? ` data-a="bkit" data-b="${esc(o.b.id)}"` : ` style="opacity:.6"`}><span class="sbx">${sel ? "✓" : ""}</span><span style="flex:1;min-width:0"><b>${esc(rl(o.b.room))}</b> · ${esc(o.b.name || "")}<br><span class="mut">${ok ? dshort(o.p.ar) + " → " + dshort(o.b.to) + " · " + nt + " " + t("nightsw") : t("bki_" + (o.p.why || "paid"))}</span></span>${ok ? `<b>${f(o.tot)}</b>` : ""}</div>`;
       })
       .join("") +
+    (l.length ? "" : `<p class="mut">${t("bki_none")}</p>`) +
     `<div class="card"><div class="row"><b>${t("bki_n").replace("{n}", on.length)}</b><b>${f(tot)}</b></div><label>${t("iv_due")}</label><input type="date" data-bki="dl" value="${dl}" min="${iso(new Date())}">` +
     (cf
-      ? `<div class="cfm" style="margin-top:12px"><b>${t("iv_cf_t")}</b><div style="margin:4px 0 2px">${esc(BKI.name)} — <b>${f(tot)}</b> · ${t("iv_dl")} ${dshort(dl)}</div><p class="mut" style="margin:0 0 10px">${t("bki_cf")}</p><div class="two"><button class="btn s" data-a="cfmx">${t("cf_no")}</button><button class="btn" data-a="bkigo" data-ok="1">${t("iv_cf_y")}</button></div></div>`
+      ? `<div class="cfm" style="margin-top:12px"><b>${t("iv_cf_t")}</b><div style="margin:4px 0 2px">${esc(BKI.to)} — <b>${f(tot)}</b> · ${t("iv_dl")} ${dshort(dl)}</div><p class="mut" style="margin:0 0 10px">${t("bki_cf")}</p><div class="two"><button class="btn s" data-a="cfmx">${t("cf_no")}</button><button class="btn" data-a="bkigo" data-ok="1">${t("iv_cf_y")}</button></div></div>`
       : `<button class="btn" style="margin-top:12px" data-a="bkigo"${on.length ? "" : " disabled"}>🧾 ${t("iv_go")}</button>`) +
     `</div>`
   );
@@ -14910,7 +14949,7 @@ async function selOpen() {
     tot = l.filter((r) => !r.void).reduce((a, r) => a + r.snap.tot, 0),
     left = l.reduce((a, r) => a + invLeft(r), 0),
     h =
-      `<div class="c no mhd"><b>${t("selhd").replace("{n}", l.length)}</b>${SEL.q ? " · " + esc(SEL.q) : ""} · ${dlabel(dl(d0))}${d1 !== d0 ? " → " + dlabel(dl(d1)) : ""}<br>${f(tot)}${left ? ` · <b>${t("left")} ${f(left)}</b>` : ""}</div>` +
+      `<div class="c no mhd"><b>${t("selhd").replace("{n}", l.length)}</b> · ${dlabel(dl(d0))}${d1 !== d0 ? " → " + dlabel(dl(d1)) : ""}<br>${f(tot)}${left ? ` · <b>${t("left")} ${f(left)}</b>` : ""}</div>` +
       l
         .map((r) => {
           const bn = rd ? (BONC[bonId(r)] || []).filter((z) => z.url) : [];
@@ -14942,11 +14981,7 @@ async function selOpen() {
     0,
     null,
     "multi",
-    "Recus-" +
-      (SEL.q ? invName({ no: SEL.q }).replace(/^Facture-/, "") + "-" : "") +
-      dl(d0) +
-      (d1 !== d0 ? "_" + dl(d1) : "") +
-      (rd ? "-copie-" + tag : ""),
+    "Recus-" + dl(d0) + (d1 !== d0 ? "_" + dl(d1) : "") + (rd ? "-copie-" + tag : ""),
   );
 }
 
@@ -15452,7 +15487,7 @@ document.addEventListener("click", async (e) => {
   } else if (a === "seloff") SEL = null;
   else if (a === "selday" && SEL) selDay(b.dataset.d);
   else if (a === "selall" && SEL) {
-    if (SEL.q && nmKey(SEL.q)) selList().forEach((r) => SEL.ids.add(r.no));
+    if (SEL.q && nmKey(SEL.q)) selList(1).forEach((r) => SEL.ids.add(r.no));
     else selDay(SEL.day);
   } else if (a === "selnone" && SEL) SEL.ids = new Set();
   else if (a === "selt" && SEL) {
@@ -16226,7 +16261,7 @@ document.addEventListener("click", async (e) => {
   } else if (a === "bki") {
     const k = BK && S.books.find((z) => z.id === BK.id);
     if (!k || SES.role !== "admin") return;
-    BKI = { bk: k.id, name: String(k.name || "").trim(), sel: bkiPart(k).n ? [k.id] : [], dl: "" };
+    BKI = { bk: k.id, to: String(k.name || "").trim(), q: "", sel: bkiPart(k).n ? [k.id] : [], dl: "" };
     CFM = null;
     V = "bki";
     window.scrollTo(0, 0);
@@ -16239,7 +16274,7 @@ document.addEventListener("click", async (e) => {
     BKI.sel = BKI.sel.includes(id) ? BKI.sel.filter((z) => z !== id) : BKI.sel.concat(id);
     CFM = null;
   } else if (a === "bkigo" && BKI && !(b.dataset.ok && CFM && CFM.a === "bki")) {
-    if (!bkiList().filter(bkiOn).length) return;
+    if (!bkiSel().length) return;
     CFM = { a: "bki", id: "bki", t: Date.now() };
   } else if (a === "bkigo" && BKI) {
     if (Date.now() - CFM.t < 600) return;

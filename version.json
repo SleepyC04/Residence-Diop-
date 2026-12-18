@@ -4,8 +4,8 @@
   "notes": [
     {
       "v": 90,
-      "fr": "Facture client depuis une réservation : une seule facture « À payer » pour plusieurs chambres ou séjours, sans ouvrir ni fermer de note. Reçus › Sélectionner plusieurs reçus : choisir par client pour tout envoyer dans un seul PDF.",
-      "en": "Client invoice from a booking: one “To pay” invoice for several rooms or stays, without opening or closing a bill. Receipts › Select several receipts: pick by client to send them all in one PDF."
+      "fr": "Facture client depuis une réservation : une seule facture « À payer » pour plusieurs chambres, séjours ou clients, sans ouvrir ni fermer de note. Reçus › Sélectionner plusieurs reçus : chercher par client (plusieurs possibles) pour tout envoyer dans un seul PDF.",
+      "en": "Client invoice from a booking: one “To pay” invoice for several rooms, stays or clients, without opening or closing a bill. Receipts › Select several receipts: search by client (several possible) to send them all in one PDF."
     },
     {
       "v": 89,

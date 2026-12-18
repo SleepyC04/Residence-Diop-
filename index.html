@@ -4489,9 +4489,9 @@ Object.assign(L.fr, {
   bki_d:
     "Une seule facture numérotée « À payer » pour une ou plusieurs réservations, d’un ou de plusieurs clients (plusieurs chambres ou séjours). Aucune note n’est ouverte ni fermée : les nuits passent en bleu « Facturé, non payé » et les paiements s’ajoutent dans Reçus › Factures à encaisser. Les chambres déjà réglées peuvent être ajoutées : elles figurent « pour mémoire », sans être facturées deux fois.",
   bki_who: "Facturer à (client ou entreprise)",
-  bki_q: "Ajouter des réservations d’autres clients",
-  bki_qp: "Nom ou chambre",
-  bki_none: "Aucune réservation à facturer pour cette recherche.",
+  bki_q: "Chercher d’autres clients (réservations et reçus)",
+  bki_qp: "Nom, chambre ou n° de reçu",
+  bki_none: "Rien à facturer pour cette recherche.",
   bki_n: "{n} réservation(s) sur la facture",
   bki_tab: "Note ouverte : émettre la facture depuis la note",
   bki_tva: "Exonération de TVA différente : facture à part",
@@ -4501,6 +4501,7 @@ Object.assign(L.fr, {
   bki_pdh: "Déjà réglé (pour mémoire, non inclus ci-dessus)",
   bki_pdt: "Total déjà réglé",
   bki_pdr: "Séjours réglés",
+  bki_rch: "Reçus et factures du client (à ajouter comme déjà réglés)",
   bki_all: "Total des séjours",
   bki_rcno: "Reçu N°",
   bki_ivno: "Facture N°",
@@ -4544,9 +4545,9 @@ Object.assign(L.en, {
   bki_d:
     "One numbered invoice marked “To pay” for one or more bookings, of one or several clients (several rooms or stays). No bill is opened or closed: the nights turn blue “Invoiced, unpaid” and payments are added in Receipts › Invoices to collect. Rooms already paid can be added: they show “for the record” and are not billed twice.",
   bki_who: "Bill to (client or company)",
-  bki_q: "Add bookings of other clients",
-  bki_qp: "Name or room",
-  bki_none: "No booking to invoice for this search.",
+  bki_q: "Search other clients (bookings and receipts)",
+  bki_qp: "Name, room or receipt no.",
+  bki_none: "Nothing to invoice for this search.",
   bki_n: "{n} booking(s) on the invoice",
   bki_tab: "Bill open: issue the invoice from the bill",
   bki_tva: "Different VAT exemption: separate invoice",
@@ -4556,6 +4557,7 @@ Object.assign(L.en, {
   bki_pdh: "Already paid (for the record, not included above)",
   bki_pdt: "Total already paid",
   bki_pdr: "Stays paid",
+  bki_rch: "The client's receipts and invoices (add as already paid)",
   bki_all: "Total of the stays",
   bki_rcno: "Receipt no.",
   bki_ivno: "Invoice no.",
@@ -4643,7 +4645,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 91;
+const APPV = 92;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5790,7 +5792,7 @@ function vRec() {
   const k = ymd(new Date()),
     td = S.rec.filter((r) => r.no.startsWith(k) && !r.void);
   return (
-    `<div class="card"><div class="mut">${t("today")} : ${td.length} · ${f(td.reduce((a, r) => a + r.snap.tot, 0))}</div><button class="btn" data-a="exp">${t("exp")}</button><button class="btn s" data-a="selon">${t("selon")}</button></div>` +
+    `<div class="card"><div class="mut">${t("today")} : ${td.length} · ${f(td.reduce((a, r) => a + r.snap.tot, 0))}</div><button class="btn" data-a="exp">${t("exp")}</button><button class="btn s" data-a="selon">${t("selon")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="bki0">${t("bki_b")}</button>` : ""}</div>` +
     ivList() +
     S.rec
       .slice(0, 100)
@@ -11978,7 +11980,7 @@ function bkiList() {
     hit = (b) =>
       q
         ? nmKey(b.name).includes(q) || nmKey(rl(b.room)).includes(q) || String(b.room) === BKI.q.trim()
-        : b.id === BKI.bk || (k && nmKey(b.name).includes(k));
+        : b.id === BKI.bk || (!!me && k && nmKey(b.name).includes(k));
   return S.books
     .filter((b) => b.from && b.to > b.from && (BKI.sel.includes(b.id) || hit(b)))
     .map((b) => bkiRow(b, ref))
@@ -11988,6 +11990,59 @@ function bkiList() {
         String(a.b.room).localeCompare(String(b.b.room), undefined, { numeric: true }),
     );
 }
+// Receipts and invoices to add as already paid: for a guest with no booking (paid at the desk, left and came back
+// on one bill), searched by name or number like Reçus › Sélectionner plusieurs reçus. Ticked: BKI.rs (numbers).
+function bkiRecs() {
+  const q = nmKey(BKI.q),
+    me = S.books.find((b) => b.id === BKI.bk),
+    k = q || (me ? nmKey(me.name) : "");
+  return S.rec
+    .filter(
+      (r) =>
+        !r.void &&
+        (BKI.rs.includes(r.no) ||
+          (k && (recWho(r).includes(k) || (q && String(r.no).includes(BKI.q.trim()))))),
+    )
+    .sort((a, b) => (a.ts < b.ts ? 1 : -1))
+    .slice(0, 40);
+}
+// a receipt as one "already paid" line: its rooms, first night to departure, nights, total
+function recPdl(r) {
+  const st = [{ ar: r.ar, out: r.type === "room" && r.ar ? (r.nm ? r.out : dep(r)) : "" }].concat(
+      r.also || [],
+    ),
+    ar =
+      st
+        .map((z) => z.ar)
+        .filter(Boolean)
+        .sort()[0] || iso(new Date(r.ts)),
+    out =
+      st
+        .map((z) => z.out)
+        .filter(Boolean)
+        .sort()
+        .pop() || "",
+    n = r.snap.ls.filter((l) => l.rm && !l.lco).reduce((a, l) => a + l.q, 0);
+  return {
+    nm: (r.type === "room" ? t("room") + " " : t(r.type) + " ") + rlab(r),
+    label: String(r.label),
+    guest: r.guest || "",
+    ar,
+    out,
+    n: n || 1,
+    no: r.no,
+    a: r.snap.tot,
+    iv: invLeft(r) > 0 ? 1 : 0,
+  };
+}
+const bkiRp = () =>
+  S.rec
+    .filter((r) => BKI.rs.includes(r.no) && !r.void)
+    .sort((a, b) => (a.ts < b.ts ? -1 : 1))
+    .map(recPdl);
+// what is printed as already paid: the bookings' paid nights (unless their receipt is ticked itself) and the
+// ticked receipts
+const bkiPdl = (os) => os.flatMap((o) => o.pl.filter((z) => !BKI.rs.includes(z.no))).concat(bkiRp());
 const bkiOn = (o) => bkiOk(o) && BKI.sel.includes(o.b.id);
 const bkiSel = () => {
   const ref = bkiRef();
@@ -12006,12 +12061,12 @@ const bkiSel = () => {
 function bkiMake(dl) {
   const os = bkiSel(),
     wd = iso(new Date()),
-    pdl = os.flatMap((o) => o.pl),
+    pdl = bkiPdl(os),
     us = os.filter((o) => o.p.n && o.p.why !== "tva"),
     c = S.cfg,
     nw = new Date(),
     to = String(BKI.to || "").trim();
-  if (!os.length) return null;
+  if (!os.length && !pdl.length) return null;
   if (!us.length) {
     const z = pdl[0];
     return {
@@ -12027,7 +12082,13 @@ function bkiMake(dl) {
       pf: 1,
       rlv: 1,
       pdl,
-      no: "RL-" + ymd(nw) + "-" + String(z.label).replace(/[^A-Za-z0-9]+/g, ""),
+      no:
+        "RL-" +
+        ymd(nw) +
+        "-" +
+        String(z.label)
+          .replace(/[^A-Za-z0-9]+/g, "")
+          .slice(0, 8),
       ts: nw.toISOString(),
       hd: { name: c.name, addr: c.addr, nif: c.nif, cle: c.cle, foot: c.foot },
       snap: { ls: [], ht: 0, tva: 0, tot: 0, on: false, rate: c.rate },
@@ -12074,11 +12135,10 @@ function bkiMake(dl) {
 const pdlRows = (x) =>
   (x.pdl || []).map((z) => ({
     n:
-      rl(z.label) +
+      (z.nm || rl(z.label)) +
       " · " +
       dshort(z.ar) +
-      " → " +
-      dshort(z.out) +
+      (z.out ? " → " + dshort(z.out) : "") +
       (z.guest && nmKey(z.guest) !== nmKey(x.guest) ? " · " + z.guest : ""),
     r: t(z.iv ? "bki_ivno" : "bki_rcno") + " " + z.no,
     q: z.n,
@@ -12132,16 +12192,12 @@ function bkiSnap(s, who) {
 }
 const snapOf = (x) => (x.bki ? bkiSnap(x.snap, x.guest) : x.snap);
 function vBki() {
-  const me = S.books.find((b) => b.id === BKI.bk);
-  if (!me) {
-    BKI = null;
-    V = "res";
-    return vRes();
-  }
   const l = bkiList(),
     on = bkiSel(),
+    rs = bkiRecs(),
     tot = on.reduce((a, o) => a + o.tot, 0),
-    pa = on.reduce((a, o) => a + o.pa, 0),
+    pa = bkiPdl(on).reduce((a, z) => a + z.a, 0),
+    any = on.length || BKI.rs.length,
     dl = BKI.dl || iso(new Date(Date.now() + invDays() * 864e5)),
     cf = CFM && CFM.a === "bki";
   return (
@@ -12164,14 +12220,24 @@ function vBki() {
         return `<div class="card row selc${sel ? " on" : ""}"${ok ? ` data-a="bkit" data-b="${esc(o.b.id)}"` : ` style="opacity:.6"`}><span class="sbx">${sel ? "✓" : ""}</span><span style="flex:1;min-width:0"><b>${esc(rl(o.b.room))}</b> · ${esc(o.b.name || "")}${un}${pl}${why}</span>${o.tot ? `<b>${f(o.tot)}</b>` : ""}</div>`;
       })
       .join("") +
-    (l.length ? "" : `<p class="mut">${t("bki_none")}</p>`) +
+    (rs.length
+      ? `<div class="mut" style="margin:14px 4px 6px;font-weight:600">${t("bki_rch")}</div>` +
+        rs
+          .map((r) => {
+            const on1 = BKI.rs.includes(r.no),
+              z = recPdl(r);
+            return `<div class="card row selc${on1 ? " on" : ""}" data-a="bkir" data-no="${esc(r.no)}"><span class="sbx">${on1 ? "✓" : ""}</span><span style="flex:1;min-width:0"><b>${esc(z.nm)}</b>${r.guest ? " · " + esc(r.guest) : ""} ${invSt(r)}<br><span class="mut">${t(z.iv ? "bki_ivno" : "bki_rcno")} ${esc(r.no)} · ${dshort(z.ar)}${z.out ? " → " + dshort(z.out) : ""}</span></span><b>${f(z.a)}</b></div>`;
+          })
+          .join("")
+      : "") +
+    (l.length || rs.length ? "" : `<p class="mut">${t("bki_none")}</p>`) +
     `<div class="card"><div class="row"><b>${t("bki_n").replace("{n}", on.length)}</b><b>${f(tot)}</b></div>${pa ? `<div class="row mut"><span>${t("bki_pdt")}</span><span>${f(pa)}</span></div>` : ""}` +
     (tot
       ? `<label>${t("iv_due")}</label><input type="date" data-bki="dl" value="${dl}" min="${iso(new Date())}">`
       : "") +
     (cf
       ? `<div class="cfm" style="margin-top:12px"><b>${t("iv_cf_t")}</b><div style="margin:4px 0 2px">${esc(BKI.to)} — <b>${f(tot)}</b> · ${t("iv_dl")} ${dshort(dl)}</div><p class="mut" style="margin:0 0 10px">${t("bki_cf")}</p><div class="two"><button class="btn s" data-a="cfmx">${t("cf_no")}</button><button class="btn" data-a="bkigo" data-ok="1">${t("iv_cf_y")}</button></div></div>`
-      : `<button class="btn" style="margin-top:12px" data-a="bkigo"${on.length ? "" : " disabled"}>${tot || !on.length ? "🧾 " + t("iv_go") : "📄 " + t("bki_rlb")}</button>`) +
+      : `<button class="btn" style="margin-top:12px"  data-a="bkigo"${any ? "" : " disabled"}>${tot || !any ? "🧾 " + t("iv_go") : "📄 " + t("bki_rlb")}</button>`) +
     `</div>`
   );
 }
@@ -14945,7 +15011,8 @@ function R() {
         ((V === "edit" || V === "ivpay") && b.dataset.v === "rec") ||
         (V === "sub" && b.dataset.v === "set") ||
         (V === "shift" && b.dataset.v === "rep") ||
-        ((V === "book" || V === "blk" || V === "bki") && b.dataset.v === "res") ||
+        ((V === "book" || V === "blk" || (V === "bki" && !(BKI && BKI.back))) && b.dataset.v === "res") ||
+        (V === "bki" && BKI && BKI.back && b.dataset.v === "rec") ||
         (V === "cgf" && b.dataset.v === CGBK) ||
         ((V === "cgop" || V === "cgacc" || V === "cgjr") && b.dataset.v === "cgcash") ||
         ((V === "cgpl" || V === "cgsal") && b.dataset.v === "cgmon"),
@@ -16420,20 +16487,37 @@ document.addEventListener("click", async (e) => {
   } else if (a === "bki") {
     const k = BK && S.books.find((z) => z.id === BK.id);
     if (!k || SES.role !== "admin") return;
-    BKI = { bk: k.id, to: String(k.name || "").trim(), q: "", sel: bkiOk(bkiRow(k)) ? [k.id] : [], dl: "" };
+    BKI = {
+      bk: k.id,
+      to: String(k.name || "").trim(),
+      q: "",
+      sel: bkiOk(bkiRow(k)) ? [k.id] : [],
+      rs: [],
+      dl: "",
+    };
     CFM = null;
     V = "bki";
     window.scrollTo(0, 0);
   } else if (a === "bkix") {
+    V = BKI && BKI.back ? BKI.back : BK ? "book" : "res";
     BKI = null;
     CFM = null;
-    V = BK ? "book" : "res";
   } else if (a === "bkit" && BKI) {
     const id = b.dataset.b;
     BKI.sel = BKI.sel.includes(id) ? BKI.sel.filter((z) => z !== id) : BKI.sel.concat(id);
     CFM = null;
+  } else if (a === "bkir" && BKI) {
+    const no = b.dataset.no;
+    BKI.rs = BKI.rs.includes(no) ? BKI.rs.filter((z) => z !== no) : BKI.rs.concat(no);
+    CFM = null;
+  } else if (a === "bki0") {
+    if (SES.role !== "admin") return;
+    BKI = { bk: "", to: "", q: "", sel: [], rs: [], dl: "", back: "rec" };
+    CFM = null;
+    V = "bki";
+    window.scrollTo(0, 0);
   } else if (a === "bkigo" && BKI && !bkiSel().some((o) => o.tot)) {
-    const r = bkiSel().length && bkiMake("");
+    const r = (bkiSel().length || BKI.rs.length) && bkiMake("");
     if (r) show(r);
     return;
   } else if (a === "bkigo" && BKI && !(b.dataset.ok && CFM && CFM.a === "bki")) {
@@ -16444,9 +16528,9 @@ document.addEventListener("click", async (e) => {
     CFM = null;
     const r = bkiMake(BKI.dl || iso(new Date(Date.now() + invDays() * 864e5)));
     if (!r) return;
+    V = BKI.back || "res";
     BKI = null;
     BK = null;
-    V = "res";
     R();
     show(r);
     return;

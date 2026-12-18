@@ -1,7 +1,12 @@
 {
-  "v": 91,
-  "min": 91,
+  "v": 92,
+  "min": 92,
   "notes": [
+    {
+      "v": 92,
+      "fr": "Facture client : on peut aussi ajouter les reçus d’un client sans réservation (par exemple parti puis revenu), en cherchant son nom ou le n° de reçu. Nouveau bouton « Facture client » dans Reçus.",
+      "en": "Client invoice: you can also add the receipts of a client with no booking (for example one who left and came back) by searching their name or the receipt no. New “Client invoice” button in Receipts."
+    },
     {
       "v": 91,
       "fr": "Facture client : on peut aussi ajouter des chambres déjà payées. Elles s’affichent « déjà réglé » avec leur n° de reçu, sans être facturées deux fois. Si tout est déjà payé, Colony fait un relevé des séjours.",

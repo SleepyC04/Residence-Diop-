@@ -1592,6 +1592,14 @@ nav button.on::after {
   border-color: var(--ac);
   color: var(--acx);
 }
+/* Lecture seule: the cleaning chips are plain text, laid out like the buttons */
+span.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+}
 .cln .chip.cl0 {
   border: 2px dashed #e8a317;
   color: #b7791f;
@@ -12705,15 +12713,18 @@ function clnOk(rm) {
   return true;
 }
 function clnCard() {
-  if (!clnCan() || !S.rooms.length) return "";
+  // Lecture seule sees which rooms are clean, by whom and when, without ticking anything
+  const vw = isVw() && isHotel();
+  if ((!clnCan() && !vw) || !S.rooms.length) return "";
   const ok = S.rooms.filter((r) => clnOk(r.n)).length;
   return (
-    `<div class="card cln"><div class="row"><b>🧹 ${t("cl_ttl")}</b><span class="mut">${ok} / ${S.rooms.length} ${t("cl_ok")}</span></div><p class="mut" style="font-size:13px;margin:4px 0 8px">${t("cl_h")}</p><div class="chips">` +
+    `<div class="card cln"><div class="row"><b>🧹 ${t("cl_ttl")}</b><span class="mut">${ok} / ${S.rooms.length} ${t("cl_ok")}</span></div>${vw ? `<div style="height:8px"></div>` : `<p class="mut" style="font-size:13px;margin:4px 0 8px">${t("cl_h")}</p>`}<div class="chips">` +
     S.rooms
       .map((r) => {
         const c = S.clean[String(r.n)],
           y = clnOk(r.n);
-        return `<button class="chip${y ? " on" : " cl0"}" data-a="cln" data-r="${esc(r.n)}">${y ? "✓ " : ""}${esc(shn(r.n))}${y && c.at ? `<span class="clt"> · ${c.d === iso(new Date()) ? hmT(c.at) : dshort(c.d)}${c.by ? " · " + esc(c.by) : ""}</span>` : ""}</button>`;
+        const tag = vw ? "span" : "button";
+        return `<${tag} class="chip${y ? " on" : " cl0"}"${vw ? "" : ` data-a="cln" data-r="${esc(r.n)}"`}>${y ? "✓ " : ""}${esc(shn(r.n))}${y && c.at ? `<span class="clt"> · ${c.d === iso(new Date()) ? hmT(c.at) : dshort(c.d)}${c.by ? " · " + esc(c.by) : ""}</span>` : ""}</${tag}>`;
       })
       .join("") +
     `</div></div>`

@@ -4023,7 +4023,7 @@ Object.assign(L.en, {
   rmocc: "Occupied",
   cl_ttl: "Housekeeping",
   cl_ok: "clean",
-  cl_h: "Tap a room once it is cleaned. It goes back to “to clean” after a night someone stayed in it.",
+  cl_h: "Tap a room once it is cleaned. Every room goes back to “to clean” each morning at 6:00.",
   cl_yes: "cleaned",
   cl_no: "to clean",
   bkmoved: "Bill moved: {a} → {b}",
@@ -4040,7 +4040,7 @@ Object.assign(L.fr, {
   rmocc: "Occupée",
   cl_ttl: "Ménage",
   cl_ok: "propres",
-  cl_h: "Touchez une chambre quand elle est nettoyée. Elle repasse « à nettoyer » après une nuit occupée.",
+  cl_h: "Touchez une chambre quand elle est nettoyée. Toutes les chambres repassent « à nettoyer » chaque matin à 6 h.",
   cl_yes: "nettoyée",
   cl_no: "à nettoyer",
   baronly: "Bar seulement",
@@ -4687,7 +4687,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 94;
+const APPV = 95;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -12740,18 +12740,18 @@ const blkIn = (rm, f, tt) =>
     (m) => m.room === String(rm) && f && m.from < (tt && tt > f ? tt : nextDay(f)) && m.to > f,
   );
 // Room cleaning (v88): S.clean[room] = { room, ok, d (day ticked), at, by }, one "cln" record per room.
-// A room is clean once ticked, and needs cleaning again after a night someone stayed in it (from the night of
-// the day it was ticked up to last night). Never ticked, or ticked off again = to clean.
+// v95: the list starts again every day at 06:00 (CLNH), whatever happened the day before: a tick counts only
+// for the cleaning day it was made in (from 06:00 to 05:59 the next morning).
+const CLNH = "06:00";
 const clnCan = () => !!SES && !isBar() && !isAcc() && isHotel();
+const clnDay = (v) => {
+  const d = new Date(v),
+    ds = iso(d);
+  return p2(d.getHours()) + ":" + p2(d.getMinutes()) < CLNH ? prevDay(ds) : ds;
+};
 function clnOk(rm) {
   const c = (S.clean || {})[String(rm)];
-  if (!c || !c.ok || !c.d) return false;
-  const tdy = iso(new Date());
-  for (let d = c.d, k = 0; d < tdy && k < 60; d = nextDay(d), k++) {
-    const ci = cellInfo(rm, d);
-    if (ci && ci.st !== "away" && ci.st !== "mt") return false;
-  }
-  return true;
+  return !!(c && c.ok && c.at && clnDay(c.at) === clnDay(Date.now()));
 }
 function clnCard() {
   // Lecture seule sees which rooms are clean, by whom and when, without ticking anything
@@ -12766,7 +12766,7 @@ function clnCard() {
           y = clnOk(r.n);
         const tag = vw ? "span" : "button",
           mb = blkOn(r.n, nightNow());
-        return `<${tag} class="chip${mb ? " mtc" : y ? " on" : " cl0"}"${mb ? ` title="${esc(t("mt_lbl"))}"` : ""}${vw ? "" : ` data-a="cln" data-r="${esc(r.n)}"`}>${mb ? "🛠 " : y ? "✓ " : ""}${esc(shn(r.n))}${!mb && y && c.at ? `<span class="clt"> · ${c.d === iso(new Date()) ? hmT(c.at) : dshort(c.d)}${c.by ? " · " + esc(c.by) : ""}</span>` : ""}</${tag}>`;
+        return `<${tag} class="chip${mb ? " mtc" : y ? " on" : " cl0"}"${mb ? ` title="${esc(t("mt_lbl"))}"` : ""}${vw ? "" : ` data-a="cln" data-r="${esc(r.n)}"`}>${mb ? "🛠 " : y ? "✓ " : ""}${esc(shn(r.n))}${!mb && y && c.at ? `<span class="clt"> · ${iso(new Date(c.at)) === iso(new Date()) ? hmT(c.at) : dshort(iso(new Date(c.at)))}${c.by ? " · " + esc(c.by) : ""}</span>` : ""}</${tag}>`;
       })
       .join("") +
     `</div></div>`
@@ -17478,11 +17478,12 @@ document.addEventListener("change", (e) => {
 if (cohFix()) store();
 R();
 setInterval(updSt, 5000);
-// the rooms change by themselves at checkout time, and when unpaid bills drop down an hour later
+// the rooms change by themselves at checkout time, when unpaid bills drop down an hour later, and the
+// Ménage list starts again at 06:00
 let DPH = "";
 setInterval(() => {
   const h = nowHm(),
-    k = iso(new Date()) + (h < coT() ? 0 : h < dropT() ? 1 : 2),
+    k = iso(new Date()) + (h < coT() ? 0 : h < dropT() ? 1 : 2) + (h < CLNH ? "a" : "b"),
     a = document.activeElement;
   if (DPH && k !== DPH) {
     if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return;

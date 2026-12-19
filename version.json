@@ -1,7 +1,12 @@
 {
-  "v": 95,
-  "min": 95,
+  "v": 96,
+  "min": 96,
   "notes": [
+    {
+      "v": 96,
+      "fr": "Notes : la carte « Reste à encaisser » sépare clairement les notes non payées et, en dessous, les factures émises non payées.",
+      "en": "Tabs: the “Still to collect” card now clearly separates unpaid notes and, under them, issued invoices still unpaid."
+    },
     {
       "v": 95,
       "fr": "Ménage : toutes les chambres repassent « à nettoyer » chaque matin à 6 h, nettoyées la veille ou non.",

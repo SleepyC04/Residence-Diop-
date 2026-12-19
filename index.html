@@ -1983,6 +1983,19 @@ details.stay > summary .mut {
 .smc .mut {
   font-size: 13px;
 }
+.smc .smp {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bd);
+}
+.smc .smp b {
+  font-weight: 600;
+  white-space: nowrap;
+}
 .smv {
   font:
     700 24px/1.2 "Space Grotesk",
@@ -2470,6 +2483,8 @@ const L = {
     nb_rest: "Reste",
     nb_allp: "Tout est payé",
     sm_due: "Reste à encaisser",
+    sm_notes: "Reste à encaisser sur les notes",
+    sm_inv: "En plus, factures émises non payées",
     sm_occ: "Chambres occupées",
     sm_of: "sur",
     sm_arr: "Arrivées aujourd’hui",
@@ -2557,6 +2572,8 @@ const L = {
     nb_rest: "Due",
     nb_allp: "All paid",
     sm_due: "Still to collect",
+    sm_notes: "Still to collect on notes",
+    sm_inv: "Plus invoices issued, unpaid",
     sm_occ: "Rooms occupied",
     sm_of: "of",
     sm_arr: "Arrivals today",
@@ -4687,7 +4704,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 95;
+const APPV = 96;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5235,13 +5252,14 @@ function vTabs() {
       left = op.reduce((a, x) => a + due(x), 0),
       sc = (l, v, u) =>
         `<div class="smc"><div class="mut">${l}</div><div class="smv">${v}${u ? ` <span class="mut">${u}</span>` : ""}</div></div>`;
-    let h = sc(t("sm_due"), nn(left), S.cfg.cur);
-    // invoices paid later, still owed: a line under "still to collect", taps open the list in Receipts
+    // invoices paid later, still owed: when there are any, the big figure is named "unpaid notes" and the
+    // invoices get their own labelled line under it (not included in the big figure; a tap opens Receipts)
     const ivo = invOpen();
+    let h = sc(ivo.length ? t("sm_notes") : t("sm_due"), nn(left), S.cfg.cur);
     if (ivo.length)
       h = h.replace(
         /<\/div>$/,
-        `<div class="mut" style="font-size:12px;margin-top:6px;cursor:pointer" data-a="ivl">+ ${t("iv_list")} (${ivo.length}) : ${nn(ivo.reduce((a, r) => a + invLeft(r), 0))}</div></div>`,
+        `<div class="mut smp" data-a="ivl" style="cursor:pointer"><span>${t("sm_inv")} (${ivo.length})</span><b>${nn(ivo.reduce((a, r) => a + invLeft(r), 0))}</b></div></div>`,
       );
     if (isHotel() && S.rooms.length) {
       // rooms with a guest in them now: open bills and paid receipts, last night's until checkout time

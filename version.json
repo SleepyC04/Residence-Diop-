@@ -1,7 +1,12 @@
 {
-  "v": 94,
-  "min": 94,
+  "v": 95,
+  "min": 95,
   "notes": [
+    {
+      "v": 95,
+      "fr": "Ménage : toutes les chambres repassent « à nettoyer » chaque matin à 6 h, nettoyées la veille ou non.",
+      "en": "Housekeeping: every room goes back to “to clean” each morning at 6:00, cleaned the day before or not."
+    },
     {
       "v": 94,
       "fr": "Une chambre en maintenance est rayée partout : chambres, Ménage et nouvelle réservation, avec un rappel quelques jours avant.",

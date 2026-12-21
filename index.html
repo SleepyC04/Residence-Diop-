@@ -3605,6 +3605,17 @@ Object.assign(L.fr, {
   cgplrep: "Répéter",
   cgplonce: "Seulement en {m}",
   cgplx: "Annuler ce prévu",
+  cgq3: "Tous les 3 mois",
+  cgplfirst: "Premier mois",
+  cgplto: "Jusqu’à (facultatif)",
+  cgplnoend: "Sans fin",
+  cgfut: "Mois à venir",
+  cgfuth:
+    "Ce qui doit sortir et entrer ces 12 prochains mois, rempli tout seul : vos prévus qui se répètent, les salaires et charges (repris des derniers calculés dans Salaires), la TVA et la taxe touristique (moyenne des 3 derniers mois de Colony). ≈ veut dire estimé.",
+  cgfutt: "Sorties prévues sur 12 mois",
+  cgfutrest: "reste ce mois",
+  cgest: "estimé",
+  cgfutno: "Aucun prévu pour ce mois.",
   cgpllbq: "Saisissez le libellé.",
   cgpldayq: "Le jour doit être entre 1 et 31.",
   cgsav: "Épargne",
@@ -3729,6 +3740,17 @@ Object.assign(L.en, {
   cgplrep: "Repeat",
   cgplonce: "Only in {m}",
   cgplx: "Cancel this planned item",
+  cgq3: "Every 3 months",
+  cgplfirst: "First month",
+  cgplto: "Until (optional)",
+  cgplnoend: "No end",
+  cgfut: "Coming months",
+  cgfuth:
+    "What has to go out and come in over the next 12 months, filled in by itself: your repeating planned items, salaries and charges (from the latest ones worked out in Salaries), VAT and tourist tax (average of the last 3 months in Colony). ≈ means estimated.",
+  cgfutt: "Money out planned over 12 months",
+  cgfutrest: "rest of this month",
+  cgest: "estimate",
+  cgfutno: "Nothing planned for this month.",
   cgpllbq: "Enter the label.",
   cgpldayq: "The day must be between 1 and 31.",
   cgsav: "Savings",
@@ -4687,7 +4709,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 95;
+const APPV = 96;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -4898,6 +4920,9 @@ const ACCA = [
   "cgjx",
   "cgimp",
   "cgsc",
+  "cgfut",
+  "cgfb",
+  "cgfx",
   "sub",
   "subchk",
 ];
@@ -6717,7 +6742,20 @@ let CP = { from: iso(new Date()).slice(0, 8) + "01", to: iso(new Date()) },
   LASTC = "",
   LASTG = "";
 const CIG_REL = false;
-const CGV = ["cgday", "cgmon", "cig", "cgcash", "cgrep", "cgf", "cgop", "cgacc", "cgpl", "cgsal", "cgjr"],
+const CGV = [
+    "cgday",
+    "cgmon",
+    "cig",
+    "cgcash",
+    "cgrep",
+    "cgf",
+    "cgop",
+    "cgacc",
+    "cgpl",
+    "cgsal",
+    "cgjr",
+    "cgfut",
+  ],
   inCig = () => CGV.includes(V),
   cigSee = () => cgRole();
 const ANTI = `<svg viewBox="-1.5 -1.4 100 100" width="18" height="18" aria-hidden="true" style="flex:none"><g fill="currentColor"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg>`;
@@ -9181,22 +9219,27 @@ const cgPlEdit = (e) => ({
   day: e.day ? String(e.day) : "",
   rep: String(e.rep || 0),
   ym: String(+(e.mo || cgMo()).slice(5)),
+  to: e.to || "",
   mo: e.mo || cgMo(),
   cx: 0,
   why: "",
 });
+// month as a number of months, to count the gap between two months
+const cgMoN = (mo) => +mo.slice(0, 4) * 12 + +mo.slice(5, 7) - 1,
+  cgMoAdd = (mo, n) => {
+    const k = cgMoN(mo) + n;
+    return Math.floor(k / 12) + "-" + String((k % 12) + 1).padStart(2, "0");
+  };
+// does a planned item fall in a month: once (rep 0), every month (1), every year (2), every 3 months (3), from e.mo until e.to
+const cgPlOn = (e, mo) => {
+  const s = e.mo || "";
+  if (!e.rep) return s === mo;
+  if (s > mo || (e.to && e.to < mo)) return false;
+  return e.rep === 1 || (cgMoN(mo) - cgMoN(s)) % (e.rep === 2 ? 12 : 3) === 0;
+};
 // planned items that apply to a month and are not done yet in it
-const cgPlans = (mo) =>
-  (S.exps || []).filter(
-    (e) =>
-      e.ty === "pl" &&
-      !e.x &&
-      (e.rep === 2
-        ? (e.mo || "") <= mo && (e.mo || "").slice(5) === mo.slice(5)
-        : e.rep
-          ? (e.mo || "") <= mo
-          : e.mo === mo),
-  );
+const cgRepL = (r) => t(r === 2 ? "cgyearly" : r === 3 ? "cgq3" : "cgmonthly");
+const cgPlans = (mo) => (S.exps || []).filter((e) => e.ty === "pl" && !e.x && cgPlOn(e, mo));
 // suppliers followed: anyone with an invoice or an advance; balance = invoices − payments since the first of those
 function cgSup() {
   const R = {};
@@ -9273,6 +9316,82 @@ function cgAhead() {
     if (z.bal > 0) A.push({ g: "out", m: "bank", a: -z.bal, lb: t("cgsupow") + " · " + z.n, src: "sup" });
   });
   return A;
+}
+// Coming months (v96): month by month for this month and the next 11, what is planned to go out and come in.
+// This month = what is still open in cgAhead. Later months: planned items that fall in them (cgPlOn), salaries
+// and charges copied from the latest month worked out in Salaires (≈), VAT and tourist tax on the month before
+// at the average of the last 3 full months (≈), unless a planned item of that category is already there.
+function cgFut(n) {
+  const mo0 = cgMo(),
+    pl = (S.exps || []).filter((e) => e.ty === "pl" && !e.x),
+    sl = pl.filter((e) => e.sal && e.salk),
+    sm = sl.reduce((a, e) => (e.sal > a ? e.sal : a), ""),
+    last = sl.filter((e) => e.sal === sm);
+  // VAT (less VAT paid on purchases) and tourist tax of the last 3 full months, on average
+  let tva = 0,
+    tour = 0,
+    k = 0;
+  for (let i = 1; i <= 3; i++) {
+    const m = cgMoAdd(mo0, -i),
+      ld = iso(new Date(+m.slice(0, 4), +m.slice(5, 7), 0)),
+      s = cgSales(m + "-01", ld);
+    if (!s.ttc) continue;
+    const ded = cgOuts(m + "-01", ld, 1)
+      .filter((e) => e.cat === "tvad")
+      .reduce((a, e) => a + e.amt, 0);
+    tva += Math.max(0, s.tva - ded);
+    tour += s.tour;
+    k++;
+  }
+  if (k) {
+    tva = Math.round(tva / k);
+    tour = Math.round(tour / k);
+  }
+  const M = [];
+  for (let i = 0; i < n; i++) {
+    const mo = cgMoAdd(mo0, i);
+    let L;
+    if (!i) L = cgAhead().filter((q) => !q.done);
+    else {
+      const P = cgPlans(mo).filter((p) => !(p.dn || {})[mo]);
+      L = P.map((p) => ({
+        g: p.dir,
+        lb: p.lb,
+        day: p.day,
+        pl: p,
+        m: p.m,
+        m2: p.dir === "tr" ? p.m2 : "",
+        a: p.dir === "out" ? -(+p.amt || 0) : +p.amt || 0,
+      }));
+      // salaries and charges: the latest month worked out, moved to this month, where nothing was worked out yet
+      last.forEach((e) => {
+        const gap = cgMoN(e.mo || sm) - cgMoN(sm),
+          sm2 = cgMoAdd(mo, -gap);
+        if (sm2 <= sm) return;
+        L.push({
+          g: "out",
+          lb: String(e.lb).replace(cgMoL(sm), cgMoL(sm2)),
+          day: e.day,
+          m: e.m,
+          a: -(+e.amt || 0),
+          est: 1,
+        });
+      });
+      const pm = cgMoAdd(mo, -1),
+        has = (c) => P.some((p) => p.dir === "out" && p.cat === c);
+      if (tva > 0 && !has("tva"))
+        L.push({ g: "out", m: "bank", a: -tva, day: 10, lb: t("cgtaxl").replace("{m}", cgMoL(pm)), est: 1 });
+      if (tour > 0 && !has("txs"))
+        L.push({ g: "out", m: "om", a: -tour, day: 10, lb: t("cgtourl").replace("{m}", cgMoL(pm)), est: 1 });
+    }
+    L.sort((a, b) => (+a.day || 99) - (+b.day || 99));
+    const out = L.filter((q) => q.g === "out").reduce((a, q) => a - q.a, 0),
+      inn = L.filter((q) => q.g === "in").reduce((a, q) => a + q.a, 0),
+      by = {};
+    L.filter((q) => q.g === "out").forEach((q) => (by[q.m] = (by[q.m] || 0) - q.a));
+    M.push({ mo, L, out, in: inn, by });
+  }
+  return M;
 }
 // RD Fiche: the owner's long-term note, closed on the 25th against the partner account ("Compte associé",
 // 462001 Ken Fagan or 462002 Zenab Diop, picked at each close and kept in p.as) with no money coming in. The note is S.cig.rdf, or else the open long-term note named "RD …".
@@ -9384,7 +9503,7 @@ function vCigMonth() {
             ? `<button class="chip" data-a="cgpu" data-z="${esc(q.pl.id)}" style="min-height:34px">↺</button>`
             : `<button class="chip on" data-a="cgpp" data-z="${esc(q.pl.id)}" style="min-height:34px">${t(q.g === "in" ? "cgrcvd" : tr ? "cgdone" : "cgpay")}</button>`
           : "";
-    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px;${q.done ? "opacity:.5;" : ""}"><span style="min-width:0;flex:1${q.pl && ad ? ";cursor:pointer" : ""}"${q.pl && ad ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : ""}><span style="${q.done ? "text-decoration:line-through" : ""}">${esc(q.lb)}</span><br><span class="mut" style="font-size:13px">${tr ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + t(q.pl.rep === 2 ? "cgyearly" : "cgmonthly") : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}</span></span><b style="white-space:nowrap;${q.a > 0 && !tr ? "color:var(--brc)" : ""}">${tr ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>${acts}</div>`;
+    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px;${q.done ? "opacity:.5;" : ""}"><span style="min-width:0;flex:1${q.pl && ad ? ";cursor:pointer" : ""}"${q.pl && ad ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : ""}><span style="${q.done ? "text-decoration:line-through" : ""}">${esc(q.lb)}</span><br><span class="mut" style="font-size:13px">${tr ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}</span></span><b style="white-space:nowrap;${q.a > 0 && !tr ? "color:var(--brc)" : ""}">${tr ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>${acts}</div>`;
   };
   const grp = (g, k) => {
     const l = A.filter((q) => q.g === g).sort((a, b) => (+a.day || 99) - (+b.day || 99));
@@ -9429,11 +9548,85 @@ function vCigMonth() {
   }
   return (
     cgHead("cgtmon") +
-    `<div class="cgw"><div>${ad ? `<div class="two"><button class="btn" data-a="cgpn">${t("cgplnew")}</button><button class="btn s" data-a="cgsal">${t("cgsal")}</button></div>` : ""}${sum}${grp("in", "cgexpin")}${grp("out", "cgexpout")}${grp("tr", "cgexptr")}</div><div>${cgRdCard(mo)}${svc}${avc}${spc}</div></div>`
+    `<div class="cgw"><div>${ad ? `<div class="two"><button class="btn" data-a="cgpn">${t("cgplnew")}</button><button class="btn s" data-a="cgsal">${t("cgsal")}</button></div>` : ""}<button class="btn s" data-a="cgfut">📅 ${t("cgfut")}</button>${sum}${grp("in", "cgexpin")}${grp("out", "cgexpout")}${grp("tr", "cgexptr")}</div><div>${cgRdCard(mo)}${svc}${avc}${spc}</div></div>`
   );
+}
+// Coming months page (V = "cgfut"): the total planned out on top, then one card per month with its lines
+function vCigFut() {
+  const ad = SES && SES.role === "admin",
+    M = cgFut(12),
+    tot = M.reduce((a, z) => a + z.out, 0),
+    by = {};
+  M.forEach((z) => Object.keys(z.by).forEach((m) => (by[m] = (by[m] || 0) + z.by[m])));
+  const amt = (q) =>
+    `<b style="white-space:nowrap;${q.g === "in" ? "color:var(--brc)" : ""}">${q.est ? "≈ " : ""}${q.g === "tr" ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>`;
+  const line = (q) => {
+    const op = q.pl && ad;
+    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px"><span style="min-width:0;flex:1${op ? ";cursor:pointer" : ""}"${op ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : ""}>${esc(q.lb)}<br><span class="mut" style="font-size:13px">${q.g === "tr" ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}${q.est ? " · " + t("cgest") : ""}</span></span>${amt(q)}</div>`;
+  };
+  const card = (z, i) =>
+    `<details class="card"${i < 2 ? " open" : ""}><summary class="row" style="padding:0;cursor:pointer;list-style:none"><b>${esc(cgMoL(z.mo))}${!i ? `<span class="mut" style="font-weight:400;font-size:13px"> · ${t("cgfutrest")}</span>` : ""}</b><b style="white-space:nowrap">−${nn(z.out)}${z.in ? ` <span style="color:var(--brc)">+${nn(z.in)}</span>` : ""}</b></summary>` +
+    (Object.keys(z.by).length > 1
+      ? `<p class="mut" style="font-size:13px;margin:4px 0 2px">${Object.keys(z.by)
+          .map((m) => esc(cgmL(m)) + " " + nn(z.by[m]))
+          .join(" · ")}</p>`
+      : "") +
+    (z.L.length ? z.L.map(line).join("") : `<p class="mut" style="margin:6px 0 0">${t("cgfutno")}</p>`) +
+    `</details>`;
+  return (
+    `<button class="btn s" data-a="cgfb">${t("back")}</button>` +
+    cgHead("cgfut") +
+    `<p class="mut" style="font-size:14px;margin:0 0 10px">${t("cgfuth")}</p>` +
+    `<div class="cgw"><div><div class="card"><div class="row" style="padding-top:0"><b>${t("cgfutt")}</b><b style="font-size:17px">${nn(tot)}</b></div>` +
+    Object.keys(by)
+      .map((m) => `<div class="row"><span>${esc(cgmL(m))}</span><span>${nn(by[m])}</span></div>`)
+      .join("") +
+    `<div class="row" style="border-top:2px solid var(--bd);margin-top:4px;padding-bottom:0;align-items:flex-end;gap:2px">${M.map(
+      (z) =>
+        `<span style="flex:1;min-width:0;text-align:center;font-size:11px;display:flex;flex-direction:column-reverse;align-items:center" class="mut">${esc(new Date(z.mo + "-15T12:00:00").toLocaleDateString(cgFr() ? "fr-FR" : "en-GB", { month: "short" }))}<span style="display:block;margin:0 0 4px;width:70%;max-width:34px;background:var(--ac);border-radius:3px;height:${Math.max(2, Math.round((z.out / Math.max(1, ...M.map((y) => y.out))) * 60))}px"></span></span>`,
+    ).join("")}</div>` +
+    `<button class="btn s" data-a="cgfx" style="margin-top:10px">⬇ Excel</button>` +
+    (ad ? `<button class="btn s" data-a="cgpn" style="margin-top:8px">${t("cgplnew")}</button>` : "") +
+    `</div></div><div>${M.map(card).join("")}</div></div>`
+  );
+}
+// the coming months as an Excel sheet: one line per planned amount
+function cgFutExport() {
+  try {
+    const M = cgFut(12),
+      HD = (x) => ({ v: x, s: 4 }),
+      rows = [
+        [t("cgtmon"), t("cgdate"), t("cgpllb"), t("cgsacc"), t("cgplout"), t("cgplin"), t("cgest")].map(HD),
+      ];
+    M.forEach((z) =>
+      z.L.forEach((q) =>
+        rows.push([
+          cgMoL(z.mo),
+          q.day || "",
+          q.lb,
+          q.g === "tr" ? cgmL(q.m) + " → " + cgmL(q.m2) : cgmL(q.m),
+          q.g === "out" ? -q.a : q.g === "tr" ? q.a : "",
+          q.g === "in" ? q.a : "",
+          q.est ? "≈" : "",
+        ]),
+      ),
+    );
+    const bl = xlsxBlob([t("cgfut").slice(0, 31)], [rows], [[18, 8, 48, 22, 15, 15, 8]], [{ fz: 1 }]),
+      u = URL.createObjectURL(bl),
+      a = document.createElement("a");
+    a.href = u;
+    a.download = "cigale-mois-a-venir-" + cgMo() + ".xlsx";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast("✓ xlsx");
+  } catch (e) {
+    toast("✗ xlsx");
+  }
 }
 function vCigPlan() {
   const c = CPL,
+    mo0 = cgMo(),
     ex = c.id ? (S.exps || []).find((z) => z.id === c.id) : null,
     ro = !!(ex && ex.x),
     dis = ro ? " disabled" : "";
@@ -9465,9 +9658,18 @@ function vCigPlan() {
       ? `<div class="two"><div><label>${t("cgfrom")}</label>${mo("m", c.m)}</div><div><label>${t("cgto")}</label>${mo("m2", c.m2)}</div></div>`
       : `<label>${t(c.dir === "in" ? "cgplacc" : "cgmeth")}</label>${mo("m", c.m)}`) +
     (c.dir === "out" ? `<label>${t("cgcat")}</label>${cats}` : "") +
-    `<label>${t("cgplrep")}</label><select data-cp2="rep"${dis}><option value="0"${c.rep === "0" ? " selected" : ""}>${t("cgplonce").replace("{m}", cgMoL(c.mo))}</option><option value="1"${c.rep === "1" ? " selected" : ""}>${t("cgmonthly")}</option><option value="2"${c.rep === "2" ? " selected" : ""}>${t("cgyearly")}</option></select>` +
-    (c.rep === "2"
-      ? `<label>${t("cgplym")}</label><select data-cp2="ym"${dis}>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `<option value="${i}"${String(i) === c.ym ? " selected" : ""}>${esc(new Date(2026, i - 1, 15).toLocaleDateString(cgFr() ? "fr-FR" : "en-GB", { month: "long" }))}</option>`).join("")}</select>`
+    `<label>${t("cgplrep")}</label><select data-cp2="rep"${dis}><option value="0"${c.rep === "0" ? " selected" : ""}>${t("cgplonce").replace("{m}", cgMoL(c.mo))}</option><option value="1"${c.rep === "1" ? " selected" : ""}>${t("cgmonthly")}</option><option value="2"${c.rep === "2" ? " selected" : ""}>${t("cgyearly")}</option><option value="3"${c.rep === "3" ? " selected" : ""}>${t("cgq3")}</option></select>` +
+    (c.rep === "2" || c.rep === "3"
+      ? `<label>${t(c.rep === "3" ? "cgplfirst" : "cgplym")}</label><select data-cp2="ym"${dis}>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `<option value="${i}"${String(i) === c.ym ? " selected" : ""}>${esc(new Date(2026, i - 1, 15).toLocaleDateString(cgFr() ? "fr-FR" : "en-GB", { month: "long" }))}</option>`).join("")}</select>`
+      : "") +
+    (c.rep !== "0"
+      ? `<label>${t("cgplto")}</label><select data-cp2="to"${dis}><option value="">${t("cgplnoend")}</option>${Array.from(
+          { length: 48 },
+          (_, i) => cgMoAdd(mo0, i),
+        )
+          .concat(c.to && c.to < mo0 ? [c.to] : [])
+          .map((m) => `<option value="${m}"${m === c.to ? " selected" : ""}>${esc(cgMoL(m))}</option>`)
+          .join("")}</select>`
       : "") +
     errh() +
     (ro ? "" : `<button class="btn" data-a="cgps">${t("save")}</button>`) +
@@ -9526,10 +9728,16 @@ function cgPlClick(a, b) {
       m2: c.dir === "tr" ? c.m2 : "",
       cat: c.dir === "out" ? c.cat : "",
       day: day || "",
-      rep: c.rep === "1" ? 1 : c.rep === "2" ? 2 : 0,
+      rep: c.rep === "1" ? 1 : c.rep === "2" ? 2 : c.rep === "3" ? 3 : 0,
       mo: c.mo || mo,
       d: (c.mo || mo) + "-01",
+      to: c.rep !== "0" ? c.to || "" : "",
     };
+    // every 3 months: the first month is in this year (a start already past keeps the same rhythm)
+    if (v.rep === 3) {
+      v.mo = cgMo().slice(0, 4) + "-" + String(Math.min(12, Math.max(1, +c.ym || 1))).padStart(2, "0");
+      v.d = v.mo + "-01";
+    }
     if (v.rep === 2) {
       const ym = Math.min(12, Math.max(1, +c.ym || 1)),
         cm = cgMo(),
@@ -10228,6 +10436,17 @@ function cigClick(a, b) {
     ERR = "";
     window.scrollTo(0, 0);
     return true;
+  }
+  // coming months: open, back to Mois, Excel
+  if (a === "cgfut" || a === "cgfb") {
+    if (!cigOn()) return false;
+    V = a === "cgfut" ? "cgfut" : "cgmon";
+    window.scrollTo(0, 0);
+    return true;
+  }
+  if (a === "cgfx") {
+    if (cigOn()) cgFutExport();
+    return false;
   }
   if (a === "cgb") {
     V = CGBK || "cig";
@@ -15096,7 +15315,7 @@ function R() {
   if (
     acc &&
     !(isVw() && ["tabs", "tab", "res", "book"].includes(V)) &&
-    !["rec", "rep", "sub", "cgday", "cgmon", "cig", "cgf", "cgcash", "cgrep", "cgjr"].includes(V)
+    !["rec", "rep", "sub", "cgday", "cgmon", "cgfut", "cig", "cgf", "cgcash", "cgrep", "cgjr"].includes(V)
   )
     V = "rep";
   if (CGV.includes(V) && !cgRole()) V = "tabs";
@@ -15107,7 +15326,8 @@ function R() {
     (V === "cgjr" && !CJ) ||
     (V === "cgpl" && (!CPL || !ad)) ||
     (V === "cgsal" && (!CSL || !ad)) ||
-    (["cgday", "cgmon", "cgpl", "cgsal", "cgf", "cgop", "cgcash", "cgrep", "cgjr"].includes(V) && !cigOn())
+    (["cgday", "cgmon", "cgfut", "cgpl", "cgsal", "cgf", "cgop", "cgcash", "cgrep", "cgjr"].includes(V) &&
+      !cigOn())
   )
     V = "cig";
   if (ad && S.cfg.setup === "todo" && !subRO()) V = "wiz";
@@ -15170,7 +15390,7 @@ function R() {
         (V === "bki" && BKI && BKI.back && b.dataset.v === "rec") ||
         (V === "cgf" && b.dataset.v === CGBK) ||
         ((V === "cgop" || V === "cgacc" || V === "cgjr") && b.dataset.v === "cgcash") ||
-        ((V === "cgpl" || V === "cgsal") && b.dataset.v === "cgmon"),
+        ((V === "cgpl" || V === "cgsal" || V === "cgfut") && b.dataset.v === "cgmon"),
     );
   });
   $("app").className = SES ? "v-" + V : "v-login";
@@ -15219,17 +15439,19 @@ function R() {
                                             ? vCigDay()
                                             : V === "cgmon"
                                               ? vCigMonth()
-                                              : V === "cgpl"
-                                                ? vCigPlan()
-                                                : V === "cgacc"
-                                                  ? vCigAcc()
-                                                  : V === "cgsal"
-                                                    ? vCigSal()
-                                                    : V === "cgjr"
-                                                      ? vCigJr()
-                                                      : V === "sub"
-                                                        ? vSub()
-                                                        : vSet()),
+                                              : V === "cgfut"
+                                                ? vCigFut()
+                                                : V === "cgpl"
+                                                  ? vCigPlan()
+                                                  : V === "cgacc"
+                                                    ? vCigAcc()
+                                                    : V === "cgsal"
+                                                      ? vCigSal()
+                                                      : V === "cgjr"
+                                                        ? vCigJr()
+                                                        : V === "sub"
+                                                          ? vSub()
+                                                          : vSet()),
   );
   // Lecture seule: no button that would change something (tiles stay: a tap on them does nothing)
   if (isVw())

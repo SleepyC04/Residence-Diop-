@@ -3616,6 +3616,9 @@ Object.assign(L.fr, {
   cgfutrest: "reste ce mois",
   cgest: "estimé",
   cgfutno: "Aucun prévu pour ce mois.",
+  cgfutnow: "Dans toutes les caisses aujourd’hui",
+  cgfutleft: "Reste fin {m}",
+  cgfutsh: "Sans compter les ventes à venir : ce qui reste si rien d’autre n’entre.",
   cgpllbq: "Saisissez le libellé.",
   cgpldayq: "Le jour doit être entre 1 et 31.",
   cgsav: "Épargne",
@@ -3751,6 +3754,9 @@ Object.assign(L.en, {
   cgfutrest: "rest of this month",
   cgest: "estimate",
   cgfutno: "Nothing planned for this month.",
+  cgfutnow: "In all accounts today",
+  cgfutleft: "Left at end of {m}",
+  cgfutsh: "Not counting sales still to come: what is left if nothing else comes in.",
   cgpllbq: "Enter the label.",
   cgpldayq: "The day must be between 1 and 31.",
   cgsav: "Savings",
@@ -9551,12 +9557,28 @@ function vCigMonth() {
     `<div class="cgw"><div>${ad ? `<div class="two"><button class="btn" data-a="cgpn">${t("cgplnew")}</button><button class="btn s" data-a="cgsal">${t("cgsal")}</button></div>` : ""}<button class="btn s" data-a="cgfut">📅 ${t("cgfut")}</button>${sum}${grp("in", "cgexpin")}${grp("out", "cgexpout")}${grp("tr", "cgexptr")}</div><div>${cgRdCard(mo)}${svc}${avc}${spc}</div></div>`
   );
 }
+// all accounts together today, then what is left after each month (z.left; transfers between accounts change
+// nothing; no sales still to come), like the owner's sheet "balances − planned expenditure". null without a starting balance.
+function cgFutRun(M) {
+  const td = iso(new Date()),
+    P = cigPos(td, td),
+    tl = cgTills(),
+    now =
+      (S.cig || {}).start && tl.every((m) => P[m] && P[m].fin !== null)
+        ? tl.reduce((a, m) => a + P[m].fin, 0)
+        : null;
+  let run = now;
+  M.forEach((z) => (z.left = run = run === null ? null : run + z.in - z.out));
+  return now;
+}
 // Coming months page (V = "cgfut"): the total planned out on top, then one card per month with its lines
 function vCigFut() {
   const ad = SES && SES.role === "admin",
     M = cgFut(12),
     tot = M.reduce((a, z) => a + z.out, 0),
-    by = {};
+    by = {},
+    now = cgFutRun(M);
+  const red = (v) => (v < 0 ? "color:var(--rd)" : "");
   M.forEach((z) => Object.keys(z.by).forEach((m) => (by[m] = (by[m] || 0) + z.by[m])));
   const amt = (q) =>
     `<b style="white-space:nowrap;${q.g === "in" ? "color:var(--brc)" : ""}">${q.est ? "≈ " : ""}${q.g === "tr" ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>`;
@@ -9566,6 +9588,9 @@ function vCigFut() {
   };
   const card = (z, i) =>
     `<details class="card"${i < 2 ? " open" : ""}><summary class="row" style="padding:0;cursor:pointer;list-style:none"><b>${esc(cgMoL(z.mo))}${!i ? `<span class="mut" style="font-weight:400;font-size:13px"> · ${t("cgfutrest")}</span>` : ""}</b><b style="white-space:nowrap">−${nn(z.out)}${z.in ? ` <span style="color:var(--brc)">+${nn(z.in)}</span>` : ""}</b></summary>` +
+    (z.left !== null
+      ? `<div class="row" style="padding:4px 0 0"><span class="mut" style="font-size:13px">${esc(t("cgfutleft").replace("{m}", cgMoL(z.mo)))}</span><b style="white-space:nowrap;${red(z.left)}">${nn(z.left)}</b></div>`
+      : "") +
     (Object.keys(z.by).length > 1
       ? `<p class="mut" style="font-size:13px;margin:4px 0 2px">${Object.keys(z.by)
           .map((m) => esc(cgmL(m)) + " " + nn(z.by[m]))
@@ -9585,6 +9610,14 @@ function vCigFut() {
       (z) =>
         `<span style="flex:1;min-width:0;text-align:center;font-size:11px;display:flex;flex-direction:column-reverse;align-items:center" class="mut">${esc(new Date(z.mo + "-15T12:00:00").toLocaleDateString(cgFr() ? "fr-FR" : "en-GB", { month: "short" }))}<span style="display:block;margin:0 0 4px;width:70%;max-width:34px;background:var(--ac);border-radius:3px;height:${Math.max(2, Math.round((z.out / Math.max(1, ...M.map((y) => y.out))) * 60))}px"></span></span>`,
     ).join("")}</div>` +
+    (now !== null
+      ? `<div class="row" style="border-top:2px solid var(--bd);margin-top:6px"><b>${t("cgfutnow")}</b><b>${nn(now)}</b></div>` +
+        M.map(
+          (z) =>
+            `<div class="row" style="border-top:1px solid var(--bd)"><span>${esc(t("cgfutleft").replace("{m}", cgMoL(z.mo)))}</span><b style="white-space:nowrap;${red(z.left)}">${nn(z.left)}</b></div>`,
+        ).join("") +
+        `<p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgfutsh")}</p>`
+      : `<p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgnostart")}</p>`) +
     `<button class="btn s" data-a="cgfx" style="margin-top:10px">⬇ Excel</button>` +
     (ad ? `<button class="btn s" data-a="cgpn" style="margin-top:8px">${t("cgplnew")}</button>` : "") +
     `</div></div><div>${M.map(card).join("")}</div></div>`
@@ -9594,11 +9627,14 @@ function vCigFut() {
 function cgFutExport() {
   try {
     const M = cgFut(12),
+      now = cgFutRun(M),
       HD = (x) => ({ v: x, s: 4 }),
+      TL = (x) => ({ v: x, s: 5 }),
+      TN = (x) => ({ v: x, s: 6 }),
       rows = [
         [t("cgtmon"), t("cgdate"), t("cgpllb"), t("cgsacc"), t("cgplout"), t("cgplin"), t("cgest")].map(HD),
       ];
-    M.forEach((z) =>
+    M.forEach((z) => {
       z.L.forEach((q) =>
         rows.push([
           cgMoL(z.mo),
@@ -9609,8 +9645,11 @@ function cgFutExport() {
           q.g === "in" ? q.a : "",
           q.est ? "≈" : "",
         ]),
-      ),
-    );
+      );
+      if (z.left !== null)
+        rows.push([cgMoL(z.mo), "", TL(t("cgfutleft").replace("{m}", cgMoL(z.mo))), "", "", TN(z.left), ""]);
+    });
+    if (now !== null) rows.splice(1, 0, ["", "", TL(t("cgfutnow")), "", "", TN(now), ""]);
     const bl = xlsxBlob([t("cgfut").slice(0, 31)], [rows], [[18, 8, 48, 22, 15, 15, 8]], [{ fz: 1 }]),
       u = URL.createObjectURL(bl),
       a = document.createElement("a");

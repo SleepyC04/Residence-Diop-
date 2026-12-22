@@ -1,7 +1,12 @@
 {
-  "v": 96,
-  "min": 96,
+  "v": 97,
+  "min": 97,
   "notes": [
+    {
+      "v": 97,
+      "fr": "Réservations : les administrateurs voient chaque changement fait sur un autre appareil, même avec le même compte.",
+      "en": "Bookings: admins see every change made on another device, even with the same account."
+    },
     {
       "v": 96,
       "fr": "Réservations : les administrateurs reçoivent aussi le message quand un collègue supprime une réservation ou la change depuis la note.",

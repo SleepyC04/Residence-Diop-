@@ -4687,7 +4687,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 96;
+const APPV = 97;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -17515,7 +17515,7 @@ try {
 // Booking changes made on another device: a message for the admins, kept until they look or close it
 const BKF = ["room", "from", "to", "name", "ttc"];
 // "by" = who made the last change, also when it was made from the bill (room change, longer stay, split): the message
-// goes to every admin but that person. o: the booking as last synced (JSON), nothing for a new one
+// names them. o: the booking as last synced (JSON), nothing for a new one
 function bkStamp(b, o) {
   const w = o ? JSON.parse(o) : null;
   if (!w || BKF.some((f) => String(w[f] ?? "") !== String(b[f] ?? ""))) b.by = SES.name;
@@ -17525,8 +17525,8 @@ function bkNote(k, a, b, w) {
   if (!SES || SES.role !== "admin" || !S.cloud || !S.cloud.lp) return;
   const x = b || a;
   if (!x) return;
+  // the same account on another device counts too (people share accounts); this device's own changes never come back here
   const who = k === "del" ? w || "" : x.by || "";
-  if (who && who === SES.name) return;
   const v = (o, f) => (o && o[f] !== undefined && o[f] !== null ? String(o[f]) : "");
   if (k === "mod" && !BKF.some((f) => v(a, f) !== v(b, f))) return;
   const L = (S.bkn = S.bkn || []),

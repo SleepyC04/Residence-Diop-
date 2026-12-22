@@ -4687,7 +4687,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 95;
+const APPV = 96;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -14600,7 +14600,7 @@ async function sync() {
             if (i >= 0) {
               S.books.splice(i, 1);
               ch++;
-              bkNote("del", was, null);
+              bkNote("del", was, null, d.data && d.data.by);
             }
             delete h[k];
           } else if (d.data) {
@@ -14928,8 +14928,9 @@ async function sync() {
     });
     const ub = [];
     S.books.forEach((b) => {
-      const j = cj(b),
-        k = "book|" + b.id;
+      const k = "book|" + b.id;
+      bkStamp(b, h[k]);
+      const j = cj(b);
       if (h[k] !== j)
         ub.push({ row: { company_id: co, kind: "book", id: b.id, data: b, deleted: false }, k, j });
     });
@@ -14937,7 +14938,7 @@ async function sync() {
       .filter((k) => k.startsWith("book|") && !S.books.some((b) => "book|" + b.id === k))
       .forEach((k) =>
         ub.push({
-          row: { company_id: co, kind: "book", id: k.slice(5), data: null, deleted: true },
+          row: { company_id: co, kind: "book", id: k.slice(5), data: { by: SES.name }, deleted: true },
           k,
           j: null,
         }),
@@ -17512,13 +17513,22 @@ try {
 // 26. Messages: booking changes, new version
 // ============================================================================
 // Booking changes made on another device: a message for the admins, kept until they look or close it
-function bkNote(k, a, b) {
+const BKF = ["room", "from", "to", "name", "ttc"];
+// "by" = who made the last change, also when it was made from the bill (room change, longer stay, split): the message
+// goes to every admin but that person. o: the booking as last synced (JSON), nothing for a new one
+function bkStamp(b, o) {
+  const w = o ? JSON.parse(o) : null;
+  if (!w || BKF.some((f) => String(w[f] ?? "") !== String(b[f] ?? ""))) b.by = SES.name;
+}
+// w: who deleted it (kept on the deleted row; unknown for one deleted before v96)
+function bkNote(k, a, b, w) {
   if (!SES || SES.role !== "admin" || !S.cloud || !S.cloud.lp) return;
   const x = b || a;
   if (!x) return;
-  if (x.by && x.by === SES.name) return;
+  const who = k === "del" ? w || "" : x.by || "";
+  if (who && who === SES.name) return;
   const v = (o, f) => (o && o[f] !== undefined && o[f] !== null ? String(o[f]) : "");
-  if (k === "mod" && !["room", "from", "to", "name", "ttc"].some((f) => v(a, f) !== v(b, f))) return;
+  if (k === "mod" && !BKF.some((f) => v(a, f) !== v(b, f))) return;
   const L = (S.bkn = S.bkn || []),
     j = L.findIndex((z) => z.id === x.id);
   if (j >= 0) {
@@ -17528,8 +17538,12 @@ function bkNote(k, a, b) {
       else {
         z.k = "del";
         z.b = null;
+        z.w = who;
       }
-    } else z.b = Object.assign({}, b);
+    } else {
+      z.b = Object.assign({}, b);
+      z.w = who;
+    }
     if (L[j]) L[j].at = Date.now();
   } else
     L.push({
@@ -17537,6 +17551,7 @@ function bkNote(k, a, b) {
       k,
       a: a ? Object.assign({}, a) : null,
       b: b ? Object.assign({}, b) : null,
+      w: who,
       at: Date.now(),
     });
   if (L.length > 30) L.splice(0, L.length - 30);
@@ -17570,7 +17585,7 @@ function bknShow() {
           ? " · " + esc(z.a.name || "—") + " ⇒ " + esc(z.b.name || "—")
           : "");
     } else s += ds(x);
-    return `<li>${s}${x.by && z.k !== "del" ? " · " + t("bkn_by") + " " + esc(x.by) : ""}</span></li>`;
+    return `<li>${s}${z.w ? " · " + t("bkn_by") + " " + esc(z.w) : ""}</span></li>`;
   };
   $("bknt").innerHTML =
     `<b>${L.length > 1 ? t("bkn_titlen").replace("{n}", L.length) : t("bkn_title")}</b><ul>${L.slice(-4).reverse().map(line).join("")}</ul>${L.length > 4 ? `<span class="bm">+ ${L.length - 4}</span>` : ""}`;

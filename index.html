@@ -4031,7 +4031,9 @@ Object.assign(L.fr, {
   bd_dbo: "Achats pour les clients",
   cgfut: "Mois à venir",
   cgfuth:
-    "Ce qui doit sortir et entrer ces 12 prochains mois, rempli tout seul : vos prévus qui se répètent, les salaires et charges (repris des derniers calculés dans Salaires), la TVA et la taxe touristique (moyenne des 3 derniers mois de Colony). ≈ veut dire estimé.",
+    "Ce qui doit sortir et entrer ces 12 prochains mois, rempli tout seul : vos prévus qui se répètent, les salaires et charges (repris des derniers calculés dans Salaires), la TVA (moyenne des 3 derniers mois de Colony) et la taxe touristique (celle encaissée ce mois dans Colony, prolongée au même rythme). ≈ veut dire estimé.",
+  cgtourw: "Encaissé dans Colony en {m} : {a} à ce jour, le reste du mois au même rythme",
+  cgtourw2: "Même montant que {m}",
   cgfutt: "Sorties prévues sur 12 mois",
   cgfutrest: "reste ce mois",
   cgest: "estimé",
@@ -4244,7 +4246,9 @@ Object.assign(L.en, {
   bd_dbo: "Purchases for clients",
   cgfut: "Coming months",
   cgfuth:
-    "What has to go out and come in over the next 12 months, filled in by itself: your repeating planned items, salaries and charges (from the latest ones worked out in Salaries), VAT and tourist tax (average of the last 3 months in Colony). ≈ means estimated.",
+    "What has to go out and come in over the next 12 months, filled in by itself: your repeating planned items, salaries and charges (from the latest ones worked out in Salaries), VAT (average of the last 3 months in Colony) and tourist tax (what Colony collected this month, carried on at the same pace). ≈ means estimated.",
+  cgtourw: "Collected in Colony in {m}: {a} so far, rest of the month at the same pace",
+  cgtourw2: "Same amount as {m}",
   cgfutt: "Money out planned over 12 months",
   cgfutrest: "rest of this month",
   cgest: "estimate",
@@ -5210,7 +5214,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 102;
+const APPV = 103;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -9805,6 +9809,26 @@ function cgSup() {
     .map((z) => Object.assign(z, { bal: z.inv - z.paid }))
     .sort((a, b) => b.bal - a.bal);
 }
+// tourist tax of this month from Colony's receipts: got = collected so far, all = expected for the whole month, at
+// the daily pace of the last 30 days (or since the first receipt); rounded to the tax of one person for one night
+function cgTour() {
+  const mo = cgMo(),
+    td = iso(new Date()),
+    end = iso(new Date(+mo.slice(0, 4), +mo.slice(5, 7), 0)),
+    back = new Date(td + "T12:00:00");
+  back.setDate(back.getDate() - 29);
+  const f0 = S.rec.reduce((a, r) => {
+      const d = r.void || !r.snap ? "" : iso(new Date(r.ts));
+      return d && (!a || d < a) ? d : a;
+    }, ""),
+    from = f0 > iso(back) ? f0 : iso(back),
+    got = cgSales(mo + "-01", end).tour,
+    gap = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
+  if (!f0 || f0 > td) return { got, all: got };
+  const one = +S.cfg.tour || 1,
+    pace = cgSales(from, td).tour / (gap(from, td) + 1);
+  return { got, all: got + Math.round((pace * gap(td, end)) / one) * one };
+}
 // everything still expected this month, as signed amounts on an account
 function cgAhead() {
   const mo = cgMo(),
@@ -9823,14 +9847,6 @@ function cgAhead() {
           src: "col",
         });
     });
-  cgPlans(mo).forEach((p) => {
-    const done = (p.dn || {})[mo],
-      amt = +p.amt || 0,
-      it = { g: p.dir, lb: p.lb, day: p.day, pl: p, done: !!done };
-    if (p.dir === "in") A.push(Object.assign(it, { m: p.m, a: amt }));
-    else if (p.dir === "tr") A.push(Object.assign(it, { m: p.m, m2: p.m2, a: amt }));
-    else A.push(Object.assign(it, { m: p.m, a: -amt }));
-  });
   // VAT and tourist tax collected last month, less what was paid over this month
   const pm = cgPrevMo(mo),
     ld = iso(new Date(+mo.slice(0, 4), +mo.slice(5, 7) - 1, 0)),
@@ -9844,9 +9860,26 @@ function cgAhead() {
         .reduce((a, e) => a + (+e.amt || 0), 0),
     tx = Math.max(0, Math.max(0, s.tva - ded) - paid("tva")),
     tt = Math.max(0, s.tour - paid("txs"));
+  // a planned item of the tourist tax category takes the amount really collected last month (the typed one only
+  // when Colony has none), and is left out once this month's payment is recorded
+  let own = 0;
+  cgPlans(mo).forEach((p) => {
+    const done = (p.dn || {})[mo],
+      txs = !done && p.dir === "out" && p.cat === "txs",
+      amt = txs && s.tour > 0 ? tt : +p.amt || 0,
+      it = { g: p.dir, lb: p.lb, day: p.day, pl: p, done: !!done };
+    if (txs) {
+      if (own || (s.tour > 0 ? !tt : paid("txs") > 0)) return;
+      own = 1;
+      if (s.tour > 0) it.src = "tax";
+    }
+    if (p.dir === "in") A.push(Object.assign(it, { m: p.m, a: amt }));
+    else if (p.dir === "tr") A.push(Object.assign(it, { m: p.m, m2: p.m2, a: amt }));
+    else A.push(Object.assign(it, { m: p.m, a: -amt }));
+  });
   if (tx > 0)
     A.push({ g: "out", m: "bank", a: -tx, day: 10, lb: t("cgtaxl").replace("{m}", cgMoL(pm)), src: "tax" });
-  if (tt > 0)
+  if (tt > 0 && !own)
     A.push({ g: "out", m: "om", a: -tt, day: 10, lb: t("cgtourl").replace("{m}", cgMoL(pm)), src: "tax" });
   cgSup().forEach((z) => {
     if (z.bal > 0) A.push({ g: "out", m: "bank", a: -z.bal, lb: t("cgsupow") + " · " + z.n, src: "sup" });
@@ -9855,17 +9888,20 @@ function cgAhead() {
 }
 // Coming months (v96): month by month for this month and the next 11, what is planned to go out and come in.
 // This month = what is still open in cgAhead. Later months: planned items that fall in them (cgPlOn), salaries
-// and charges copied from the latest month worked out in Salaires (≈), VAT and tourist tax on the month before
-// at the average of the last 3 full months (≈), unless a planned item of that category is already there.
+// and charges copied from the latest month worked out in Salaires (≈), VAT on the month before at the average of the
+// last 3 full months (≈), unless a planned VAT item is already there, and tourist tax (≈): next month pays this
+// month's, collected so far plus the days left at the same pace (cgTour), and the months after repeat it. A planned
+// item of the tourist tax category keeps its name, day and account and takes that amount.
 function cgFut(n) {
   const mo0 = cgMo(),
     pl = (S.exps || []).filter((e) => e.ty === "pl" && !e.x),
     sl = pl.filter((e) => e.sal && e.salk),
     sm = sl.reduce((a, e) => (e.sal > a ? e.sal : a), ""),
     last = sl.filter((e) => e.sal === sm);
-  // VAT (less VAT paid on purchases) and tourist tax of the last 3 full months, on average
+  // VAT (less VAT paid on purchases) of the last 3 full months, on average
+  const tr = cgTour(),
+    tour = tr.all;
   let tva = 0,
-    tour = 0,
     k = 0;
   for (let i = 1; i <= 3; i++) {
     const m = cgMoAdd(mo0, -i),
@@ -9876,13 +9912,9 @@ function cgFut(n) {
       .filter((e) => e.cat === "tvad")
       .reduce((a, e) => a + e.amt, 0);
     tva += Math.max(0, s.tva - ded);
-    tour += s.tour;
     k++;
   }
-  if (k) {
-    tva = Math.round(tva / k);
-    tour = Math.round(tour / k);
-  }
+  if (k) tva = Math.round(tva / k);
   const M = [];
   for (let i = 0; i < n; i++) {
     const mo = cgMoAdd(mo0, i);
@@ -9914,11 +9946,28 @@ function cgFut(n) {
         });
       });
       const pm = cgMoAdd(mo, -1),
-        has = (c) => P.some((p) => p.dir === "out" && p.cat === c);
+        has = (c) => P.some((p) => p.dir === "out" && p.cat === c),
+        why = (
+          i === 1 ? t("cgtourw").replace("{a}", nn(tr.got)) : t("cgtourw2").replace("{m}", cgMoL(mo0))
+        ).replace("{m}", cgMoL(pm));
       if (tva > 0 && !has("tva"))
         L.push({ g: "out", m: "bank", a: -tva, day: 10, lb: t("cgtaxl").replace("{m}", cgMoL(pm)), est: 1 });
-      if (tour > 0 && !has("txs"))
-        L.push({ g: "out", m: "om", a: -tour, day: 10, lb: t("cgtourl").replace("{m}", cgMoL(pm)), est: 1 });
+      if (tour > 0) {
+        const own = L.find((q) => q.pl && q.g === "out" && q.pl.cat === "txs");
+        if (own) {
+          L = L.filter((q) => q === own || !(q.pl && q.g === "out" && q.pl.cat === "txs"));
+          Object.assign(own, { a: -tour, est: 1, why });
+        } else
+          L.push({
+            g: "out",
+            m: "om",
+            a: -tour,
+            day: 10,
+            lb: t("cgtourl").replace("{m}", cgMoL(pm)),
+            est: 1,
+            why,
+          });
+      }
     }
     L.sort((a, b) => (+a.day || 99) - (+b.day || 99));
     const out = L.filter((q) => q.g === "out").reduce((a, q) => a - q.a, 0),
@@ -10847,7 +10896,7 @@ function vCigFut() {
     `<b style="white-space:nowrap;${q.g === "in" ? "color:var(--brc)" : ""}">${q.est ? "≈ " : ""}${q.g === "tr" ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>`;
   const line = (q) => {
     const op = q.pl && ad;
-    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px"><span style="min-width:0;flex:1${op ? ";cursor:pointer" : ""}"${op ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : ""}>${esc(q.lb)}<br><span class="mut" style="font-size:13px">${q.g === "tr" ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}${q.est ? " · " + t("cgest") : ""}</span></span>${amt(q)}</div>`;
+    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px"><span style="min-width:0;flex:1${op ? ";cursor:pointer" : ""}"${op ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : ""}>${esc(q.lb)}<br><span class="mut" style="font-size:13px">${q.g === "tr" ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}${q.est ? " · " + t("cgest") : ""}${q.why ? "<br>" + esc(q.why) : ""}</span></span>${amt(q)}</div>`;
   };
   const card = (z, i) =>
     `<details class="card"${i < 2 ? " open" : ""}><summary class="row" style="padding:0;cursor:pointer;list-style:none"><b>${esc(cgMoL(z.mo))}${!i ? `<span class="mut" style="font-weight:400;font-size:13px"> · ${t("cgfutrest")}</span>` : ""}</b><b style="white-space:nowrap">−${nn(z.out)}${z.in ? ` <span style="color:var(--brc)">+${nn(z.in)}</span>` : ""}</b></summary>` +
@@ -11101,7 +11150,8 @@ function cgPlClick(a, b) {
       id: "",
       ty: p.dir === "tr" ? "tr" : "",
       d: td,
-      amt: String(p.amt || ""),
+      // the amount shown on the line: the tourist tax comes from Colony, not from the planned item
+      amt: String(Math.abs((cgAhead().find((q) => q.pl === p) || { a: +p.amt || 0 }).a) || ""),
       cat: p.cat || "",
       m: p.m || "bank",
       m2: p.m2 || "bank2",

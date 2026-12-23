@@ -2329,6 +2329,9 @@ details.stay > summary .mut {
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 12px;
 }
+main.v-rep .row > :last-child {
+  white-space: nowrap;
+}
 .ntg + .leg {
   margin-top: 16px;
 }
@@ -5211,7 +5214,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 102;
+const APPV = 103;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -12087,17 +12090,28 @@ function cigClick(a, b) {
 // ============================================================================
 // 12. Reports page and till close
 // ============================================================================
+// Order chosen by the owner: dates, current service (then till close), invoices still owed, open tabs, closed receipts.
+// The line under the dates gives the total for those dates at once, as the receipts card is further down.
 function vRep() {
   const d = repData(),
     sc = shiftCards(),
-    sv = isBar() || (SES && SES.role === "admin");
+    sv = isBar() || (SES && SES.role === "admin"),
+    iv = d.op.filter((q) => q.x.inv),
+    op = d.op.filter((q) => !q.x.inv),
+    sum = (l) => l.reduce((a, q) => a + q.due, 0),
+    ivs = ivSec();
   return (
-    sc.top +
+    `<div class="card"><b>${t("rep")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div><div class="mut" style="margin-top:8px">${t("closed")} (${d.rs.length}) · ${f(d.tot)}</div></div>` +
     (sv ? `<div class="card">${svHtml(0)}</div>` : "") +
-    `<div class="card"><b>${t("rep")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div></div>` +
-    `<div class="card"><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}</div><div class="card"><b>${t("openowed")} (${d.op.length})</b>` +
-    (grpOp(d.op, opRow) || `<p class="mut">${t("none")}</p>`) +
+    sc.top +
+    (ivs ? `<div>${ivs}</div>` : "") +
+    `<div class="card"><b>${t("openowed")} (${op.length})</b>` +
+    (grpOp(op, opRow) || `<p class="mut">${t("none")}</p>`) +
+    (iv.length
+      ? `<div class="row" style="margin-top:10px;border-top:1px solid var(--bd)"><span>${t("openowed")}</span><span>${f(sum(op))}</span></div><div class="row"><span>${t("iv_sec")} (${iv.length})</span><span>${f(sum(iv))}</span></div>`
+      : "") +
     `<div class="row tot"><span>${t("owed")}</span><span>${f(d.owed)}</span></div></div>` +
+    `<div class="card"><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}</div>` +
     sc.list +
     `<button class="btn" data-a="rpr">${t("printrep")}</button>${isBar() ? "" : `<button class="btn s" data-a="rex">${t("expx")}</button>`}`
   );

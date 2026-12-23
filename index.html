@@ -909,41 +909,87 @@ html.cg main .two > div > label + :last-child {
   mix-blend-mode: multiply;
 }
 .omw {
-  margin: 10px 0 0;
-  font-size: 11px;
-  line-height: 1.4;
+  margin: 14px 0 4px;
+  border: 1.5px solid #ff7900;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  text-align: left;
+  font:
+    11px/1.35 -apple-system,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
   break-inside: avoid;
   page-break-inside: avoid;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.omh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #ff7900;
+  font-size: 11px;
+}
+.omh b {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 .omr {
   display: flex;
   align-items: center;
   gap: 2mm;
-  margin: 0 0 1mm -2mm;
+  padding: 1mm 3mm 1mm 1mm;
 }
 .omr svg {
   flex: none;
-  width: 32mm;
-  height: 32mm;
+  width: 33mm;
+  height: 33mm;
 }
 .omr > div {
   min-width: 0;
 }
-.omr .omn {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+.omr small {
+  display: block;
+  font-size: 10px;
+  color: #555;
 }
-.omw .omd {
-  display: inline-block;
+.omr .omn {
+  font-size: 23px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.omr .omn.l {
+  font-size: 17px;
+  letter-spacing: 0;
+}
+.omr .oma {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.omr .omn + small {
+  margin-top: 7px;
+}
+.omd {
+  padding: 6px 12px 7px;
+  border-top: 1px dashed #ff7900;
+  font-size: 10px;
+}
+.omd b {
+  display: block;
+  font-size: 12px;
 }
 .omp {
-  margin-top: 10px;
-}
-.omp svg {
-  width: 150px;
-  height: 150px;
-  border-radius: 8px;
+  max-width: 330px;
 }
 .rcx {
   width: 40px;
@@ -1230,6 +1276,23 @@ select.pfx {
   .no {
     display: none !important;
   }
+  /* a till slip prints in black only: orange would come out as grey dots */
+  #rc .omw {
+    border-color: #000;
+  }
+  #rc .omh {
+    background: #000;
+    color: #fff;
+  }
+  #rc .omd {
+    border-color: #000;
+  }
+  #rc .omd b {
+    font-size: 10.5px;
+  }
+  #rc .omr small {
+    color: #000;
+  }
 }
 /* On A4 or Letter the till slip becomes a page: printer-safe margins, a readable font, figures in line */
 @media print and (min-width: 120mm) {
@@ -1283,11 +1346,27 @@ select.pfx {
     width: 50mm;
     font-size: 8pt;
   }
-  #rc .omw {
-    font-size: 9pt;
+  #rc .paysig {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
-  #rc .omr .omn {
-    font-size: 15pt;
+  #rc .omw {
+    flex: 0 0 96mm;
+    border-color: #ff7900;
+  }
+  #rc .omh {
+    background: #ff7900;
+    color: #000;
+  }
+  #rc .omd {
+    border-color: #ff7900;
+  }
+  #rc .omd b {
+    font-size: 12px;
   }
   #rc .net {
     font-size: 13pt;
@@ -2577,8 +2656,8 @@ const L = {
     ombad: "Le code marchand ne contient que des chiffres (4 à 10).",
     ompay: "Payer par Orange Money",
     omcode: "Code marchand",
-    omscan: "Scannez le QR avec l’application Orange Money",
-    omdial: "ou composez",
+    omscan: "Scannez et payez",
+    omdial: "Ou composez sur votre téléphone",
     omamt: "montant",
     omsec: "code secret",
     sigerr: "Photo illisible, réessayez sur fond blanc",
@@ -2678,8 +2757,8 @@ const L = {
     ombad: "The merchant code has digits only (4 to 10).",
     ompay: "Pay with Orange Money",
     omcode: "Merchant code",
-    omscan: "Scan the QR with the Orange Money app",
-    omdial: "or dial",
+    omscan: "Scan and pay",
+    omdial: "Or dial on your phone",
     omamt: "amount",
     omsec: "PIN",
     sigerr: "Could not read the photo, try again on white paper",
@@ -6505,7 +6584,7 @@ const omCard = () => {
           [1, "omSh1"],
           [2, "omSh2"],
           [0, "omSh0"],
-        ]) + `<div class="omp">${omSvg(c)}</div>`
+        ]) + `<div class="omp">${omBox({ c, left: 0, dial: omDial(c, 0) })}</div>`
       : "") +
     `</div>`
   );
@@ -11742,6 +11821,7 @@ const omCode = () => {
   const c = String(S.cfg.omc || "").replace(/[\s.-]/g, "");
   return /^\d{4,10}$/.test(c) ? c : "";
 };
+const omDial = (c, left) => `#144*6*${c}*${left || t("omamt")}*${t("omsec")}#`;
 // What the receipt or note x prints: { c: code, left: still owed, dial: code to dial }, or null when nothing is printed
 const omOf = (x) => {
   const c = omCode(),
@@ -11749,7 +11829,7 @@ const omOf = (x) => {
   if (!c || !sh || x.void || x.rlv) return null;
   const left = Math.max(0, Math.round(snapOf(x).tot - (x.pays || []).reduce((a, p) => a + p.a, 0)));
   if (!left && sh !== 2) return null;
-  return { c, left, dial: `#144*6*${c}*${left || t("omamt")}*${t("omsec")}#` };
+  return { c, left, dial: omDial(c, left) };
 };
 // QR code (error level M, versions 7 and 8, mask 0) as rows of 0 and 1: enough for a merchant code of 4 to 10 digits
 let OMQ = {};
@@ -11868,11 +11948,12 @@ const omSvg = (c) => {
     .map(([a, y, w]) => `M${a + 4} ${y + 4}h${w}v1h-${w}z`)
     .join("")}"/></svg>`;
 };
+// the payment card: Orange Money band, QR, merchant code, amount left, code to dial
+const omBox = (o) =>
+  `<div class="omw"><div class="omh"><b>Orange Money</b><span>${t("omscan")}</span></div><div class="omr">${omSvg(o.c)}<div><small>${t("omcode")}</small><div class="omn${o.c.length > 7 ? " l" : ""}">${o.c}</div>${o.left ? `<small>${t("left")}</small><div class="oma">${f(o.left)}</div>` : ""}</div></div><div class="omd">${t("omdial")}<b>${esc(o.dial)}</b></div></div>`;
 const omHtml = (x) => {
   const o = omOf(x);
-  return o
-    ? `<div class="omw"><div class="omr">${omSvg(o.c)}<div><b>${t("ompay")}</b><br>${t("omcode")}<div class="omn">${o.c}</div>${t("omscan")}</div></div>${t("omdial")} : <b class="omd">${esc(o.dial)}</b></div>`
-    : "";
+  return o ? omBox(o) : "";
 };
 function buildInvoicePdf(x, rd) {
   return invAssemble([invPages(x, rd)]);
@@ -12087,27 +12168,53 @@ function invPages(x, rd) {
   let omb = 0;
   if (om) {
     const q = omQr(om.c),
-      u = 90 / q.length,
+      u = 88 / q.length,
+      cw = 300,
+      ch = 158,
+      bh = 26,
+      k = 9,
+      z = k * 0.448,
+      n2 = (v) => v.toFixed(2),
       sh = sg ? Math.min(150, (sg.h * 150) / sg.w) + 24 : 0;
-    if (y - Math.max(100, sh) < M) np();
+    if (y - Math.max(ch, sh) < M) np();
     const y0 = y,
-      tx = M + 102;
+      top = y0 + 10,
+      bot = top - ch,
+      rt = M + cw,
+      // the card's outline from its bottom left corner up, and the band's lower edge
+      arc =
+        `${n2(M)} ${n2(top - k)} l ${n2(M)} ${n2(top - z)} ${n2(M + z)} ${n2(top)} ${n2(M + k)} ${n2(top)} c ` +
+        `${n2(rt - k)} ${n2(top)} l ${n2(rt - z)} ${n2(top)} ${n2(rt)} ${n2(top - z)} ${n2(rt)} ${n2(top - k)} c `,
+      at = (v) => (y = top - v);
+    cur += `1 0.475 0 rg ${n2(M)} ${n2(top - bh)} m ${arc}${n2(rt)} ${n2(top - bh)} l h f 0 g\n`;
+    cur +=
+      `1 0.475 0 RG 1.2 w ${n2(M)} ${n2(bot + k)} m ${arc}${n2(rt)} ${n2(bot + k)} l ` +
+      `${n2(rt)} ${n2(bot + z)} ${n2(rt - z)} ${n2(bot)} ${n2(rt - k)} ${n2(bot)} c ${n2(M + k)} ${n2(bot)} l ` +
+      `${n2(M + z)} ${n2(bot)} ${n2(M)} ${n2(bot + z)} ${n2(M)} ${n2(bot + k)} c h S\n`;
+    cur += `0.6 w [3 2] 0 d ${n2(M)} ${n2(top - 126)} m ${n2(rt)} ${n2(top - 126)} l S [] 0 d 0 G\n`;
     omRuns(q).forEach(([a, r, w]) => {
-      cur += `${(M + a * u).toFixed(2)} ${(y0 + 8 - (r + 1) * u).toFixed(2)} ${(w * u).toFixed(2)} ${u.toFixed(2)} re\n`;
+      cur += `${n2(M + 10 + a * u)} ${n2(top - bh - 6 - (r + 1) * u)} ${n2(w * u)} ${n2(u)} re\n`;
     });
     cur += "f\n";
-    T(t("ompay"), tx, 1, 10);
-    y -= 15;
+    const tx = M + 114;
+    at(17.5);
+    T("Orange Money", M + 12, 1, 13);
+    T(t("omscan"), rt - 12, 0, 9, "r");
+    at(46);
     T(t("omcode"), tx, 0, 8);
-    y -= 17;
-    T(om.c, tx, 1, 16);
-    y -= 17;
-    T(t("omscan"), tx, 0, 8);
-    y -= 11;
-    T(t("omdial") + " :", tx, 0, 8);
-    y -= 12;
-    T(om.dial, tx, 1, 8);
-    omb = y0 - 100;
+    at(68);
+    T(om.c, tx, 1, om.c.length > 7 ? 18 : 24);
+    if (om.left) {
+      at(90);
+      T(t("left"), tx, 0, 8);
+      at(105);
+      T(f(om.left), tx, 1, 13);
+    }
+    at(137);
+    T(t("omdial"), M + 12, 0, 8);
+    at(150);
+    T(om.dial, M + 12, 1, 10);
+    omb = bot - 14;
     y = y0;
   }
   if (sg) {
@@ -15583,8 +15690,7 @@ function recHtml(x) {
       : "") +
     (s.on ? `<div style="margin-top:6px">${t("notax")}</div>` : "") +
     (s.ex ? `<div style="margin-top:6px;font-weight:700">${esc(tvaExTxt(x))}</div>` : "") +
-    omHtml(x) +
-    sigHtml(x) +
+    `<div class="paysig">${omHtml(x)}${sigHtml(x)}</div>` +
     `<hr><div class="c">${esc(h.foot)}</div>`;
   return o;
 }

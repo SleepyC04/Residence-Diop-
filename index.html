@@ -5207,7 +5207,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 100;
+const APPV = 101;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -10064,9 +10064,11 @@ function bdYear(y, w) {
     cm = cgMo(),
     st = ((S.cig || {}).start || "").slice(0, 7),
     // months over with real figures; now = this month's place in the year (-1 when it is another year)
-    past = Array.from({ length: 12 }, (_, i) => bdMo(y, i) < cm && !!st && bdMo(y, i) >= st),
+    // hist: months over before Cigale started; the amounts typed for them are the real ones
+    hist = Array.from({ length: 12 }, (_, i) => bdMo(y, i) < cm && (!st || bdMo(y, i) < st)),
+    past = Array.from({ length: 12 }, (_, i) => bdMo(y, i) < cm),
     now = +cm.slice(0, 4) === y ? +cm.slice(5) - 1 : -1,
-    G = { y, past, now, in: [], out: [], tot: {}, bal: bd0() };
+    G = { y, past, hist, now, in: [], out: [], tot: {}, bal: bd0() };
   ["in", "out"].forEach((dir) => {
     (dir === "in" ? BDIN : bdKeys("out").concat("db"))
       .concat(R.filter((z) => z.dir === dir && z.cat).map((z) => z.k))
@@ -10078,7 +10080,7 @@ function bdYear(y, w) {
           v = bd0()
             .map((_, i) => (past[i] ? 1 : f1) * (r ? +(r.v || [])[i] || 0 : 0))
             .map(Math.round),
-          ac = a || bd0(),
+          ac = v.map((x, i) => (hist[i] ? x : a ? a[i] : 0)),
           e = v.map((x, i) => (past[i] ? ac[i] : i === now ? Math.max(x, ac[i]) : x));
         G[dir].push({ dir, k, r, v, a: ac, e });
       });
@@ -10103,6 +10105,7 @@ function bdYear(y, w) {
           : null;
     let run = real;
     G.bal = G.bal.map((_, i) => {
+      if (hist[i]) return null;
       if (past[i]) return bdBal(iso(new Date(y, i + 1, 0)));
       if (i < now || run === null) return null;
       return (run += G.net[i] - (i === now ? G.tot.ina[i] - G.tot.outa[i] : 0));
@@ -10119,7 +10122,19 @@ function bdYear(y, w) {
     }
     let run = G.op;
     G.bal = G.bal.map((_, i) => (run === null ? null : (run += G.net[i])));
-  } else G.bal = G.bal.map((_, i) => (past[i] ? bdBal(iso(new Date(y, i + 1, 0))) : null));
+  } else G.bal = G.bal.map((_, i) => (past[i] && !hist[i] ? bdBal(iso(new Date(y, i + 1, 0))) : null));
+  // months before Cigale started: back from the starting balance, month by month, as long as they have figures
+  const cs = (S.cig || {}).start || "",
+    fi = cs.endsWith("-01") && S.cig.open ? cgMoN(cs.slice(0, 7)) - cgMoN(bdMo(y, 0)) : 0;
+  if (fi >= 1 && fi <= 12) {
+    let run = bdSum(CGM.map((m) => S.cig.open[m])),
+      i = fi - 1;
+    for (; i >= 0 && hist[i] && (G.tot.ine[i] || G.tot.oute[i]); i--) {
+      G.bal[i] = run;
+      run -= G.net[i];
+    }
+    if (i < 0) G.op = run;
+  }
   return G;
 }
 // first figures for a year with no budget yet: the average of the last 12 full months in Cigale (or this month so far),
@@ -10288,11 +10303,15 @@ function bdOpenCard(G, ad) {
 function bdMonth(G, ad) {
   const y = G.y,
     i = BUD.i,
-    done = G.past[i],
+    // old: over before Cigale started, only the real amounts, typed; np: nothing planned, only the real amounts
+    old = G.hist[i],
+    done = G.past[i] && !old,
     live = done || i === G.now,
+    np = live && !G.tot.inv[i] && !G.tot.outv[i],
+    lab = t(old ? "bd_real" : "bd_plan"),
     gap = (dir, v, a) => {
       const d = a - v;
-      if (!live) return "";
+      if (!live || np) return "";
       // money in is short only once the month is over; money out is over as soon as it passes the budget
       const bad = dir === "in" ? done && d < 0 : d > 0;
       return `<span style="font-size:13px;${bad ? "color:var(--rd);font-weight:700" : "color:var(--mut)"}">${
@@ -10310,18 +10329,18 @@ function bdMonth(G, ad) {
       a = l.a[i],
       // while "what if" is on, the amounts shown are not the saved ones: nothing to type
       ed = ad && l.k !== "db" && l.k !== "ec",
-      typ = ed && !BUD.w,
+      typ = ed && !BUD.w && !np,
       pc = v > 0 ? Math.min(100, Math.max(0, Math.round((a * 100) / v))) : a > 0 ? 100 : 0;
-    if (!v && !a && !(l.r && ad)) return "";
+    if (!v && !a && (np || !(l.r && ad))) return "";
     const nm = ed
       ? `<button class="bdn" data-a="cgbde" data-d="${l.dir}" data-k="${l.k}">${esc(bdName(l))} <span aria-hidden="true">✎</span></button>`
       : `<span>${esc(bdName(l))}</span>`;
     return `<div style="border-top:1px solid var(--bd);padding:9px 0"><div class="row" style="padding:0;align-items:center">${nm}${
       typ
-        ? `<span class="bdi"><span class="mut">${t("bd_plan")}</span><input data-bdi="${i}" data-d="${l.dir}" data-k="${l.k}" inputmode="text" autocomplete="off" placeholder="0" aria-label="${esc(bdName(l))}" value="${v ? nn(v) : ""}"></span>`
-        : `<b style="white-space:nowrap">${live ? `<span class="mut" style="font-weight:400;font-size:13px">${t("bd_plan")} </span>` : ""}${nn(v)}</b>`
+        ? `<span class="bdi"><span class="mut">${lab}</span><input data-bdi="${i}" data-d="${l.dir}" data-k="${l.k}" inputmode="text" autocomplete="off" placeholder="0" aria-label="${esc(bdName(l))}" value="${v ? nn(v) : ""}"></span>`
+        : `<b style="white-space:nowrap">${live && !np ? `<span class="mut" style="font-weight:400;font-size:13px">${t("bd_plan")} </span>` : ""}${nn(np ? a : v)}</b>`
     }</div>${
-      live
+      live && !np
         ? `<div class="bdb"><i style="width:${pc}%;background:${l.dir === "out" && a > v ? "var(--rd)" : l.dir === "in" ? "var(--brc)" : "var(--brg)"}"></i></div><div class="row" style="padding:0"><span style="font-size:14px">${t("bd_real")} <b>${nn(a)}</b></span>${gap(l.dir, v, a)}</div>`
         : ""
     }${!live && l.r && l.r.nt ? `<div class="mut" style="font-size:13px">${esc(l.r.nt)}</div>` : ""}</div>`;
@@ -10330,10 +10349,10 @@ function bdMonth(G, ad) {
     const v = bdSum(L.map((l) => l.v[i])),
       a = bdSum(L.map((l) => l.a[i]));
     if (!v && !a && !(ad && L.some((l) => l.r))) return "";
-    return `<div class="card"><div class="row" style="padding-top:0"><b>${esc(h)}</b><b style="white-space:nowrap">${nn(live ? a : v)}</b></div>${live ? `<div class="row" style="padding:0 0 6px"><span class="mut" style="font-size:13px">${t("bd_plan")} ${nn(v)}</span>${gap(dir, v, a)}</div>` : ""}${L.map(line).join("")}</div>`;
+    return `<div class="card"><div class="row" style="padding-top:0"><b>${esc(h)}</b><b style="white-space:nowrap">${nn(live ? a : v)}</b></div>${live && !np ? `<div class="row" style="padding:0 0 6px"><span class="mut" style="font-size:13px">${t("bd_plan")} ${nn(v)}</span>${gap(dir, v, a)}</div>` : ""}${L.map(line).join("")}</div>`;
   };
   const sm = (k, v, a) =>
-    `<div class="row"><span>${t(k)}</span><span style="white-space:nowrap">${live ? `<span class="mut" style="font-size:13px">${t("bd_plan")} ${cgSgn(v)} · </span>` : ""}<b style="${(live ? a : v) < 0 ? "color:var(--rd)" : ""}">${cgSgn(live ? a : v)}</b></span></div>`;
+    `<div class="row"><span>${t(k)}</span><span style="white-space:nowrap">${live && !np ? `<span class="mut" style="font-size:13px">${t("bd_plan")} ${cgSgn(v)} · </span>` : ""}<b style="${(live ? a : v) < 0 ? "color:var(--rd)" : ""}">${cgSgn(live ? a : v)}</b></span></div>`;
   const vi = G.tot.inv[i],
     vo = G.tot.outv[i],
     ai = G.tot.ina[i],
@@ -10346,7 +10365,7 @@ function bdMonth(G, ad) {
           `<button class="chip${n === i ? " on" : ""}" data-a="cgbdm" data-i="${n}">${esc(bdMs(n, y))}</button>`,
       )
       .join("")}</div>` +
-    `<div class="card"><div class="row" style="padding-top:0"><b style="font-size:18px">${esc(cgMoL(bdMo(y, i)))}</b><span class="mut" style="font-size:13px">${t(done ? "bd_done" : live ? "bd_live" : "bd_fut")}</span></div>${sm("bd_in", vi, ai)}${sm("bd_out", vo, ao)}${sm("bd_net", vi - vo, ai - ao)}${G.bal[i] !== null ? `<div class="row" style="border-top:2px solid var(--bd);margin-top:4px"><b>${t("bd_bal")}</b><b style="${G.bal[i] < 0 ? "color:var(--rd)" : ""}">${done ? "" : "≈ "}${cgSgn(G.bal[i])}</b></div>` : ""}</div>` +
+    `<div class="card"><div class="row" style="padding-top:0"><b style="font-size:18px">${esc(cgMoL(bdMo(y, i)))}</b><span class="mut" style="font-size:13px">${t(done || old ? "bd_done" : live ? "bd_live" : "bd_fut")}</span></div>${sm("bd_in", vi, ai)}${sm("bd_out", vo, ao)}${sm("bd_net", vi - vo, ai - ao)}${G.bal[i] !== null ? `<div class="row" style="border-top:2px solid var(--bd);margin-top:4px"><b>${t("bd_bal")}</b><b style="${G.bal[i] < 0 ? "color:var(--rd)" : ""}">${done || old ? "" : "≈ "}${cgSgn(G.bal[i])}</b></div>` : ""}</div>` +
     (ad ? `<p class="mut" style="font-size:13px;margin:0 0 8px">${t(BUD.w ? "bd_mhw" : "bd_mh")}</p>` : "") +
     `<div class="cgw"><div>${gs
       .filter((z) => z[0] === "in")

@@ -1,7 +1,12 @@
 {
-  "v": 98,
-  "min": 98,
+  "v": 99,
+  "min": 99,
   "notes": [
+    {
+      "v": 99,
+      "fr": "Notes et factures : le code marchand Orange Money et son QR s’impriment quand il reste à payer, pour que le client paie directement.",
+      "en": "Notes and invoices: the Orange Money merchant code and its QR are printed when something is left to pay, so the guest can pay directly."
+    },
     {
       "v": 98,
       "fr": "Reçus : un reçu daté de la veille s’affiche en haut des reçus de ce jour, dans le même ordre sur tous les appareils.",

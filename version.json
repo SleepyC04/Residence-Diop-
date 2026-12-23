@@ -1,11 +1,11 @@
 {
-  "v": 100,
-  "min": 100,
+  "v": 102,
+  "min": 102,
   "notes": [
     {
-      "v": 100,
-      "fr": "Rapports : les dates sont maintenant tout en haut de la page, suivies des totaux de la période choisie.",
-      "en": "Reports: the dates are now at the very top of the page, followed by the totals for the period you choose."
+      "v": 102,
+      "fr": "Rapports : les dates sont tout en haut, puis le service en cours, les factures non payées, les notes ouvertes et les reçus clôturés.",
+      "en": "Reports: the dates are at the very top, then the current service, unpaid invoices, open tabs and closed receipts."
     },
     {
       "v": 99,

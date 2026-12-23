@@ -3906,6 +3906,8 @@ Object.assign(L.fr, {
   cgcome: "À recevoir",
   cggo: "À payer",
   cgexpin: "Entrées attendues",
+  cgivnx: "Factures à échéance plus tard",
+  cgivnxh: "Envoyées, pas encore payées. Comptées dans le mois de leur échéance, pas dans celui-ci.",
   cgexpout: "Sorties prévues",
   cgexptr: "Transferts prévus",
   cgnothing: "Rien de prévu.",
@@ -4031,7 +4033,7 @@ Object.assign(L.fr, {
   bd_dbo: "Achats pour les clients",
   cgfut: "Mois à venir",
   cgfuth:
-    "Ce qui doit sortir et entrer ces 12 prochains mois, rempli tout seul : vos prévus qui se répètent, les salaires et charges (repris des derniers calculés dans Salaires), la TVA (moyenne des 3 derniers mois de Colony) et la taxe touristique (celle encaissée ce mois dans Colony, prolongée au même rythme). ≈ veut dire estimé.",
+    "Ce qui doit sortir et entrer ces 12 prochains mois, rempli tout seul : vos prévus qui se répètent, les factures non payées à leur échéance, les salaires et charges (repris des derniers calculés dans Salaires), la TVA (moyenne des 3 derniers mois de Colony) et la taxe touristique (celle encaissée ce mois dans Colony, prolongée au même rythme). ≈ veut dire estimé.",
   cgtourw: "Encaissé dans Colony en {m} : {a} à ce jour, le reste du mois au même rythme",
   cgtourw2: "Même montant que {m}",
   cgfutt: "Sorties prévues sur 12 mois",
@@ -4122,6 +4124,8 @@ Object.assign(L.en, {
   cgcome: "To come in",
   cggo: "To pay",
   cgexpin: "Money expected in",
+  cgivnx: "Invoices due later",
+  cgivnxh: "Sent, not paid yet. Counted in the month they are due, not in this one.",
   cgexpout: "Planned money out",
   cgexptr: "Planned transfers",
   cgnothing: "Nothing planned.",
@@ -4246,7 +4250,7 @@ Object.assign(L.en, {
   bd_dbo: "Purchases for clients",
   cgfut: "Coming months",
   cgfuth:
-    "What has to go out and come in over the next 12 months, filled in by itself: your repeating planned items, salaries and charges (from the latest ones worked out in Salaries), VAT (average of the last 3 months in Colony) and tourist tax (what Colony collected this month, carried on at the same pace). ≈ means estimated.",
+    "What has to go out and come in over the next 12 months, filled in by itself: your repeating planned items, unpaid invoices on their due date, salaries and charges (from the latest ones worked out in Salaries), VAT (average of the last 3 months in Colony) and tourist tax (what Colony collected this month, carried on at the same pace). ≈ means estimated.",
   cgtourw: "Collected in Colony in {m}: {a} so far, rest of the month at the same pace",
   cgtourw2: "Same amount as {m}",
   cgfutt: "Money out planned over 12 months",
@@ -5214,7 +5218,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 103;
+const APPV = 104;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -9829,6 +9833,33 @@ function cgTour() {
     pace = cgSales(from, td).tour / (gap(from, td) + 1);
   return { got, all: got + Math.round((pace * gap(td, end)) / one) * one };
 }
+// invoices sent and not paid (Colony), as money expected in a month: the month of their due date, or this month when
+// it has passed or there is none. Without mo: every one due after this month.
+function cgInvIn(mo) {
+  const mo0 = cgMo(),
+    at = (r) => ((r.dl || "").slice(0, 7) > mo0 ? r.dl.slice(0, 7) : mo0);
+  return invOpen()
+    .filter((r) => (mo ? at(r) === mo : at(r) > mo0))
+    .sort((a, b) => ((a.dl || "") < (b.dl || "") ? -1 : 1))
+    .map((r) => ({
+      g: "in",
+      m: "bank",
+      a: invLeft(r),
+      day: r.dl ? +r.dl.slice(8, 10) : "",
+      lb: r.guest ? r.guest + " · " + (r.type === "room" ? rl(rlab(r)) : rlab(r)) : rlab(r),
+      src: "iv",
+      iv: r,
+    }));
+}
+// under an invoice's name: number and due date, in red once it has passed
+const cgInvS = (r) =>
+  " · " +
+  esc(r.no) +
+  (r.dl
+    ? invLate(r)
+      ? ` · <span style="color:var(--rd)">${t("iv_late")} (${dshort(r.dl)})</span>`
+      : " · " + t("iv_dl") + " " + dshort(r.dl)
+    : "");
 // everything still expected this month, as signed amounts on an account
 function cgAhead() {
   const mo = cgMo(),
@@ -9847,6 +9878,7 @@ function cgAhead() {
           src: "col",
         });
     });
+  A.push(...cgInvIn(mo));
   // VAT and tourist tax collected last month, less what was paid over this month
   const pm = cgPrevMo(mo),
     ld = iso(new Date(+mo.slice(0, 4), +mo.slice(5, 7) - 1, 0)),
@@ -9931,6 +9963,7 @@ function cgFut(n) {
         m2: p.dir === "tr" ? p.m2 : "",
         a: p.dir === "out" ? -(+p.amt || 0) : +p.amt || 0,
       }));
+      L.push(...cgInvIn(mo));
       // salaries and charges: the latest month worked out, moved to this month, where nothing was worked out yet
       last.forEach((e) => {
         const gap = cgMoN(e.mo || sm) - cgMoN(sm),
@@ -10821,12 +10854,17 @@ function vCigMonth() {
             ? `<button class="chip" data-a="cgpu" data-z="${esc(q.pl.id)}" style="min-height:34px">↺</button>`
             : `<button class="chip on" data-a="cgpp" data-z="${esc(q.pl.id)}" style="min-height:34px">${t(q.g === "in" ? "cgrcvd" : tr ? "cgdone" : "cgpay")}</button>`
           : "";
-    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px;${q.done ? "opacity:.5;" : ""}"><span style="min-width:0;flex:1${q.pl && ad ? ";cursor:pointer" : ""}"${q.pl && ad ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : ""}><span style="${q.done ? "text-decoration:line-through" : ""}">${esc(q.lb)}</span><br><span class="mut" style="font-size:13px">${tr ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}</span></span><b style="white-space:nowrap;${q.a > 0 && !tr ? "color:var(--brc)" : ""}">${tr ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>${acts}</div>`;
+    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px;${q.done ? "opacity:.5;" : ""}"><span style="min-width:0;flex:1${(q.pl && ad) || q.iv ? ";cursor:pointer" : ""}"${q.pl && ad ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : q.iv ? ` data-a="ivo" data-no="${esc(q.iv.no)}"` : ""}><span style="${q.done ? "text-decoration:line-through" : ""}">${esc(q.lb)}</span><br><span class="mut" style="font-size:13px">${tr ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.iv ? cgInvS(q.iv) : q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}</span></span><b style="white-space:nowrap;${q.a > 0 && !tr ? "color:var(--brc)" : ""}">${tr ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>${acts}</div>`;
   };
+  // invoices due after this month: shown, not counted in this month's totals
+  const nx = cgInvIn(),
+    later = nx.length
+      ? `<div class="row" style="border-top:2px solid var(--bd);margin-top:6px;padding-top:10px"><b>${t("cgivnx")}</b><b>${nn(nx.reduce((a, q) => a + q.a, 0))}</b></div><p class="mut" style="font-size:13px;margin:0 0 6px">${t("cgivnxh")}</p>${nx.map(line).join("")}`
+      : "";
   const grp = (g, k) => {
     const l = A.filter((q) => q.g === g).sort((a, b) => (+a.day || 99) - (+b.day || 99));
     const tot = l.filter((q) => !q.done).reduce((z, q) => z + Math.abs(q.a), 0);
-    return `<div class="card"><div class="row" style="padding-top:0"><b>${t(k)}</b><b>${nn(tot)}</b></div>${l.length ? l.map(line).join("") : `<p class="mut" style="margin:6px 0 0">${t("cgnothing")}</p>`}</div>`;
+    return `<div class="card"><div class="row" style="padding-top:0"><b>${t(k)}</b><b>${nn(tot)}</b></div>${l.length ? l.map(line).join("") : `<p class="mut" style="margin:6px 0 0">${t("cgnothing")}</p>`}${g === "in" ? later : ""}</div>`;
   };
   // salary advances this month, by person
   const av = {};
@@ -10896,7 +10934,7 @@ function vCigFut() {
     `<b style="white-space:nowrap;${q.g === "in" ? "color:var(--brc)" : ""}">${q.est ? "≈ " : ""}${q.g === "tr" ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>`;
   const line = (q) => {
     const op = q.pl && ad;
-    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px"><span style="min-width:0;flex:1${op ? ";cursor:pointer" : ""}"${op ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : ""}>${esc(q.lb)}<br><span class="mut" style="font-size:13px">${q.g === "tr" ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}${q.est ? " · " + t("cgest") : ""}${q.why ? "<br>" + esc(q.why) : ""}</span></span>${amt(q)}</div>`;
+    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px"><span style="min-width:0;flex:1${op || q.iv ? ";cursor:pointer" : ""}"${op ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : q.iv ? ` data-a="ivo" data-no="${esc(q.iv.no)}"` : ""}>${esc(q.lb)}<br><span class="mut" style="font-size:13px">${q.g === "tr" ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.iv ? cgInvS(q.iv) : q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}${q.est ? " · " + t("cgest") : ""}${q.why ? "<br>" + esc(q.why) : ""}</span></span>${amt(q)}</div>`;
   };
   const card = (z, i) =>
     `<details class="card"${i < 2 ? " open" : ""}><summary class="row" style="padding:0;cursor:pointer;list-style:none"><b>${esc(cgMoL(z.mo))}${!i ? `<span class="mut" style="font-weight:400;font-size:13px"> · ${t("cgfutrest")}</span>` : ""}</b><b style="white-space:nowrap">−${nn(z.out)}${z.in ? ` <span style="color:var(--brc)">+${nn(z.in)}</span>` : ""}</b></summary>` +

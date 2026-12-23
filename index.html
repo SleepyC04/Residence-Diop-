@@ -908,6 +908,101 @@ html.cg main .two > div > label + :last-child {
   margin-top: 2px;
   mix-blend-mode: multiply;
 }
+.omw {
+  margin: 14px 0 4px;
+  border: 1.5px solid #ff7900;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  text-align: left;
+  font:
+    11px/1.35 -apple-system,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.omh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  position: relative;
+  font-size: 11px;
+}
+/* the band is a drawing, not a background: browsers may leave backgrounds out when printing */
+.omb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #ff7900;
+}
+.omh b,
+.omh span {
+  position: relative;
+}
+.omh b {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.omr {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  padding: 1mm 3mm 1mm 1mm;
+}
+.omr svg {
+  flex: none;
+  width: 33mm;
+  height: 33mm;
+}
+.omr > div {
+  min-width: 0;
+}
+.omr small {
+  display: block;
+  font-size: 10px;
+  color: #555;
+}
+.omr .omn {
+  font-size: 23px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.omr .omn.l {
+  font-size: 17px;
+  letter-spacing: 0;
+}
+.omr .oma {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.omr .omn + small {
+  margin-top: 7px;
+}
+.omd {
+  padding: 6px 12px 7px;
+  border-top: 1px dashed #ff7900;
+  font-size: 10px;
+}
+.omd b {
+  display: block;
+  font-size: 12px;
+}
+.omp {
+  max-width: 330px;
+}
 .rcx {
   width: 40px;
   height: 40px;
@@ -1193,6 +1288,40 @@ select.pfx {
   .no {
     display: none !important;
   }
+  /* a till slip prints in black only: orange would come out as grey dots */
+  #rc .omw {
+    border-color: #000;
+    margin-right: 1px;
+  }
+  #rc .omh {
+    color: #fff;
+  }
+  #rc .omb {
+    fill: #000;
+  }
+  #rc .omd {
+    border-color: #000;
+  }
+  #rc .omd b {
+    font-size: 10.5px;
+  }
+  #rc .omr small {
+    color: #000;
+  }
+}
+/* 58 mm till paper: the code goes under the QR */
+@media print and (max-width: 62mm) {
+  #rc .omh span {
+    display: none;
+  }
+  #rc .omr {
+    flex-direction: column;
+    text-align: center;
+    padding: 1mm 1mm 2mm;
+  }
+  #rc .omd {
+    text-align: center;
+  }
 }
 /* On A4 or Letter the till slip becomes a page: printer-safe margins, a readable font, figures in line */
 @media print and (min-width: 120mm) {
@@ -1245,6 +1374,30 @@ select.pfx {
   #rc .sigr {
     width: 50mm;
     font-size: 8pt;
+  }
+  #rc .paysig {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  #rc .omw {
+    flex: 0 0 96mm;
+    border-color: #ff7900;
+  }
+  #rc .omh {
+    color: #000;
+  }
+  #rc .omb {
+    fill: #ff7900;
+  }
+  #rc .omd {
+    border-color: #ff7900;
+  }
+  #rc .omd b {
+    font-size: 12px;
   }
   #rc .net {
     font-size: 13pt;
@@ -2362,6 +2515,7 @@ const CLOUD = {
     "lcp",
     "sigOn",
     "sigPr",
+    "omSh",
   ];
 let S = {
   cfg: {
@@ -2385,6 +2539,8 @@ let S = {
     sig: "",
     sigOn: 1,
     sigPr: 1,
+    omc: "",
+    omSh: 1,
     till: "",
     foot: "Merci de votre visite !",
     lang: "fr",
@@ -2521,6 +2677,20 @@ const L = {
     sigOnS: "Sur la copie client (PDF)",
     sigPrS: "Sur les reçus et notes imprimés",
     sigok: "Cachet enregistré",
+    omt: "Paiement Orange Money",
+    omh: "Le code marchand et son QR s’impriment sur les notes, factures et pro formas : le client scanne ou compose le code et paie directement. Colony ne voit pas le paiement : vérifiez le SMS d’Orange Money, puis enregistrez-le sur la note.",
+    omcS: "Code marchand Orange Money",
+    omShS: "Afficher le code",
+    omSh1: "Quand il reste à payer",
+    omSh2: "Sur tous les reçus",
+    omSh0: "Jamais",
+    ombad: "Le code marchand ne contient que des chiffres (4 à 10).",
+    ompay: "Payer par Orange Money",
+    omcode: "Code marchand",
+    omscan: "Scannez et payez",
+    omdial: "Ou composez sur votre téléphone",
+    omamt: "montant",
+    omsec: "code secret",
     sigerr: "Photo illisible, réessayez sur fond blanc",
     siglab: "Cachet et signature",
     tx: "Taxes",
@@ -2608,6 +2778,20 @@ const L = {
     sigOnS: "On the client copy (PDF)",
     sigPrS: "On printed receipts and notes",
     sigok: "Stamp saved",
+    omt: "Orange Money payment",
+    omh: "The merchant code and its QR are printed on notes, invoices and pro formas: the guest scans it or dials the code and pays directly. Colony does not see the payment: check the Orange Money SMS, then record it on the bill.",
+    omcS: "Orange Money merchant code",
+    omShS: "Show the code",
+    omSh1: "When something is left to pay",
+    omSh2: "On every receipt",
+    omSh0: "Never",
+    ombad: "The merchant code has digits only (4 to 10).",
+    ompay: "Pay with Orange Money",
+    omcode: "Merchant code",
+    omscan: "Scan and pay",
+    omdial: "Or dial on your phone",
+    omamt: "amount",
+    omsec: "PIN",
     sigerr: "Could not read the photo, try again on white paper",
     siglab: "Stamp and signature",
     tx: "Taxes",
@@ -4687,7 +4871,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 98;
+const APPV = 99;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -6419,6 +6603,23 @@ const sigCard = () => {
     `</div>`
   );
 };
+// Settings card: the Orange Money merchant code printed on notes and invoices
+const omCard = () => {
+  const c = omCode();
+  return (
+    `<div class="card"><b>${t("omt")}</b><p class="mut" style="margin:4px 0 0">${t("omh")}</p>` +
+    inp("omc", "omcS").replace("<input ", '<input inputmode="numeric" maxlength="14" autocomplete="off" ') +
+    (S.cfg.omc && !c ? `<p style="margin:6px 0 0;color:var(--rd)">${t("ombad")}</p>` : "") +
+    (c
+      ? sel("omSh", "omShS", [
+          [1, "omSh1"],
+          [2, "omSh2"],
+          [0, "omSh0"],
+        ]) + `<div class="omp">${omBox({ c, left: 0, dial: omDial(c, 0) })}</div>`
+      : "") +
+    `</div>`
+  );
+};
 function vSetL() {
   return (
     `<div class="card"><b>${t("wzcard")}</b><p class="mut" style="margin:4px 0 0">${t("ty_" + (S.cfg.btype || "hotel"))}</p><button class="btn s" data-a="wzr">${t("wzrerun_b")}</button></div>` +
@@ -6433,6 +6634,7 @@ function vSetL() {
     inp("foot", "foot") +
     `</div>` +
     sigCard() +
+    omCard() +
     `<div class="card"><b>${t("vstitle")}</b><p class="mut" style="margin:4px 0 0">${t("vshelp")}</p>` +
     sel("veille", "vslab", [
       [0, "vs0"],
@@ -11644,6 +11846,146 @@ const sigPdf = () => {
   for (let i = 0; i < bs.length; i++) b[i] = bs.charCodeAt(i);
   return { b, w: g.w, h: g.h };
 };
+// Orange Money merchant code (Settings › "Paiement Orange Money"). The QR holds the same text as the plate Orange
+// Money gives the merchant, so the Orange Money app opens the payment to this code.
+const omCode = () => {
+  const c = String(S.cfg.omc || "").replace(/[\s.-]/g, "");
+  return /^\d{4,10}$/.test(c) ? c : "";
+};
+const omDial = (c, left) => `#144*6*${c}*${left || t("omamt")}*${t("omsec")}#`;
+// What the receipt or note x prints: { c: code, left: still owed, dial: code to dial }, or null when nothing is printed
+const omOf = (x) => {
+  const c = omCode(),
+    sh = S.cfg.omSh;
+  if (!c || !sh || x.void || x.rlv) return null;
+  const left = Math.max(0, Math.round(snapOf(x).tot - (x.pays || []).reduce((a, p) => a + p.a, 0)));
+  if (!left && sh !== 2) return null;
+  return { c, left, dial: omDial(c, left) };
+};
+// QR code (error level M, versions 7 and 8, mask 0) as rows of 0 and 1: enough for a merchant code of 4 to 10 digits
+let OMQ = {};
+function omQr(c) {
+  if (OMQ[c]) return OMQ[c];
+  const b = new TextEncoder().encode(
+      `orangemoneyafrique://gn/v1/openMerchantPayment?agentCode=${c}&currency=GNF&amountMinimum=100&amountMultipleOf=1`,
+    ),
+    v = b.length <= 122 ? 7 : 8,
+    [tot, ec, al, vi] = v === 7 ? [196, 18, [6, 22, 38], 0x07c94] : [242, 22, [6, 24, 42], 0x085bc],
+    nd = tot - 4 * ec,
+    N = 17 + 4 * v;
+  // data: byte mode, length, text, end, padding
+  const bits = [];
+  const put = (z, n) => {
+    for (let i = n - 1; i >= 0; i--) bits.push((z >> i) & 1);
+  };
+  put(4, 4);
+  put(b.length, 8);
+  b.forEach((z) => put(z, 8));
+  put(0, 4);
+  const dt = [];
+  for (let i = 0; i < bits.length; i += 8) dt.push(parseInt(bits.slice(i, i + 8).join(""), 2));
+  for (let p = 0xec; dt.length < nd; p ^= 0xfd) dt.push(p);
+  // error correction (Reed-Solomon), 4 blocks
+  const mul = (p, q) => {
+    let z = 0;
+    for (let i = 7; i >= 0; i--) z = (z << 1) ^ ((z >> 7) * 0x11d) ^ (((q >> i) & 1) * p);
+    return z;
+  };
+  const gen = Array(ec).fill(0);
+  gen[ec - 1] = 1;
+  for (let i = 0, rt = 1; i < ec; i++, rt = mul(rt, 2))
+    for (let j = 0; j < ec; j++) gen[j] = mul(gen[j], rt) ^ (gen[j + 1] || 0);
+  const blk = [],
+    len = Math.floor(nd / 4),
+    sm = 4 - (nd % 4);
+  for (let i = 0, k = 0; i < 4; i++) {
+    const d = dt.slice(k, (k += len + (i < sm ? 0 : 1))),
+      e = Array(ec).fill(0);
+    d.forEach((z) => {
+      const q = z ^ e.shift();
+      e.push(0);
+      gen.forEach((g, j) => (e[j] ^= mul(g, q)));
+    });
+    blk.push({ d, e });
+  }
+  const cw = [];
+  for (let i = 0; i <= len; i++) blk.forEach((z) => i < z.d.length && cw.push(z.d[i]));
+  for (let i = 0; i < ec; i++) blk.forEach((z) => cw.push(z.e[i]));
+  // fixed patterns (m[y][x]; null = still free)
+  const m = Array.from({ length: N }, () => Array(N).fill(null));
+  for (let i = 0; i < N; i++) m[6][i] = m[i][6] = i % 2 ? 0 : 1;
+  [
+    [3, 3],
+    [N - 4, 3],
+    [3, N - 4],
+  ].forEach(([cx, cy]) => {
+    for (let dy = -4; dy <= 4; dy++)
+      for (let dx = -4; dx <= 4; dx++) {
+        const r = Math.max(Math.abs(dx), Math.abs(dy));
+        if (m[cy + dy] && m[cy + dy][cx + dx] !== undefined) m[cy + dy][cx + dx] = r === 2 || r === 4 ? 0 : 1;
+      }
+  });
+  al.forEach((cy, i) =>
+    al.forEach((cx, j) => {
+      if ((!i && !j) || (!i && j === 2) || (i === 2 && !j)) return;
+      for (let dy = -2; dy <= 2; dy++)
+        for (let dx = -2; dx <= 2; dx++)
+          m[cy + dy][cx + dx] = Math.max(Math.abs(dx), Math.abs(dy)) === 1 ? 0 : 1;
+    }),
+  );
+  // format (level M, mask 0) and version
+  const fm = 0x5412;
+  for (let i = 0; i < 15; i++) {
+    const z = (fm >> i) & 1;
+    if (i < 6) m[i][8] = z;
+    else if (i < 8) m[i + 1][8] = z;
+    else if (i === 8) m[8][7] = z;
+    else m[8][14 - i] = z;
+    if (i < 8) m[8][N - 1 - i] = z;
+    else m[N - 15 + i][8] = z;
+  }
+  m[N - 8][8] = 1;
+  for (let i = 0; i < 18; i++) {
+    const p = N - 11 + (i % 3),
+      q = Math.floor(i / 3);
+    m[q][p] = m[p][q] = (vi >> i) & 1;
+  }
+  // the data, two columns at a time from the bottom right, going up then down
+  let k = 0,
+    up = true;
+  for (let x = N - 1; x > 0; x -= 2, up = !up) {
+    if (x === 6) x = 5;
+    for (let i = 0; i < N; i++)
+      for (let j = 0; j < 2; j++) {
+        const y = up ? N - 1 - i : i,
+          xx = x - j;
+        if (m[y][xx] !== null) continue;
+        const z = k < cw.length * 8 ? (cw[k >> 3] >> (7 - (k & 7))) & 1 : 0;
+        k++;
+        m[y][xx] = z ^ ((xx + y) % 2 ? 0 : 1);
+      }
+  }
+  return (OMQ[c] = m);
+}
+// dark runs of the QR, row by row: [column, row, width]
+const omRuns = (m) =>
+  m.flatMap((r, y) => [...r.join("").matchAll(/1+/g)].map((z) => [z.index, y, z[0].length]));
+const omSvg = (c) => {
+  const m = omQr(c),
+    n = m.length + 8;
+  return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="${t("ompay")} ${c}"><rect width="${n}" height="${n}" fill="#fff"/><path fill="#000" d="${omRuns(
+    m,
+  )
+    .map(([a, y, w]) => `M${a + 4} ${y + 4}h${w}v1h-${w}z`)
+    .join("")}"/></svg>`;
+};
+// the payment card: Orange Money band, QR, merchant code, amount left, code to dial
+const omBox = (o) =>
+  `<div class="omw"><div class="omh"><svg class="omb" aria-hidden="true"><rect width="100%" height="100%"/></svg><b>Orange Money</b><span>${t("omscan")}</span></div><div class="omr">${omSvg(o.c)}<div><small>${t("omcode")}</small><div class="omn${o.c.length > 7 ? " l" : ""}">${o.c}</div>${o.left ? `<small>${t("left")}</small><div class="oma">${f(o.left)}</div>` : ""}</div></div><div class="omd">${t("omdial")}<b>${esc(o.dial)}</b></div></div>`;
+const omHtml = (x) => {
+  const o = omOf(x);
+  return o ? omBox(o) : "";
+};
 function buildInvoicePdf(x, rd) {
   return invAssemble([invPages(x, rd)]);
 }
@@ -11851,7 +12193,61 @@ function invPages(x, rd) {
   }
   nl(8);
   // client copy: the stamp and signature on the right, under the totals
-  const sg = !rd && !x.void ? sigPdf() : null;
+  const sg = !rd && !x.void ? sigPdf() : null,
+    om = rd ? null : omOf(x);
+  // client copy: the Orange Money code on the left, beside the stamp
+  let omb = 0;
+  if (om) {
+    const q = omQr(om.c),
+      u = 88 / q.length,
+      cw = 300,
+      ch = 158,
+      bh = 26,
+      k = 9,
+      z = k * 0.448,
+      n2 = (v) => v.toFixed(2),
+      sh = sg ? Math.min(150, (sg.h * 150) / sg.w) + 24 : 0;
+    if (y - Math.max(ch, sh) < M) np();
+    const y0 = y,
+      top = y0 + 10,
+      bot = top - ch,
+      rt = M + cw,
+      // the card's outline from its bottom left corner up, and the band's lower edge
+      arc =
+        `${n2(M)} ${n2(top - k)} l ${n2(M)} ${n2(top - z)} ${n2(M + z)} ${n2(top)} ${n2(M + k)} ${n2(top)} c ` +
+        `${n2(rt - k)} ${n2(top)} l ${n2(rt - z)} ${n2(top)} ${n2(rt)} ${n2(top - z)} ${n2(rt)} ${n2(top - k)} c `,
+      at = (v) => (y = top - v);
+    cur += `1 0.475 0 rg ${n2(M)} ${n2(top - bh)} m ${arc}${n2(rt)} ${n2(top - bh)} l h f 0 g\n`;
+    cur +=
+      `1 0.475 0 RG 1.2 w ${n2(M)} ${n2(bot + k)} m ${arc}${n2(rt)} ${n2(bot + k)} l ` +
+      `${n2(rt)} ${n2(bot + z)} ${n2(rt - z)} ${n2(bot)} ${n2(rt - k)} ${n2(bot)} c ${n2(M + k)} ${n2(bot)} l ` +
+      `${n2(M + z)} ${n2(bot)} ${n2(M)} ${n2(bot + z)} ${n2(M)} ${n2(bot + k)} c h S\n`;
+    cur += `0.6 w [3 2] 0 d ${n2(M)} ${n2(top - 126)} m ${n2(rt)} ${n2(top - 126)} l S [] 0 d 0 G\n`;
+    omRuns(q).forEach(([a, r, w]) => {
+      cur += `${n2(M + 10 + a * u)} ${n2(top - bh - 6 - (r + 1) * u)} ${n2(w * u)} ${n2(u)} re\n`;
+    });
+    cur += "f\n";
+    const tx = M + 114;
+    at(17.5);
+    T("Orange Money", M + 12, 1, 13);
+    T(t("omscan"), rt - 12, 0, 9, "r");
+    at(46);
+    T(t("omcode"), tx, 0, 8);
+    at(68);
+    T(om.c, tx, 1, om.c.length > 7 ? 18 : 24);
+    if (om.left) {
+      at(90);
+      T(t("left"), tx, 0, 8);
+      at(105);
+      T(f(om.left), tx, 1, 13);
+    }
+    at(137);
+    T(t("omdial"), M + 12, 0, 8);
+    at(150);
+    T(om.dial, M + 12, 1, 10);
+    omb = bot - 14;
+    y = y0;
+  }
   if (sg) {
     const sw = 150,
       sh = Math.min(150, (sg.h * sw) / sg.w),
@@ -11861,6 +12257,10 @@ function invPages(x, rd) {
     cur += `q ${dw.toFixed(1)} 0 0 ${sh.toFixed(1)} ${(R - 75 - dw / 2).toFixed(1)} ${(y - 6 - sh).toFixed(1)} cm /Im0 Do Q\n`;
     (USE[pages.length] = USE[pages.length] || []).push(0);
     y -= sh + 14;
+    if (om) y = Math.min(y, omb);
+    nl(8);
+  } else if (om) {
+    y = omb;
     nl(8);
   }
   if (h.foot) {
@@ -15321,7 +15721,7 @@ function recHtml(x) {
       : "") +
     (s.on ? `<div style="margin-top:6px">${t("notax")}</div>` : "") +
     (s.ex ? `<div style="margin-top:6px;font-weight:700">${esc(tvaExTxt(x))}</div>` : "") +
-    sigHtml(x) +
+    `<div class="paysig">${omHtml(x)}${sigHtml(x)}</div>` +
     `<hr><div class="c">${esc(h.foot)}</div>`;
   return o;
 }

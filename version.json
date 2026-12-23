@@ -1,7 +1,12 @@
 {
-  "v": 99,
-  "min": 99,
+  "v": 100,
+  "min": 100,
   "notes": [
+    {
+      "v": 100,
+      "fr": "Rapports : les dates sont maintenant tout en haut de la page, suivies des totaux de la période choisie.",
+      "en": "Reports: the dates are now at the very top of the page, followed by the totals for the period you choose."
+    },
     {
       "v": 99,
       "fr": "Notes et factures : le code marchand Orange Money et son QR s’impriment quand il reste à payer, pour que le client paie directement.",

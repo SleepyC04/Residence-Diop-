@@ -4871,7 +4871,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 99;
+const APPV = 100;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -10730,15 +10730,17 @@ function cigClick(a, b) {
 // ============================================================================
 // 12. Reports page and till close
 // ============================================================================
+// The dates come first, then the totals for those dates; the current service (not tied to the dates) follows
 function vRep() {
   const d = repData(),
     sc = shiftCards(),
     sv = isBar() || (SES && SES.role === "admin");
   return (
+    `<div class="card"><b>${t("rep")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div></div>` +
+    `<div class="card"><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}</div>` +
     sc.top +
     (sv ? `<div class="card">${svHtml(0)}</div>` : "") +
-    `<div class="card"><b>${t("rep")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div></div>` +
-    `<div class="card"><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}</div><div class="card"><b>${t("openowed")} (${d.op.length})</b>` +
+    `<div class="card"><b>${t("openowed")} (${d.op.length})</b>` +
     (grpOp(d.op, opRow) || `<p class="mut">${t("none")}</p>`) +
     `<div class="row tot"><span>${t("owed")}</span><span>${f(d.owed)}</span></div></div>` +
     sc.list +

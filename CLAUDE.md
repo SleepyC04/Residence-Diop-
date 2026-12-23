@@ -105,6 +105,7 @@ Always fetch and update `main` first: more than one Claude chat works on this re
 - **v95:** the Ménage card starts again every day at 06:00 (`CLNH`), cleaned the day before or not: a tick counts only for the cleaning day it was made in (`clnDay(at)`, 06:00 to 05:59 next morning); the old "after an occupied night" rule is gone. `DPH` also redraws at 06:00.
 - **v96:** booking messages (`bkNote`) go by who made the change, not who wrote the booking: `bkStamp` sets a booking's `by` when it is sent if room, dates, name or price changed (also from the bill: room change, longer stay, split), and a deleted booking's row keeps `{by}` as its data. Before, deleting or moving from the bill a booking written by Ken gave Ken's account no message.
 - **v97:** booking messages also show changes made with the same account on another device (accounts are shared); only the device that made the change shows nothing (its own writes come back unchanged in `sync`, so `bkNote` needs no name check).
+- **v98:** one order for the receipts list on every device (`recSort`): day in the receipt number, then the time it was really made (`at`), newest first. Before, the device that made a receipt dated the day before showed it on top (`unshift`) while the others sorted by `ts` (chosen date + current clock time) and put it under that day's receipts (LV-001/002, 23/12: created 05:18 for the 22nd, listed after the 21 PK receipts on the phone).
 
 ## BigAnt console (`console.html`)
 

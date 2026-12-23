@@ -4687,7 +4687,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 97;
+const APPV = 98;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5769,6 +5769,15 @@ function vTabRo(x) {
 // Several receipts at once (for filing): pick a day, tick the receipts, open them all in the print window,
 // one receipt per page, optionally as the RD copy with the bons; print them or save them as one PDF.
 const recDay = (r) => String(r.no || "").slice(0, 8);
+// Order of the receipts list, the same on every device: newest day first (the day in the number), then the last one
+// made first. A receipt dated yesterday but made this morning keeps this morning's time in "at" ("ts" is the date
+// chosen), so it comes at the top of yesterday's, not under them.
+const recSort = () =>
+  S.rec.sort((a, b) => {
+    const x = recDay(a) + (a.at || a.ts),
+      y = recDay(b) + (b.at || b.ts);
+    return x < y ? 1 : x > y ? -1 : 0;
+  });
 function selDay(day) {
   const k = String(day || "").replace(/-/g, "");
   SEL.day = day;
@@ -5879,6 +5888,7 @@ function vIvPay() {
 }
 function vRec() {
   if (SEL) return vSel();
+  recSort();
   if (isAcc()) {
     const L2 = accRecs(),
       ok = L2.filter(([r]) => !r.void);
@@ -14724,7 +14734,7 @@ async function sync() {
       if (ca && !ca.error && ca.data && "paid_until" in ca.data) ch += subSet(ca.data);
     } catch (e) {}
     S.cloud.lp = lp;
-    if (ch) S.rec.sort((a, b) => (a.ts < b.ts ? 1 : -1));
+    if (ch) recSort();
     // a device's first sync: if another device already uses this till code, take a free one before any receipt is made
     if (
       first &&

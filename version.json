@@ -1,7 +1,12 @@
 {
-  "v": 97,
-  "min": 97,
+  "v": 98,
+  "min": 98,
   "notes": [
+    {
+      "v": 98,
+      "fr": "Reçus : un reçu daté de la veille s’affiche en haut des reçus de ce jour, dans le même ordre sur tous les appareils.",
+      "en": "Receipts: a receipt dated the day before shows at the top of that day’s receipts, in the same order on every device."
+    },
     {
       "v": 97,
       "fr": "Réservations : les administrateurs voient chaque changement fait sur un autre appareil, même avec le même compte.",

@@ -5268,7 +5268,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 107;
+const APPV = 108;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5845,14 +5845,7 @@ function vTabs() {
       // rooms with a guest in them now: open bills and paid receipts, last night's until checkout time
       const LN = lateNow(),
         occ = S.rooms.filter((r) => roomInUse(r.n, LN)).length,
-        cov = (x, b) =>
-          String(x.label) === String(b.room) && x.ar && x.ar <= b.from && (!x.out || x.out > b.from),
-        arr = S.books.filter(
-          (b) =>
-            b.from === td &&
-            !S.tabs.some((x) => x.type === "room" && cov(x, b)) &&
-            !S.rec.some((r) => r.type === "room" && !r.void && cov(r, b)),
-        );
+        arr = S.books.filter((b) => b.from === td && !arrived(b));
       h +=
         sc(t("sm_occ"), occ, t("sm_of") + " " + S.rooms.length) +
         sc(
@@ -5877,6 +5870,16 @@ function vTabs() {
   if (bo) o += barRooms() + barNext();
   return o;
 }
+// A booking's guest has arrived when the room has a bill covering the first night: open, or already paid and closed,
+// also as one of the other rooms joined on that receipt (r.also)
+function arrived(b) {
+  const cov = (x) =>
+    String(x.label) === String(b.room) && x.ar && x.ar <= b.from && (!x.out || x.out > b.from);
+  return (
+    S.tabs.some((x) => x.type === "room" && cov(x)) ||
+    S.rec.some((r) => r.type === "room" && !r.void && (cov(r) || (r.also || []).some(cov)))
+  );
+}
 // What the bar should know is coming, at the bottom of its page: guests arriving, coming back or leaving, today to the day after tomorrow
 function barNext() {
   const D = [0, 1, 2].map((n) => {
@@ -5887,15 +5890,9 @@ function barNext() {
     d0 = D[0],
     end = D[2],
     ev = [];
-  // a guest has arrived if the room has a bill (open, or already paid and closed) covering the first night
-  const cov = (x, b) =>
-    String(x.label) === String(b.room) && x.ar && x.ar <= b.from && (!x.out || x.out > b.from);
   S.books.forEach((b) => {
     if (!b.from || b.from < d0 || b.from > end) return;
-    const inn =
-      S.tabs.some((x) => x.type === "room" && cov(x, b)) ||
-      S.rec.some((r) => r.type === "room" && !r.void && cov(r, b));
-    if (!inn) ev.push({ d: b.from, k: "arr", rm: b.room, n: b.name });
+    if (!arrived(b)) ev.push({ d: b.from, k: "arr", rm: b.room, n: b.name });
   });
   S.tabs
     .filter((x) => x.type === "room" && !isJoined(x))
@@ -12874,6 +12871,10 @@ function tabOverlap(x, f, tt) {
     if (tabOcc(x, d)) return true;
   return false;
 }
+// night d in room rm is on this room receipt, as its own room or as another room joined on it
+const recIn = (r, rm, d) =>
+  (String(r.label) === String(rm) && recOcc(r, d)) ||
+  (r.also || []).some((a) => String(a.label) === String(rm) && a.ar && a.ar <= d && d < a.out);
 const recOcc = (r, d) => !!r.ar && r.ar <= d && d < (r.nm ? r.out : dep(r)) && !awayOn(r, d);
 // Checkout time (Réglages › Heures, default 06:00 since v81): until then last night still counts, so a guest booked
 // 15 → 16, paid or not, keeps the room until 06:00 on the 16th. A late checkout keeps it until its own time: an item with
@@ -13003,7 +13004,7 @@ function awBusy(x, f, tt) {
       S.tabs.some((z) => z !== x && String(z.label) === rm && tabOcc(z, d)) ||
       S.books.some((b) => b.room === rm && !awOwn(x, b) && b.from <= d && d < b.to) ||
       blkOn(rm, d) ||
-      S.rec.some((r) => !r.void && r.type === "room" && String(r.label) === rm && recOcc(r, d))
+      S.rec.some((r) => !r.void && r.type === "room" && recIn(r, rm, d))
     )
       return dlabel(d);
   }
@@ -13040,7 +13041,7 @@ function roomBusy(rm, f, tt, x) {
       S.tabs.some((z) => z !== x && String(z.label) === rm && tabOcc(z, d)) ||
       S.books.some((b) => b.room === rm && b.from <= d && d < b.to) ||
       blkOn(rm, d) ||
-      S.rec.some((r) => !r.void && r.type === "room" && String(r.label) === rm && recOcc(r, d))
+      S.rec.some((r) => !r.void && r.type === "room" && recIn(r, rm, d))
     )
       return dlabel(d);
   }
@@ -14714,15 +14715,7 @@ function bkPaid(b) {
   return { ns, paid, no, all: ns.length > 0 && paid.length === ns.length };
 }
 // the closed room receipt (not voided, not extras only) that paid night d in room rm, also as a second room
-const nightRec = (rm, d) =>
-  S.rec.find(
-    (r) =>
-      !r.void &&
-      r.type === "room" &&
-      !r.xo &&
-      ((String(r.label) === String(rm) && recOcc(r, d)) ||
-        (r.also || []).some((a) => String(a.label) === String(rm) && a.ar && a.ar <= d && d < a.out)),
-  );
+const nightRec = (rm, d) => S.rec.find((r) => !r.void && r.type === "room" && !r.xo && recIn(r, rm, d));
 // The status of a booking, or of one of its nights (ds): an open bill on it → account open, paid on a closed room
 // receipt → paid. A whole booking is paid only when every night is: a stay paid for 3 nights and then extended
 // stays unpaid for the new nights, and the calendar shows each night with its own status.

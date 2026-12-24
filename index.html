@@ -1721,6 +1721,11 @@ nav button.on::after {
   color: var(--tx);
   font: 600 12.5px inherit;
 }
+.seg button.on {
+  border-color: var(--ac);
+  box-shadow: inset 0 0 0 1px var(--ac);
+  font-weight: 700;
+}
 .seg button.on.red {
   background: rgba(220, 38, 38, 0.14);
   border-color: #c1121f;
@@ -2638,7 +2643,7 @@ a.btn {
 <div id="bkn" role="status" aria-live="polite"><div id="bknt"></div><button id="bknb" type="button"></button><button id="bknx" type="button" aria-label="×">×</button></div>
 <div id="upd" role="status" aria-live="polite"><span id="updt"></span><button id="updb" type="button"></button><button id="updx" type="button" aria-label="×">×</button></div>
 <div id="ss" hidden><div class="ssl" id="ssc0"><svg viewBox="-1.5 -1.4 100 100" class="ssm" role="img" aria-label="Colony"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div class="ssw"><div class="ssc">Colony</div></div></div><div class="ssl" id="ssg" hidden></div><div id="ssn" class="ssn"></div><div id="ssh" class="ssh"></div></div>
-<div id="rc"><div class="p"><div class="rctop no"><button class="rcx" data-a="cl" aria-label="Fermer / Close">✕</button></div><div id="rb"></div><button class="btn no" data-a="ivpay" id="ipb" style="display:none"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="prd" id="prdb" style="display:none"></button><button class="btn s no" data-a="wa" id="wab"></button><button class="btn s no" data-a="bonrd" id="rdb" style="display:none"></button><button class="btn s no" data-a="dl" id="dlb"></button><div id="bonw" class="no"></div><div class="rcmin no"><button class="btn s" data-a="ed" id="edb"></button><button class="btn s" data-a="vd" id="vdb" style="color:#b00020"></button></div><button class="btn s no" data-a="cl" id="clb"></button></div></div>
+<div id="rc"><div class="p"><div class="rctop no"><button class="rcx" data-a="cl" aria-label="Fermer / Close">✕</button></div><div id="rb"></div><button class="btn no" data-a="ivpay" id="ipb" style="display:none"></button><button class="btn s no" data-a="ivdue" id="idb" style="display:none"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="prd" id="prdb" style="display:none"></button><button class="btn s no" data-a="wa" id="wab"></button><button class="btn s no" data-a="bonrd" id="rdb" style="display:none"></button><button class="btn s no" data-a="dl" id="dlb"></button><div id="bonw" class="no"></div><div class="rcmin no"><button class="btn s" data-a="ed" id="edb"></button><button class="btn s" data-a="vd" id="vdb" style="color:#b00020"></button></div><button class="btn s no" data-a="cl" id="clb"></button></div></div>
 <input type="file" id="bonf" accept="image/*" style="display:none"><div id="bonz" data-a="bonzx"><img alt=""></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -3551,6 +3556,7 @@ Object.assign(L.fr, {
   cgstartb: "Solde de départ",
   cgfromst: "Soldes comptés à partir du {d}.",
   cgbycat: "Sorties par rubrique",
+  cgcoh: "Touchez une rubrique pour voir ses dépenses.",
   cgnone: "Aucune dépense sur cette période.",
   cgtotexp: "Total des sorties",
   cglist: "Dépenses et transferts",
@@ -3900,7 +3906,9 @@ Object.assign(L.fr, {
   cgslrq: "Vérifiez les taux (entre 0 et 100) et le plafond.",
   cgslnote:
     "Calcul repris de l’état de salaire de votre comptable : brut = base + indemnités + heures sup. + primes ; CNSS sur le brut plafonné ; RTS par tranches ; VF et TA à la charge de l’employeur.",
-  cgeom: "Fin du mois",
+  cgeom: "Prévision au {d}",
+  cgeomh:
+    "Ce n’est pas le solde du jour : solde d’aujourd’hui + ce qui doit encore entrer − ce qui reste à payer ce mois-ci.",
   cgeom1: "fin du mois",
   cgnow: "Aujourd’hui",
   cgcome: "À recevoir",
@@ -3925,6 +3933,10 @@ Object.assign(L.fr, {
   cgavs: "Avances sur salaire ce mois",
   cgnoavs: "Aucune avance ce mois.",
   cgsups: "Fournisseurs",
+  cgspn: "Nom du fournisseur",
+  cgspnh: "Pour réunir deux fournisseurs, tapez ici le nom de l’autre.",
+  cgspb: "Renommer / réunir",
+  cgspok: "{n} dépenses renommées",
   cginvnew: "+ Facture fournisseur",
   cginv1: "Facture fournisseur",
   cginvs: "Factures",
@@ -3939,10 +3951,13 @@ Object.assign(L.fr, {
   cginvh:
     "Une facture reçue, payée ou pas encore. Les paiements à ce fournisseur (dépenses avec son nom dans « Payé à ») la soldent. Elle ne compte pas dans les dépenses.",
   cgadvq: "Avance fournisseur (facture pas encore reçue)",
-  cgplnew: "+ Prévu ce mois",
+  cgplnew: "+ Prévu",
+  cgplfrom: "À partir de",
+  cgplmon: "Mois",
+  cgplsee: "Prévu : {m}",
   cgpl1: "Prévu",
   cgplh:
-    "Une somme qui doit sortir, entrer ou être transférée ce mois : impôts, CNSS, salaires, mise de côté… Elle compte dans la fin du mois jusqu’à ce qu’elle soit payée.",
+    "Une somme qui doit sortir, entrer ou être transférée, ce mois ou plus tard : impôts, CNSS, salaires, mise de côté… Elle compte dans la prévision de son mois jusqu’à ce qu’elle soit payée.",
   cgpllb: "Libellé",
   cgpldir: "Type",
   cgplout: "Sortie",
@@ -3950,7 +3965,7 @@ Object.assign(L.fr, {
   cgplday: "Jour du mois (facultatif)",
   cgplacc: "Arrive sur",
   cgplrep: "Répéter",
-  cgplonce: "Seulement en {m}",
+  cgplonce: "Une seule fois",
   cgplx: "Annuler ce prévu",
   cgq3: "Tous les 3 mois",
   cgplfirst: "Premier mois",
@@ -4118,7 +4133,9 @@ Object.assign(L.en, {
   cgslrq: "Check the rates (0 to 100) and the ceiling.",
   cgslnote:
     "Calculation from your accountant's payroll sheet: gross = base + allowances + overtime + bonuses; CNSS on capped gross; RTS by bands; VF and TA paid by the employer.",
-  cgeom: "End of month",
+  cgeom: "Forecast for {d}",
+  cgeomh:
+    "Not today’s balance: today’s balance + what is still to come in − what is still to pay this month.",
   cgeom1: "end of month",
   cgnow: "Today",
   cgcome: "To come in",
@@ -4143,6 +4160,10 @@ Object.assign(L.en, {
   cgavs: "Salary advances this month",
   cgnoavs: "No advances this month.",
   cgsups: "Suppliers",
+  cgspn: "Supplier name",
+  cgspnh: "To put two suppliers together, type the other one’s name here.",
+  cgspb: "Rename / merge",
+  cgspok: "{n} expenses renamed",
   cginvnew: "+ Supplier invoice",
   cginv1: "Supplier invoice",
   cginvs: "Invoices",
@@ -4156,10 +4177,13 @@ Object.assign(L.en, {
   cginvh:
     "An invoice received, paid or not yet. Payments to this supplier (expenses with their name in “Paid to”) settle it. It does not count as an expense.",
   cgadvq: "Supplier advance (invoice not received yet)",
-  cgplnew: "+ Planned this month",
+  cgplnew: "+ Planned item",
+  cgplfrom: "Starting in",
+  cgplmon: "Month",
+  cgplsee: "Planned: {m}",
   cgpl1: "Planned",
   cgplh:
-    "An amount due to go out, come in or be moved this month: taxes, CNSS, wages, savings… It counts in the end of month until it is paid.",
+    "An amount due to go out, come in or be moved, this month or later: taxes, CNSS, wages, savings… It counts in the forecast of its month until it is paid.",
   cgpllb: "Label",
   cgpldir: "Type",
   cgplout: "Money out",
@@ -4167,7 +4191,7 @@ Object.assign(L.en, {
   cgplday: "Day of the month (optional)",
   cgplacc: "Arrives in",
   cgplrep: "Repeat",
-  cgplonce: "Only in {m}",
+  cgplonce: "Once",
   cgplx: "Cancel this planned item",
   cgq3: "Every 3 months",
   cgplfirst: "First month",
@@ -4498,6 +4522,7 @@ Object.assign(L.en, {
   cgstartb: "Starting balance",
   cgfromst: "Balances counted from {d}.",
   cgbycat: "Money out by heading",
+  cgcoh: "Tap a heading to see its expenses.",
   cgnone: "No expenses in this period.",
   cgtotexp: "Total money out",
   cglist: "Expenses and transfers",
@@ -5040,6 +5065,11 @@ Object.assign(L.fr, {
   iv_st1: "Payée",
   iv_late: "En retard",
   iv_dl: "Échéance",
+  iv_dlb: "📅 Changer l’échéance",
+  iv_dlq: "Choisissez une date égale ou postérieure à celle de la facture.",
+  per_day: "Seulement le {d}",
+  per_mtd: "Mois en cours, du {a} au {b}",
+  per_rng: "Du {a} au {b}",
   iv_list: "Factures à encaisser",
   iv_sec: "Factures émises, non payées",
   iv_none:
@@ -5097,6 +5127,11 @@ Object.assign(L.en, {
   iv_st1: "Paid",
   iv_late: "Overdue",
   iv_dl: "Due date",
+  iv_dlb: "📅 Change the due date",
+  iv_dlq: "Pick a date on or after the invoice date.",
+  per_day: "{d} only",
+  per_mtd: "Month to date, {a} to {b}",
+  per_rng: "{a} to {b}",
   iv_list: "Invoices to collect",
   iv_sec: "Bills invoiced, not paid",
   iv_none: "None for now. Open a bill and tap “Issue the invoice”: it drops down here until it is paid.",
@@ -5218,7 +5253,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 104;
+const APPV = 105;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5423,6 +5458,8 @@ const ACCA = [
   "cgxt",
   "cgxp",
   "cgpr",
+  "cgco",
+  "cgspo",
   "cggx",
   "cggo",
   "cgj",
@@ -6401,6 +6438,9 @@ function ivSec(always) {
     `</div>`
   );
 }
+// Change the due date of an invoice not fully paid yet (admin); IVP.due = 1 shows this instead of the payment
+const ivDueCard = (r) =>
+  `<div class="card"><b>${t("iv_dlb")}</b><label>${t("iv_due")}</label><input type="date" id="idd" value="${esc(r.dl || "")}" min="${iso(new Date(r.ts))}"><button class="btn" data-a="ivdsave">${t("save")}</button></div>`;
 // Record a payment on an invoice paid later (admin): method, amount, the day the money came in
 function vIvPay() {
   const r = IVP && S.rec.find((z) => z.no === IVP.no);
@@ -6421,11 +6461,16 @@ function vIvPay() {
       .join("") +
     (paid ? `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div>` : "") +
     `<div class="row tot big"><span>${t("iv_rest")}</span><span>${f(left)}</span></div></div>` +
-    `<div class="card"><b>${t("iv_pay")}</b><div class="two"><select id="ipm">${metOpts(IVM())}</select><input id="ipa" type="number" inputmode="numeric" value="${left}"></div>` +
-    `<div id="ipasw" style="display:none;margin-top:8px"><label style="margin-top:0">${t("assocwho")}</label><select id="ipas"><option value="">${t("assocpick")}</option>${ASSOCS.map((z) => `<option value="${z.k}">${esc(z.n)} · ${z.acc}</option>`).join("")}</select></div>` +
-    `<label>${t("iv_payd")}</label><input type="date" id="ipd" value="${td}" max="${td}" min="${iso(new Date(r.ts))}"><div class="mut" style="font-size:12px;margin-top:6px">${t("iv_nocard")}</div>${IVP.err ? `<p style="color:var(--rd)">${esc(IVP.err)}</p>` : ""}<button class="btn" data-a="ivsave">${t("iv_save")}</button></div>`
+    (IVP.due
+      ? ivDueCard(r)
+      : `<div class="card"><b>${t("iv_pay")}</b><div class="two"><select id="ipm">${metOpts(IVM())}</select><input id="ipa" type="number" inputmode="numeric" value="${left}"></div>` +
+        `<div id="ipasw" style="display:none;margin-top:8px"><label style="margin-top:0">${t("assocwho")}</label><select id="ipas"><option value="">${t("assocpick")}</option>${ASSOCS.map((z) => `<option value="${z.k}">${esc(z.n)} · ${z.acc}</option>`).join("")}</select></div>` +
+        `<label>${t("iv_payd")}</label><input type="date" id="ipd" value="${td}" max="${td}" min="${iso(new Date(r.ts))}"><div class="mut" style="font-size:12px;margin-top:6px">${t("iv_nocard")}</div>${IVP.err ? `<p style="color:var(--rd)">${esc(IVP.err)}</p>` : ""}<button class="btn" data-a="ivsave">${t("iv_save")}</button></div>`)
   );
 }
+// Heading of the receipts list. Invoices still owed are listed above it, under their own heading, not here again.
+const clHead = (n) =>
+  `<div class="sech"><h2>${t("closed")}</h2>${n === undefined ? "" : `<span class="mut">${n}</span>`}</div>`;
 function vRec() {
   if (SEL) return vSel();
   recSort();
@@ -6435,10 +6480,13 @@ function vRec() {
     return (
       `<div class="card"><b>${t("rec")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div><div class="mut" style="margin-top:8px">${ok.length} · ${f(ok.reduce((a, [r]) => a + r.snap.tot, 0))}</div><button class="btn" data-a="exp">${t("exp")}</button><button class="btn s" data-a="selon">${t("selon")}</button></div>` +
       ivList() +
-      L2.map(
-        ([r, i]) =>
-          `<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void ? ` <span style="color:var(--rd)">${t("voidl")}</span>` : r.hist ? ` <span class="mut">✎</span>` : ""}${BONS && BONS.has(bonId(r)) ? ` <span title="${t("bon")}">📎</span>` : ""} ${invSt(r)}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void ? ` style="text-decoration:line-through"` : ""}>${f(r.snap.tot)}</b></div>`,
-      ).join("")
+      clHead(L2.filter(([r]) => !(invLeft(r) > 0)).length) +
+      L2.filter(([r]) => !(invLeft(r) > 0))
+        .map(
+          ([r, i]) =>
+            `<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void ? ` <span style="color:var(--rd)">${t("voidl")}</span>` : r.hist ? ` <span class="mut">✎</span>` : ""}${BONS && BONS.has(bonId(r)) ? ` <span title="${t("bon")}">📎</span>` : ""} ${invSt(r)}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void ? ` style="text-decoration:line-through"` : ""}>${f(r.snap.tot)}</b></div>`,
+        )
+        .join("")
     );
   }
   const k = ymd(new Date()),
@@ -6446,10 +6494,13 @@ function vRec() {
   return (
     `<div class="card"><div class="mut">${t("today")} : ${td.length} · ${f(td.reduce((a, r) => a + r.snap.tot, 0))}</div><button class="btn" data-a="exp">${t("exp")}</button><button class="btn s" data-a="selon">${t("selon")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="bki0">${t("bki_b")}</button>` : ""}</div>` +
     ivList() +
+    clHead() +
     S.rec
+      .map((r, i) => [r, i])
+      .filter(([r]) => !(invLeft(r) > 0))
       .slice(0, 100)
       .map(
-        (r, i) =>
+        ([r, i]) =>
           `<div class="card row" data-a="rc" data-i="${i}"><span><b>${r.no}</b>${r.void ? ` <span style="color:var(--rd)">${t("voidl")}</span>` : r.hist ? ` <span class="mut">✎</span>` : ""}${BONS && BONS.has(bonId(r)) ? ` <span title="${t("bon")}">📎</span>` : ""} ${invSt(r)}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}</span></span><b${r.void ? ` style="text-decoration:line-through"` : ""}>${f(r.snap.tot)}</b></div>`,
       )
       .join("")
@@ -7128,6 +7179,7 @@ function rcBtns() {
   $("rdb").textContent = "📄 " + t("bon_rd").replace("{rd}", rdTag());
   $("dlb").textContent = "⬇ " + t("dlpdf");
   $("ipb").textContent = t("iv_pay");
+  $("idb").textContent = t("iv_dlb");
 }
 function showHtml(h, w, x, wk, nm) {
   CURR = x || null;
@@ -7151,6 +7203,7 @@ function showHtml(h, w, x, wk, nm) {
   $("edb").style.display = ad ? "" : "none";
   $("vdb").style.display = ad ? "" : "none";
   $("ipb").style.display = ad && invLeft(x) > 0 ? "" : "none";
+  $("idb").style.display = ad && invLeft(x) > 0 ? "" : "none";
   $("rc").style.display = "flex";
   BONDEL = "";
   bonDraw();
@@ -7847,10 +7900,10 @@ function cgOuts(from, to, acc) {
       ];
     if ((e.ty === "inv" || (!e.ty && !ps)) && +e.amt) {
       const tv = Math.min(+e.tva || 0, +e.amt);
-      L.push({ d: e.d, cat: e.cat, amt: +e.amt - tv, m: e.m });
-      if (tv) L.push({ d: e.d, cat: "tvad", amt: tv, m: e.m });
+      L.push({ d: e.d, cat: e.cat, amt: +e.amt - tv, m: e.m, e });
+      if (tv) L.push({ d: e.d, cat: "tvad", amt: tv, m: e.m, e });
     }
-    if (+e.fee > 0) L.push({ d: e.d, cat: "bnk", amt: +e.fee, m: e.m, fee: 1 });
+    if (+e.fee > 0) L.push({ d: e.d, cat: "bnk", amt: +e.fee, m: e.m, fee: 1, e });
   });
   cgAuto(from, to).forEach((e) => L.push({ d: e.d, cat: "bnk", amt: e.amt, m: e.m, auto: 1 }));
   return L;
@@ -7935,27 +7988,52 @@ function cgPosCard() {
     `</div>`
   );
 }
+// Money out by heading: a tap on a heading shows the expenses in it, newest first; a tap on one opens it (an admin
+// can move it to another heading there)
+let CATO = "";
+const cgCatL = (L, k) =>
+  L.filter((q) => (q.cat || "") === k)
+    .sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0))
+    .map((q) => {
+      const e = q.e,
+        nm = q.auto
+          ? "Visa"
+          : (e.payee || (e.ty === "tr" ? t("cgtr1") : "—")) + (q.fee ? " · " + t("cgfee1") : ""),
+        sub = [
+          dshort(q.d),
+          q.m ? cgmL(q.m) : "",
+          e && !q.fee ? cgRef(e) : "",
+          e && !q.fee ? e.note : "",
+        ].filter(Boolean);
+      return `<div class="row" style="padding:6px 0 6px 12px;border-left:2px solid var(--ac);font-size:14px${e ? ";cursor:pointer" : ""}"${e ? ` data-a="cgo" data-z="${esc(e.id)}"` : ""}><span style="min-width:0">${esc(nm)}<br><span class="mut" style="font-size:12px">${esc(sub.join(" · "))}</span></span><span style="white-space:nowrap">${nn(q.amt)}${e ? " ›" : ""}</span></div>`;
+    })
+    .join("");
+const cgCatR = (L, k, v) => {
+  const on = CATO === (k || "-");
+  return `<div class="row" style="cursor:pointer" data-a="cgco" data-k="${esc(k || "-")}" role="button" aria-expanded="${on}"><span><span class="mut">${on ? "▾" : "▸"}</span> ${esc(cgC(k) ? cgN(k) : k || "—")}</span><span>${nn(v)}</span></div>${on ? cgCatL(L, k) : ""}`;
+};
 function cgCatCard(L) {
   const E = L,
     by = {};
   E.forEach((e) => {
-    by[e.cat] = (by[e.cat] || 0) + (+e.amt || 0);
+    const k = e.cat || "";
+    by[k] = (by[k] || 0) + (+e.amt || 0);
   });
   if (!E.length)
     return `<div class="card"><b>${t("cgbycat")}</b><p class="mut" style="margin:6px 0 0">${t("cgnone")}</p></div>`;
-  let o = `<div class="card"><b>${t("cgbycat")}</b>`;
+  let o = `<div class="card"><b>${t("cgbycat")}</b><p class="mut" style="font-size:13px;margin:2px 0 0">${perL(CP.from, CP.to)}<br>${t("cgcoh")}</p>`;
   CGG.forEach(([g]) => {
     const ks = CGC.filter((c) => c[1] === g && by[c[0]]).map((c) => c[0]);
     if (!ks.length) return;
     const sub = ks.reduce((a, k) => a + by[k], 0);
     o +=
       `<div class="row" style="margin-top:8px;border-bottom:1px solid var(--bd)"><b>${esc(cgG(g))}</b><b>${nn(sub)}</b></div>` +
-      ks.map((k) => `<div class="row"><span>${esc(cgN(k))}</span><span>${nn(by[k])}</span></div>`).join("");
+      ks.map((k) => cgCatR(E, k, by[k])).join("");
   });
   Object.keys(by)
     .filter((k) => !cgC(k))
     .forEach((k) => {
-      o += `<div class="row"><span>${esc(k || "—")}</span><span>${nn(by[k])}</span></div>`;
+      o += cgCatR(E, k, by[k]);
     });
   return (
     o +
@@ -9653,7 +9731,7 @@ function cgSug(v) {
   Object.values(CGP)
     .concat(CGPX)
     .map((n) => ({ payee: n }))
-    .concat(S.exps || [])
+    .concat((S.exps || []).filter((e) => !e.x))
     .forEach((e) => {
       const n = String(e.payee || "").trim(),
         k = n.toLowerCase();
@@ -9812,6 +9890,51 @@ function cgSup() {
   return Object.values(R)
     .map((z) => Object.assign(z, { bal: z.inv - z.paid }))
     .sort((a, b) => b.bal - a.bal);
+}
+// Suppliers card: a tap on a name shows its invoices and payments; an admin can rename it there, and typing the name of
+// another supplier puts both under that name (cancelled expenses keep theirs; every change is kept in the expense)
+let SPO = "";
+const cgSpK = (n) =>
+  String(n || "")
+    .trim()
+    .toLowerCase();
+function cgSpRow(z, ad) {
+  const k = cgSpK(z.n),
+    on = SPO === k;
+  let o = `<div class="row" style="border-top:1px solid var(--bd);cursor:pointer" data-a="cgspo" data-k="${esc(k)}" role="button" aria-expanded="${on}"><span><span class="mut">${on ? "▾" : "▸"}</span> ${esc(z.n)}<br><span class="mut" style="font-size:13px">${t("cginvs")} ${nn(z.inv)} · ${t("cgpaid")} ${nn(z.paid)}</span></span><b style="${z.bal < 0 ? "color:var(--brc)" : z.bal > 0 ? "color:var(--rd)" : ""}">${z.bal > 0 ? t("cgowe") + " " + nn(z.bal) : z.bal < 0 ? t("cgadvn") + " " + nn(-z.bal) : "0"}</b></div>`;
+  if (!on) return o;
+  if (ad)
+    o += `<label>${t("cgspn")}</label><input id="cgspn" list="cgspl" value="${esc(z.n)}" autocomplete="off"><datalist id="cgspl">${cgSup()
+      .map((q) => `<option value="${esc(q.n)}">`)
+      .join(
+        "",
+      )}</datalist><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgspnh")}</p><button class="btn s" data-a="cgspr" data-k="${esc(k)}" style="margin:8px 0">${t("cgspb")}</button>`;
+  return (
+    o +
+    z.list
+      .slice()
+      .sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0))
+      .map(
+        (e) =>
+          `<div class="row" style="padding:6px 0 6px 12px;border-left:2px solid var(--ac);font-size:14px;cursor:pointer" data-a="cgo" data-z="${esc(e.id)}"><span style="min-width:0">${e.ty === "inv" ? t("cginv1") : esc(cgN(e.cat))}<br><span class="mut" style="font-size:12px">${esc([dshort(e.d), e.m && e.ty !== "inv" ? cgmL(e.m) : "", cgRef(e)].filter(Boolean).join(" · "))}</span></span><span style="white-space:nowrap">${e.ty === "inv" ? "" : "−"}${nn(+e.amt || 0)} ›</span></div>`,
+      )
+      .join("")
+  );
+}
+function cgSpRen(k, name) {
+  const n = String(name || "").trim();
+  if (!n) return 0;
+  // the spelling already used by the supplier it joins
+  const to = cgSpK(n) !== k ? (cgSup().find((z) => cgSpK(z.n) === cgSpK(n)) || { n }).n : n;
+  let c = 0;
+  (S.exps || []).forEach((e) => {
+    if (e.x || (e.ty && e.ty !== "inv") || cgSpK(e.payee) !== k || e.payee === to) return;
+    e.h = (e.h || []).concat([{ at: new Date().toISOString(), by: SES.name, was: { payee: e.payee } }]);
+    e.payee = to;
+    c++;
+  });
+  SPO = cgSpK(to);
+  return c;
 }
 // tourist tax of this month from Colony's receipts: got = collected so far, all = expected for the whole month, at
 // the daily pace of the last 30 days (or since the first receipt); rounded to the tax of one person for one night
@@ -10804,6 +10927,8 @@ function cgRdCard(mo) {
     o += `<button class="chip" data-a="cgrdc" style="margin-top:8px;min-height:34px">${t("cgrdchg")}</button>`;
   return o + `</div>`;
 }
+// last day of a month
+const cgMoEnd = (mo) => iso(new Date(+mo.slice(0, 4), +mo.slice(5, 7), 0));
 function vCigMonth() {
   const ad = SES && SES.role === "admin",
     td = iso(new Date()),
@@ -10839,7 +10964,7 @@ function vCigMonth() {
     })
     .join("");
   const sum =
-    `<div class="card"><div class="row" style="padding-top:0"><b>${t("cgeom")}</b><span class="mut" style="font-size:13px">${esc(cgMoL(mo))}</span></div>` +
+    `<div class="card"><div class="row" style="padding-top:0"><b>${t("cgeom").replace("{d}", dlong(cgMoEnd(mo)))}</b></div><p class="mut" style="font-size:13px;margin:2px 0 8px">${t("cgeomh")}</p>` +
     (!st ? `<p class="mut" style="margin:4px 0 8px;font-size:14px">${t("cgnostart")}</p>` : "") +
     rows +
     (known
@@ -10884,7 +11009,7 @@ function vCigMonth() {
   }</div>`;
   // suppliers
   const sp = cgSup(),
-    spc = `<div class="card"><div class="row" style="padding-top:0"><b>${t("cgsups")}</b>${ad ? `<button class="chip" data-a="cgiv" style="min-height:34px">${t("cginvnew")}</button>` : ""}</div>${sp.length ? sp.map((z) => `<div class="row" style="border-top:1px solid var(--bd)"><span>${esc(z.n)}<br><span class="mut" style="font-size:13px">${t("cginvs")} ${nn(z.inv)} · ${t("cgpaid")} ${nn(z.paid)}</span></span><b style="${z.bal < 0 ? "color:var(--brc)" : z.bal > 0 ? "color:var(--rd)" : ""}">${z.bal > 0 ? t("cgowe") + " " + nn(z.bal) : z.bal < 0 ? t("cgadvn") + " " + nn(-z.bal) : "0"}</b></div>`).join("") : `<p class="mut" style="margin:6px 0 0">${t("cgnosup")}</p>`}</div>`;
+    spc = `<div class="card"><div class="row" style="padding-top:0"><b>${t("cgsups")}</b>${ad ? `<button class="chip" data-a="cgiv" style="min-height:34px">${t("cginvnew")}</button>` : ""}</div>${sp.length ? sp.map((z) => cgSpRow(z, ad)).join("") : `<p class="mut" style="margin:6px 0 0">${t("cgnosup")}</p>`}</div>`;
   // savings targets on the savings account
   const sv = (cgA().sv || []).filter((z) => z.n || z.t),
     svb = cgA().svb || "bank2";
@@ -11047,7 +11172,17 @@ function vCigPlan() {
       ? `<div class="two"><div><label>${t("cgfrom")}</label>${mo("m", c.m)}</div><div><label>${t("cgto")}</label>${mo("m2", c.m2)}</div></div>`
       : `<label>${t(c.dir === "in" ? "cgplacc" : "cgmeth")}</label>${mo("m", c.m)}`) +
     (c.dir === "out" ? `<label>${t("cgcat")}</label>${cats}` : "") +
-    `<label>${t("cgplrep")}</label><select data-cp2="rep"${dis}><option value="0"${c.rep === "0" ? " selected" : ""}>${t("cgplonce").replace("{m}", cgMoL(c.mo))}</option><option value="1"${c.rep === "1" ? " selected" : ""}>${t("cgmonthly")}</option><option value="2"${c.rep === "2" ? " selected" : ""}>${t("cgyearly")}</option><option value="3"${c.rep === "3" ? " selected" : ""}>${t("cgq3")}</option></select>` +
+    `<label>${t("cgplrep")}</label><select data-cp2="rep"${dis}><option value="0"${c.rep === "0" ? " selected" : ""}>${t("cgplonce")}</option><option value="1"${c.rep === "1" ? " selected" : ""}>${t("cgmonthly")}</option><option value="2"${c.rep === "2" ? " selected" : ""}>${t("cgyearly")}</option><option value="3"${c.rep === "3" ? " selected" : ""}>${t("cgq3")}</option></select>` +
+    (c.rep === "0" || c.rep === "1"
+      ? `<label>${t(c.rep === "1" ? "cgplfrom" : "cgplmon")}</label><select data-cp2="mo"${dis}>${(c.mo < mo0
+          ? [c.mo]
+          : []
+        )
+          .concat(Array.from({ length: 24 }, (_, i) => cgMoAdd(mo0, i)))
+          .concat(c.mo > cgMoAdd(mo0, 23) ? [c.mo] : [])
+          .map((m) => `<option value="${m}"${m === c.mo ? " selected" : ""}>${esc(cgMoL(m))}</option>`)
+          .join("")}</select>`
+      : "") +
     (c.rep === "2" || c.rep === "3"
       ? `<label>${t(c.rep === "3" ? "cgplfirst" : "cgplym")}</label><select data-cp2="ym"${dis}>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `<option value="${i}"${String(i) === c.ym ? " selected" : ""}>${esc(new Date(2026, i - 1, 15).toLocaleDateString(cgFr() ? "fr-FR" : "en-GB", { month: "long" }))}</option>`).join("")}</select>`
       : "") +
@@ -11056,6 +11191,7 @@ function vCigPlan() {
           { length: 48 },
           (_, i) => cgMoAdd(mo0, i),
         )
+          .filter((m) => c.rep !== "1" || m >= c.mo)
           .concat(c.to && c.to < mo0 ? [c.to] : [])
           .map((m) => `<option value="${m}"${m === c.to ? " selected" : ""}>${esc(cgMoL(m))}</option>`)
           .join("")}</select>`
@@ -11144,7 +11280,7 @@ function cgPlClick(a, b) {
     CPL = null;
     V = CGBK || "cgmon";
     ERR = "";
-    toast("✓ " + t("saved"));
+    toast("✓ " + (v.mo > mo ? t("cgplsee").replace("{m}", cgMoL(v.mo)) : t("saved")));
     return true;
   }
   if (a === "cgpx") {
@@ -11809,6 +11945,14 @@ function cigClick(a, b) {
     window.scrollTo(0, 0);
     return true;
   }
+  if (a === "cgspo") {
+    SPO = SPO === b.dataset.k ? "" : b.dataset.k;
+    return true;
+  }
+  if (a === "cgco") {
+    CATO = CATO === b.dataset.k ? "" : b.dataset.k;
+    return true;
+  }
   if (a === "cgdy") {
     const td = iso(new Date()),
       r = +b.dataset.r,
@@ -11932,6 +12076,11 @@ function cigClick(a, b) {
     S.cig = Object.assign({ id: "cfg" }, S.cig || {}, { rdas: as.k });
     closeTab(x);
     return false;
+  }
+  if (a === "cgspr") {
+    const n = cgSpRen(b.dataset.k, ($("cgspn") || {}).value);
+    if (n) toast("✓ " + t("cgspok").replace("{n}", n));
+    return true;
   }
   if (a === "cgsug") {
     if (CE) CE.payee = b.dataset.v || "";
@@ -12130,6 +12279,13 @@ function cigClick(a, b) {
 // ============================================================================
 // Order chosen by the owner: dates, current service (then till close), invoices still owed, open tabs, closed receipts.
 // The line under the dates gives the total for those dates at once, as the receipts card is further down.
+// The dates a total covers, in words: one day, the month so far, or from … to …
+const perL = (a, b) =>
+  a === b
+    ? t("per_day").replace("{d}", dshort(a))
+    : t(a === b.slice(0, 8) + "01" && b === iso(new Date()) ? "per_mtd" : "per_rng")
+        .replace("{a}", dshort(a))
+        .replace("{b}", dshort(b));
 function vRep() {
   const d = repData(),
     sc = shiftCards(),
@@ -12139,7 +12295,7 @@ function vRep() {
     sum = (l) => l.reduce((a, q) => a + q.due, 0),
     ivs = ivSec();
   return (
-    `<div class="card"><b>${t("rep")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div><div class="mut" style="margin-top:8px">${t("closed")} (${d.rs.length}) · ${f(d.tot)}</div></div>` +
+    `<div class="card"><b>${t("rep")}</b><div class="two"><div><label>${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label>${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div><div class="two" style="margin-top:8px"><button class="btn s" data-a="rd" data-r="0">${t("today")}</button><button class="btn s" data-a="rd" data-r="7">${t("d7")}</button><button class="btn s" data-a="rd" data-r="30">${t("d30")}</button><button class="btn s" data-a="rd" data-r="m">${t("thism")}</button></div><div class="mut" style="margin-top:8px">${perL(RP.from, RP.to)}<br>${t("closed")} (${d.rs.length}) · ${f(d.tot)}</div></div>` +
     (sv ? `<div class="card">${svHtml(0)}</div>` : "") +
     sc.top +
     (ivs ? `<div>${ivs}</div>` : "") +
@@ -12149,7 +12305,7 @@ function vRep() {
       ? `<div class="row" style="margin-top:10px;border-top:1px solid var(--bd)"><span>${t("openowed")}</span><span>${f(sum(op))}</span></div><div class="row"><span>${t("iv_sec")} (${iv.length})</span><span>${f(sum(iv))}</span></div>`
       : "") +
     `<div class="row tot"><span>${t("owed")}</span><span>${f(d.owed)}</span></div></div>` +
-    `<div class="card"><b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}</div>` +
+    `<div class="card"><b>${t("closed")} (${d.rs.length})</b><div class="mut" style="font-size:13px;margin-bottom:4px">${perL(RP.from, RP.to)}</div>${sumRows(d)}</div>` +
     sc.list +
     `<button class="btn" data-a="rpr">${t("printrep")}</button>${isBar() ? "" : `<button class="btn s" data-a="rex">${t("expx")}</button>`}`
   );
@@ -17680,9 +17836,29 @@ document.addEventListener("click", async (e) => {
   } else if (a === "ivx") {
     IVP = null;
     V = "rec";
-  } else if (a === "ivpay") {
+  } else if (a === "ivdsave") {
+    const r = IVP && S.rec.find((z) => z.no === IVP.no),
+      dd = $("idd") ? $("idd").value : "";
+    if (!r || r.void || invLeft(r) <= 0) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dd) || dd < iso(new Date(r.ts))) {
+      toast(t("iv_dlq"));
+      return;
+    }
+    if (dd !== r.dl) {
+      r.dl = dd;
+      r.mt = new Date().toISOString();
+      delete r._s;
+    }
+    IVP = null;
+    V = "rec";
+    save();
+    R();
+    show(r);
+    toast("✓ " + t("iv_dl") + " " + dshort(dd));
+    return;
+  } else if (a === "ivpay" || a === "ivdue") {
     if (!CURR || invLeft(CURR) <= 0) return;
-    IVP = { no: CURR.no, err: "" };
+    IVP = { no: CURR.no, err: "", due: a === "ivdue" ? 1 : 0 };
     $("rc").style.display = "none";
     V = "ivpay";
   } else if (a === "ivsave") {
@@ -18965,7 +19141,9 @@ document.addEventListener("change", (e) => {
   if (d.cp2 !== undefined) {
     if (CPL) {
       CPL[d.cp2] = el.value;
-      if (d.cp2 === "rep") R();
+      // an end before the new start would never fall in any month
+      if (d.cp2 === "mo" && CPL.to && CPL.to < CPL.mo) CPL.to = "";
+      if (d.cp2 === "rep" || d.cp2 === "mo") R();
     }
     return;
   }

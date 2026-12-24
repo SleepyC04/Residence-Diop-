@@ -4610,6 +4610,11 @@ Object.assign(L.fr, {
   unjoin: "Séparer",
   joinedto: "Cette chambre est sur la facture de",
   openbill: "Ouvrir la facture",
+  bkg_1: "Une seule note pour ces chambres",
+  bkg_t: "Sur la même note",
+  bkg_add: "Joindre une autre chambre réservée",
+  bkg_h: "À l’arrivée, une seule note s’ouvre pour toutes ces chambres.",
+  bkg_open: "La note est déjà ouverte : séparez les chambres sur la note.",
   joinnone: "Aucune autre chambre occupée à joindre.",
   unjoinpay: "Retirez d’abord les paiements avant de séparer les chambres.",
   joinhelp:
@@ -4650,6 +4655,11 @@ Object.assign(L.en, {
   unjoin: "Separate",
   joinedto: "This room is on the bill of",
   openbill: "Open the bill",
+  bkg_1: "One bill for these rooms",
+  bkg_t: "On the same bill",
+  bkg_add: "Join another booked room",
+  bkg_h: "At check-in, one bill opens for all these rooms.",
+  bkg_open: "The bill is already open: separate the rooms on the bill.",
   joinnone: "No other occupied room to add.",
   unjoinpay: "Remove the payments first before separating the rooms.",
   joinhelp: "The other room’s nights, tax and items are added here: one bill, one payment.",
@@ -5253,7 +5263,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 105;
+const APPV = 106;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5521,6 +5531,7 @@ const RMA = [
   "bsave",
   "bedit",
   "bpf",
+  "bkg1",
   "rfree",
   "open",
   "blopen",
@@ -5658,18 +5669,23 @@ const joinedLines = (x) =>
   x.type === "room" && !x.into ? S.tabs.filter((y) => y.into === x.id).flatMap(ownLines) : [];
 function lines(x) {
   const c = S.cfg,
-    a = [];
+    a = [],
+    // several rooms on the bill: this room's tourist tax names its room too, like the others (ownLines)
+    pre =
+      x.type === "room" && (x.jx || (!x.into && S.tabs.some((y) => y.into === x.id)))
+        ? rl(x.label) + " · "
+        : "";
   // xo: extras-only bill for a guest whose nights are already paid on a closed receipt: no nights, no tourist tax
   if (x.type === "room" && !x.xo) {
     if (x.nm) {
       stayNights(x).forEach((d) => {
         a.push({ n: rl(x.label), q: 1, p: roomP(x), t: 1, rm: 1, d });
-        a.push({ n: t("tour"), q: x.persons, p: c.tour, t: 0, tour: 1, d });
+        a.push({ n: pre + t("tour"), q: x.persons, p: c.tour, t: 0, tour: 1, d });
       });
     } else {
       a.push({ n: rl(x.label), q: x.nights, p: roomP(x), t: 1, rm: 1 });
       a.push({
-        n: t("tour") + " (" + x.persons + " × " + x.nights + ")",
+        n: pre + t("tour") + " (" + x.persons + " × " + x.nights + ")",
         q: x.persons * x.nights,
         p: c.tour,
         t: 0,
@@ -5975,6 +5991,23 @@ function barRooms() {
   );
 }
 let JP = false;
+// put room bill y on bill p: its payments go with it
+const joinOk = (p, y) =>
+  !!p &&
+  !!y &&
+  p !== y &&
+  p.type === "room" &&
+  y.type === "room" &&
+  !isJoined(p) &&
+  !isJoined(y) &&
+  !S.tabs.some((z) => z.into === y.id);
+function joinTab(p, y) {
+  y.into = p.id;
+  p.pays = p.pays.concat(y.pays);
+  y.pays = [];
+  p.fee = (p.fee || 0) + (y.fee || 0);
+  y.fee = 0;
+}
 function joinCard(x) {
   if (x.type !== "room") return "";
   const js = S.tabs.filter((y) => y.into === x.id),
@@ -13956,7 +13989,21 @@ function noteOf(x) {
 // VAT), not numbered as an invoice and not kept anywhere. Number PF-<first night>-<room>.
 function bkPf(B) {
   const c0 = S.cfg,
-    x = bkBill(B, B.from);
+    x = bkBill(B, B.from),
+    // rooms booked together: one pro forma for all of them, with each room's dates when they differ
+    ot = bkGrp(B.grp).filter((b) => b.id !== B.id && !!b.notva === !!B.notva),
+    df = ot.some((b) => b.from !== B.from || b.to !== B.to),
+    dt = (ls, b) =>
+      df ? ls.map((l) => (l.rm ? { ...l, n: l.n + " · " + dshort(b.from) + " → " + dshort(b.to) } : l)) : ls;
+  if (ot.length) {
+    x.jx = 1;
+    x.also = ot.map((b) => ({ label: String(b.room), guest: b.name, ar: b.from, out: b.to }));
+  }
+  const s = calc(
+    x,
+    ot.flatMap((b) => dt(ownLines(bkBill(b, b.from)), b)),
+  );
+  s.ls = s.ls.map((l) => (l.rm && l.n === rl(B.room) ? dt([l], B)[0] : l));
   return {
     ...x,
     pf: 1,
@@ -13964,7 +14011,7 @@ function bkPf(B) {
     no: "PF-" + B.from.replace(/-/g, "") + "-" + String(B.room).replace(/[^A-Za-z0-9]+/g, ""),
     ts: new Date().toISOString(),
     hd: { name: c0.name, addr: c0.addr, nif: c0.nif, cle: c0.cle, foot: c0.foot },
-    snap: pfSnap(calc(x)),
+    snap: pfSnap(s),
     by: SES ? SES.name : "",
   };
 }
@@ -15097,6 +15144,87 @@ function bkTab(rm, B, tdy) {
     l.find((x) => (!x.out || x.out > tdy) && !awayOn(x, tdy))
   );
 }
+// Rooms booked together, one bill (v106): bookings with the same grp. Nothing is billed while they are only booked; as
+// soon as bills open for them (check-in, "Compte ouvert"), grpJoin puts them on one bill. Other guests' bills are never
+// touched: a bill belongs to a booking by room, nights and name.
+const bkGrp = (g) =>
+    g
+      ? S.books
+          .filter((b) => b.grp === g)
+          .sort((a, b) => String(a.room).localeCompare(String(b.room), undefined, { numeric: true }))
+      : [],
+  bkBillOf = (b) =>
+    S.tabs.find(
+      (x) =>
+        x.type === "room" &&
+        !x.xo &&
+        !x.mv &&
+        String(x.label) === String(b.room) &&
+        !!x.ar &&
+        x.ar < b.to &&
+        stayEnd(x) > b.from &&
+        nmKey(x.guest) === nmKey(b.name),
+    );
+function grpDrop(k) {
+  const g = k.grp;
+  delete k.grp;
+  const l = bkGrp(g);
+  if (l.length === 1) delete l[0].grp;
+}
+function grpJoin(g) {
+  const l = bkGrp(g).map(bkBillOf).filter(Boolean),
+    jn = l.find(isJoined),
+    p = jn
+      ? S.tabs.find((z) => z.id === jn.into)
+      : l.find((x) => S.tabs.some((z) => z.into === x.id)) || l[0];
+  l.forEach((y) => {
+    if (joinOk(p, y) && !!p.notva === !!y.notva) joinTab(p, y);
+  });
+  return p;
+}
+// bookings that can go on the same bill as B: in the hotel on some of the same nights, not over, not fully paid
+const grpCand = (B) =>
+  S.books
+    .filter(
+      (b) =>
+        b.id !== B.id &&
+        !(B.grp && b.grp === B.grp) &&
+        b.from < B.to &&
+        b.to > B.from &&
+        b.to > iso(new Date()) &&
+        !!b.notva === !!B.notva &&
+        !bkPaid(b).all,
+    )
+    .sort(
+      (a, b) =>
+        (nmKey(b.name) === nmKey(B.name)) - (nmKey(a.name) === nmKey(B.name)) ||
+        String(a.room).localeCompare(String(b.room), undefined, { numeric: true }),
+    );
+function grpCard(B) {
+  const k = S.books.find((z) => z.id === B.id);
+  if (!k) return "";
+  const l = bkGrp(k.grp).filter((b) => b !== k),
+    cd = bkPaid(k).all ? [] : grpCand(k),
+    ln = (b) =>
+      `${esc(rl(b.room))} · ${esc(b.name || "—")} <span class="mut">${dshort(b.from)} → ${dshort(b.to)}</span>`;
+  if (!l.length && !cd.length) return "";
+  return (
+    `<label>${t("bkg_t")}</label>` +
+    l
+      .map(
+        (b) =>
+          `<div class="row"><span>${ln(b)}</span><button class="lgb" data-a="bkgx" data-b="${esc(b.id)}">${t("unjoin")}</button></div>`,
+      )
+      .join("") +
+    (B.gp
+      ? cd.map((b) => `<button class="btn s" data-a="bkga" data-b="${esc(b.id)}">${ln(b)}</button>`).join("")
+      : "") +
+    (cd.length
+      ? `<button class="btn s" data-a="bkgp">${B.gp ? t("jclose") : "+ " + t("bkg_add")}</button>`
+      : "") +
+    `<p class="mut" style="font-size:13px;margin:6px 0 0">${t("bkg_h")}</p>`
+  );
+}
 function openAccount(room, B) {
   const tdy = iso(new Date()),
     lb = String(room);
@@ -15296,6 +15424,13 @@ function vBookRo(B) {
   return (
     `<button class="btn s" data-a="bback">${t("back")}</button><div class="card"><div class="ttl">${esc(B.name || "—")}</div>` +
     row(t("room"), esc(rl(B.room))) +
+    row(
+      t("bkg_t"),
+      bkGrp(B.grp)
+        .filter((b) => b.id !== B.id)
+        .map((b) => esc(rl(b.room)))
+        .join(", "),
+    ) +
     row(t("arr"), dlabel(B.from)) +
     row(t("outd"), dlabel(B.to)) +
     row(t("nights"), String(n)) +
@@ -15342,7 +15477,11 @@ function vBook() {
     }` +
     (B.id
       ? `<label>${t("room")}</label><select data-bk="room">${S.rooms.map((r) => `<option value="${esc(r.n)}"${String(r.n) === B.room ? " selected" : ""}>${esc(rl(r.n))}${blkIn(r.n, B.from, B.to) ? " · 🛠 " + esc(t("mt_lbl")) : ""}</option>`).join("")}</select>`
-      : `<label>${t("rooms")}</label><div class="chips">${S.rooms.map((r) => `<button class="chip${B.rooms.includes(String(r.n)) ? " on" : ""}${blkIn(r.n, B.from, B.to) ? " mtc" : ""}" data-a="bkt" data-r="${esc(r.n)}">${blkIn(r.n, B.from, B.to) ? "🛠 " : ""}${esc(shn(r.n))}</button>`).join("")}</div>`) +
+      : `<label>${t("rooms")}</label><div class="chips">${S.rooms.map((r) => `<button class="chip${B.rooms.includes(String(r.n)) ? " on" : ""}${blkIn(r.n, B.from, B.to) ? " mtc" : ""}" data-a="bkt" data-r="${esc(r.n)}">${blkIn(r.n, B.from, B.to) ? "🛠 " : ""}${esc(shn(r.n))}</button>`).join("")}</div>` +
+        (B.rooms.length > 1
+          ? `<button class="chip${B.one ? " on" : ""}" data-a="bkg1" aria-pressed="${!!B.one}" style="width:100%;margin-top:10px">${B.one ? "✓ " : ""}${t("bkg_1")}</button><p class="mut" style="font-size:13px;margin:6px 0 0">${t("bkg_h")}</p>`
+          : "")) +
+    (B.id && !rmo && !isBar() ? grpCard(B) : "") +
     (ro
       ? `<p class="mut" style="margin-top:14px;font-weight:600">🔒 ${t("rmro")}</p>`
       : `<button class="btn" data-a="bsave" style="margin-top:16px">${t("save")}</button>`) +
@@ -18134,21 +18273,8 @@ document.addEventListener("click", async (e) => {
     JP = !JP;
   } else if (a === "join") {
     const y = S.tabs.find((z) => String(z.id) === String(b.dataset.id));
-    if (
-      x &&
-      y &&
-      x.type === "room" &&
-      y.type === "room" &&
-      y !== x &&
-      !isJoined(x) &&
-      !isJoined(y) &&
-      !S.tabs.some((z) => z.into === y.id)
-    ) {
-      y.into = x.id;
-      x.pays = x.pays.concat(y.pays);
-      y.pays = [];
-      x.fee = (x.fee || 0) + (y.fee || 0);
-      y.fee = 0;
+    if (joinOk(x, y)) {
+      joinTab(x, y);
       JP = false;
       toast("✓ " + rl(y.label));
     }
@@ -18161,6 +18287,8 @@ document.addEventListener("click", async (e) => {
         return;
       }
       delete y.into;
+      // its booking leaves the group too, or the next check-in would put the room back on the bill
+      S.books.filter((k) => k.grp && bkBillOf(k) === y).forEach(grpDrop);
     }
   } else if (a.startsWith("wz")) {
     const st = WZS(),
@@ -18585,7 +18713,8 @@ document.addEventListener("click", async (e) => {
               });
               setTva(b0, B);
             }
-          } else
+          } else {
+            const grp = B.one && rms.length > 1 ? "g" + rnd() : "";
             rms.forEach((rm) =>
               S.books.push({
                 id: "b" + rnd(),
@@ -18597,9 +18726,12 @@ document.addEventListener("click", async (e) => {
                 ttc: B.ttc || 0,
                 persons: B.persons || 1,
                 by: SES ? SES.name : "",
+                ...(grp ? { grp } : {}),
                 ...bkTva(B),
               }),
             );
+            B.grp = grp;
+          }
           RM = B.from.slice(0, 7);
           if (!isRm()) rms.forEach((rm) => priceToTab(rm, B));
           if (tvch)
@@ -18614,6 +18746,7 @@ document.addEventListener("click", async (e) => {
             rms.forEach((rm) => {
               if (openAccount(rm, B)) opn++;
             });
+          if (opn && B.grp) grpJoin(B.grp);
           if (B.tid !== undefined) {
             CUR = B.tid;
             V = "tab";
@@ -18672,10 +18805,42 @@ document.addEventListener("click", async (e) => {
         ...(bp.all ? { xo: 1 } : {}),
       });
       CUR = id;
+      // rooms booked together: their bills open with this one, all on one bill
+      const k = S.books.find((z) => z.id === B.id);
+      if (k && k.grp && !bp.all) {
+        bkGrp(k.grp).forEach((b) => b !== k && openAccount(b.room, b));
+        grpJoin(k.grp);
+      }
     }
+    const c0 = S.tabs.find((z) => z.id === CUR);
+    if (c0 && isJoined(c0)) CUR = c0.into;
     BK = null;
     V = "tab";
     ADT = "";
+  } else if (a === "bkg1") {
+    BK.one = !BK.one;
+  } else if (a === "bkgp") {
+    BK.gp = !BK.gp;
+  } else if (a === "bkga") {
+    const k = BK && S.books.find((z) => z.id === BK.id),
+      o = S.books.find((z) => z.id === b.dataset.b);
+    if (!k || !o || !grpCand(k).includes(o)) return;
+    if (!k.grp) k.grp = "g" + rnd();
+    (o.grp ? bkGrp(o.grp) : [o]).forEach((z) => (z.grp = k.grp));
+    BK.grp = k.grp;
+    BK.gp = false;
+    grpJoin(k.grp);
+    toast("✓ " + rl(k.room) + " + " + rl(o.room));
+  } else if (a === "bkgx") {
+    const o = S.books.find((z) => z.id === b.dataset.b),
+      y = o && bkBillOf(o);
+    if (!o) return;
+    if (y && (isJoined(y) || S.tabs.some((z) => z.into === y.id))) {
+      toast(t("bkg_open"));
+      return;
+    }
+    grpDrop(o);
+    BK.grp = (S.books.find((z) => z.id === BK.id) || {}).grp;
   } else if (a === "bpf") {
     if (!BK || !BK.id || !(BK.to > BK.from)) return;
     show(bkPf(BK));
@@ -18687,7 +18852,7 @@ document.addEventListener("click", async (e) => {
       bk: k.id,
       to: String(k.name || "").trim(),
       q: "",
-      sel: bkiOk(bkiRow(k)) ? [k.id] : [],
+      sel: (k.grp ? bkGrp(k.grp) : [k]).filter((z) => bkiOk(bkiRow(z))).map((z) => z.id),
       rs: [],
       dl: "",
     };

@@ -3914,8 +3914,8 @@ Object.assign(L.fr, {
   cgcome: "À recevoir",
   cggo: "À payer",
   cgexpin: "Entrées attendues",
-  cgivnx: "Factures à échéance plus tard",
-  cgivnxh: "Envoyées, pas encore payées. Comptées dans le mois de leur échéance, pas dans celui-ci.",
+  cgivnx: "Factures et notes à échéance plus tard",
+  cgivnxh: "Pas encore payées. Comptées dans le mois de leur échéance, pas dans celui-ci.",
   cgexpout: "Sorties prévues",
   cgexptr: "Transferts prévus",
   cgnothing: "Rien de prévu.",
@@ -4141,8 +4141,8 @@ Object.assign(L.en, {
   cgcome: "To come in",
   cggo: "To pay",
   cgexpin: "Money expected in",
-  cgivnx: "Invoices due later",
-  cgivnxh: "Sent, not paid yet. Counted in the month they are due, not in this one.",
+  cgivnx: "Invoices and notes due later",
+  cgivnxh: "Not paid yet. Counted in the month they are due, not in this one.",
   cgexpout: "Planned money out",
   cgexptr: "Planned transfers",
   cgnothing: "Nothing planned.",
@@ -5076,6 +5076,9 @@ Object.assign(L.fr, {
   iv_late: "En retard",
   iv_dl: "Échéance",
   iv_dlb: "📅 Changer l’échéance",
+  iv_dk: "Date gardée sur la note : paiement attendu le {d}",
+  iv_dn:
+    "Date proposée. Choisissez une date pour la garder sur la note ; sinon le paiement est attendu ce mois-ci.",
   iv_dlq: "Choisissez une date égale ou postérieure à celle de la facture.",
   per_day: "Seulement le {d}",
   per_mtd: "Mois en cours, du {a} au {b}",
@@ -5138,6 +5141,8 @@ Object.assign(L.en, {
   iv_late: "Overdue",
   iv_dl: "Due date",
   iv_dlb: "📅 Change the due date",
+  iv_dk: "Date kept on the bill: payment expected on {d}",
+  iv_dn: "Suggested date. Pick a date to keep it on the bill; otherwise the payment is expected this month.",
   iv_dlq: "Pick a date on or after the invoice date.",
   per_day: "{d} only",
   per_mtd: "Month to date, {a} to {b}",
@@ -5263,7 +5268,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 106;
+const APPV = 107;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -6203,13 +6208,16 @@ function svHtml(pr) {
   );
 }
 // Long-term client: close the bill as an invoice paid later, with its due date (second tap to confirm)
-const IVDL = {};
-const ivDl = (x) => IVDL[x.id] || iso(new Date(Date.now() + invDays() * 864e5));
+// The date is kept on the open bill (x.dl) as soon as it is picked: Cigale expects the money in that month, before the
+// invoice is issued too. Without one (or once it has passed) the default is suggested.
+const ivDl = (x) => (x.dl && x.dl >= iso(new Date()) ? x.dl : iso(new Date(Date.now() + invDays() * 864e5)));
 // Who may turn a bill into an invoice paid later: an admin, on a monthly client's note or a room bill (a company
 // paying for its guests' rooms, with the rooms joined on it billed together). A room joined to another bill is
 // invoiced with that bill.
 const ivOk = (x) =>
   !!x && !!SES && SES.role === "admin" && (x.type === "acct" || (x.type === "room" && !isJoined(x)));
+// under the date: the one kept on the bill, or that the date shown is only a suggestion
+const ivDh = (x) => (x.dl ? t("iv_dk").replace("{d}", dshort(x.dl)) : t("iv_dn"));
 function ivCard(x, left) {
   const dl = ivDl(x),
     who = esc(x.type === "room" ? rl(x.label) : x.label || "") + (x.guest ? " · " + esc(x.guest) : "");
@@ -6218,7 +6226,7 @@ function ivCard(x, left) {
       `<div class="cfm"><b>${t("iv_cf_t")}</b><div style="margin:4px 0 2px">${who} — <b>${f(left)}</b> · ${t("iv_dl")} ${dshort(dl)}</div><p class="mut" style="margin:0 0 10px">${t("iv_cf_d").replace("{a}", f(left))}</p>` +
       `<div class="two"><button class="btn s" data-a="cfmx">${t("cf_no")}</button><button class="btn" data-a="ivgo" data-ok="1">${t("iv_cf_y")}</button></div></div>`
     );
-  return `<div class="ivc" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)"><b>${t("iv_t")}</b><p class="mut" style="font-size:13px;margin:4px 0 0">${t("iv_d")}</p><label>${t("iv_due")}</label><input type="date" data-ivdl="${esc(x.id)}" value="${dl}" min="${iso(new Date())}"><button class="btn s" style="margin-top:8px" data-a="ivgo">${t("iv_go")}</button></div>`;
+  return `<div class="ivc" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)"><b>${t("iv_t")}</b><p class="mut" style="font-size:13px;margin:4px 0 0">${t("iv_d")}</p><label>${t("iv_due")}</label><input type="date" data-ivdl="${esc(x.id)}" value="${dl}" min="${iso(new Date())}"><p class="mut" id="ivdh" style="font-size:13px;margin:4px 0 0">${ivDh(x)}</p><button class="btn s" style="margin-top:8px" data-a="ivgo">${t("iv_go")}</button></div>`;
 }
 // Closing or cancelling a bill takes a second, deliberate tap on a box that says what will happen
 const cfmOn = (x) => !!CFM && CFM.id === x.id;
@@ -9989,24 +9997,49 @@ function cgTour() {
     pace = cgSales(from, td).tour / (gap(from, td) + 1);
   return { got, all: got + Math.round((pace * gap(td, end)) / one) * one };
 }
-// invoices sent and not paid (Colony), as money expected in a month: the month of their due date, or this month when
-// it has passed or there is none. Without mo: every one due after this month.
+// money owed in Colony, as money expected in a month: invoices sent and not paid, and open bills. The month is the one
+// of the due date (r.dl; on an open bill, the date kept on it), or this month when it has passed or there is none.
+// Without mo: everything due after this month.
 function cgInvIn(mo) {
   const mo0 = cgMo(),
-    at = (r) => ((r.dl || "").slice(0, 7) > mo0 ? r.dl.slice(0, 7) : mo0);
-  return invOpen()
-    .filter((r) => (mo ? at(r) === mo : at(r) > mo0))
-    .sort((a, b) => ((a.dl || "") < (b.dl || "") ? -1 : 1))
-    .map((r) => ({
+    at = (r) => ((r.dl || "").slice(0, 7) > mo0 ? r.dl.slice(0, 7) : mo0),
+    here = (r) => (mo ? at(r) === mo : at(r) > mo0),
+    by = (a, b) => ((a.dl || "") < (b.dl || "") ? -1 : (a.dl || "") > (b.dl || "") ? 1 : 0),
+    day = (r) => (r.dl ? +r.dl.slice(8, 10) : "");
+  return S.tabs
+    .filter((x) => !isJoined(x) && here(x) && due(x) > 0)
+    .sort(by)
+    .map((x) => ({
       g: "in",
       m: "bank",
-      a: invLeft(r),
-      day: r.dl ? +r.dl.slice(8, 10) : "",
-      lb: r.guest ? r.guest + " · " + (r.type === "room" ? rl(rlab(r)) : rlab(r)) : rlab(r),
-      src: "iv",
-      iv: r,
-    }));
+      a: due(x),
+      day: day(x),
+      lb: (x.type === "room" ? rl(x.label) : String(x.label)) + (x.guest ? " · " + x.guest : ""),
+      src: "col",
+      tb: x,
+    }))
+    .concat(
+      invOpen()
+        .filter(here)
+        .sort(by)
+        .map((r) => ({
+          g: "in",
+          m: "bank",
+          a: invLeft(r),
+          day: day(r),
+          lb: r.guest ? r.guest + " · " + (r.type === "room" ? rl(rlab(r)) : rlab(r)) : rlab(r),
+          src: "iv",
+          iv: r,
+        })),
+    );
 }
+// under an open bill's name: the date kept on it, in red once it has passed
+const cgTabS = (x) =>
+  !x.dl
+    ? ""
+    : x.dl < iso(new Date())
+      ? ` · <span style="color:var(--rd)">${t("iv_late")} (${dshort(x.dl)})</span>`
+      : " · " + t("iv_dl") + " " + dshort(x.dl);
 // under an invoice's name: number and due date, in red once it has passed
 const cgInvS = (r) =>
   " · " +
@@ -10019,21 +10052,7 @@ const cgInvS = (r) =>
 // everything still expected this month, as signed amounts on an account
 function cgAhead() {
   const mo = cgMo(),
-    A = [],
-    ob = "bank";
-  S.tabs
-    .filter((x) => !isJoined(x))
-    .forEach((x) => {
-      const d = due(x);
-      if (d > 0)
-        A.push({
-          g: "in",
-          m: ob,
-          a: d,
-          lb: (x.type === "room" ? rl(x.label) : String(x.label)) + (x.guest ? " · " + x.guest : ""),
-          src: "col",
-        });
-    });
+    A = [];
   A.push(...cgInvIn(mo));
   // VAT and tourist tax collected last month, less what was paid over this month
   const pm = cgPrevMo(mo),
@@ -11012,10 +11031,10 @@ function vCigMonth() {
             ? `<button class="chip" data-a="cgpu" data-z="${esc(q.pl.id)}" style="min-height:34px">↺</button>`
             : `<button class="chip on" data-a="cgpp" data-z="${esc(q.pl.id)}" style="min-height:34px">${t(q.g === "in" ? "cgrcvd" : tr ? "cgdone" : "cgpay")}</button>`
           : "";
-    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px;${q.done ? "opacity:.5;" : ""}"><span style="min-width:0;flex:1${(q.pl && ad) || q.iv ? ";cursor:pointer" : ""}"${q.pl && ad ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : q.iv ? ` data-a="ivo" data-no="${esc(q.iv.no)}"` : ""}><span style="${q.done ? "text-decoration:line-through" : ""}">${esc(q.lb)}</span><br><span class="mut" style="font-size:13px">${tr ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.iv ? cgInvS(q.iv) : q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}</span></span><b style="white-space:nowrap;${q.a > 0 && !tr ? "color:var(--brc)" : ""}">${tr ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>${acts}</div>`;
+    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px;${q.done ? "opacity:.5;" : ""}"><span style="min-width:0;flex:1${((q.pl || q.tb) && ad) || q.iv ? ";cursor:pointer" : ""}"${q.pl && ad ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : q.iv ? ` data-a="ivo" data-no="${esc(q.iv.no)}"` : q.tb && ad ? ` data-a="open" data-id="${esc(q.tb.id)}"` : ""}><span style="${q.done ? "text-decoration:line-through" : ""}">${esc(q.lb)}</span><br><span class="mut" style="font-size:13px">${tr ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.iv ? cgInvS(q.iv) : q.tb ? cgTabS(q.tb) : q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}</span></span><b style="white-space:nowrap;${q.a > 0 && !tr ? "color:var(--brc)" : ""}">${tr ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>${acts}</div>`;
   };
-  // invoices due after this month: shown, not counted in this month's totals
-  const nx = cgInvIn(),
+  // invoices and open bills due after this month: shown, not counted in this month's totals
+  const nx = cgInvIn().sort((a, b) => ((a.iv || a.tb).dl < (b.iv || b.tb).dl ? -1 : 1)),
     later = nx.length
       ? `<div class="row" style="border-top:2px solid var(--bd);margin-top:6px;padding-top:10px"><b>${t("cgivnx")}</b><b>${nn(nx.reduce((a, q) => a + q.a, 0))}</b></div><p class="mut" style="font-size:13px;margin:0 0 6px">${t("cgivnxh")}</p>${nx.map(line).join("")}`
       : "";
@@ -11092,7 +11111,7 @@ function vCigFut() {
     `<b style="white-space:nowrap;${q.g === "in" ? "color:var(--brc)" : ""}">${q.est ? "≈ " : ""}${q.g === "tr" ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>`;
   const line = (q) => {
     const op = q.pl && ad;
-    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px"><span style="min-width:0;flex:1${op || q.iv ? ";cursor:pointer" : ""}"${op ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : q.iv ? ` data-a="ivo" data-no="${esc(q.iv.no)}"` : ""}>${esc(q.lb)}<br><span class="mut" style="font-size:13px">${q.g === "tr" ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.iv ? cgInvS(q.iv) : q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}${q.est ? " · " + t("cgest") : ""}${q.why ? "<br>" + esc(q.why) : ""}</span></span>${amt(q)}</div>`;
+    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px"><span style="min-width:0;flex:1${op || q.iv || (q.tb && ad) ? ";cursor:pointer" : ""}"${op ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : q.iv ? ` data-a="ivo" data-no="${esc(q.iv.no)}"` : q.tb && ad ? ` data-a="open" data-id="${esc(q.tb.id)}"` : ""}>${esc(q.lb)}<br><span class="mut" style="font-size:13px">${q.g === "tr" ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.iv ? cgInvS(q.iv) : q.tb ? cgTabS(q.tb) : q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}${q.est ? " · " + t("cgest") : ""}${q.why ? "<br>" + esc(q.why) : ""}</span></span>${amt(q)}</div>`;
   };
   const card = (z, i) =>
     `<details class="card"${i < 2 ? " open" : ""}><summary class="row" style="padding:0;cursor:pointer;list-style:none"><b>${esc(cgMoL(z.mo))}${!i ? `<span class="mut" style="font-weight:400;font-size:13px"> · ${t("cgfutrest")}</span>` : ""}</b><b style="white-space:nowrap">−${nn(z.out)}${z.in ? ` <span style="color:var(--brc)">+${nn(z.in)}</span>` : ""}</b></summary>` +
@@ -17545,7 +17564,7 @@ function closeTab(x, iv, dl) {
   if (iv && due(x) > 0) {
     x.inv = 1;
     x.dl = /^\d{4}-\d{2}-\d{2}$/.test(dl || "") ? dl : "";
-  }
+  } else delete x.dl;
   S.rec.unshift(x);
   S.tabs = S.tabs.filter((y) => y !== x && y.into !== x.id);
   ADT = "";
@@ -17962,7 +17981,6 @@ document.addEventListener("click", async (e) => {
     if (Date.now() - CFM.t < 600) return;
     CFM = null;
     const dl = ivDl(x);
-    delete IVDL[x.id];
     closeTab(x, 1, dl);
     return;
   } else if (a === "ivo") {
@@ -19229,7 +19247,12 @@ document.addEventListener("change", (e) => {
     return;
   }
   if (d.ivdl !== undefined) {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(el.value)) IVDL[d.ivdl] = el.value;
+    // no redraw: a date typed on a keyboard changes at every digit
+    if (!x || !ivOk(x) || !/^\d{4}-\d{2}-\d{2}$/.test(el.value) || el.value < iso(new Date())) return;
+    x.dl = el.value;
+    save();
+    if ($("ivdh")) $("ivdh").textContent = ivDh(x);
+    toast("✓ " + t("iv_dl") + " " + dshort(x.dl));
     return;
   }
   if (el.id === "ipm") {

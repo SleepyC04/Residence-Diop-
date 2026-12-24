@@ -1,7 +1,12 @@
 {
-  "v": 107,
-  "min": 107,
+  "v": 108,
+  "min": 108,
   "notes": [
+    {
+      "v": 108,
+      "fr": "« À venir » : les chambres réunies sur une même note ne restent plus en « Arrivée » une fois la note payée.",
+      "en": "“Coming up”: rooms joined on one bill no longer stay listed as arrivals once the bill is paid."
+    },
     {
       "v": 107,
       "fr": "Notes et chambres à payer plus tard : la date choisie est gardée sur la note, même avant d’émettre la facture.",

@@ -1,7 +1,12 @@
 {
-  "v": 106,
-  "min": 106,
+  "v": 107,
+  "min": 107,
   "notes": [
+    {
+      "v": 107,
+      "fr": "Notes et chambres à payer plus tard : la date choisie est gardée sur la note, même avant d’émettre la facture.",
+      "en": "Bills to be paid later: the date you pick is kept on the bill, even before the invoice is issued."
+    },
     {
       "v": 106,
       "fr": "Réservations : plusieurs chambres peuvent être mises sur une seule note dès la réservation, avant l’arrivée.",

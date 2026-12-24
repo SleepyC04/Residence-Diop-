@@ -1,7 +1,12 @@
 {
-  "v": 105,
-  "min": 105,
+  "v": 106,
+  "min": 106,
   "notes": [
+    {
+      "v": 106,
+      "fr": "Réservations : plusieurs chambres peuvent être mises sur une seule note dès la réservation, avant l’arrivée.",
+      "en": "Bookings: several rooms can be put on one bill as soon as they are booked, before check-in."
+    },
     {
       "v": 105,
       "fr": "Factures à payer : l’échéance se change depuis la facture. Reçus et rapports : titre « Reçus clôturés » et dates couvertes par les totaux.",

@@ -363,7 +363,7 @@ nav button:active {
 }
 .bk.inv {
   background: rgba(0, 176, 80, 0.24);
-  color: #0a7a3b;
+  color: #086a33;
 }
 .bk.paid {
   background: rgba(120, 120, 120, 0.3);
@@ -898,11 +898,32 @@ html.cg[data-theme="dark"] {
   max-height: calc(100vh - 24px);
   max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
-/* close button pinned at the top of the receipt while it scrolls */
+/* the print window is white paper, in dark mode too: everything in it takes the light colours */
+#rc > .p {
+  --brc: #0a7a4b;
+  --brg: #b45309;
+  --bg: #f6f5f1;
+  --card: #fff;
+  --tx: #1d1d1b;
+  --mut: #6b6a66;
+  --ac: #0a7a4b;
+  --acx: #fff;
+  --bd: #e2e0d9;
+  --rd: #b3261e;
+  --aw: #7a4f00;
+  color-scheme: light;
+}
+html.cg #rc > .p {
+  --ac: #b45309;
+}
+/* close button pinned at the top of the receipt while it scrolls, on its own white strip: it never covers an amount */
 .rctop {
   position: sticky;
-  top: 0;
-  height: 0;
+  top: -16px;
+  height: 48px;
+  margin: -16px -16px 0;
+  padding: 10px 14px 0 0;
+  background: #fff;
   display: flex;
   justify-content: flex-end;
   z-index: 2;
@@ -1029,14 +1050,13 @@ html.cg[data-theme="dark"] {
 .rcx {
   width: 40px;
   height: 40px;
-  margin: -6px -6px 0 0;
+  margin: -4px 0 0;
   border-radius: 50%;
   border: 1px solid #bbb;
   background: #fff;
   color: #1d1d1b;
   font-size: 20px;
   line-height: 1;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
   cursor: pointer;
 }
 #rc .p {
@@ -2085,7 +2105,7 @@ button:focus-visible {
   color: var(--mut);
 }
 .bdt .nw {
-  background: color-mix(in srgb, var(--ac) 10%, var(--card));
+  background: color-mix(in srgb, var(--ac) 8%, var(--card));
 }
 @media (max-width: 480px) {
   .bdi .mut {
@@ -2808,7 +2828,7 @@ header h1 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--ac) 16%, var(--card));
+  background: color-mix(in srgb, var(--ac) 8%, var(--card));
   color: var(--ac);
   font-size: 13px;
   font-weight: 700;

@@ -1809,7 +1809,7 @@ span.chip {
 }
 .cln .chip.cl0 {
   border: 2px dashed #e8a317;
-  color: #b7791f;
+  color: var(--aw);
 }
 .cln .clt {
   font-weight: 400;
@@ -2433,7 +2433,10 @@ main.v-rep .row > :last-child {
     flex-basis: 100%;
   }
   .pga .btn {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-left: 10px;
+    padding-right: 10px;
   }
   .smr {
     grid-template-columns: 1fr 1fr;
@@ -3006,13 +3009,21 @@ header h1 {
 /* ---- v111: filter chips, used for periods, rooms, menu and settings ---- */
 .fch {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
   margin: 10px 0;
   padding: 1px;
 }
-.fch::-webkit-scrollbar {
+/* the menu's categories stay on one line (they follow the scroll): the edge fades where there is more */
+.mts .fch {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-right: 26px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.mts .fch::-webkit-scrollbar {
   display: none;
 }
 .fch button {
@@ -3261,6 +3272,10 @@ header h1 {
   font-size: 16px;
   line-height: 1.25;
 }
+/* the number already ordered has its own place, not over the dish's name */
+.it:has(> .bd) {
+  padding-right: 34px;
+}
 details.fold > summary {
   cursor: pointer;
   font-weight: 700;
@@ -3328,6 +3343,15 @@ details.fold > summary .mut {
   box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.07);
   transform: translateY(var(--navg, 0px));
   transition: opacity 0.15s;
+}
+#pae {
+  margin: 6px 2px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#pae.wr {
+  color: var(--rd);
+  font-weight: 600;
 }
 .pbar.off {
   opacity: 0;
@@ -3412,6 +3436,7 @@ html.pb #tst {
 }
 .srch input {
   padding-left: 42px;
+  padding-right: 46px;
   background: var(--card);
 }
 .srch svg {
@@ -3428,13 +3453,77 @@ html.pb #tst {
 }
 .tbb {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
   max-width: 100%;
 }
-.tbb::-webkit-scrollbar {
+.tbb .btn {
+  flex: 1 0 auto !important;
+}
+@media (max-width: 759px) {
+  .tbr .tbb .btn {
+    padding: 0 10px;
+  }
+}
+.pgh .calb {
+  flex: none;
+  width: auto;
+  margin: 0;
+  padding: 0 16px;
+}
+main.v-res .pgt {
+  flex-basis: 170px;
+}
+.sclr {
+  position: absolute;
+  right: 2px;
+  top: 1px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  font-size: 15px;
+  cursor: pointer;
+}
+.srch input:placeholder-shown + .sclr {
   display: none;
+}
+.cgl > .card {
+  margin: 0 !important;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.cgl > .card + .card {
+  border-top: 1px solid var(--bd);
+}
+.rmb .it.rm {
+  min-height: 78px;
+}
+/* small buttons on a bill: easier to hit, same look */
+.q button,
+#payc .lgb,
+#apps .apb {
+  position: relative;
+}
+.q button::after,
+#payc .lgb::after,
+#apps .apb::after {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
+}
+.stay > .fold {
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--bd);
+  border-radius: 0;
+  box-shadow: none;
+}
+.mnp:focus {
+  outline: none;
 }
 .tbr .btn {
   width: auto;
@@ -3723,8 +3812,29 @@ main.v-login {
   }
 }
 @media (min-width: 760px) and (min-height: 440px) {
-  .pbar {
-    display: none;
+  /* wide: on top of the bill's own column, which scrolls under it */
+  .pbar,
+  .pbar.off {
+    position: sticky;
+    left: auto;
+    right: auto;
+    top: 0;
+    bottom: auto;
+    opacity: 1;
+    pointer-events: auto;
+    border: 1px solid var(--bd);
+    border-radius: 14px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    transform: none;
+  }
+  .pbar.off .btn {
+    visibility: hidden;
+  }
+  .tw > .tr > .pbar + .card {
+    margin-top: 10px;
+  }
+  html.nv .tw > .tr {
+    max-height: calc(100vh - 88px);
   }
   html.pb main {
     padding-bottom: 32px;
@@ -4563,8 +4673,8 @@ Object.assign(L.fr, {
 Object.assign(L.en, {
   ttcn: "Nightly price incl. all taxes (quoted to the client)",
   ttcph: "e.g. 650000",
-  tarifpick: "— pick a TTC rate —",
-  tariffs: "Room rates (TTC)",
+  tarifpick: "— pick a rate (tax included) —",
+  tariffs: "Room rates (tax included)",
   tarifhelp:
     "Prices quoted to guests, all taxes included (VAT + tourist tax). Picking a rate calculates the net price automatically.",
   addtarif: "+ Rate",
@@ -6423,6 +6533,17 @@ Object.assign(L.fr, {
   bk_less: "Voir moins",
   td_t: "Aujourd’hui",
   pb_left: "Reste à payer",
+  pae_ok: "la note sera soldée",
+  pae_left: "restera",
+  pae_chg: "à rendre",
+  pae_max: "Plus que le reste à payer : seuls {a} seront enregistrés",
+  cal_go: "Calendrier ↓",
+  q_clr: "Effacer la recherche",
+  night1: "nuit",
+  rc_sel: "Sélectionner",
+  rc_bki: "Facture client",
+  ttcw: "TTC",
+  st_w: "en attente d’envoi",
   pb_ok: "Tout est payé",
   pb_pay: "Encaisser",
   pb_close: "Clôturer",
@@ -6443,7 +6564,7 @@ Object.assign(L.fr, {
   ov_14: "14 jours",
   sg_biz: "Entreprise",
   sg_rooms: "Chambres",
-  sg_menu: "Carte",
+  sg_menu: "Menu",
   sg_tax: "Taxes et horaires",
   sg_print: "Reçus et paiement",
   sg_team: "Équipe",
@@ -6505,6 +6626,17 @@ Object.assign(L.en, {
   bk_less: "Show fewer",
   td_t: "Today",
   pb_left: "Left to pay",
+  pae_ok: "settles the bill",
+  pae_left: "will be left:",
+  pae_chg: "change to give:",
+  pae_max: "More than what is left to pay: only {a} will be recorded",
+  cal_go: "Calendar ↓",
+  q_clr: "Clear the search",
+  night1: "night",
+  rc_sel: "Select",
+  rc_bki: "Client invoice",
+  ttcw: "tax incl.",
+  st_w: "waiting to upload",
   pb_ok: "All paid",
   pb_pay: "Take payment",
   pb_close: "Close bill",
@@ -7222,9 +7354,9 @@ function barRooms() {
     LN = lateNow(),
     rt = S.tabs.filter((x) => x.type === "room" && !(x.mv && isJoined(x)) && !awayOn(x, td) && !dropped(x)),
     tile = (x) =>
-      `<button class="it rocc" data-a="open" data-id="${x.into || x.id}"><b>${esc(rl(x.label))}</b><span>${esc(x.guest) || "—"}</span></button>`,
+      `<button class="it rm rk-occ" data-a="open" data-id="${x.into || x.id}"><span class="rmh"><b>${esc(rl(x.label))}</b></span><span class="rmn">${esc(x.guest) || "—"}</span></button>`,
     ptile = (p) =>
-      `<button class="it rpaid" data-a="prm" data-n="${esc(p.n)}"><b>${esc(rl(p.n))}</b><span>${esc(p.g) || "—"}</span><span class="rpl">${t("prm_tile")}</span></button>`,
+      `<button class="it rm rk-paid" data-a="prm" data-n="${esc(p.n)}"><span class="rmh"><b>${esc(rl(p.n))}</b></span><span class="rmn">${esc(p.g) || "—"}</span><span>${t("prm_tile")}</span></button>`,
     inR = (n) => S.rooms.some((r) => String(r.n) === String(n)),
     hasT = (n) =>
       S.tabs.some((x) => x.type === "room" && String(x.label) === String(n) && tabOcc(x, occDay(n, LN))),
@@ -7248,10 +7380,10 @@ function barRooms() {
     .concat(pd.filter((p) => !inR(p.n)).map(ptile));
   if (PRM && !pd.some((p) => p.n === PRM.n)) PRM = null;
   return (
-    `<div class="row" style="margin-top:22px;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:3px"><span style="font-size:22px;font-weight:700">${t("sec_room")}</span></div>` +
+    `<div class="sech"><h2>${t("sec_room")}</h2></div>` +
     prmCard() +
     (l.length
-      ? `<div class="grid" style="margin:8px 0">${l.join("")}</div>`
+      ? `<div class="grid rmg rmb" style="margin:8px 0">${l.join("")}</div>`
       : `<p class="mut" style="margin:4px 0">${t("none")}</p>`)
   );
 }
@@ -7337,10 +7469,12 @@ function vTabLite(x) {
         ? `<label>${t("clientname")}</label><input data-f="label" value="">`
         : "";
   return (
-    `<button class="btn s" data-a="back">${t("back")}</button><div class="card"><b>${x.type === "room" ? esc(rl(x.label)) : esc(x.label) || t(x.type)}</b>${x.guest ? " · " + esc(x.guest) : ""}<div class="mut">${t(x.type)}</div>${nm}</div>` +
+    `<div class="pgh tbh"><button class="lgb bkb" data-a="back" aria-label="${t("back")}">‹</button><div class="pgt"><h1>${x.type === "room" ? esc(rl(x.label)) : esc(x.label) || t(x.type)}${x.guest ? " · " + esc(x.guest) : ""}</h1><div class="mut">${t(x.type)}</div></div></div>` +
+    (nm ? `<div class="card">${nm}</div>` : "") +
     `<div class="tw"><div class="tl">` +
     menuGrid() +
     `</div><div class="tr">` +
+    (left > 0 ? payBar(t("sv_left"), left, "pb_pay") : "") +
     `<div class="card"><b>${t("sv_ord")}</b><div class="mut" style="margin-bottom:6px">${t("sv_since")} ${shDT(fr)}</div>` +
     (now.length ? now.map((l) => row(l, 0)).join("") : `<p class="mut">${t("sv_none")}</p>`) +
     `<div class="row tot"><span>${t("sv_ordtot")}</span><span>${f(ot)}</span></div>` +
@@ -7354,7 +7488,7 @@ function vTabLite(x) {
       ? `<div class="row tot"><span>${t("sv_left")}</span><span>${f(Math.max(0, ot - bp))}</span></div>`
       : "") +
     (Math.round(due(x)) > 0
-      ? `<label>${t("sv_take")}</label>${pmPick()}<input id="pa" type="number" inputmode="numeric" value="${left || ""}" placeholder="0" aria-label="${t("pa_l")}"><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("sv_paybtn")}</button>`
+      ? `<div id="payc"><label>${t("sv_take")}</label>${pmPick()}<input id="pa" type="number" inputmode="numeric" value="${left || ""}" placeholder="0" aria-label="${t("pa_l")}"><div class="mut" id="pae"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("sv_paybtn")}</button></div>`
       : "") +
     `</div>` +
     bonCard(x) +
@@ -7513,6 +7647,7 @@ function tabHead(x, c, left) {
         : [t(x.type), x.guest, n ? n + " " + t(n > 1 ? "nb_its" : "nb_it") : ""].filter(Boolean).join(" · ");
   return `<div class="pgh tbh"><button class="lgb bkb" data-a="back" aria-label="${t("back")}">‹</button><div class="pgt"><h1>${esc(ttl)}</h1><div class="mut">${esc(sub)}</div></div><span class="bdg ${st[1]}">${t(st[0])}</span></div>`;
 }
+const ntsL = (n) => n + "\u00a0" + t(n === 1 ? "night1" : "nightsw");
 // one line: the stay's dates and nights (title), or persons and price per night (under "Séjour et prix")
 function staySum(x, pr) {
   if (x.type !== "room") return [x.label, x.guest].filter(Boolean).join(" · ");
@@ -7520,11 +7655,11 @@ function staySum(x, pr) {
     p = x.notva ? x.ttc || x.rate : x.ttc ? x.ttc : x.rate;
   return (
     pr
-      ? [x.persons + " pers.", x.xo ? "" : nn(p) + (x.ttc && !x.notva ? " TTC " : " ") + t("pernight")]
-      : [
-          x.ar ? dshort(x.ar) + (x.out ? " → " + dshort(x.out) : "") : "",
-          nts + " " + t("nights").toLowerCase(),
+      ? [
+          x.persons + " pers.",
+          x.xo ? "" : nn(p) + (x.ttc && !x.notva ? " " + t("ttcw") + " " : " ") + t("pernight"),
         ]
+      : [x.ar ? dshort(x.ar) + (x.out ? " → " + dshort(x.out) : "") : "", ntsL(nts)]
   )
     .filter(Boolean)
     .join(" · ");
@@ -7566,15 +7701,22 @@ function vTab() {
         ? `<div style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(136,136,136,.18);font-weight:600">${t("xonote")}</div><label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}">`
         : `<label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}"><div class="two"><div><label>${t("pers")}</label><input data-f="persons" type="number" inputmode="numeric" value="${x.persons}"></div><div><label>${t("nights")}</label>${x.nm ? `<div style="padding:11px 0;font-weight:700">${stayNights(x).length}</div>` : `<input data-f="nights" type="number" inputmode="numeric" value="${x.nights}">`}</div></div><label>${t("arr")}</label><input data-f="ar" type="date" value="${x.ar || iso(new Date())}">${x.nm ? `<label>${t("outd")}</label><input data-f="out" type="date" value="${x.out || ""}"><button class="btn s" data-a="cout">${x.out && x.out <= iso(new Date()) ? t("reopen") : t("cout")}</button><p class="mut" style="margin:4px 0">${t("couthint")}</p>${awBlock(x)}` : x.ar ? `<button class="btn s" data-a="conv">${t("conv")}</button>` : ""}<label>${t("pricesec")}</label><div class="pbox">${x.notva ? `<b>${nn(x.ttc || x.rate)} ${t("pernight")} · ${t("tva_no")}</b><div class="mut" style="font-size:13px;margin-top:4px">${exTxt(roomP(x), x.persons)}</div>` : `<b>${x.ttc ? nn(x.ttc) + " TTC" : nn(x.rate) + " HT"} ${t("pernight")}</b><div class="mut" style="font-size:13px;margin-top:4px">${calcTxt(x.rate, x.persons)}</div>`}<button class="btn s" data-a="tabprice" style="margin-top:10px">${t("editprice")}</button></div>`);
   h +=
+    (JP || S.tabs.some((y) => y.into === x.id) ? "" : joinCard(x)) +
     `</details>` +
     (isBar()
       ? ""
       : `<div class="card wdt" style="${ADT ? "border-color:#e8a317;background:rgba(232,163,23,.15)" : ""}"><label>${t("itemsdate")}${isClosed(ADT || iso(new Date())) ? " ⛔ " + t("dayclosed") : ADT ? " ⚠ " + t("pastdate") : ""}</label><input type="date" data-adt="1" value="${ADT || iso(new Date())}"></div>`) +
-    joinCard(x) +
+    // rooms already on this bill stay in view; joining the first one is done under "Séjour et prix"
+    (JP || S.tabs.some((y) => y.into === x.id) ? joinCard(x) : "") +
     menuGrid() +
     (isBar() ? "" : dbForm()) +
     lcoForm(x) +
-    `</div><div class="tr"><div class="card">` +
+    `</div><div class="tr">` +
+    // the amount to pay stays in view on every screen; its button goes to the payment card, nothing more
+    (c.ls.length
+      ? payBar(t(left > 0 ? "pb_left" : "pb_ok"), left > 0 ? left : c.tot, left > 0 ? "pb_pay" : "pb_close")
+      : "") +
+    `<div class="card">` +
     tabRows(c) +
     `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("ht")}</span><span>${f(c.ht)}</span></div>` +
     (c.on ? `<div class="row"><span>${t("tva")} ${c.rate}%</span><span>${f(c.tva)}</span></div>` : "") +
@@ -7589,7 +7731,7 @@ function vTab() {
       .join("") +
     `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot big"><span>${t("left")}</span><span>${f(left)}</span></div>` +
     (left > 0
-      ? `${pmPick()}<label for="pa">${t("pa_l")}</label><input id="pa" type="number" inputmode="numeric" value="${left}"><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("addpay")}</button>`
+      ? `${pmPick()}<label for="pa">${t("pa_l")}</label><input id="pa" type="number" inputmode="numeric" value="${left}"><div class="mut" id="pae"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("addpay")}</button>`
       : "") +
     `<div class="mut" style="font-size:12px;margin-top:12px">${t("billopen")}</div><div class="two"><button class="btn s" style="margin-top:6px" data-a="bill">${t("billbtn")}</button><button class="btn s" style="margin-top:6px" data-a="billpdf">${t("billpdf")}</button></div>` +
     (ivOk(x) && left > 0 && c.ls.length ? ivCard(x, left) : "") +
@@ -7598,15 +7740,7 @@ function vTab() {
       : `<button class="btn" data-a="close"${left > 0 || !c.ls.length ? " disabled" : ""}>${t("close")}</button>` +
         (x.pays.length || isBar() ? "" : `<button class="btn s" data-a="del">${t("cancel")}</button>`)) +
     `</div>`;
-  return (
-    h +
-    bonCard(x) +
-    `</div></div><button class="btn s" data-a="back">${t("back")}</button>` +
-    // the amount to pay stays in view on a phone; its button goes to the payment card, nothing more
-    (c.ls.length
-      ? `<div class="pbar"><span><span class="mut">${t(left > 0 ? "pb_left" : "pb_ok")}</span><b>${f(left > 0 ? left : c.tot)}</b></span><button class="btn" data-ui="pay">${t(left > 0 ? "pb_pay" : "pb_close")}</button></div>`
-      : "")
-  );
+  return h + bonCard(x) + `</div></div><button class="btn s" data-a="back">${t("back")}</button>`;
 }
 
 // Lecture seule: the bill as it stands, nothing to type or tap except printing the note and seeing its bons
@@ -7796,7 +7930,7 @@ function vRec() {
     (acc
       ? `<div class="card"><div class="two"><div><label style="margin-top:0">${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label style="margin-top:0">${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div>${perBtns("rd", RP, [0, 7, 30, "m"])}</div>`
       : "") +
-    `<div class="tbr">${recFind()}<div class="tbb"><button class="btn s" data-a="selon">${t("selon")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="bki0">${t("bki_b")}</button>` : ""}<button class="btn s" data-a="exp">${t("exp")}</button></div></div>` +
+    `<div class="tbr">${recFind()}<div class="tbb"><button class="btn s" data-a="selon" title="${esc(t("selon"))}">☑ ${t("rc_sel")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="bki0" title="${esc(t("bki_b"))}">🧾 ${t("rc_bki")}</button>` : ""}<button class="btn s" data-a="exp" title="${esc(t("exp"))}">⬇ Excel</button></div></div>` +
     ivList() +
     clHead() +
     `<div id="recl">${recRows(recAll())}</div>`
@@ -9357,7 +9491,7 @@ function vCigExp() {
   return (
     cgHead("cgtexp") +
     `<div class="cgw"><div>${ad ? `<div class="two" style="grid-template-columns:1fr 1fr 1fr"><button class="btn" data-a="cgn">${t("cgnew")}</button><button class="btn s" data-a="cgt">${t("cgtrb")}</button><button class="btn s" data-a="cgin">${t("cginb")}</button></div>` : ""}${cgPer()}<div class="card"><div class="row" style="padding:0;font-weight:700;font-size:17px"><span>${t("cgtotexp")}</span><span>${f(out)}</span></div></div></div>` +
-    `<div><div class="row" style="margin-top:12px;border-bottom:2px solid var(--ac);padding-bottom:3px"><span style="font-size:20px;font-weight:700">${t("cglist")} (${L.length})</span></div>${L.length ? L.map(cgRow).join("") : `<p class="mut">${t("cgnone")}</p>`}</div></div>`
+    `<div><div class="sech"><h2>${t("cglist")}</h2><span class="mut">${L.length}</span></div>${L.length ? `<div class="rlist cgl">${L.map(cgRow).join("")}</div>` : `<p class="mut">${t("cgnone")}</p>`}</div></div>`
   );
 }
 let CD = "";
@@ -13599,9 +13733,9 @@ function vRep() {
     ivs = ivSec();
   return (
     `<div class="pgh" style="margin-bottom:8px"><div class="pgt"><div class="mut">${esc(dlong(iso(new Date())))}</div><h1>${t("rep")}</h1></div></div><div class="card rpd"><div class="two"><div><label style="margin-top:0">${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label style="margin-top:0">${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div>${perBtns("rd", RP, [0, 7, 30, "m"])}<div class="mut" style="margin-top:8px">${perL(RP.from, RP.to)}<br>${t("closed")} (${d.rs.length}) · ${f(d.tot)}</div></div>` +
-    ovCard() +
     (sv ? `<div class="card">${svHtml(0)}</div>` : "") +
     sc.top +
+    ovCard() +
     (ivs ? `<div>${ivs}</div>` : "") +
     `<div class="card"><b>${t("openowed")} (${op.length})</b>` +
     (grpOp(op, opRow) || `<p class="mut">${t("none")}</p>`) +
@@ -13943,6 +14077,21 @@ function updFee() {
   if (!e || !x || !$("pm")) return;
   const m = $("pm").value,
     r = S.cfg.cardFee || 0;
+  if ($("pae")) {
+    // the amount with its spaces, and what it does to the bill (one zero too many shows at once)
+    const du = Math.round(due(x)),
+      v = Math.round(+$("pa").value || 0),
+      o = Math.max(0, v - du);
+    $("pae").classList.toggle("wr", o > 0 && m !== "cash");
+    $("pae").innerHTML =
+      v <= 0
+        ? "&nbsp;"
+        : o && m === "cash"
+          ? `${f(v)} · <b>${t("pae_chg")} ${f(o)}</b>`
+          : o
+            ? t("pae_max").replace("{a}", f(du))
+            : `${f(v)} · ${v === du ? t("pae_ok") : t("pae_left") + " " + f(du - v)}`;
+  }
   if ($("pdw")) $("pdw").style.display = PVD.includes(m) ? "" : "none";
   if ($("pasw")) $("pasw").style.display = m === "assoc" ? "" : "none";
   if (m !== "card" || !r) {
@@ -16180,7 +16329,7 @@ function roomTiles() {
           r,
           x.guest || "—",
           (lv(r, x.nm ? x.out : dep(x)) ||
-            `<span>${x.out && x.out > d0 ? t("rm_til") + " " + dshort(x.out) : dshort(x.ar) + " · " + nt(x) + " " + t("nightsw")}</span>`) +
+            `<span>${x.out && x.out > d0 ? t("rm_til") + " " + dshort(x.out) : dshort(x.ar) + " · " + ntsL(nt(x))}</span>`) +
             tAmt(x) +
             awl(r, d0) +
             mtl(r, d0),
@@ -16353,10 +16502,10 @@ function vRes() {
   const mn = new Date(Y, Mo - 1, 1).toLocaleDateString(lc, { month: "long", year: "numeric" });
   // title and buttons, the rooms as they are now, the cleaning, then the calendar with its own month buttons
   let o =
-    `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(today))}</div><h1>${t("res_t")}</h1></div>${isVw() ? "" : `<div class="pga">${SES && SES.role === "admin" ? `<button class="btn s" data-a="blnew">${t("mt_new")}</button>` : ""}<button class="btn" data-a="bnew">${t("newbook")}</button></div>`}</div>` +
+    `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(today))}</div><h1>${t("res_t")}</h1></div><button class="btn s calb" data-ui="cal">${t("cal_go")}</button>${isVw() ? "" : `<div class="pga">${SES && SES.role === "admin" ? `<button class="btn s" data-a="blnew">${t("mt_new")}</button>` : ""}<button class="btn" data-a="bnew">${t("newbook")}</button></div>`}</div>` +
     roomTiles() +
     clnCard() +
-    `<div class="sech"><h2>${t("res_cal")}</h2><span class="sp"></span>${RM === today.slice(0, 7) ? "" : `<button class="lgb" data-a="mtoday">${t("today")}</button>`}<button class="ib" data-a="mprev" aria-label="‹">‹</button><span class="mon">${mn.charAt(0).toUpperCase() + mn.slice(1)}</span><button class="ib" data-a="mnext" aria-label="›">›</button></div>` +
+    `<div class="sech" id="cal"><h2>${t("res_cal")}</h2><span class="sp"></span>${RM === today.slice(0, 7) ? "" : `<button class="lgb" data-a="mtoday">${t("today")}</button>`}<button class="ib" data-a="mprev" aria-label="‹">‹</button><span class="mon">${mn.charAt(0).toUpperCase() + mn.slice(1)}</span><button class="ib" data-a="mnext" aria-label="›">›</button></div>` +
     `<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg ivd"></i>${t("st_ivd")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div>`;
   // Calme: rooms are rows and the days run across (the table scrolls sideways), totals in the last row
   let tot = 0,
@@ -16748,7 +16897,7 @@ function bkCalc(B) {
       exTxt(Math.max(0, tt - p * S.cfg.tour), p) +
       (n > 0 ? `<br>${n} × ${nn(tt)} = <b>${nn(n * tt)}</b>` : "")
     );
-  return calcTxt(N, p) + (n > 0 ? `<br>${n} × ${nn(tt)} = <b>${nn(n * tt)} TTC</b>` : "");
+  return calcTxt(N, p) + (n > 0 ? `<br>${n} × ${nn(tt)} = <b>${nn(n * tt)} ${t("ttcw")}</b>` : "");
 }
 // a booking's VAT exemption, copied onto its bill
 const bkTva = (B) => (B.notva ? { notva: 1, tvaref: B.tvaref || "" } : {});
@@ -16785,7 +16934,9 @@ function vBookRo(B) {
     row(t("nights"), String(n)) +
     row(t("pers"), String(B.persons || 1)) +
     row(t("status"), t({ inv: "st_inv", paid: "st_paid" }[bkSt(B)] || "st_red")) +
-    (B.ttc ? row(t("vwpn"), nn(B.ttc) + " TTC") + row(t("vwtot"), nn(B.ttc * n) + " " + S.cfg.cur) : "") +
+    (B.ttc
+      ? row(t("vwpn"), nn(B.ttc) + " " + t("ttcw")) + row(t("vwtot"), nn(B.ttc * n) + " " + S.cfg.cur)
+      : "") +
     (pd.all
       ? `<div class="mut" style="margin-top:12px;color:var(--ac);font-weight:600">${t(invLeft(S.rec.find((z) => z.no === pd.no)) > 0 ? "bkinv" : "bkpaid")} ${esc(pd.no)}</div>`
       : pd.paid.length
@@ -17518,7 +17669,7 @@ function updSt() {
   if (LSF) {
     k = "err";
     tx = "⛔ " + t("stlsfail");
-    col = "#c1121f";
+    col = "var(--rd)";
   } else if (!sb || !S.cloud.co) {
     k = "loc";
     tx = "💾 " + t("stsaved") + (S.cloud.sv ? " " + fm(S.cloud.sv) : "");
@@ -17530,7 +17681,7 @@ function updSt() {
     } else if (!navigator.onLine) {
       k = "off";
       tx = "✈ " + t("stoff") + " · " + t("stsaved") + " " + fm(S.cloud.sv) + " · " + p + " " + t("stpend");
-      col = "#b7791f";
+      col = "var(--aw)";
     } else if (p > 0 || SERR) {
       k = "err";
       tx =
@@ -17545,14 +17696,15 @@ function updSt() {
         (SERR ? " · " + SERR : "") +
         " — " +
         t("sttap");
-      col = "#c1121f";
+      col = "var(--rd)";
     } else {
       tx = "✓ " + t("stok") + " · " + t("stlast") + " " + fm(S.cloud.ls);
       col = "var(--ac)";
     }
   }
   STXT = tx + " · v" + APPV;
-  e.textContent = tx;
+  // the dot already says "offline": the line only adds what is waiting
+  e.textContent = k === "off" ? "✈ " + t("sy_off") + " · " + pend() + " " + t("st_w") : tx;
   e.style.color = col;
   e.hidden = k !== "off" && k !== "err";
   sp.className = k;
@@ -17565,7 +17717,7 @@ function bkList(today) {
       .sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0)),
     nt = (b) => Math.round((new Date(b.to + "T12:00:00") - new Date(b.from + "T12:00:00")) / 864e5),
     row = (b) =>
-      `<div class="bkr ${bstat(b)}" data-a="bedit" data-b="${b.id}"><span><b>${esc(b.name)}</b><br><span class="mut">${esc(rl(b.room))} · ${dshort(b.from)} → ${dshort(b.to)}</span></span><span class="mut" style="text-align:right">${nt(b)} ${t("nightsw")}${b.ttc ? `<br><b style="color:var(--tx)">${nn(nt(b) * b.ttc)} TTC</b>` : ""}</span></div>`,
+      `<div class="bkr ${bstat(b)}" data-a="bedit" data-b="${b.id}"><span><b>${esc(b.name)}</b><br><span class="mut">${esc(rl(b.room))} · ${dshort(b.from)} → ${dshort(b.to)}</span></span><span class="mut" style="text-align:right">${ntsL(nt(b))}${b.ttc ? `<br><b style="color:var(--tx)">${nn(nt(b) * b.ttc)} ${t("ttcw")}</b>` : ""}</span></div>`,
     // the next arrivals first, by day; the stays already begun come last
     nx = l.filter((b) => b.from >= today),
     cur = l.filter((b) => b.from < today),
@@ -18241,7 +18393,7 @@ async function sync() {
       setSy("☁ ✓");
       SYN = false;
       updSt();
-      if (ch) R();
+      if (ch && !(navTyping() && $("app").contains(document.activeElement))) R();
       return;
     }
     if (cgNoFix()) {
@@ -18688,6 +18840,7 @@ function R() {
         ((V === "cgpl" || V === "cgsal" || V === "cgfut" || V === "cgbud") && b.dataset.v === "cgmon"),
     );
   });
+  const tr0 = trKeep();
   $("app").className = SES ? "v-" + V : "v-login";
   $("app").innerHTML = cgNb(
     (!SES
@@ -18764,8 +18917,10 @@ function R() {
     FL = "";
   }
   updSt();
+  payBack();
   updFee();
   uiAfter();
+  trBack(tr0);
 }
 function show(x) {
   showHtml(recHtml(x), 0, x);
@@ -19056,20 +19211,29 @@ function mnOpen() {
     b = (v, l) => `<button data-ui="th" data-v="${v}" class="${th === v ? "on" : ""}">${t(l)}</button>`,
     lg = (v, l) => `<button ${S.cfg.lang === v ? 'class="on" data-ui="mnx"' : 'data-a="lang"'}>${l}</button>`;
   $("mn").innerHTML =
-    `<div class="mnp" role="dialog" aria-label="${esc(t("mn_acc"))}"><div class="mnn"><span class="avt">${esc((SES.name || "?").slice(0, 1).toUpperCase())}</span><span style="min-width:0"><b style="overflow-wrap:anywhere">${esc(SES.name)}</b><span class="mut" style="display:block">${esc(S.cfg.name || "")}</span></span></div>` +
+    `<div class="mnp" tabindex="-1" role="dialog" aria-label="${esc(t("mn_acc"))}"><div class="mnn"><span class="avt">${esc((SES.name || "?").slice(0, 1).toUpperCase())}</span><span style="min-width:0"><b style="overflow-wrap:anywhere">${esc(SES.name)}</b><span class="mut" style="display:block">${esc(S.cfg.name || "")}</span></span></div>` +
     `<div class="mnl">${t("mn_th")}</div><div class="seg">${b("", "mn_auto")}${b("light", "mn_light")}${b("dark", "mn_dark")}</div>` +
     `<div class="mnl">${t("mn_lang")}</div><div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:12px">${lg("fr", "Français")}${lg("en", "English")}</div>` +
     `<button class="mni" data-a="syncnow"><span>⟳ ${t("mn_sync")}<span class="mut">${esc(STXT)}</span></span></button>` +
     `<a class="mni" href="https://bigantsolutions.com/guide/${inCig() ? "?app=cigale" : ""}" target="_blank" rel="noopener">❔ ${t("mn_help")}</a>` +
     `<button class="mni out" data-a="out">⏻ ${t("mn_out")}</button></div>`;
   $("mn").hidden = false;
+  $("mn").firstChild.focus();
 }
 
 // ---- search: open bills, bookings, receipts and invoices, by name, room, table, phone or receipt number ----
 function fndRows(q) {
   const k = nmKey(q),
     raw = q.trim(),
-    hit = (...z) => nmKey(z.filter(Boolean).join(" ")).includes(k),
+    // "ch 2", "chambre 2" or "2": that room first, not 12 as well; 4 digits or more also look at the amounts
+    rq = ((raw.match(/^(?:ch\w*|room|rm)?\.?\s*(\d{1,3}[a-z]?)$/i) || [])[1] || "").toLowerCase(),
+    am = /^[\d\s.]+$/.test(raw) ? raw.replace(/\D/g, "") : "",
+    isAm = (...z) => am.length > 3 && z.some((v) => String(Math.round(v || 0)).startsWith(am)),
+    rx = (...z) => (rq && z.some((v) => String(v).toLowerCase() === rq) ? 1 : 0),
+    hit = (...z) => {
+      const w = nmKey(z.filter(Boolean).join(" "));
+      return rq ? new RegExp("(^|\\D)" + rq + "(\\D|$)").test(w) : w.includes(k);
+    },
     r = (ic, at, a, b, c) =>
       `<button class="fnr" ${at}>${ic}<span><b>${a}</b><span class="mut">${b || "&nbsp;"}</span></span>${c ? `<b>${c}</b>` : ""}</button>`,
     sec = (ti, l) => (l.length ? `<h3>${ti}</h3>` + l.join("") : ""),
@@ -19078,7 +19242,8 @@ function fndRows(q) {
   const tabs = acc
     ? []
     : S.tabs
-        .filter((x) => !isJoined(x) && (!k || hit(x.guest, x.label, x.type === "room" ? rl(x.label) : "")))
+        .filter((x) => !isJoined(x) && (!k || hit(x.guest, x.label) || isAm(due(x), calc(x).tot)))
+        .sort((a, b) => rx(b.type === "room" ? b.label : "") - rx(a.type === "room" ? a.label : ""))
         .slice(0, k ? 12 : 6)
         .map((x) =>
           r(
@@ -19102,8 +19267,12 @@ function fndRows(q) {
   const bks = acc
       ? []
       : S.books
-          .filter((b) => hit(b.name, rl(b.room), b.tel, b.note))
-          .sort((a, b) => (a.to >= td !== b.to >= td ? (a.to >= td ? -1 : 1) : a.from < b.from ? -1 : 1))
+          .filter((b) => hit(b.name, b.room, b.note) || (!rq && hit(b.tel)))
+          .sort(
+            (a, b) =>
+              rx(b.room) - rx(a.room) ||
+              (a.to >= td !== b.to >= td ? (a.to >= td ? -1 : 1) : a.from < b.from ? -1 : 1),
+          )
           .slice(0, 12)
           .map((b) =>
             r(
@@ -19114,7 +19283,15 @@ function fndRows(q) {
             ),
           ),
     recs = S.rec
-      .filter((x) => recWho(x).includes(k) || (raw.length > 2 && String(x.no).includes(raw)))
+      .filter(
+        (x) =>
+          (rq
+            ? rx(x.type === "room" ? x.label : "", ...(x.also || []).map((a) => a.label)) ||
+              (x.type !== "room" && hit(x.label))
+            : recWho(x).includes(k)) ||
+          (raw.length > 2 && String(x.no).includes(raw)) ||
+          isAm(x.snap.tot, ...(x.pays || []).map((p) => p.a)),
+      )
       .slice(0, 15)
       .map((x) =>
         r(
@@ -19139,8 +19316,11 @@ function fndOpen() {
   $("fnq").focus();
 }
 function uiShut() {
+  const a = document.activeElement,
+    b = $("mn").contains(a) ? $("me") : $("fnd").contains(a) ? $("fs") : null;
   $("mn").hidden = true;
   $("fnd").hidden = true;
+  if (b && !b.hidden) b.focus();
 }
 
 // ---- charts: plain bars; a tap (or the mouse) on a bar writes its figure above ----
@@ -19168,7 +19348,7 @@ const barShow = (b) => {
   o.textContent = b.dataset.t;
 };
 const dspan = (a, b) => Math.round((Date.parse(b + "T12:00:00") - Date.parse(a + "T12:00:00")) / 864e5) + 1;
-// the overview at the top of Reports: closed receipts of the chosen dates against the same number of days before
+// the overview on Reports, under the till close: closed receipts of the chosen dates against the same number of days before
 function ovCard() {
   if (isBar() || !S.rec.length || !RP.from || !RP.to || RP.from > RP.to) return "";
   const n = dspan(RP.from, RP.to),
@@ -19332,6 +19512,78 @@ const pmPick = () =>
     )
     .join("")}</div>`;
 
+// The payment being prepared (method, amount typed, dates) is kept outside the page: a sync from another device
+// redraws the bill, and the method is a button, so nothing tells the redraw that someone is in the middle of it.
+// a = the amount typed, "" while it is simply all that is left (it then follows the bill).
+let PAYD = null,
+  PAYS = 0;
+function payKeep() {
+  const x = tab();
+  if (!x || !$("pm")) return;
+  const v = $("pa").value;
+  PAYD = {
+    id: x.id,
+    m: $("pm").value,
+    a: v === $("pa").defaultValue ? "" : v,
+    d: $("pd") && $("pd").value !== $("pd").defaultValue ? $("pd").value : "",
+    as: $("pas") ? $("pas").value : "",
+  };
+}
+function payBack() {
+  if (PAYD && (V !== "tab" || PAYD.id !== CUR)) PAYD = null;
+  if (!PAYD || !$("pm") || !METS().includes(PAYD.m)) return;
+  $("pm").value = PAYD.m;
+  document.querySelectorAll(".pmc button").forEach((b) => b.classList.toggle("on", b.dataset.v === PAYD.m));
+  if (PAYD.a) $("pa").value = PAYD.a;
+  if (PAYD.d && $("pd")) $("pd").value = PAYD.d;
+  if (PAYD.as && $("pas")) $("pas").value = PAYD.as;
+}
+// what is left to pay, always in view: above the menu bar on phones and upright tablets, on top of the bill's own
+// column on wider screens. Its button brings the payment card into view.
+const payBar = (l, a, k) =>
+  `<div class="pbar"><span><span class="mut">${l}</span><b>${f(a)}</b></span><button class="btn" data-ui="pay">${t(k)}</button></div>`;
+// on wide screens the bill's column scrolls by itself: a redraw of the same bill leaves it where it was
+const trBox = () => {
+    const e = document.querySelector("#app .tw > .tr");
+    return e && getComputedStyle(e).overflowY === "auto" ? e : null;
+  },
+  trKeep = () => {
+    const e = V === "tab" && UIV === V + CUR && trBox();
+    return e ? e.scrollTop : 0;
+  },
+  trBack = (y) => {
+    const e = V === "tab" && trBox();
+    if (e && y) e.scrollTop = y;
+    // after a payment: the payment card again, with what is left or "Clôturer"
+    if (e && PAYS) payShow(0);
+    PAYS = 0;
+  };
+function payShow(sm) {
+  const c = $("payc"),
+    e = trBox();
+  if (!c) return;
+  const bh = sm && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto",
+    b = c.querySelector('[data-a="ap"], [data-a="close"]') || c,
+    ct = c.getBoundingClientRect().top,
+    bb = b.getBoundingClientRect().bottom;
+  // from the card's title when it all fits, else as far down as its button
+  if (!e) {
+    const hd = document.querySelector("header").getBoundingClientRect().bottom + 10,
+      nt =
+        (document.querySelector(".pbar") || document.querySelector("nav")).getBoundingClientRect().top - 12;
+    window.scrollBy({ top: Math.max(ct - hd, bb - nt), behavior: bh });
+    return;
+  }
+  const p = e.querySelector(".pbar"),
+    r = e.getBoundingClientRect();
+  e.scrollTo({
+    top: e.scrollTop + Math.max(ct - r.top - (p ? p.offsetHeight + 10 : 0), bb - r.top - e.clientHeight + 12),
+    behavior: bh,
+  });
+  // near the top of the page the column runs below the screen: bring it up as well
+  if (sm && r.top > 80) window.scrollBy({ top: r.top - 72, behavior: bh });
+}
+
 // ---- finding a dish on a bill: words typed (MQ) and one category (MC), forgotten when another bill opens ----
 let MQ = "",
   MC = "",
@@ -19359,11 +19611,19 @@ function menuFilt() {
   document
     .querySelectorAll('[data-ui="mc"]')
     .forEach((b) => b.classList.toggle("on", !k && b.dataset.c === MC));
+  // the category chosen stays in view in its row
+  const on = document.querySelector(".mts .fch .on"),
+    w = on && on.parentNode;
+  if (
+    w &&
+    (on.offsetLeft < w.scrollLeft || on.offsetLeft + on.offsetWidth > w.scrollLeft + w.clientWidth - 30)
+  )
+    w.scrollLeft = on.offsetLeft - 40;
   if ($("mno")) $("mno").hidden = n > 0;
 }
 const menuTools = () => {
   const cs = catList().filter((c) => c && S.menu.some((m) => (m.c || "") === c && m.a !== 0));
-  return `<div class="mts"><div class="srch">${UI.find}<input id="mq" type="text" autocomplete="off" value="${esc(MQ)}" placeholder="${esc(t("mq_ph"))}" aria-label="${esc(t("mq_ph"))}"></div>${cs.length > 1 ? `<div class="fch"><button data-ui="mc" data-c="">${t("mq_all")}</button>${cs.map((c) => `<button data-ui="mc" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}</div><p class="mut" id="mno" hidden>${t("mq_no")}</p>`;
+  return `<div class="mts"><div class="srch">${UI.find}<input id="mq" type="text" autocomplete="off" value="${esc(MQ)}" placeholder="${esc(t("mq_ph"))}" aria-label="${esc(t("mq_ph"))}"><button class="sclr" data-ui="clr" aria-label="${esc(t("q_clr"))}">✕</button></div>${cs.length > 1 ? `<div class="fch"><button data-ui="mc" data-c="">${t("mq_all")}</button>${cs.map((c) => `<button data-ui="mc" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}</div><p class="mut" id="mno" hidden>${t("mq_no")}</p>`;
 };
 
 // ---- receipts list: by day, with a search over every receipt kept on the device ----
@@ -19409,7 +19669,7 @@ function recRows(L2) {
 }
 const recAll = () => (isAcc() ? accRecs() : S.rec.map((r, i) => [r, i]));
 const recFind = () =>
-  `<div class="srch">${UI.find}<input id="rq" type="text" autocomplete="off" value="${esc(RQ)}" placeholder="${esc(t("rq_ph"))}" aria-label="${esc(t("rq_ph"))}"></div>`;
+  `<div class="srch">${UI.find}<input id="rq" type="text" autocomplete="off" value="${esc(RQ)}" placeholder="${esc(t("rq_ph"))}" aria-label="${esc(t("rq_ph"))}"><button class="sclr" data-ui="clr" aria-label="${esc(t("q_clr"))}">✕</button></div>`;
 
 // ---- settings, one subject at a time (every field stays in the page, the others are only hidden) ----
 let SETG = "biz";
@@ -19427,9 +19687,6 @@ function setTabs() {
     "afterbegin",
     `<div class="fch">${gs.map((g) => `<button data-ui="setg" data-g="${g}"${g === SETG ? ' class="on"' : ""}>${t("sg_" + g)}</button>`).join("")}</div>`,
   );
-  const on = a.querySelector(".fch .on"),
-    w = a.querySelector(".fch");
-  if (on && on.offsetLeft + on.offsetWidth > w.clientWidth) w.scrollLeft = on.offsetLeft - 40;
 }
 
 // ---- today on the Notes page: who arrives, who leaves; a tap opens the booking or the bill ----
@@ -19498,12 +19755,14 @@ function uiAfter() {
     setTimeout(() => a.classList.remove("pgin"), 250);
   }
   const pb = document.querySelector(".pbar"),
-    pc = $("payc");
+    pc = $("payc") && ($("payc").querySelector('[data-a="ap"], [data-a="close"]') || $("payc"));
   h.classList.toggle("pb", !!pb);
   if (PBO) PBO.disconnect();
   if (pb && pc && window.IntersectionObserver) {
+    // its button goes once the real one is in view (on phones the whole bar, which would cover it)
     PBO = new IntersectionObserver((z) => pb.classList.toggle("off", z[0].isIntersecting), {
-      rootMargin: "0px 0px -140px 0px",
+      rootMargin: trBox() ? "0px" : "0px 0px -140px 0px",
+      threshold: 0.6,
     });
     PBO.observe(pc);
   }
@@ -19530,6 +19789,7 @@ document.addEventListener("click", (e) => {
   } else if (a === "pm") {
     $("pm").value = u.dataset.v;
     document.querySelectorAll(".pmc button").forEach((b) => b.classList.toggle("on", b === u));
+    payKeep();
     updFee();
   } else if (a === "mc") {
     MC = u.dataset.c;
@@ -19537,11 +19797,15 @@ document.addEventListener("click", (e) => {
     if ($("mq")) $("mq").value = "";
     menuFilt();
   } else if (a === "pay") {
-    if ($("payc"))
-      $("payc").scrollIntoView({
-        block: "center",
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      });
+    payShow(1);
+  } else if (a === "cal") {
+    const c = $("cal");
+    if (c) window.scrollTo(0, c.getBoundingClientRect().top + scrollY - 76);
+  } else if (a === "clr") {
+    const q = u.parentNode.querySelector("input");
+    q.value = "";
+    q.dispatchEvent(new Event("input", { bubbles: true }));
+    q.focus();
   } else if (a === "bar") barShow(u);
   else if (a === "more") {
     RN += 100;
@@ -19574,7 +19838,8 @@ document.addEventListener("input", (e) => {
   if (i === "fnq") {
     $("fnl").innerHTML = fndRows(e.target.value);
     $("fnl").scrollTop = 0;
-  } else if (i === "mq") {
+  } else if (["pa", "pd", "pas"].includes(i)) payKeep();
+  else if (i === "mq") {
     MQ = e.target.value;
     menuFilt();
   } else if (i === "rq") {
@@ -19588,6 +19853,18 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (open) uiShut();
     else if ($("rc").style.display === "flex") $("rc").querySelector(".rcx").click();
+    return;
+  }
+  if (e.key === "Tab" && open) {
+    const l = [...document.querySelectorAll("#mn button, #mn a, #fnd input, #fnd button")].filter(
+        (z) => z.offsetParent,
+      ),
+      a = document.activeElement,
+      z = e.shiftKey ? l[0] : l[l.length - 1];
+    if (l.length && (a === z || !l.includes(a))) {
+      e.preventDefault();
+      l[e.shiftKey ? l.length - 1 : 0].focus();
+    }
     return;
   }
   if (e.key === "Enter" && e.target.id === "fnq") {
@@ -19627,6 +19904,7 @@ document.addEventListener("click", async (e) => {
     ERR = "";
     ADT = "";
     SEL = null;
+    RF = RQ = "";
     V = n.dataset.v;
     R();
     if (V === "set" && sb) loadMem();
@@ -19888,6 +20166,8 @@ document.addEventListener("click", async (e) => {
       if (wd) py.wd = wd;
       if (/^\d{4}-\d{2}-\d{2}$/.test(vd) && vd !== pdDef() && vd <= iso(new Date())) py.vd = vd;
       x.pays.push(py);
+      PAYD = null;
+      PAYS = 1;
       toast("✓ " + t(m) + " " + nn(am + fee));
     }
   } else if (a === "rp") {

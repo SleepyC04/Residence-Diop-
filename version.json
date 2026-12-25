@@ -1,7 +1,12 @@
 {
-  "v": 109,
-  "min": 109,
+  "v": 110,
+  "min": 110,
   "notes": [
+    {
+      "v": 110,
+      "fr": "Un paiement saisi avec une date de travail passée compte maintenant pour ce jour-là, comme le reçu.",
+      "en": "A payment entered with an earlier working date now counts on that day, like the receipt."
+    },
     {
       "v": 108,
       "fr": "« À venir » : les chambres réunies sur une même note ne restent plus en « Arrivée » une fois la note payée.",

@@ -5260,7 +5260,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 109;
+const APPV = 110;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -6315,7 +6315,7 @@ function vTab() {
     x.pays
       .map(
         (p, i) =>
-          `<div class="row"><span>${payFix(p) ? payFixSel(x, p) : esc(payNm(p))}${payWas(p)}${p.vd ? ` <span class="mut">· ${dshort(p.vd)}</span>` : ""}</span><span>${f(p.a)} ${isBar() ? "" : `<button class="lgb" data-a="rp" data-i="${i}">×</button>`}</span></div>`,
+          `<div class="row"><span>${payFix(p) ? payFixSel(x, p) : esc(payNm(p))}${payWas(p)}${p.vd || p.wd ? ` <span class="mut">· ${dshort(p.vd || p.wd)}</span>` : ""}</span><span>${f(p.a)} ${isBar() ? "" : `<button class="lgb" data-a="rp" data-i="${i}">×</button>`}</span></div>`,
       )
       .join("") +
     `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot big"><span>${t("left")}</span><span>${f(left)}</span></div>` +
@@ -6362,7 +6362,7 @@ function vTabRo(x) {
     x.pays
       .map(
         (p) =>
-          `<div class="row"><span>${esc(payNm(p))}${payWas(p)}${p.vd ? ` <span class="mut">· ${dshort(p.vd)}</span>` : ""}${p.by ? ` <span class="mut">· ${esc(p.by)}</span>` : ""}</span><span>${f(p.a)}</span></div>`,
+          `<div class="row"><span>${esc(payNm(p))}${payWas(p)}${p.vd || p.wd ? ` <span class="mut">· ${dshort(p.vd || p.wd)}</span>` : ""}${p.by ? ` <span class="mut">· ${esc(p.by)}</span>` : ""}</span><span>${f(p.a)}</span></div>`,
       )
       .join("") +
     `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot big"><span>${t("left")}</span><span>${f(left)}</span></div>` +
@@ -6488,7 +6488,7 @@ function vIvPay() {
     r.pays
       .map(
         (p) =>
-          `<div class="row mut"><span>${esc(payNm(p))} · ${dshort(iso(new Date(p.ts)))}</span><span>${nn(p.a)}</span></div>`,
+          `<div class="row mut"><span>${esc(payNm(p))} · ${dshort(payDay(p, r.ts))}</span><span>${nn(p.a)}</span></div>`,
       )
       .join("") +
     (paid ? `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div>` : "") +
@@ -7301,7 +7301,7 @@ function repData() {
     S.rec.forEach((r) => {
       if (!r.inv || r.void) return;
       (r.pays || []).forEach((p) => {
-        const k = ymd(new Date(p.ts || r.ts));
+        const k = payDay(p, r.ts).replace(/-/g, "");
         if (k >= a && k <= b) by[p.m] = (by[p.m] || 0) + p.a;
       });
     });
@@ -7759,6 +7759,8 @@ const workDay = (d) => {
     while ([0, 6].includes(new Date(x + "T12:00:00").getDay())) x = nextDay(x);
     return x;
   },
+  // the day a payment counts for: the working date it was typed under (p.wd), otherwise the day it was typed
+  payDay = (p, v) => p.wd || (p.ts || v ? iso(new Date(p.ts || v)) : ""),
   payBk = (p, d) => p.vd || (d && p.m === "card" ? workDay(d) : d);
 function cigFlows() {
   const L = [],
@@ -7767,7 +7769,7 @@ function cigFlows() {
   S.rec.forEach((r) => {
     if (r.void) return;
     (r.pays || []).forEach((p) => {
-      const d = payBk(p, dOf(p.ts || r.at || r.ts));
+      const d = payBk(p, payDay(p, r.at || r.ts));
       if (d && p.a && p.m !== "assoc")
         L.push({
           d,
@@ -7788,7 +7790,7 @@ function cigFlows() {
   });
   S.tabs.forEach((x) =>
     (x.pays || []).forEach((p) => {
-      const d = payBk(p, p.ts ? dOf(p.ts) : x.ar || "");
+      const d = payBk(p, payDay(p) || x.ar || "");
       if (d && p.a && p.m !== "assoc")
         L.push({
           d,
@@ -7860,13 +7862,12 @@ function cigFlows() {
 // balances: the starting balance (at the start of cig.start) plus every movement from that day on
 // card payments taken in Colony (receipts and open tabs), by day
 function cgCardPays() {
-  const L = [],
-    dOf = (v) => (v ? iso(new Date(v)) : "");
+  const L = [];
   S.rec.forEach((r) => {
     if (r.void) return;
     (r.pays || []).forEach((p) => {
       if (p.m !== "card" || !p.a) return;
-      const d0 = dOf(p.ts || r.at || r.ts),
+      const d0 = payDay(p, r.at || r.ts),
         d = payBk(p, d0);
       if (d) L.push({ d, o: d0 || d, a: +p.a, w: r.no || "" });
     });
@@ -7874,7 +7875,7 @@ function cgCardPays() {
   S.tabs.forEach((x) =>
     (x.pays || []).forEach((p) => {
       if (p.m !== "card" || !p.a) return;
-      const d0 = p.ts ? dOf(p.ts) : x.ar || "",
+      const d0 = payDay(p) || x.ar || "",
         d = payBk(p, d0);
       if (d) L.push({ d, o: d0 || d, a: +p.a, w: String(x.label || "") });
     }),
@@ -9486,7 +9487,7 @@ function cgJournals(from, to) {
   S.rec.forEach((r) => {
     if (r.void) return;
     (r.pays || []).forEach((p) => {
-      const d = payBk(p, dOf(p.ts || r.at || r.ts));
+      const d = payBk(p, payDay(p, r.at || r.ts));
       if (d && p.a && inr(d))
         tre(
           cgIn(p.m),
@@ -9503,7 +9504,7 @@ function cgJournals(from, to) {
   });
   S.tabs.forEach((x) =>
     (x.pays || []).forEach((p) => {
-      const d = payBk(p, p.ts ? dOf(p.ts) : x.ar || "");
+      const d = payBk(p, payDay(p) || x.ar || "");
       if (d && p.a && inr(d))
         tre(
           cgIn(p.m),
@@ -10280,14 +10281,12 @@ function bdAct(y) {
   S.rec.forEach((r) => {
     if (r.void || !(r.pays || []).length) return;
     const w = bdShare((r.snap || {}).ls, r.type);
-    r.pays.forEach((p) => pay(p, payBk(p, dOf(p.ts || r.at || r.ts)), w, (r.guest || "") + " " + rlab(r)));
+    r.pays.forEach((p) => pay(p, payBk(p, payDay(p, r.at || r.ts)), w, (r.guest || "") + " " + rlab(r)));
   });
   S.tabs.forEach((x) => {
     if (!(x.pays || []).length) return;
     const w = bdShare(calc(x).ls, x.type);
-    x.pays.forEach((p) =>
-      pay(p, payBk(p, p.ts ? dOf(p.ts) : x.ar || ""), w, (x.guest || "") + " " + x.label),
-    );
+    x.pays.forEach((p) => pay(p, payBk(p, payDay(p) || x.ar || ""), w, (x.guest || "") + " " + x.label));
   });
   cgR().forEach((e) => {
     if (e.x || !e.amt) return;
@@ -12668,8 +12667,11 @@ function tabRows(c, ro) {
 document.addEventListener("touchstart", () => {}, { passive: true });
 // bank transfer, cheque or card: the date on the bank statement, when the payment is entered later
 const PVD = ["bank", "card"],
+  // the working date of the bill when it is a day already over, "" otherwise
+  payWd = () => (ADT && !isBar() && ADT < iso(new Date()) ? ADT : ""),
+  pdDef = () => payWd() || iso(new Date()),
   payDateH = () =>
-    `<div id="pdw" style="display:none;margin-bottom:8px"><label style="margin-top:0">${t("payvd")}</label><input type="date" id="pd" value="${iso(new Date())}" max="${iso(new Date())}"></div>` +
+    `<div id="pdw" style="display:none;margin-bottom:8px"><label style="margin-top:0">${t("payvd")}</label><input type="date" id="pd" value="${pdDef()}" max="${iso(new Date())}"></div>` +
     `<div id="pasw" style="display:none;margin-bottom:8px"><label style="margin-top:0">${t("assocwho")}</label><select id="pas"><option value="">${t("assocpick")}</option>${ASSOCS.map((z) => `<option value="${z.k}">${esc(z.n)} · ${z.acc}</option>`).join("")}</select></div>`;
 function updFee() {
   const e = $("fpv"),
@@ -13746,7 +13748,7 @@ function invPages(x, rd) {
     T(f(s.tot), R, 1, 13, "r");
     nl(20);
     x.pays.forEach((p) => {
-      T(payNm(p) + (x.inv ? " · " + dlabel(iso(new Date(p.ts || x.ts))) : ""), M);
+      T(payNm(p) + (x.inv ? " · " + dlabel(payDay(p, x.ts)) : ""), M);
       T(nn(p.a), R, 0, 10, "r");
       nl();
     });
@@ -17443,7 +17445,7 @@ function recHtml(x) {
     x.pays
       .map(
         (p) =>
-          `<div class="row"><span>${esc(payNm(p))}${x.inv ? " · " + dlabel(iso(new Date(p.ts || x.ts))) : ""}</span><span>${nn(p.a)}</span></div>`,
+          `<div class="row"><span>${esc(payNm(p))}${x.inv ? " · " + dlabel(payDay(p, x.ts)) : ""}</span><span>${nn(p.a)}</span></div>`,
       )
       .join("") +
     ((x.pf && !x.pfm) || x.inv
@@ -17910,6 +17912,11 @@ document.addEventListener("click", async (e) => {
       toast(t("assocpick"));
       return;
     }
+    const wd = payWd();
+    if (wd && isClosed(wd)) {
+      toast("⛔ " + t("dayclosed"));
+      return;
+    }
     if (am > 0 && METS().includes(m)) {
       const fee = m === "card" && S.cfg.cardFee > 0 ? Math.round((am * S.cfg.cardFee) / 100) : 0;
       if (fee) x.fee = (x.fee || 0) + fee;
@@ -17919,7 +17926,10 @@ document.addEventListener("click", async (e) => {
       if (isBar() && x.type !== "bar") py.bar = 1;
       if (as) py.as = as.k;
       const vd = PVD.includes(m) && $("pd") ? $("pd").value : "";
-      if (/^\d{4}-\d{2}-\d{2}$/.test(vd) && vd < iso(new Date())) py.vd = vd;
+      // ts stays the real time (till closes count on it), wd is the day the payment is booked on; a date typed
+      // from the bank statement goes before both
+      if (wd) py.wd = wd;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(vd) && vd !== pdDef() && vd <= iso(new Date())) py.vd = vd;
       x.pays.push(py);
       toast("✓ " + t(m) + " " + nn(am + fee));
     }
@@ -18139,7 +18149,12 @@ document.addEventListener("click", async (e) => {
   else if (a === "eap") {
     const c = ecalc(ER.w),
       lf = c.tot - ER.w.pays.reduce((z, p) => z + p.a, 0);
-    ER.w.pays.push({ m: "cash", a: Math.max(0, lf) });
+    const x0 = S.rec.find((r) => r.no === ER.no),
+      py = { m: "cash", a: Math.max(0, lf) },
+      d0 = iso(new Date(x0.ts));
+    // a receipt dated to an earlier day: the payment added here belongs to that day too
+    if (!x0.inv && x0.at && iso(new Date(x0.at)) !== d0) py.wd = d0;
+    ER.w.pays.push(py);
   } else if (a === "esv") {
     const x0 = S.rec.find((r) => r.no === ER.no),
       w = ER.w,

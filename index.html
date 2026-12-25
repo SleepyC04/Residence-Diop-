@@ -4186,6 +4186,40 @@ main.v-login {
 // ============================================================================
 // 1. Setup: server connection, data saved on this device
 // ============================================================================
+// The sign-in kept by the browser (used by supabase-js). Safari can stop keeping what a page saves without any error:
+// the old sign-in then came back at every read, was refused by the server, and everyone went back to the sign-in page
+// (RD laptop, 25/12/2026). So this page also remembers what it saved. AUOLD = the values it has replaced: if one of
+// them comes back, the browser lost the change and AUMEM is right; any other value was saved by another tab.
+const AUMEM = {},
+  AUOLD = {},
+  AUST = {
+    raw(k) {
+      try {
+        return localStorage.getItem(k);
+      } catch (e) {
+        return null;
+      }
+    },
+    getItem(k) {
+      const v = AUST.raw(k);
+      if (!(k in AUMEM) || v === AUMEM[k]) return v;
+      if (AUOLD[k].has(v)) return AUMEM[k];
+      AUOLD[k].add(AUMEM[k]);
+      return (AUMEM[k] = v);
+    },
+    put(k, v) {
+      const o = (AUOLD[k] = AUOLD[k] || new Set());
+      o.add(AUST.raw(k));
+      if (k in AUMEM) o.add(AUMEM[k]);
+      o.delete(v);
+      AUMEM[k] = v;
+      try {
+        v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+      } catch (e) {}
+    },
+    setItem: (k, v) => AUST.put(k, v),
+    removeItem: (k) => AUST.put(k, null),
+  };
 /* CLOUD: paste your Supabase Project URL and anon key between the quotes */
 const CLOUD = {
     url: "https://iekcjkvuhfscwthmfodz.supabase.co",
@@ -4193,7 +4227,7 @@ const CLOUD = {
   },
   sb =
     CLOUD.url && window.supabase
-      ? supabase.createClient(CLOUD.url, CLOUD.key, { global: { fetch: fetchT } })
+      ? supabase.createClient(CLOUD.url, CLOUD.key, { auth: { storage: AUST }, global: { fetch: fetchT } })
       : null,
   KEY = "caisse-gn-v2",
   $ = (id) => document.getElementById(id),
@@ -4276,7 +4310,8 @@ try {
   }
 } catch (e) {}
 let ST,
-  LSF = false;
+  LSF = false,
+  LSQ = false;
 function fetchT(u, o) {
   const c = new AbortController(),
     id = setTimeout(() => c.abort(), 25000);
@@ -4290,6 +4325,20 @@ function store() {
   } catch (e) {
     LSF = true;
   }
+}
+// The browser said the data was saved: is it really there? LSQ = it was lost without an error (see AUST). Another tab
+// may have saved later, that is fine. Tries again at every check, so the message goes away when saving works again.
+function stChk() {
+  const t0 = S.cloud.sv;
+  if (!SES || LSF || !t0 || Date.now() - Date.parse(t0) < 3000) return;
+  let v = "";
+  try {
+    const x = localStorage.getItem(KEY) || "",
+      i = x.lastIndexOf('"sv":"');
+    v = i < 0 ? "" : x.slice(i + 6, i + 30);
+  } catch (e) {}
+  LSQ = v < t0;
+  if (LSQ) store();
 }
 function save() {
   cgNoFix();
@@ -4661,6 +4710,9 @@ Object.assign(L.fr, {
   joinb: "Rejoindre",
   code: "Code d’invitation",
   authfail: "E-mail ou mot de passe incorrect.",
+  authnet: "Connexion impossible pour le moment. Vérifiez internet, puis réessayez.",
+  authlost:
+    "Mot de passe correct, mais le navigateur a perdu la connexion. Fermez-le complètement, rouvrez-le, puis réessayez.",
   confirm: "Compte créé. Confirmez votre e-mail puis connectez-vous.",
   fail: "Échec. Vérifiez les champs et la connexion.",
   badcode: "Code invalide.",
@@ -4680,6 +4732,9 @@ Object.assign(L.en, {
   joinb: "Join",
   code: "Invite code",
   authfail: "Wrong email or password.",
+  authnet: "Can’t sign in right now. Check the internet, then try again.",
+  authlost:
+    "The password is right, but the browser lost the sign-in. Quit it completely, open it again, then retry.",
   confirm: "Account created. Confirm your email, then log in.",
   fail: "Failed. Check the fields and your connection.",
   badcode: "Invalid code.",
@@ -4953,6 +5008,10 @@ Object.assign(L.fr, {
   stlast: "dernière synchro",
   sttap: "touchez pour réessayer",
   stok: "Tout est sauvegardé",
+  stlost:
+    "Le navigateur ne garde plus rien sur cet appareil. Restez en ligne ; quand tout est envoyé, fermez-le complètement puis rouvrez-le",
+  sesend:
+    "Connexion expirée. Touchez votre initiale, Se déconnecter, puis reconnectez-vous : rien n’est perdu",
   stlsfail: "Impossible d’enregistrer sur cet appareil (mémoire pleine ou navigation privée)",
   upcoming: "Réservations à venir",
 });
@@ -4964,6 +5023,9 @@ Object.assign(L.en, {
   stlast: "last sync",
   sttap: "tap to retry",
   stok: "Everything is saved",
+  stlost:
+    "The browser no longer keeps anything on this device. Stay online; once everything is sent, quit it completely and open it again",
+  sesend: "Your sign-in has expired. Tap your initial, Sign out, then sign in again: nothing is lost",
   stlsfail: "Cannot save on this device (storage full or private browsing)",
   upcoming: "Upcoming bookings",
 });
@@ -6977,7 +7039,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 111;
+const APPV = 112;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -17977,9 +18039,9 @@ function updSt() {
   let tx,
     col = "var(--mut)",
     k = "ok";
-  if (LSF) {
+  if (LSF || LSQ) {
     k = "err";
-    tx = "⛔ " + t("stlsfail");
+    tx = "⛔ " + t(LSF ? "stlsfail" : "stlost") + (pend() ? " · " + pend() + " " + t("stpend") : "");
     col = "var(--rd)";
   } else if (!sb || !S.cloud.co) {
     k = "loc";
@@ -18465,7 +18527,10 @@ async function sync() {
     const co = S.cloud.co,
       ad = SES.role === "admin",
       h = S.cloud.h,
-      first = !S.cloud.lp;
+      first = !S.cloud.lp,
+      au = await sb.auth.getSession();
+    // without a sign-in the server shows nothing and refuses everything: send nothing, keep it all for later
+    if (!au.data.session) throw new Error(au.error && !au.error.status ? t("stoff") : t("sesend"));
     let lp = S.cloud.lp || "1970-01-01T00:00:00Z";
     // Cigale records were dropped from this device while someone without access was signed in, or this device has not
     // read them all today: fetch them all again (a record the sync by time once skipped comes back; a local change not
@@ -21602,12 +21667,14 @@ document.addEventListener("click", async (e) => {
         a === "li"
           ? await sb.auth.signInWithPassword({ email: em, password: pw })
           : await sb.auth.signUp({ email: em, password: pw });
-      if (r.error) ERR = "authfail";
+      if (r.error) ERR = r.error.status >= 400 && r.error.status < 500 ? "authfail" : "authnet";
       else if (!r.data.session) ERR = "confirm";
       else {
         BOOT = true;
         R();
         await afterAuth();
+        // never back to an empty sign-in page without a word
+        if (!SES && !AUTHED) ERR = "authlost";
       }
     }
   } else if (a === "cc" || a === "jc") {
@@ -21676,7 +21743,8 @@ document.addEventListener("click", async (e) => {
   } else if (a === "out") {
     if (sb)
       try {
-        await sb.auth.signOut();
+        // this device only: signing out here must not sign out the same account on the other devices
+        await sb.auth.signOut({ scope: "local" });
       } catch (e) {}
     AUTHED = false;
     SES = null;
@@ -22283,7 +22351,10 @@ if (sb) {
       BOOT = false;
       R();
     });
-  setInterval(sync, 20000);
+  setInterval(() => {
+    stChk();
+    sync();
+  }, 20000);
   addEventListener("online", sync);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) sync();

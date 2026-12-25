@@ -1,7 +1,12 @@
 {
-  "v": 111,
-  "min": 111,
+  "v": 112,
+  "min": 112,
   "notes": [
+    {
+      "v": 112,
+      "fr": "Connexion réparée : Colony ne renvoie plus à la page de connexion, et se déconnecter d’un appareil ne déconnecte plus les autres.",
+      "en": "Sign-in fixed: Colony no longer sends you back to the sign-in page, and signing out of one device no longer signs out the others."
+    },
     {
       "v": 111,
       "fr": "Nouvelle présentation : recherche en haut de l’écran, chambres par couleur et reçus par jour. Langue et déconnexion : touchez votre initiale en haut à droite.",

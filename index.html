@@ -2677,7 +2677,6 @@ const CLOUD = {
     "roomRate",
     "cardFee",
     "veille",
-    "momo",
     "lcp",
     "sigOn",
     "sigPr",
@@ -2698,7 +2697,6 @@ let S = {
     tour: 10000,
     roomRate: 500000,
     cardFee: 3.6,
-    momo: 1,
     coh: "06:00",
     lct: "14:00",
     lcp: 0,
@@ -3466,14 +3464,12 @@ Object.assign(L.fr, {
   cardfeeS: "Frais carte Visa (%)",
   bycard: "à payer par carte",
   cardtot: "Total à payer par carte",
-  momoS: "MTN MoMo utilisé",
 });
 Object.assign(L.en, {
   cardfee: "Card fee",
   cardfeeS: "Card (Visa) fee (%)",
   bycard: "to pay by card",
   cardtot: "Total to pay by card",
-  momoS: "MTN MoMo used",
 });
 Object.assign(L.fr, {
   pricesec: "Prix convenu avec le client",
@@ -3652,7 +3648,6 @@ Object.assign(L.fr, {
   cgaccn: "Nom",
   cgaccno: "N° de compte",
   cgb2q: "Deuxième compte bancaire",
-  cgmomoq: "MTN MoMo utilisé",
   cgcardt: "Frais sur les paiements par carte",
   cgcardh:
     "La banque prélève une commission sur chaque paiement par carte, plus une taxe sur cette commission, le lendemain. Cigale les enregistre automatiquement en frais bancaires.",
@@ -3675,7 +3670,6 @@ Object.assign(L.en, {
   cgaccn: "Name",
   cgaccno: "Account no.",
   cgb2q: "Second bank account",
-  cgmomoq: "MTN MoMo used",
   cgcardt: "Fees on card payments",
   cgcardh:
     "The bank takes a commission on each card payment, plus a tax on that commission, the next day. Cigale records them as bank fees automatically.",
@@ -4342,7 +4336,7 @@ Object.assign(L.fr, {
   cigsoon: "Bientôt disponible",
   cigtag: "Colony compte ce qui entre, Cigale compte ce qui sort.",
   cigl1: "Dépenses par rubrique : achats, salaires, carburant, entretien… avec le justificatif",
-  cigl2: "Position de caisse : espèces, Orange Money et MTN MoMo, reliée à la clôture du bar",
+  cigl2: "Position de caisse : espèces et Orange Money, reliée à la clôture du bar",
   cigl3: "Rapports du jour, de la semaine et du mois, et compte de résultat (SIG)",
   cigl4: "Export pour votre comptable",
   cigopt: "Module en option, sur abonnement.",
@@ -4563,7 +4557,7 @@ Object.assign(L.en, {
   cigsoon: "Coming soon",
   cigtag: "Colony counts what comes in, Cigale counts what goes out.",
   cigl1: "Expenses by heading: purchases, wages, fuel, upkeep… with the receipt",
-  cigl2: "Cash position: cash, Orange Money and MTN MoMo, linked to the bar’s shift close",
+  cigl2: "Cash position: cash and Orange Money, linked to the bar’s shift close",
   cigl3: "Daily, weekly and monthly reports, and a profit and loss statement",
   cigl4: "Export for your accountant",
   cigopt: "Optional add-on, by subscription.",
@@ -4889,10 +4883,9 @@ Object.assign(L.fr, {
   shrecs: "reçus bar",
   shrec1: "reçu bar",
   shhelp:
-    "Comptez l’argent de la caisse et l’argent reçu sur Orange Money et MTN MoMo depuis le début du service, puis entrez les totaux. Tout écart est enregistré à votre nom, avec l’heure.",
+    "Comptez l’argent de la caisse et l’argent reçu sur Orange Money depuis le début du service, puis entrez les totaux. Tout écart est enregistré à votre nom, avec l’heure.",
   shcash: "Espèces comptées (sans la monnaie de départ)",
   shom: "Orange Money reçu",
-  shmomo: "MTN MoMo reçu",
   shnote: "Remarque (facultatif)",
   shsave: "Enregistrer la clôture",
   shdone: "Clôture enregistrée",
@@ -4930,10 +4923,9 @@ Object.assign(L.en, {
   shrecs: "bar receipts",
   shrec1: "bar receipt",
   shhelp:
-    "Count the cash in the till and the money received on Orange Money and MTN MoMo since the start of the shift, then enter the totals. Any difference is recorded under your name, with the time.",
+    "Count the cash in the till and the money received on Orange Money since the start of the shift, then enter the totals. Any difference is recorded under your name, with the time.",
   shcash: "Cash counted (without the starting change)",
   shom: "Orange Money received",
-  shmomo: "MTN MoMo received",
   shnote: "Note (optional)",
   shsave: "Record the close",
   shdone: "Close recorded",
@@ -5268,7 +5260,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 108;
+const APPV = 109;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -5283,8 +5275,8 @@ const esc = (s) =>
 const p2 = (n) => String(n).padStart(2, "0"),
   ymd = (d) => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
 const MET = ["cash", "om", "momo", "card", "bank", "assoc"];
-// The barman may correct the method of a payment he took himself in this service, between cash, Orange Money,
-// MoMo and card (Visa). Switching to card adds the card fee to that payment and to the bill, switching back
+// The barman may correct the method of a payment he took himself in this service, between cash, Orange Money
+// and card (Visa). Switching to card adds the card fee to that payment and to the bill, switching back
 // takes it off again; the first method is kept in p.mx. The server allows exactly this.
 const PAYFIX = ["cash", "om", "momo"],
   PAYFIXC = [...PAYFIX, "card"];
@@ -5329,9 +5321,11 @@ const ASSOCS = [
 const payWas = (p) =>
   p.mx ? `<span class="mut" style="display:block;font-size:12px">(${t(p.mx)} → ${t(p.m)})</span>` : "";
 // "assoc" settles a note against a partner's current account (p.as: 462001 Ken Fagan / 462002 Zenab Diop; old ones 462000): no money comes in, admin only
-// "momo" is hidden everywhere new money is taken when Réglages › MTN MoMo utilisé is "Non" (cfg.momo = 0)
-const momoOn = () => S.cfg.momo !== 0,
-  momoF = (m) => m !== "momo" || momoOn(),
+// MTN MoMo is no longer offered (v109). "momo" stays in the lists of methods and tills (MET, SHM, CGM…) only so
+// that an old payment, till close or balance made with it would still show and count.
+const momoF = (m) => m !== "momo",
+  // the payment columns of an Excel or CSV list of receipts
+  metCols = (l) => MET.filter((m) => momoF(m) || l.some((r) => (r.pays || []).some((p) => p.m === m))),
   METS = () => MET.filter((m) => (m !== "assoc" || !SES || SES.role === "admin") && momoF(m)),
   metOpts = (l, v) =>
     l.map((m) => `<option value="${m}"${m === v ? " selected" : ""}>${t(m)}</option>`).join(""),
@@ -7101,7 +7095,6 @@ function vSetL() {
     ]) +
     (isHotel() ? inp("tour", "tourS", 1) + inp("roomRate", "rr", 1) : "") +
     inp("cardFee", "cardfeeS", 1) +
-    sel("momo", "momoS", YN) +
     `<p class="mut">${t("chk")}</p></div>` +
     (isHotel()
       ? `<div class="card"><b>${t("hrs")}</b><p class="mut" style="margin:4px 0 0">${t("hrsh")}</p><label>${t("cohS")}</label><input data-c="coh" type="time" value="${esc(coT())}"><div class="two"><div><label>${t("lctS")}</label><input data-c="lct" type="time" value="${esc(hhmm(S.cfg.lct) || "14:00")}"></div><div><label>${t("lcpS")}</label><input data-c="lcp" type="number" inputmode="decimal" min="0" value="${esc(S.cfg.lcp || 0)}"></div></div></div>`
@@ -7438,9 +7431,8 @@ const cigOn = () => !!sb && ((S.cloud && S.cloud.add) || []).includes("cigale");
 const CGM = ["cash", "om", "momo", "bank", "bank2"],
   cgA = () => (S.cig || {}).acc || {},
   cgB2 = () => !!cgA().b2on;
-// which tills this business uses: MTN MoMo can be hidden, a second bank account can be added (Cigale > Caisse > Comptes et frais)
-const cgTills = () =>
-  ["cash", "om"].concat(cgA().momo === 0 || !momoOn() ? [] : ["momo"], ["bank"], cgB2() ? ["bank2"] : []);
+// which tills this business uses: a second bank account can be added (Cigale > Caisse > Comptes et frais)
+const cgTills = () => ["cash", "om", "bank"].concat(cgB2() ? ["bank2"] : []);
 const cgmL = (m) => {
     const a = cgA();
     return m === "bank"
@@ -8836,8 +8828,10 @@ function cgImpParse(rows) {
       who = String(g("who") || "").trim(),
       chq = g("chq") === "" || g("chq") == null ? "" : String(g("chq")).trim(),
       line = { row: i + 1, d, lb, a: dr || cr };
-    if (!d || !m || !(dr || cr)) {
-      bad.push(Object.assign(line, { why: !d ? t("cgimbd") : !m ? t("cgimba") : t("cgimbm") }));
+    // a line on an MTN MoMo account is refused: that till is no longer offered
+    const noTill = !m || [m, tl(g("to"))].includes("momo");
+    if (!d || noTill || !(dr || cr)) {
+      bad.push(Object.assign(line, { why: !d ? t("cgimbd") : noTill ? t("cgimba") : t("cgimbm") }));
       continue;
     }
     const key = [nz(g("acc")), d, String(g("n") || ""), dr, cr, nz(lb)].join("|");
@@ -9189,6 +9183,7 @@ function cgSheets() {
     G = cgSig(CP.from, CP.to),
     s = G.s,
     lc = fr ? "fr-FR" : "en-GB",
+    mc = metCols(s.rows.map((w) => w.r)),
     per = dlabel(CP.from) + " -> " + dlabel(CP.to);
   const s1 = [
     [{ v: S.cfg.name, s: 7 }, S.cfg.nif || S.cfg.cle ? nifTxt(S.cfg.nif, S.cfg.cle) : ""],
@@ -9248,7 +9243,7 @@ function cgSheets() {
           "Total",
         ]
     )
-      .concat(MET.map((m) => t(m) + " " + (CGAT[cgIn(m)] || "")))
+      .concat(mc.map((m) => t(m) + " " + (CGAT[cgIn(m)] || "")))
       .map(HD),
   ];
   s.rows.forEach((w) => {
@@ -9268,11 +9263,11 @@ function cgSheets() {
         w.tva,
         w.tour,
         w.ttc,
-      ].concat(MET.map((m) => (r.pays || []).filter((p) => p.m === m).reduce((a, p) => a + (+p.a || 0), 0))),
+      ].concat(mc.map((m) => (r.pays || []).filter((p) => p.m === m).reduce((a, p) => a + (+p.a || 0), 0))),
     );
   });
   const t2 = ["", "", "", "", TL("TOTAL")];
-  for (let c = 5; c < 13 + MET.length; c++) t2.push(TN(s2.slice(1).reduce((a, r) => a + (+r[c] || 0), 0)));
+  for (let c = 5; c < 13 + mc.length; c++) t2.push(TN(s2.slice(1).reduce((a, r) => a + (+r[c] || 0), 0)));
   s2.push(t2);
   const E = cgR()
     .filter((e) => e.d >= CP.from && e.d <= CP.to && (!e.ty || +e.fee > 0))
@@ -11810,8 +11805,7 @@ function vCigAcc() {
   return (
     `<button class="btn s" data-a="cgb">${t("back")}</button><div class="card"><div class="ttl">${t("cgacct")}</div>` +
     `<b style="display:block;margin-top:10px">${t("cgbank")} 1</b><div class="two"><div><label>${t("cgaccn")}</label>${inp("b1", t("cgbank") + " 1")}</div><div><label>${t("cgaccno")}</label>${inp("n1")}</div></div>` +
-    `<label>${t("cgb2q")}</label>${yn("b2on")}<div class="two"><div><label>${t("cgaccn")}</label>${inp("b2", t("cgbank") + " 2")}</div><div><label>${t("cgaccno")}</label>${inp("n2")}</div></div>` +
-    `<label>${t("cgmomoq")}</label>${yn("momo")}</div>` +
+    `<label>${t("cgb2q")}</label>${yn("b2on")}<div class="two"><div><label>${t("cgaccn")}</label>${inp("b2", t("cgbank") + " 2")}</div><div><label>${t("cgaccno")}</label>${inp("n2")}</div></div></div>` +
     `<div class="card"><div class="ttl">${t("cgcardt")}</div><p class="mut" style="font-size:14px;margin:4px 0 0">${t("cgcardh")}</p><label>${t("cgcardb")}</label><select data-ca="cb"><option value="bank"${o.cb === "bank" ? " selected" : ""}>${t("cgbank")} 1</option><option value="bank2"${o.cb === "bank2" ? " selected" : ""}>${t("cgbank")} 2</option></select>` +
     `<div class="two"><div><label>${t("cgcardc")}</label><input data-ca="cc" inputmode="decimal" value="${esc(o.cc)}"></div><div><label>${t("cgcardx")}</label><input data-ca="ct" inputmode="decimal" value="${esc(o.ct)}"></div></div><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgcarde")}</p></div>` +
     `<div class="card"><div class="ttl">${t("cgsav")}</div><p class="mut" style="font-size:14px;margin:4px 0 0">${t("cgsavh")}</p><label>${t("cgsavacc")}</label><select data-ca="svb">${CGM.filter(
@@ -12226,7 +12220,6 @@ function cigClick(a, b) {
       b2on: c.b2on ? "1" : "0",
       b2: c.b2 || "",
       n2: c.n2 || "",
-      momo: c.momo === 0 ? "0" : "1",
       cb: c.cb || "bank",
       cc: c.cc !== undefined ? String(c.cc) : "0",
       ct: c.ct !== undefined ? String(c.ct) : "18",
@@ -12262,7 +12255,6 @@ function cigClick(a, b) {
         b2on,
         b2: CA.b2.trim(),
         n2: CA.n2.trim(),
-        momo: CA.momo === "0" ? 0 : 1,
         cb: b2on && CA.cb === "bank2" ? "bank2" : "bank",
         cc,
         ct,
@@ -12382,7 +12374,7 @@ function repHtml() {
   );
 }
 // End-of-shift close: the bar staff count the till and mobile money; any difference is kept under their name
-let SHF = { cash: "", om: "", momo: "", note: "" },
+let SHF = { cash: "", om: "", note: "" },
   SHX = "";
 const SHM = ["cash", "om", "momo"];
 function shiftFrom() {
@@ -12459,7 +12451,6 @@ function vShift() {
     `<button class="btn s" data-a="shb">${t("back")}</button><div class="card"><b>${t("shift")}</b><p class="mut">${t("shsince")} ${shDT(fr)} · ${c.n} ${t(c.n === 1 ? "shrec1" : "shrecs")}</p><p class="mut">${t("shhelp")}</p>` +
     inp("cash", t("shcash")) +
     inp("om", t("shom")) +
-    (momoOn() ? inp("momo", t("shmomo")) : "") +
     `<label>${t("shnote")}</label><input data-sh="note" value="${esc(SHF.note)}"><button class="btn" data-a="shs">${t("shsave")}</button></div>`
   );
 }
@@ -12490,7 +12481,7 @@ function shiftSave() {
   });
   S.shifts = S.shifts || [];
   S.shifts.unshift(s);
-  SHF = { cash: "", om: "", momo: "", note: "" };
+  SHF = { cash: "", om: "", note: "" };
   return s;
 }
 function shiftHtml(s) {
@@ -15739,6 +15730,7 @@ function buildReportSheets() {
     B = (x) => ({ v: x, s: 1 }),
     BN = (x) => ({ v: x, s: 3 }),
     lc = fr ? "fr-FR" : "en-GB",
+    mc = metCols(d.rs),
     ord = { room: 0, bar: 1, acct: 2 };
   const ops = d.op.slice().sort((a, b) => ord[a.x.type] - ord[b.x.type]),
     byT = { room: 0, bar: 0, acct: 0 };
@@ -15800,7 +15792,7 @@ function buildReportSheets() {
         ]
   )
     .concat(
-      MET.map((m) => t(m)),
+      mc.map((m) => t(m)),
       [t("status")],
     )
     .map(B);
@@ -15822,12 +15814,12 @@ function buildReportSheets() {
       q.tva,
       q.tot,
     ].concat(
-      MET.map((m) => r.pays.filter((p) => p.m === m).reduce((a, p) => a + p.a, 0)),
+      mc.map((m) => r.pays.filter((p) => p.m === m).reduce((a, p) => a + p.a, 0)),
       [r.hist ? t("edited") : ""],
     );
   });
   const tot2 = ["", "", "", "", "", "", B("TOTAL")];
-  for (let c = 7; c < 7 + 4 + MET.length; c++) tot2.push(BN(rr.reduce((a, r) => a + r[c], 0)));
+  for (let c = 7; c < 7 + 4 + mc.length; c++) tot2.push(BN(rr.reduce((a, r) => a + r[c], 0)));
   const s2 = [h2].concat(rr, [tot2]);
   const h3 = (
     fr
@@ -15879,17 +15871,17 @@ function buildReportSheets() {
       s4.push([t(q.x.type), q.x.label, l.d ? dlabel(l.d) : "", l.n, l.q, l.base, l.v, l.base + l.v]);
     });
   });
+  const shs = (S.shifts || []).filter(shInRange),
+    shm = SHM.filter((m) => momoF(m) || shs.some((z) => z.exp[m] || z.cnt[m]));
   const s5 = [
     [t("shx_d"), t("shx_t"), t("by"), t("shx_from"), t("shx_n"), t("shbar")]
       .concat(
-        ...SHM.map((m) => [t(m) + " " + t("shexp"), t(m) + " " + t("shcnt"), t(m) + " " + t("shdiff")]),
+        ...shm.map((m) => [t(m) + " " + t("shexp"), t(m) + " " + t("shcnt"), t(m) + " " + t("shdiff")]),
         [t("shx_tot"), t("shnote2"), t("shx_st")],
       )
       .map(B),
   ];
-  (S.shifts || [])
-    .filter(shInRange)
-    .slice()
+  shs
     .sort((x, y) => (x.at < y.at ? -1 : 1))
     .forEach((z) => {
       const dt = new Date(z.at);
@@ -15906,7 +15898,7 @@ function buildReportSheets() {
           }),
           z.n,
           z.tot,
-        ].concat(...SHM.map((m) => [z.exp[m] || 0, z.cnt[m] || 0, (z.cnt[m] || 0) - (z.exp[m] || 0)]), [
+        ].concat(...shm.map((m) => [z.exp[m] || 0, z.cnt[m] || 0, (z.cnt[m] || 0) - (z.exp[m] || 0)]), [
           z.x ? 0 : shDiff(z),
           z.note || "",
           z.x ? t("shcanl") + " (" + z.x.by + ")" : "",
@@ -15927,7 +15919,7 @@ function buildReportSheets() {
       [18, 12, 8, 16, 14, 20, 60, 14, 14, 12, 14, 12, 14, 12, 12, 12, 12],
       [16, 22, 22, 14, 14, 14],
       [16, 22, 12, 34, 8, 16, 12, 14],
-      [12, 8, 16, 16, 10, 14, 14, 14, 12, 14, 14, 12, 14, 14, 12, 14, 30, 18],
+      [12, 8, 16, 16, 10, 14].concat(...shm.map(() => [14, 14, 12]), [14, 30, 18]),
     ],
   ];
 }
@@ -17570,6 +17562,7 @@ async function exportCsv(list, nm) {
   if (isBar()) return;
   const fnm = (nm || "ventes-" + ymd(new Date())) + ".csv";
   const fr = S.cfg.lang === "fr",
+    mc = metCols(list || S.rec),
     sep = fr ? ";" : ",",
     q = (v) => {
       v = String(v);
@@ -17604,7 +17597,7 @@ async function exportCsv(list, nm) {
           "Total",
         ]
   ).concat(
-    MET.map((m) => t(m)),
+    mc.map((m) => t(m)),
     [t("status")],
   );
   const rows = (list || S.rec)
@@ -17629,7 +17622,7 @@ async function exportCsv(list, nm) {
         z * s.tva,
         z * s.tot,
       ].concat(
-        MET.map((m) => z * r.pays.filter((p) => p.m === m).reduce((a, p) => a + p.a, 0)),
+        mc.map((m) => z * r.pays.filter((p) => p.m === m).reduce((a, p) => a + p.a, 0)),
         [r.void ? t("voidl") + ": " + ((r.hist || []).slice(-1)[0] || {}).why : r.hist ? t("edited") : ""],
       );
     });
@@ -18996,7 +18989,7 @@ document.addEventListener("click", async (e) => {
     repHtml();
     return;
   } else if (a === "shc") {
-    SHF = { cash: "", om: "", momo: "", note: "" };
+    SHF = { cash: "", om: "", note: "" };
     V = "shift";
     window.scrollTo(0, 0);
   } else if (a === "shb") {

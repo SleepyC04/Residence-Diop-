@@ -1,7 +1,12 @@
 {
-  "v": 112,
-  "min": 112,
+  "v": 113,
+  "min": 113,
   "notes": [
+    {
+      "v": 113,
+      "fr": "Après minuit, ventes et paiements comptent encore pour la veille jusqu’à « Clôturer la nuit » (ou 06:00). Ensuite, le nouveau jour commence.",
+      "en": "After midnight, sales and payments still count for the day before until you tap “Close the night” (or 06:00). Then the new day starts."
+    },
     {
       "v": 112,
       "fr": "Connexion réparée : Colony ne renvoie plus à la page de connexion, et se déconnecter d’un appareil ne déconnecte plus les autres.",

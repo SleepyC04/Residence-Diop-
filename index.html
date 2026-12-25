@@ -3409,6 +3409,9 @@ details.fold > summary .mut {
   font-weight: 700;
 }
 /* what is left to pay, always in view on a phone and an upright tablet */
+.ngtb {
+  border-color: #e8a317;
+}
 .pbar {
   position: fixed;
   left: 0;
@@ -6468,6 +6471,13 @@ Object.assign(L.en, {
 Object.assign(L.fr, { refused: "modification(s) refusée(s) par le serveur, remise(s) comme avant" });
 Object.assign(L.en, { refused: "change(s) refused by the server and put back" });
 Object.assign(L.fr, {
+  ngt_of: "nuit du",
+  ngt_t: "Nuit du {d}",
+  ngt_d:
+    "Les ventes et paiements comptent encore pour le {d}, jusqu’à la clôture de la nuit (ou 06:00). Ensuite, le nouveau jour commence.",
+  ngt_b: "Clôturer la nuit",
+  ngt_ok: "Nuit clôturée. Colony compte maintenant pour le {d}",
+  ngt_nc: "Laissez vide ce que vous ne comptez pas : ce sera noté « non compté ».",
   shift: "Clôture de service",
   shbtn: "Clôturer mon service",
   shbtnad: "Clôturer le service du bar",
@@ -6508,6 +6518,13 @@ Object.assign(L.fr, {
   shx_n: "Reçus bar",
 });
 Object.assign(L.en, {
+  ngt_of: "night of",
+  ngt_t: "Night of {d}",
+  ngt_d:
+    "Sales and payments still count for {d}, until the night is closed (or 06:00). The new day starts after that.",
+  ngt_b: "Close the night",
+  ngt_ok: "Night closed. Colony now counts for {d}",
+  ngt_nc: "Leave empty what you do not count: it will be marked “not counted”.",
   shift: "End-of-shift close",
   shbtn: "Close my shift",
   shbtnad: "Close the bar shift",
@@ -7039,7 +7056,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 112;
+const APPV = 113;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -7599,7 +7616,9 @@ function vTabs() {
   const bo = isBar(),
     td = iso(new Date());
   // Calme: page title with today's date, the two "new note" buttons beside it
-  let o = `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(td))}</div><h1>${t("tabs")}</h1></div>${isVw() ? "" : `<div class="pga"><button class="btn s" data-a="na">${t("na")}</button><button class="btn" data-a="nb">${t("nb")}</button></div>`}</div>`;
+  let o =
+    `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(wday()))}</div><h1>${t("tabs")}</h1></div>${isVw() ? "" : `<div class="pga"><button class="btn s" data-a="na">${t("na")}</button><button class="btn" data-a="nb">${t("nb")}</button></div>`}</div>` +
+    nightBar(1);
   // summary cards: what is still to collect, rooms taken tonight, guests still to arrive today
   if (!bo) {
     const op = S.tabs.filter((x) => !isJoined(x)),
@@ -8074,7 +8093,7 @@ function vTab() {
     `</details>` +
     (isBar()
       ? ""
-      : `<div class="card wdt" style="${ADT ? "border-color:#e8a317;background:rgba(232,163,23,.15)" : ""}"><label>${t("itemsdate")}${isClosed(ADT || iso(new Date())) ? " ⛔ " + t("dayclosed") : ADT ? " ⚠ " + t("pastdate") : ""}</label><input type="date" data-adt="1" value="${ADT || iso(new Date())}"></div>`) +
+      : `<div class="card wdt" style="${ADT ? "border-color:#e8a317;background:rgba(232,163,23,.15)" : ""}"><label>${t("itemsdate")}${isClosed(ADT || wday()) ? " ⛔ " + t("dayclosed") : ADT && ADT < wday() ? " ⚠ " + t("pastdate") : !ADT && nightOn() ? " 🌙" : ""}</label><input type="date" data-adt="1" value="${ADT || wday()}"></div>`) +
     // rooms already on this bill stay in view; joining the first one is done under "Séjour et prix"
     (JP || S.tabs.some((y) => y.into === x.id) ? joinCard(x) : "") +
     menuGrid() +
@@ -8189,8 +8208,8 @@ function vSel() {
     ch = S.rec.filter((r) => SEL.ids.has(r.no)),
     n = ch.length,
     tot = ch.filter((r) => !r.void).reduce((a, r) => a + r.snap.tot, 0),
-    td = iso(new Date()),
-    yd = iso(new Date(Date.now() - 864e5)),
+    td = wday(),
+    yd = prevDay(td),
     go = `<button class="btn" data-a="selgo"${n ? "" : " disabled"}>📄 ${n === 1 ? t("selgo1") : t("selgon").replace("{n}", n)}</button>`;
   return (
     `<div class="sl"><div class="card sla"><b>${t("selt")}</b><div class="two" style="margin-top:8px"><button class="btn s${SEL.day === td ? " sel" : ""}" data-a="selday" data-d="${td}">${t("today")}</button><button class="btn s${SEL.day === yd ? " sel" : ""}" data-a="selday" data-d="${yd}">${t("selyd")}</button></div><label>${t("selday")}</label><input type="date" data-sel="day" value="${SEL.day}"><label>${t("selwho")}</label><input data-sel="q" value="${esc(SEL.q || "")}" placeholder="${t("selwhop")}" autocomplete="off"><div class="two" style="margin-top:8px"><button class="btn s" data-a="selall">${t("selall")}</button><button class="btn s" data-a="selnone">${t("selnone")}</button></div>` +
@@ -8278,7 +8297,7 @@ function vIvPay() {
       ? ivDueCard(r)
       : `<div class="card"><b>${t("iv_pay")}</b><div class="two"><select id="ipm">${metOpts(IVM())}</select><input id="ipa" type="number" inputmode="numeric" value="${left}"></div>` +
         `<div id="ipasw" style="display:none;margin-top:8px"><label style="margin-top:0">${t("assocwho")}</label><select id="ipas"><option value="">${t("assocpick")}</option>${ASSOCS.map((z) => `<option value="${z.k}">${esc(z.n)} · ${z.acc}</option>`).join("")}</select></div>` +
-        `<label>${t("iv_payd")}</label><input type="date" id="ipd" value="${td}" max="${td}" min="${iso(new Date(r.ts))}"><div class="mut" style="font-size:12px;margin-top:6px">${t("iv_nocard")}</div>${IVP.err ? `<p style="color:var(--rd)">${esc(IVP.err)}</p>` : ""}<button class="btn" data-a="ivsave">${t("iv_save")}</button></div>`) +
+        `<label>${t("iv_payd")}</label><input type="date" id="ipd" value="${wday() < iso(new Date(r.ts)) ? td : wday()}" max="${td}" min="${iso(new Date(r.ts))}"><div class="mut" style="font-size:12px;margin-top:6px">${t("iv_nocard")}</div>${IVP.err ? `<p style="color:var(--rd)">${esc(IVP.err)}</p>` : ""}<button class="btn" data-a="ivsave">${t("iv_save")}</button></div>`) +
     `</div>`
   );
 }
@@ -8911,7 +8930,7 @@ function catList() {
 function menuGrid() {
   let o = S.menu.length > 8 ? menuTools() : "";
   const x = tab(),
-    dt = ADT || iso(new Date());
+    dt = ADT || wday();
   for (const c of catList()) {
     const its = S.menu.map((m, i) => [m, i]).filter(([m]) => (m.c || "") === c && m.a !== 0);
     if (!its.length) continue;
@@ -9620,7 +9639,7 @@ function cigFlows() {
   );
   (S.shifts || []).forEach((s) => {
     if (s.x) return;
-    const d = dOf(s.at);
+    const d = shDay(s);
     SHM.forEach((m) => {
       const v = ((s.cnt || {})[m] || 0) - ((s.exp || {})[m] || 0);
       if (v) L.push({ d, m, a: v, k: "ec", tm: s.at || "", lb: t("cgecs") + " · " + (s.by || "") });
@@ -10813,7 +10832,7 @@ function cgSig(from, to) {
   let ec = 0;
   (S.shifts || []).forEach((z) => {
     if (z.x) return;
-    const d = iso(new Date(z.at));
+    const d = shDay(z);
     if (d < from || d > to) return;
     SHM.forEach((m) => {
       ec += ((z.cnt || {})[m] || 0) - ((z.exp || {})[m] || 0);
@@ -11361,7 +11380,7 @@ function cgJournals(from, to) {
   );
   (S.shifts || []).forEach((z) => {
     if (z.x) return;
-    const d = dOf(z.at);
+    const d = shDay(z);
     if (!inr(d)) return;
     SHM.forEach((m) => {
       const v = ((z.cnt || {})[m] || 0) - ((z.exp || {})[m] || 0);
@@ -12067,7 +12086,7 @@ function bdAct(y) {
   cgAuto().forEach((e) => put("out", "bnk", e.d, e.amt));
   (S.shifts || []).forEach((s) => {
     if (s.x) return;
-    SHM.forEach((m) => put("in", "ec", dOf(s.at), ((s.cnt || {})[m] || 0) - ((s.exp || {})[m] || 0)));
+    SHM.forEach((m) => put("in", "ec", shDay(s), ((s.cnt || {})[m] || 0) - ((s.exp || {})[m] || 0)));
   });
   return A;
 }
@@ -13878,12 +13897,20 @@ function cigClick(a, b) {
     if (!as) return true;
     if (!x || !SES || SES.role !== "admin") return true;
     ADT = "";
-    if (isClosed(iso(new Date()))) {
+    if (isClosed(wday())) {
       toast("⛔ " + t("dayclosed"));
       return true;
     }
     const d = Math.round(due(x));
-    if (d > 0) x.pays.push({ m: "assoc", as: as.k, a: d, ts: new Date().toISOString(), by: SES.name });
+    if (d > 0)
+      x.pays.push({
+        m: "assoc",
+        as: as.k,
+        a: d,
+        ts: new Date().toISOString(),
+        by: SES.name,
+        ...(payWd() ? { wd: payWd() } : {}),
+      });
     S.cig = Object.assign({ id: "cfg" }, S.cig || {}, { rdas: as.k });
     closeTab(x);
     return false;
@@ -14092,7 +14119,7 @@ function cigClick(a, b) {
 const perL = (a, b) =>
   a === b
     ? t("per_day").replace("{d}", dshort(a))
-    : t(a === b.slice(0, 8) + "01" && b === iso(new Date()) ? "per_mtd" : "per_rng")
+    : t(a === b.slice(0, 8) + "01" && (b === wday() || b === iso(new Date())) ? "per_mtd" : "per_rng")
         .replace("{a}", dshort(a))
         .replace("{b}", dshort(b));
 function vRep() {
@@ -14104,7 +14131,7 @@ function vRep() {
     sum = (l) => l.reduce((a, q) => a + q.due, 0),
     ivs = ivSec();
   return (
-    `<div class="pgh" style="margin-bottom:8px"><div class="pgt"><div class="mut">${esc(dlong(iso(new Date())))}</div><h1>${t("rep")}</h1></div></div><div class="card rpd"><div class="two"><div><label style="margin-top:0">${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label style="margin-top:0">${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div>${perBtns("rd", RP, [0, 7, 30, "m"])}<div class="mut" style="margin-top:8px">${perL(RP.from, RP.to)}<br>${t("closed")} (${d.rs.length}) · ${f(d.tot)}</div></div>` +
+    `<div class="pgh" style="margin-bottom:8px"><div class="pgt"><div class="mut">${esc(dlong(wday()))}</div><h1>${t("rep")}</h1></div></div>${nightBar()}<div class="card rpd"><div class="two"><div><label style="margin-top:0">${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label style="margin-top:0">${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div>${perBtns("rd", RP, [0, 7, 30, "m"])}<div class="mut" style="margin-top:8px">${perL(RP.from, RP.to)}<br>${t("closed")} (${d.rs.length}) · ${f(d.tot)}</div></div>` +
     (sv ? `<div class="card">${svHtml(0)}</div>` : "") +
     sc.top +
     ovCard() +
@@ -14196,6 +14223,43 @@ function shiftCalc(from, to) {
   const op = S.tabs.filter((x) => x.type === "bar" && due(x) > 0);
   return { by, n, tot, rmp, opn: op.length, opd: op.reduce((a, x) => a + due(x), 0) };
 }
+// v113: the hotel's day goes on after midnight. Until NITH (06:00), what is sold, paid or closed still counts for the day
+// before, or until someone closes the night: a till close made in those hours keeps in nd the day it ends (or an admin
+// closes that day in Réglages). From then on the new day counts. Real times (p.ts, r.at, l.e) never change.
+// Rooms (nights, arrivals, departures) stay on calendar dates.
+const NITH = 6;
+function wday() {
+  const n = new Date(),
+    td = iso(n);
+  if (n.getHours() >= NITH) return td;
+  const pd = prevDay(td);
+  return isClosed(pd) || (S.shifts || []).some((s) => !s.x && s.nd === pd) ? td : pd;
+}
+const nightOn = () => wday() !== iso(new Date());
+// the day a till close belongs to
+const shDay = (s) => s.nd || iso(new Date(s.at));
+// a moment of the real clock, written on day d
+const onDay = (d, n) =>
+  d === iso(n) ? n : new Date(d + "T" + p2(n.getHours()) + ":" + p2(n.getMinutes()) + ":00");
+// a receipt made after midnight for the day before: "nuit du 24/12/2026" beside its real time
+const recNight = (x) => {
+  if (!x.at) return "";
+  const a = new Date(x.at);
+  return a.getHours() < NITH && iso(new Date(x.ts)) === prevDay(iso(a)) ? t("ngt_of") + " " : "";
+};
+// the line saying that the night still counts for the day before; w: with the button that closes it
+const nightBar = (w) =>
+  nightOn()
+    ? `<div class="card ngtb"><b>🌙 ${t("ngt_t").replace("{d}", dlong(wday()))}</b><div class="mut">${t("ngt_d").replace("{d}", dshort(wday()))}</div>${w && !subRO() && (isBar() || (SES && SES.role === "admin")) ? `<button class="btn" data-a="shc">${t("ngt_b")}</button>` : ""}</div>`
+    : "";
+// Reports opens on the day being worked; dates chosen by hand are kept
+let RPD = "";
+function rpDay() {
+  const d = wday();
+  if (!RPD) RPD = iso(new Date());
+  if (d !== RPD && RP.from === RP.to && RP.from === RPD) RP = { from: d, to: d };
+  RPD = d;
+}
 const shDiff = (s) => SHM.reduce((a, m) => a + (s.cnt[m] || 0) - (s.exp[m] || 0), 0);
 const shDT = (v) =>
   new Date(v).toLocaleString(S.cfg.lang === "fr" ? "fr-FR" : "en-GB", {
@@ -14215,12 +14279,12 @@ function vShift() {
   const fr = shiftFrom(),
     c = shiftCalc(fr, new Date().toISOString()),
     inp = (k, lb) =>
-      `<label>${lb}</label><input data-sh="${k}" inputmode="numeric" placeholder="0" value="${esc(SHF[k])}">`;
+      `<label>${lb}</label><input data-sh="${k}" inputmode="numeric" placeholder="${t("shnc")}" value="${esc(SHF[k])}">`;
   return (
-    `<button class="btn s" data-a="shb">${t("back")}</button><div class="card"><b>${t("shift")}</b><p class="mut">${t("shsince")} ${shDT(fr)} · ${c.n} ${t(c.n === 1 ? "shrec1" : "shrecs")}</p><p class="mut">${t("shhelp")}</p>` +
+    `<button class="btn s" data-a="shb">${t("back")}</button>${nightBar()}<div class="card"><b>${t(nightOn() ? "ngt_b" : "shift")}</b><p class="mut">${t("shsince")} ${shDT(fr)} · ${c.n} ${t(c.n === 1 ? "shrec1" : "shrecs")}</p><p class="mut">${t("shhelp")} ${t("ngt_nc")}</p>` +
     inp("cash", t("shcash")) +
     inp("om", t("shom")) +
-    `<label>${t("shnote")}</label><input data-sh="note" value="${esc(SHF.note)}"><button class="btn" data-a="shs">${t("shsave")}</button></div>`
+    `<label>${t("shnote")}</label><input data-sh="note" value="${esc(SHF.note)}"><button class="btn" data-a="shs">${t(nightOn() ? "ngt_b" : "shsave")}</button></div>`
   );
 }
 function shiftSave() {
@@ -14245,9 +14309,14 @@ function shiftSave() {
   MET.forEach((m) => {
     s.exp[m] = c.by[m] || 0;
   });
+  // a box left empty is not a till of 0: it is "not counted", no difference is recorded (nor booked in Cigale)
   SHM.forEach((m) => {
-    s.cnt[m] = num(SHF[m]);
+    if (m in SHF && String(SHF[m]).trim() === "") {
+      s.cnt[m] = s.exp[m];
+      if (s.exp[m]) (s.nc = s.nc || {})[m] = 1;
+    } else s.cnt[m] = num(SHF[m]);
   });
+  if (nightOn()) s.nd = wday();
   S.shifts = S.shifts || [];
   S.shifts.unshift(s);
   SHF = { cash: "", om: "", note: "" };
@@ -14257,7 +14326,7 @@ function shiftHtml(s) {
   const dd = shDiff(s),
     rows = MET.filter((m) => (SHM.includes(m) && (momoF(m) || s.cnt[m])) || s.exp[m])
       .map((m) => {
-        const cn = SHM.includes(m),
+        const cn = SHM.includes(m) && !(s.nc || {})[m],
           e = s.exp[m] || 0,
           k = cn ? s.cnt[m] || 0 : 0,
           d = k - e;
@@ -14266,7 +14335,7 @@ function shiftHtml(s) {
       .join("");
   showHtml(
     (s.x ? `<div class="net" style="justify-content:center;color:#b00020">${t("shcanl")}</div>` : "") +
-      `<div class="c"><b>${esc(S.cfg.name)}</b><br>${t("shift")}</div><hr><div class="row"><span>${t("from")}</span><span>${shDT(s.from)}</span></div><div class="row"><span>${t("to")}</span><span>${shDT(s.at)}</span></div><div>${t("by")} : ${esc(s.by)}</div><hr><div class="row"><span>${t("shbar")} (${s.n} ${t(s.n === 1 ? "shrec1" : "shrecs")})</span><span>${f(s.tot)}</span></div>${s.rmp ? `<div class="row"><span>${t("shrmp")}</span><span>${f(s.rmp)}</span></div>` : ""}<hr><table><tr><th></th><th class="r">${t("shexp")}</th><th class="r">${t("shcnt")}</th><th class="r">${t("shdiff")}</th></tr>${rows}</table><div class="net"><span>${t("shdiff")}</span><span>${dd < 0 ? t("shshort") + " " + f(-dd) : dd > 0 ? t("shover") + " " + f(dd) : t("shok")}</span></div>` +
+      `<div class="c"><b>${esc(S.cfg.name)}</b><br>${t("shift")}${s.nd ? `<br>${t("ngt_t").replace("{d}", dlong(s.nd))}` : ""}</div><hr><div class="row"><span>${t("from")}</span><span>${shDT(s.from)}</span></div><div class="row"><span>${t("to")}</span><span>${shDT(s.at)}</span></div><div>${t("by")} : ${esc(s.by)}</div><hr><div class="row"><span>${t("shbar")} (${s.n} ${t(s.n === 1 ? "shrec1" : "shrecs")})</span><span>${f(s.tot)}</span></div>${s.rmp ? `<div class="row"><span>${t("shrmp")}</span><span>${f(s.rmp)}</span></div>` : ""}<hr><table><tr><th></th><th class="r">${t("shexp")}</th><th class="r">${t("shcnt")}</th><th class="r">${t("shdiff")}</th></tr>${rows}</table><div class="net"><span>${t("shdiff")}</span><span>${dd < 0 ? t("shshort") + " " + f(-dd) : dd > 0 ? t("shover") + " " + f(dd) : t("shok")}</span></div>` +
       (s.note ? `<div>${t("shnote2")} : ${esc(s.note)}</div>` : "") +
       (s.opn
         ? `<div style="margin-top:6px">${t("shopen")} : ${s.opn} · ${t("left")} ${f(s.opd)}</div>`
@@ -14278,11 +14347,11 @@ function shiftHtml(s) {
     0,
     null,
     "",
-    "Cloture-caisse-" + String(s.at || s.to || "").slice(0, 10),
+    "Cloture-caisse-" + shDay(s),
   );
 }
 const shInRange = (s) => {
-  const k = ymd(new Date(s.at));
+  const k = shDay(s).replace(/-/g, "");
   return k >= RP.from.replace(/-/g, "") && k <= RP.to.replace(/-/g, "");
 };
 function shiftCards() {
@@ -14292,7 +14361,7 @@ function shiftCards() {
   if ((ad || bar) && !subRO()) {
     const fr = shiftFrom(),
       c = shiftCalc(fr, new Date().toISOString());
-    top = `<div class="card"><b>${t("shift")}</b><p class="mut">${t("shsince")} ${shDT(fr)} · ${c.n} ${t(c.n === 1 ? "shrec1" : "shrecs")}</p><button class="btn" data-a="shc">${t(bar ? "shbtn" : "shbtnad")}</button></div>`;
+    top = `<div class="card"><b>${t("shift")}</b><p class="mut">${t("shsince")} ${shDT(fr)} · ${c.n} ${t(c.n === 1 ? "shrec1" : "shrecs")}</p><button class="btn" data-a="shc">${t(nightOn() ? "ngt_b" : bar ? "shbtn" : "shbtnad")}</button></div>`;
   }
   const ls = (S.shifts || [])
     .filter((s) => shInRange(s) && (!bar || s.by === (SES && SES.name)))
@@ -14304,7 +14373,7 @@ function shiftCards() {
       ? ls
           .map(
             (s) =>
-              `<div class="row"><span>${shDT(s.at)} · ${esc(s.by)}${s.x ? ` <span class="mut">(${t("shcanl")})</span>` : ""}</span><span>${s.x ? "" : shLbl(shDiff(s))}</span></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px"><button class="lgb" data-a="shp" data-z="${s.id}">${t("shview")}</button>${ad && !s.x ? `<button class="lgb" data-a="shx" data-z="${s.id}">${SHX === s.id ? t("shcanc") : t("shcan")}</button>` : ""}</div>`,
+              `<div class="row"><span>${shDT(s.at)} · ${esc(s.by)}${s.nd ? ` · 🌙 ${dshort(s.nd)}` : ""}${s.x ? ` <span class="mut">(${t("shcanl")})</span>` : ""}</span><span>${s.x ? "" : s.nc && !shDiff(s) ? `<span class="mut">${t("shnc")}</span>` : shLbl(shDiff(s))}</span></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px"><button class="lgb" data-a="shp" data-z="${s.id}">${t("shview")}</button>${ad && !s.x ? `<button class="lgb" data-a="shx" data-z="${s.id}">${SHX === s.id ? t("shcanc") : t("shcan")}</button>` : ""}</div>`,
           )
           .join("")
       : `<p class="mut">${t("shnone")}</p>`) +
@@ -14437,8 +14506,11 @@ function tabRows(c, ro) {
 document.addEventListener("touchstart", () => {}, { passive: true });
 // bank transfer, cheque or card: the date on the bank statement, when the payment is entered later
 const PVD = ["bank", "card"],
-  // the working date of the bill when it is a day already over, "" otherwise
-  payWd = () => (ADT && !isBar() && ADT < iso(new Date()) ? ADT : ""),
+  // the working date of the bill when it is a day already over (after midnight, the night still open), "" otherwise
+  payWd = () => {
+    const d = (!isBar() && ADT) || wday();
+    return d < iso(new Date()) ? d : "";
+  },
   pdDef = () => payWd() || iso(new Date()),
   payDateH = () =>
     `<div id="pdw" style="display:none;margin-bottom:8px"><label style="margin-top:0">${t("payvd")}</label><input type="date" id="pd" value="${pdDef()}" max="${iso(new Date())}"></div>` +
@@ -15453,7 +15525,7 @@ function invPages(x, rd) {
   nl(16);
   T((x.pf && !x.pfm ? "" : "N° ") + x.no, 0, 1, 14, "c");
   nl(20);
-  T(d.toLocaleDateString(lc), M);
+  T(recNight(x) + d.toLocaleDateString(lc), M);
   T(d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" }), R, 0, 10, "r");
   nl();
   if (x.inv && x.dl) {
@@ -15990,7 +16062,7 @@ const bkiSel = () => {
 // the record, not a sale, not in snap). With nothing left to invoice it is a statement (rlv: 1), not saved.
 function bkiMake(dl) {
   const os = bkiSel(),
-    wd = iso(new Date()),
+    wd = wday(),
     pdl = bkiPdl(os),
     us = os.filter((o) => o.p.n && o.p.why !== "tva"),
     c = S.cfg,
@@ -16049,9 +16121,10 @@ function bkiMake(dl) {
   });
   x.guest = to || x.guest;
   if (pdl.length) x.pdl = pdl;
-  x.no = nextNo(nw);
-  x.ts = nw.toISOString();
-  x.at = x.ts;
+  const dd = onDay(wd, nw);
+  x.no = nextNo(dd);
+  x.ts = dd.toISOString();
+  x.at = nw.toISOString();
   x.hd = { name: c.name, addr: c.addr, nif: c.nif, cle: c.cle, foot: c.foot };
   x.by = SES ? SES.name : "";
   x.inv = 1;
@@ -17768,11 +17841,14 @@ function buildReportSheets() {
           }),
           z.n,
           z.tot,
-        ].concat(...shm.map((m) => [z.exp[m] || 0, z.cnt[m] || 0, (z.cnt[m] || 0) - (z.exp[m] || 0)]), [
-          z.x ? 0 : shDiff(z),
-          z.note || "",
-          z.x ? t("shcanl") + " (" + z.x.by + ")" : "",
-        ]),
+        ].concat(
+          ...shm.map((m) => [
+            z.exp[m] || 0,
+            (z.nc || {})[m] ? "" : z.cnt[m] || 0,
+            (z.nc || {})[m] ? t("shnc") : (z.cnt[m] || 0) - (z.exp[m] || 0),
+          ]),
+          [z.x ? 0 : shDiff(z), z.note || "", z.x ? t("shcanl") + " (" + z.x.by + ")" : ""],
+        ),
       );
     });
   return [
@@ -19314,7 +19390,7 @@ function recHtml(x) {
     s = snapOf(x),
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB",
     d = new Date(x.ts);
-  let o = `<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}${x.rlv ? "" : `<div>${t(x.type)} ${esc(rlab(x))}</div>`}${x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
+  let o = `<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${recNight(x)}${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}${x.rlv ? "" : `<div>${t(x.type)} ${esc(rlab(x))}</div>`}${x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
   if (x.rlv)
     return (
       o.slice(0, o.lastIndexOf('<hr><table class="lt">')) +
@@ -19431,17 +19507,19 @@ function closeTab(x, iv, dl) {
   if (!lines(x).length) return;
   if (due(x) > 0 && !(iv && ivOk(x))) return;
   const c = S.cfg,
-    wd = ADT || iso(new Date()),
+    wd = ADT || wday(),
     nw = new Date(),
-    dd = ADT ? new Date(ADT + "T" + p2(nw.getHours()) + ":" + p2(nw.getMinutes()) + ":00") : nw;
+    dd = onDay(wd, nw),
+    // nights on a room bill go by the calendar, as the bill showed them (stayNights)
+    od = nextDay(ADT || iso(nw));
   if (isClosed(wd)) {
     toast("⛔ " + t("dayclosed"));
     return;
   }
-  if (x.type === "room" && x.nm && !x.out) x.out = nextDay(wd);
+  if (x.type === "room" && x.nm && !x.out) x.out = od;
   const js = S.tabs.filter((y) => y.into === x.id);
   js.forEach((y) => {
-    if (y.nm && !y.out) y.out = nextDay(wd);
+    if (y.nm && !y.out) y.out = od;
   });
   if (js.length)
     x.also = js.map((y) => ({ label: y.label, guest: y.guest, ar: y.ar, out: y.nm ? y.out || "" : dep(y) }));
@@ -19746,17 +19824,17 @@ function ovCard() {
     c = sum(cnt, RP.from, n),
     // dates that end today are compared with the days before up to the same time of day, not with a full day
     pe = dPlus(RP.from, -1),
-    now = hmT(new Date()),
+    now = Date.now() - 864e5,
     late =
-      RP.to === iso(new Date())
+      RP.to === wday()
         ? S.rec
-            .filter((r) => !r.void && dOf(r) === pe && hmT(r.at || r.ts) > now)
+            .filter((r) => !r.void && dOf(r) === pe && Date.parse(r.at || r.ts) > now)
             .reduce((z, r) => z + r.snap.tot, 0)
         : 0,
     pv = sum(day, dPlus(RP.from, -n), n) - late,
     dp = pv ? Math.round((100 * (tot - pv)) / pv) : null,
     // days still to come are not counted in the average
-    td = iso(new Date()),
+    td = wday(),
     nd = Math.max(1, dspan(RP.from, RP.to > td && RP.from <= td ? td : RP.to)),
     k = (l, v, s, cl) =>
       `<div><div class="mut">${l}</div><div class="smv">${v}</div>${s ? `<small class="${cl || ""}">${s}</small>` : ""}</div>`;
@@ -19858,7 +19936,7 @@ function cgDayChart(d) {
 
 // ---- period buttons (Reports, Receipts, Cigale): the period shown is the one filled in ----
 function perBtns(a, P, L2) {
-  const n = new Date(),
+  const n = a === "rd" ? onDay(wday(), new Date()) : new Date(),
     td = iso(n),
     m0 = iso(new Date(n.getFullYear(), n.getMonth(), 1)),
     R0 = {
@@ -20282,6 +20360,7 @@ document.addEventListener("click", async (e) => {
     SEL = null;
     RF = RQ = "";
     V = n.dataset.v;
+    if (V === "rep") rpDay();
     R();
     if (V === "set" && sb) loadMem();
     window.scrollTo(0, 0);
@@ -20429,12 +20508,12 @@ document.addEventListener("click", async (e) => {
     V = x && x.type === "room" ? "res" : "tabs";
     ADT = "";
   } else if (a === "add") {
-    if (isClosed(ADT || iso(new Date()))) {
+    if (isClosed(ADT || wday())) {
       toast("⛔ " + t("dayclosed"));
       return;
     }
     const m = S.menu[i],
-      dt = ADT || iso(new Date()),
+      dt = ADT || wday(),
       sf = shiftFrom(),
       ex = x.items.find((l) => l.n === m.n && l.p === m.p && l.t === m.t && l.d === dt && (!l.e || l.e > sf));
     ex
@@ -20510,7 +20589,7 @@ document.addEventListener("click", async (e) => {
       q: 1,
       db: 1,
       m,
-      d: ADT || iso(new Date()),
+      d: ADT || wday(),
       e: new Date().toISOString(),
       by: SES ? SES.name : "",
     });
@@ -20671,7 +20750,7 @@ document.addEventListener("click", async (e) => {
     return;
   } else if (a === "selon") {
     SEL = { day: "", ids: new Set(), rd: bonSee() ? 1 : 0 };
-    selDay(iso(new Date(Date.now() - 864e5)));
+    selDay(prevDay(wday()));
   } else if (a === "seloff") SEL = null;
   else if (a === "selday" && SEL) selDay(b.dataset.d);
   else if (a === "selall" && SEL) {
@@ -20832,7 +20911,7 @@ document.addEventListener("click", async (e) => {
       return;
     }
   } else if (a === "gadd") {
-    ADT = b.dataset.d === iso(new Date()) ? "" : b.dataset.d;
+    ADT = b.dataset.d === wday() ? "" : b.dataset.d;
     toast("✓ " + t("itemsdate") + " : " + dlabel(b.dataset.d));
     window.scrollTo(0, 0);
   } else if (a === "cday") {
@@ -21624,11 +21703,12 @@ document.addEventListener("click", async (e) => {
     V = "rep";
   } else if (a === "shs") {
     const s = shiftSave();
+    if (s.nd) RP = { from: s.nd, to: s.nd };
     save();
     V = "rep";
     R();
     shiftHtml(s);
-    toast("✓ " + t("shdone"));
+    toast("✓ " + (s.nd ? t("ngt_ok").replace("{d}", dshort(wday())) : t("shdone")));
     return;
   } else if (a === "shp") {
     const s = (S.shifts || []).find((z) => z.id === b.dataset.z);
@@ -21649,7 +21729,7 @@ document.addEventListener("click", async (e) => {
     exportXlsx();
     return;
   } else if (a === "rd") {
-    const n = new Date(),
+    const n = onDay(wday(), new Date()),
       r = b.dataset.r;
     let st = new Date(n);
     if (r === "m") st = new Date(n.getFullYear(), n.getMonth(), 1);
@@ -22219,7 +22299,7 @@ document.addEventListener("change", (e) => {
     return;
   }
   if (d.adt !== undefined) {
-    ADT = el.value === iso(new Date()) ? "" : el.value;
+    ADT = el.value === wday() ? "" : el.value;
     R();
     return;
   }
@@ -22329,6 +22409,7 @@ document.addEventListener("change", (e) => {
   MSG = "";
 });
 if (cohFix()) store();
+rpDay();
 R();
 setInterval(updSt, 5000);
 // the rooms change by themselves at checkout time, when unpaid bills drop down an hour later, and the
@@ -22336,11 +22417,11 @@ setInterval(updSt, 5000);
 let DPH = "";
 setInterval(() => {
   const h = nowHm(),
-    k = iso(new Date()) + (h < coT() ? 0 : h < dropT() ? 1 : 2) + (h < CLNH ? "a" : "b"),
+    k = iso(new Date()) + (h < coT() ? 0 : h < dropT() ? 1 : 2) + (h < CLNH ? "a" : "b") + wday(),
     a = document.activeElement;
   if (DPH && k !== DPH) {
     if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return;
-    if (SES && (V === "res" || V === "tabs")) R();
+    if (SES && ["res", "tabs", "tab", "rep"].includes(V)) R();
   }
   DPH = k;
 }, 20000);

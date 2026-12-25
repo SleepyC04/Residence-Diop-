@@ -1,7 +1,12 @@
 {
-  "v": 114,
-  "min": 114,
+  "v": 115,
+  "min": 115,
   "notes": [
+    {
+      "v": 115,
+      "fr": "Acomptes : sur une réservation, « Encaisser un acompte » enregistre un paiement avant l’arrivée, pour une ou plusieurs chambres, avec le reste à payer.",
+      "en": "Deposits: on a booking, “Take a deposit” records a payment before arrival, for one or several rooms, with what is left to pay."
+    },
     {
       "v": 114,
       "fr": "Rapports : nouveaux boutons « Ce trimestre » et « Trimestre dernier ». La page Abonnement a un bouton retour.",

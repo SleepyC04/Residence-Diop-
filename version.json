@@ -1,7 +1,12 @@
 {
-  "v": 113,
-  "min": 113,
+  "v": 114,
+  "min": 114,
   "notes": [
+    {
+      "v": 114,
+      "fr": "Rapports : nouveaux boutons « Ce trimestre » et « Trimestre dernier ». La page Abonnement a un bouton retour.",
+      "en": "Reports: new “This quarter” and “Last quarter” buttons. The Subscription page has a back button."
+    },
     {
       "v": 113,
       "fr": "La journée se termine maintenant à 03:00, et non à minuit : avant 03:00, ventes, paiements et reçus comptent pour la veille.",

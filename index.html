@@ -4753,6 +4753,8 @@ Object.assign(L.fr, {
   d7: "7 derniers jours",
   d30: "30 derniers jours",
   thism: "Ce mois",
+  thisq: "Ce trimestre",
+  prevq: "Trimestre dernier",
   closed: "Reçus clôturés",
   openowed: "Notes ouvertes (à encaisser)",
   owed: "TOTAL DÛ",
@@ -4776,6 +4778,8 @@ Object.assign(L.en, {
   d7: "Last 7 days",
   d30: "Last 30 days",
   thism: "This month",
+  thisq: "This quarter",
+  prevq: "Last quarter",
   closed: "Closed receipts",
   openowed: "Open tabs (still owed)",
   owed: "TOTAL OWED",
@@ -6684,6 +6688,8 @@ Object.assign(L.fr, {
   iv_dlq: "Choisissez une date égale ou postérieure à celle de la facture.",
   per_day: "Seulement le {d}",
   per_mtd: "Mois en cours, du {a} au {b}",
+  per_q: "{q}e trimestre {y}, du {a} au {b}",
+  per_q1: "1er trimestre {y}, du {a} au {b}",
   per_rng: "Du {a} au {b}",
   iv_list: "Factures à encaisser",
   iv_sec: "Factures émises, non payées",
@@ -6748,6 +6754,8 @@ Object.assign(L.en, {
   iv_dlq: "Pick a date on or after the invoice date.",
   per_day: "{d} only",
   per_mtd: "Month to date, {a} to {b}",
+  per_q: "Quarter {q} of {y}, {a} to {b}",
+  per_q1: "Quarter 1 of {y}, {a} to {b}",
   per_rng: "{a} to {b}",
   iv_list: "Invoices to collect",
   iv_sec: "Bills invoiced, not paid",
@@ -7057,7 +7065,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 113;
+const APPV = 114;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -8319,7 +8327,7 @@ function vRec() {
   return (
     `<div class="pgh"><div class="pgt"><div class="mut">${acc ? "" : t("today") + " : "}${sum}</div><h1>${t("rec")}</h1></div></div>` +
     (acc
-      ? `<div class="card"><div class="two"><div><label style="margin-top:0">${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label style="margin-top:0">${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div>${perBtns("rd", RP, [0, 7, 30, "m"])}</div>`
+      ? `<div class="card"><div class="two"><div><label style="margin-top:0">${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label style="margin-top:0">${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div>${perBtns("rd", RP, [0, 7, 30, "m", "q", "pq"])}</div>`
       : "") +
     `<div class="tbr">${recFind()}<div class="tbb"><button class="btn s" data-a="selon" title="${esc(t("selon"))}">☑ ${t("rc_sel")}</button>${SES && SES.role === "admin" ? `<button class="btn s" data-a="bki0" title="${esc(t("bki_b"))}">🧾 ${t("rc_bki")}</button>` : ""}<button class="btn s" data-a="exp" title="${esc(t("exp"))}">⬇ Excel</button></div></div>` +
     ivList() +
@@ -14117,13 +14125,19 @@ function cigClick(a, b) {
 // ============================================================================
 // Order chosen by the owner: dates, current service (then till close), invoices still owed, open tabs, closed receipts.
 // The line under the dates gives the total for those dates at once, as the receipts card is further down.
-// The dates a total covers, in words: one day, the month so far, or from … to …
-const perL = (a, b) =>
-  a === b
-    ? t("per_day").replace("{d}", dshort(a))
-    : t(a === b.slice(0, 8) + "01" && (b === wday() || b === iso(new Date())) ? "per_mtd" : "per_rng")
+// The dates a total covers, in words: one day, a quarter chosen with its button (k), the month so far, or from … to …
+const perL = (a, b, k) =>
+  (k === "q" || k === "pq") && perHit(k, a, b)
+    ? t(a.slice(5, 7) === "01" ? "per_q1" : "per_q")
+        .replace("{q}", (+a.slice(5, 7) + 2) / 3)
+        .replace("{y}", a.slice(0, 4))
         .replace("{a}", dshort(a))
-        .replace("{b}", dshort(b));
+        .replace("{b}", dshort(b))
+    : a === b
+      ? t("per_day").replace("{d}", dshort(a))
+      : t(a === b.slice(0, 8) + "01" && (b === wday() || b === iso(new Date())) ? "per_mtd" : "per_rng")
+          .replace("{a}", dshort(a))
+          .replace("{b}", dshort(b));
 function vRep() {
   const d = repData(),
     sc = shiftCards(),
@@ -14133,7 +14147,7 @@ function vRep() {
     sum = (l) => l.reduce((a, q) => a + q.due, 0),
     ivs = ivSec();
   return (
-    `<div class="pgh" style="margin-bottom:8px"><div class="pgt"><div class="mut">${esc(dlong(wday()))}</div><h1>${t("rep")}</h1></div></div>${nightBar()}<div class="card rpd"><div class="two"><div><label style="margin-top:0">${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label style="margin-top:0">${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div>${perBtns("rd", RP, [0, 7, 30, "m"])}<div class="mut" style="margin-top:8px">${perL(RP.from, RP.to)}<br>${t("closed")} (${d.rs.length}) · ${f(d.tot)}</div></div>` +
+    `<div class="pgh" style="margin-bottom:8px"><div class="pgt"><div class="mut">${esc(dlong(wday()))}</div><h1>${t("rep")}</h1></div></div>${nightBar()}<div class="card rpd"><div class="two"><div><label style="margin-top:0">${t("from")}</label><input type="date" data-rp="from" value="${RP.from}"></div><div><label style="margin-top:0">${t("to")}</label><input type="date" data-rp="to" value="${RP.to}"></div></div>${perBtns("rd", RP, [0, 7, 30, "m", "q", "pq"])}<div class="mut" style="margin-top:8px">${perL(RP.from, RP.to, RP.k)}<br>${t("closed")} (${d.rs.length}) · ${f(d.tot)}</div></div>` +
     (sv ? `<div class="card">${svHtml(0)}</div>` : "") +
     sc.top +
     ovCard() +
@@ -14144,7 +14158,7 @@ function vRep() {
       ? `<div class="row" style="margin-top:10px;border-top:1px solid var(--bd)"><span>${t("openowed")}</span><span>${f(sum(op))}</span></div><div class="row"><span>${t("iv_sec")} (${iv.length})</span><span>${f(sum(iv))}</span></div>`
       : "") +
     `<div class="row tot"><span>${t("owed")}</span><span>${f(d.owed)}</span></div></div>` +
-    `<div class="card"><b>${t("closed")} (${d.rs.length})</b><div class="mut" style="font-size:13px;margin-bottom:4px">${perL(RP.from, RP.to)}</div>${sumRows(d)}</div>` +
+    `<div class="card"><b>${t("closed")} (${d.rs.length})</b><div class="mut" style="font-size:13px;margin-bottom:4px">${perL(RP.from, RP.to, RP.k)}</div>${sumRows(d)}</div>` +
     sc.list +
     `<button class="btn" data-a="rpr">${t("printrep")}</button>${isBar() ? "" : `<button class="btn s" data-a="rex">${t("expx")}</button>`}`
   );
@@ -18358,14 +18372,16 @@ function subCard() {
   if (!s) return "";
   return `<div class="card" data-g="biz"><b>${t("sub")}</b><p>${subTxt(s)}</p><button class="btn s" data-a="sub">${t("sub_see")}</button></div>`;
 }
-// Abonnement page (admins): the plans and how to pay BigAnt
+// Abonnement page (admins): the plans and how to pay BigAnt. Back returns to the page it was opened from, at the same
+// height (SUBBK); a locked company has only this page, so no back button.
+let SUBBK = null;
 function vSub() {
   const s = subSt(),
     pl = (S.cloud.sub || {}).pl,
     om = SUBOM.replace(/^(\d{3})(\d{2})(\d{2})(\d{2})$/, "$1 $2 $3 $4"),
     wa = `https://wa.me/224${SUBOM}?text=${encodeURIComponent(`Colony · ${S.cloud.coName || S.cfg.name || ""} · ${CODE || ""}`)}`;
   return (
-    `<div class="pgh"><h2>${t("sub")}</h2></div>` +
+    `<div class="pgh${subRO() ? "" : " tbh"}">${subRO() ? "" : `<button class="lgb bkb" data-a="subb" aria-label="${t("back")}">‹</button>`}<div class="pgt"><h1>${t("sub")}</h1></div></div>` +
     (s
       ? s.st === "ro"
         ? `<div class="card subst ro"><b>🔒 ${t("sub_ro")}</b><p>${t(SES.role === "admin" ? "sub_ro_ad" : "sub_ro_st")}</p></div>`
@@ -19934,27 +19950,43 @@ function cgDayChart(d) {
 }
 
 // ---- period buttons (Reports, Receipts, Cigale): the period shown is the one filled in ----
+// from and to of each button on day n. Quarters are those of the calendar year, which is the financial year (Cigale's
+// budget runs January to December too).
+function perR(n) {
+  const td = iso(n),
+    y = n.getFullYear(),
+    m = n.getMonth(),
+    q = m - (m % 3),
+    D = (mo, d) => iso(new Date(y, mo, d));
+  return {
+    0: [td, td],
+    7: [dPlus(td, -6), td],
+    30: [dPlus(td, -29), td],
+    m: [D(m, 1), td],
+    pm: [D(m - 1, 1), D(m, 0)],
+    q: [D(q, 1), td],
+    pq: [D(q - 3, 1), D(q, 0)],
+  };
+}
+const perHit = (k, a, b, R0 = perR(onDay(wday(), new Date()))) => !!R0[k] && a === R0[k][0] && b === R0[k][1];
+// P.k = the button tapped: in the first month of a quarter "this month" and "this quarter" are the same dates
 function perBtns(a, P, L2) {
-  const n = a === "rd" ? onDay(wday(), new Date()) : new Date(),
-    td = iso(n),
-    m0 = iso(new Date(n.getFullYear(), n.getMonth(), 1)),
-    R0 = {
-      0: [td, td],
-      7: [dPlus(td, -6), td],
-      30: [dPlus(td, -29), td],
-      m: [m0, td],
-      pm: [
-        iso(new Date(n.getFullYear(), n.getMonth() - 1, 1)),
-        iso(new Date(n.getFullYear(), n.getMonth(), 0)),
-      ],
+  const R0 = perR(a === "rd" ? onDay(wday(), new Date()) : new Date()),
+    lb = {
+      0: "today",
+      7: "d7",
+      30: "d30",
+      m: "thism",
+      pm: "cgprevm",
+      q: "thisq",
+      pq: "prevq",
     },
-    lb = { 0: "today", 7: "d7", 30: "d30", m: "thism", pm: "cgprevm" };
-  let hit = 0;
-  return `<div class="fch">${L2.map((k) => {
-    const on = !hit && P.from === R0[k][0] && P.to === R0[k][1];
-    if (on) hit = 1;
-    return `<button data-a="${a}" data-r="${k}"${on ? ' class="on"' : ""}>${t(lb[k])}</button>`;
-  }).join("")}</div>`;
+    is = (k) => perHit(k, P.from, P.to, R0),
+    hit = P.k !== undefined && is(P.k) ? P.k : L2.find(is);
+  return `<div class="fch">${L2.map(
+    (k) =>
+      `<button data-a="${a}" data-r="${k}"${String(k) === String(hit) ? ' class="on"' : ""}>${t(lb[k])}</button>`,
+  ).join("")}</div>`;
 }
 
 // ---- payment methods as buttons, over the (hidden) list #pm that the rest of the app reads ----
@@ -21613,7 +21645,15 @@ document.addEventListener("click", async (e) => {
       BK = null;
       V = "res";
     }
+  } else if (a === "subb") {
+    const k = SUBBK || { v: "set", y: 0 };
+    SUBBK = null;
+    V = k.v;
+    R();
+    window.scrollTo(0, k.y);
+    return;
   } else if (a === "sub") {
+    if (V !== "sub") SUBBK = { v: V, y: window.scrollY };
     V = "sub";
     R();
     if (sb) loadMem();
@@ -21727,12 +21767,9 @@ document.addEventListener("click", async (e) => {
     exportXlsx();
     return;
   } else if (a === "rd") {
-    const n = onDay(wday(), new Date()),
-      r = b.dataset.r;
-    let st = new Date(n);
-    if (r === "m") st = new Date(n.getFullYear(), n.getMonth(), 1);
-    else st.setDate(st.getDate() - (+r > 0 ? +r - 1 : 0));
-    RP = { from: iso(st), to: iso(n) };
+    const k = b.dataset.r,
+      z = perR(onDay(wday(), new Date()))[k];
+    RP = { from: z[0], to: z[1], k };
   } else if (a === "delm") S.menu.splice(i, 1);
   else if (a === "lang") S.cfg.lang = S.cfg.lang === "fr" ? "en" : "fr";
   else if (a === "li" || a === "su") {

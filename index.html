@@ -721,7 +721,7 @@ html.cg[data-theme="dark"] {
   font-size: 11px;
   opacity: 0.85;
 }
-@media (max-width: 759px), (max-height: 439px) {
+@media (max-width: 599px), (max-height: 439px) {
   header {
     flex-wrap: wrap;
   }
@@ -2470,7 +2470,7 @@ main.v-rep .row > :last-child {
   background: #0f2a1e;
 }
 
-@media (max-width: 759px) {
+@media (max-width: 599px) {
   .pga {
     flex-basis: 100%;
   }
@@ -2552,9 +2552,6 @@ h1,
     grid-column: auto;
     margin: 6px 0;
   }
-  main.v-rec > .card:first-child {
-    max-width: 560px;
-  }
   main.v-rep,
   main.v-set {
     column-count: 2;
@@ -2574,20 +2571,26 @@ h1,
   main.v-set > .card {
     margin: 0 0 12px;
   }
-  main.v-book,
   main.v-shift,
   main.v-wiz,
-  main.v-edit,
   main.v-login,
-  main.v-cgf,
   main.v-cgop {
     max-width: 720px;
+  }
+  main.v-book,
+  main.v-blk,
+  main.v-edit,
+  main.v-ivpay,
+  main.v-cgf {
+    max-width: 1040px;
   }
   main.v-cig .cgw,
   main.v-cgcash .cgw,
   main.v-cgrep .cgw,
   main.v-cgday .cgw,
   main.v-cgmon .cgw,
+  main.v-cgfut .cgw,
+  main.v-cgsal .cgw,
   main.v-cgbud .cgw {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2610,6 +2613,9 @@ h1,
     padding: 8px 18px;
     margin: 0 0 4px;
   }
+}
+/* a bill: the menu on the left, what is ordered and the payment on the right (upright tablets too) */
+@media (min-width: 600px) and (min-height: 440px) {
   .tw {
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(320px, 38%, 440px);
@@ -2627,6 +2633,31 @@ h1,
   .tw > .tr > .card:first-child,
   .tw > .tl > .card:first-child {
     margin-top: 0;
+  }
+}
+@media (min-width: 600px) and (max-width: 759px) and (min-height: 440px) {
+  .tw {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+  }
+  .tw .row.tot.big {
+    font-size: 17px;
+  }
+  .tw .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .subp .suba {
+    font-size: 17px;
+  }
+  .smr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .smv {
+    font-size: 20px;
+  }
+  .tw .wdt {
+    display: block;
   }
 }
 /* subscription (v83) */
@@ -3040,7 +3071,7 @@ header h1 {
     display: none;
   }
 }
-@media (max-width: 759px), (max-height: 439px) {
+@media (max-width: 599px), (max-height: 439px) {
   header {
     padding: 8px 16px;
   }
@@ -3697,9 +3728,6 @@ main.v-res .pgt {
 }
 main.v-rep > .pgh,
 main.v-rep > .rpd,
-main.v-rep > .ovc {
-  column-span: all;
-}
 .tw > .tr .row > :last-child {
   white-space: nowrap;
 }
@@ -3710,9 +3738,7 @@ main.v-rep > .ovc {
     sans-serif;
 }
 /* a "back" button is as wide as its words */
-main .btn.s[data-a="back"],
-main .btn.s[data-a="bback"],
-main .btn.s[data-a="cgb"] {
+main .btn.s:is([data-a="back"], [data-a="bback"], [data-a="cgb"]) {
   width: auto;
   display: inline-flex;
   min-height: 44px;
@@ -3836,6 +3862,9 @@ main.v-login {
     letter-spacing: -0.02em;
     color: var(--ac);
   }
+  html.cg.nv:not([data-theme="dark"]) nav > button.on {
+    color: #984507;
+  }
   html.cg.nv nav::before {
     content: "Cigale";
   }
@@ -3861,7 +3890,7 @@ main.v-login {
     bottom: 28px;
   }
 }
-@media (min-width: 760px) and (min-height: 440px) {
+@media (min-width: 600px) and (min-height: 440px) {
   /* wide: on top of the bill's own column, which scrolls under it */
   .pbar,
   .pbar.off {
@@ -3902,6 +3931,228 @@ main.v-login {
     top: 60px;
   }
 }
+/* ---- v111: tablets and computers, laid out for them (a phone sees plain blocks, one under the other) ---- */
+@media screen and (min-width: 600px) and (min-height: 440px) {
+  main
+    .btn.s:is(
+      [data-a="bkix"],
+      [data-a="blback"],
+      [data-a="cgbdc"],
+      [data-a="cgfb"],
+      [data-a="cgslb"],
+      [data-a="ecan"],
+      [data-a="ivx"],
+      [data-a="shb"]
+    ) {
+    width: auto;
+    display: inline-flex;
+    min-height: 44px;
+    padding: 0 18px;
+  }
+  /* the print window: the paper on the left, every button in view on the right */
+  #rc > .p {
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(200px, 250px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 20px;
+    width: auto;
+    max-width: 660px;
+    overflow: hidden;
+  }
+  #rc > .p.wide {
+    grid-template-columns: minmax(0, 640px) minmax(200px, 250px);
+    max-width: 960px;
+  }
+  #rc .rctop {
+    position: static;
+    grid-area: 1 / 2;
+    margin: -16px -16px 0 0;
+  }
+  #rb {
+    grid-area: 1 / 1 / 3 / 2;
+    overflow: auto;
+    overscroll-behavior: contain;
+    max-height: calc(100vh - 56px);
+    max-height: calc(100dvh - 56px);
+    padding-right: 6px;
+  }
+  .rcb {
+    grid-area: 2 / 2;
+    overflow: auto;
+    max-height: calc(100vh - 88px);
+    max-height: calc(100dvh - 88px);
+    padding-bottom: 2px;
+  }
+  .rcb > .btn:first-child {
+    margin-top: 0;
+  }
+}
+@media screen and (min-width: 760px) and (min-height: 440px) {
+  .sd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 28px;
+    align-items: start;
+  }
+  .sd > .card {
+    margin-top: 12px;
+  }
+  .card > .sd > div > label:first-child {
+    margin-top: 4px;
+  }
+  /* what to do on the left, the list on the right */
+  .sl {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: clamp(300px, 36%, 420px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0 20px;
+    align-items: start;
+    margin-top: 10px;
+  }
+  .sl > .card {
+    margin: 0 0 12px;
+  }
+  .sla {
+    grid-area: 1 / 1;
+  }
+  .slc {
+    grid-area: 2 / 1;
+  }
+  .slb {
+    grid-area: 1 / 2 / 3 / 3;
+    min-width: 0;
+  }
+  .slb > .card {
+    margin: 0 0 8px;
+  }
+  .slg {
+    display: none;
+  }
+  /* settings with a single card use the whole width */
+  main.v-set > .card[data-g="menu"],
+  main.v-set > .card[data-g="team"] {
+    column-span: all;
+  }
+  .mgr {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 8px 12px;
+  }
+  .mgr > .card {
+    margin: 0 !important;
+  }
+  /* a bill: details and working date on one line, search and categories on the next, so the dishes start higher */
+  .tw > .tl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 12px;
+    align-content: start;
+  }
+  .tw > .tl > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .tw > .tl > #stay:not([open]),
+  .tw > .tl > #stay:not([open]) + .wdt {
+    grid-column: auto;
+    margin: 0;
+  }
+  .tw > .tl > #stay:not([open]) + .wdt {
+    display: flex;
+    align-items: center;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .mts {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .mts .srch {
+    flex: 0 1 46%;
+  }
+  .mts .fch {
+    flex: 1 1 0;
+    min-width: 0;
+    position: relative;
+  }
+  /* the calendar: lower rows, so that the whole hotel is on the screen */
+  main.v-res .pgt {
+    flex: 1 1 auto;
+  }
+  main.v-res .pga {
+    flex: 0 0 auto;
+  }
+  .gw {
+    max-height: calc(100vh - 170px);
+  }
+  .gtx td {
+    height: 36px;
+  }
+  .sech#cal {
+    scroll-margin-top: 70px;
+  }
+}
+@media screen and (min-width: 760px) and (max-width: 1099px) and (min-height: 440px) {
+  .tw > .tl > #stay:not([open]) + .wdt {
+    display: block;
+  }
+  .wdt label {
+    margin-bottom: 3px;
+  }
+  .wdt input {
+    width: 100%;
+    min-height: 38px;
+    height: 38px;
+  }
+  .mts .srch {
+    flex: 0 0 214px;
+  }
+  .mts .srch input {
+    padding-right: 34px;
+  }
+  .mts .srch input:placeholder-shown {
+    padding-right: 6px;
+  }
+  main.v-set > .fch {
+    gap: 6px;
+  }
+  main.v-set > .fch button {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+@media screen and (min-width: 1280px) and (min-height: 440px) {
+  main {
+    max-width: 1560px;
+  }
+  /* a whole month without scrolling sideways */
+  .gtx {
+    width: 100%;
+    table-layout: fixed;
+  }
+  .gtx th,
+  .gtx td {
+    min-width: 0;
+    max-width: none;
+    padding: 0 3px;
+  }
+  .gtx .st {
+    width: 56px;
+    min-width: 0;
+  }
+  #recl .rlist {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #recl .rlist > .rli:nth-child(2) {
+    border-top: 0;
+  }
+  #recl .rlist > .rli:nth-child(odd) {
+    border-right: 1px solid var(--bd);
+  }
+}
 @media print {
   html.nv body {
     padding: 0 !important;
@@ -3921,7 +4172,7 @@ main.v-login {
 <div id="bkn" role="status" aria-live="polite"><div id="bknt"></div><button id="bknb" type="button"></button><button id="bknx" type="button" aria-label="×">×</button></div>
 <div id="upd" role="status" aria-live="polite"><span id="updt"></span><button id="updb" type="button"></button><button id="updx" type="button" aria-label="×">×</button></div>
 <div id="ss" hidden><div class="ssl" id="ssc0"><svg viewBox="-1.5 -1.4 100 100" class="ssm" role="img" aria-label="Colony"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div class="ssw"><div class="ssc">Colony</div></div></div><div class="ssl" id="ssg" hidden></div><div id="ssn" class="ssn"></div><div id="ssh" class="ssh"></div></div>
-<div id="rc"><div class="p"><div class="rctop no"><button class="rcx" data-a="cl" aria-label="Fermer / Close">✕</button></div><div id="rb"></div><button class="btn no" data-a="ivpay" id="ipb" style="display:none"></button><button class="btn s no" data-a="ivdue" id="idb" style="display:none"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="prd" id="prdb" style="display:none"></button><button class="btn s no" data-a="wa" id="wab"></button><button class="btn s no" data-a="bonrd" id="rdb" style="display:none"></button><button class="btn s no" data-a="dl" id="dlb"></button><div id="bonw" class="no"></div><div class="rcmin no"><button class="btn s" data-a="ed" id="edb"></button><button class="btn s" data-a="vd" id="vdb" style="color:#b00020"></button></div><button class="btn s no" data-a="cl" id="clb"></button></div></div>
+<div id="rc"><div class="p"><div class="rctop no"><button class="rcx" data-a="cl" aria-label="Fermer / Close">✕</button></div><div id="rb"></div><div class="rcb"><button class="btn no" data-a="ivpay" id="ipb" style="display:none"></button><button class="btn s no" data-a="ivdue" id="idb" style="display:none"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="prd" id="prdb" style="display:none"></button><button class="btn s no" data-a="wa" id="wab"></button><button class="btn s no" data-a="bonrd" id="rdb" style="display:none"></button><button class="btn s no" data-a="dl" id="dlb"></button><div id="bonw" class="no"></div><div class="rcmin no"><button class="btn s" data-a="ed" id="edb"></button><button class="btn s" data-a="vd" id="vdb" style="color:#b00020"></button></div><button class="btn s no" data-a="cl" id="clb"></button></div></div></div>
 <input type="file" id="bonf" accept="image/*" style="display:none"><div id="bonz" data-a="bonzx"><img alt=""></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -7880,19 +8131,20 @@ function vSel() {
     yd = iso(new Date(Date.now() - 864e5)),
     go = `<button class="btn" data-a="selgo"${n ? "" : " disabled"}>📄 ${n === 1 ? t("selgo1") : t("selgon").replace("{n}", n)}</button>`;
   return (
-    `<div class="card"><b>${t("selt")}</b><div class="two" style="margin-top:8px"><button class="btn s${SEL.day === td ? " sel" : ""}" data-a="selday" data-d="${td}">${t("today")}</button><button class="btn s${SEL.day === yd ? " sel" : ""}" data-a="selday" data-d="${yd}">${t("selyd")}</button></div><label>${t("selday")}</label><input type="date" data-sel="day" value="${SEL.day}"><label>${t("selwho")}</label><input data-sel="q" value="${esc(SEL.q || "")}" placeholder="${t("selwhop")}" autocomplete="off"><div class="two" style="margin-top:8px"><button class="btn s" data-a="selall">${t("selall")}</button><button class="btn s" data-a="selnone">${t("selnone")}</button></div>` +
+    `<div class="sl"><div class="card sla"><b>${t("selt")}</b><div class="two" style="margin-top:8px"><button class="btn s${SEL.day === td ? " sel" : ""}" data-a="selday" data-d="${td}">${t("today")}</button><button class="btn s${SEL.day === yd ? " sel" : ""}" data-a="selday" data-d="${yd}">${t("selyd")}</button></div><label>${t("selday")}</label><input type="date" data-sel="day" value="${SEL.day}"><label>${t("selwho")}</label><input data-sel="q" value="${esc(SEL.q || "")}" placeholder="${t("selwhop")}" autocomplete="off"><div class="two" style="margin-top:8px"><button class="btn s" data-a="selall">${t("selall")}</button><button class="btn s" data-a="selnone">${t("selnone")}</button></div>` +
     (bonSee()
       ? `<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" style="width:auto" data-sel="rd"${SEL.rd ? " checked" : ""}> ${t("selrd")}</label>`
       : "") +
-    `<div class="mut" style="margin-top:10px">${n} ${t(n === 1 ? "sel1" : "seln")} · ${f(tot)}</div>${go}<button class="btn s" data-a="seloff">${t("selx")}</button></div>` +
+    `<div class="mut" style="margin-top:10px">${n} ${t(n === 1 ? "sel1" : "seln")} · ${f(tot)}</div>${go}<button class="btn s" data-a="seloff">${t("selx")}</button></div><div class="slb">` +
     (l.length
       ? l
           .map((r) => {
             const on = SEL.ids.has(r.no);
             return `<div class="card row selc${on ? " on" : ""}" data-a="selt" data-no="${esc(r.no)}"><span class="sbx">${on ? "✓" : ""}</span><span style="flex:1;min-width:0"><b>${r.no}</b>${r.void ? ` <span style="color:var(--rd)">${t("voidl")}</span>` : ""}${BONS && BONS.has(bonId(r)) ? ` <span title="${t("bon")}">📎</span>` : ""} ${invSt(r)}<br><span class="mut">${t(r.type)} ${esc(rlab(r))}${r.guest ? " · " + esc(r.guest) : ""}</span></span><b${r.void ? ` style="text-decoration:line-through"` : ""}>${f(r.snap.tot)}</b></div>`;
           })
-          .join("") + (n > 3 ? `<div>${go}</div>` : "")
-      : `<p class="mut">${t(SEL.q ? "selnoq" : "selno")}</p>`)
+          .join("") + (n > 3 ? `<div class="slg">${go}</div>` : "")
+      : `<p class="mut">${t(SEL.q ? "selnoq" : "selno")}</p>`) +
+    `</div></div>`
   );
 }
 // Invoices still owed, oldest due date first (admin, reception and accountant)
@@ -7951,7 +8203,7 @@ function vIvPay() {
     paid = r.snap.tot - left,
     td = iso(new Date());
   return (
-    `<button class="btn s" data-a="ivx">${t("back")}</button><div class="card"><b>${t("inv")} N° ${r.no}</b> ${invSt(r)}<div style="margin-top:6px">${esc(rlab(r))}${r.guest ? " · " + esc(r.guest) : ""}</div>${r.dl ? `<div class="mut">${t("iv_dl")} : ${dshort(r.dl)}</div>` : ""}<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("net")}</span><span>${f(r.snap.tot)}</span></div>` +
+    `<button class="btn s" data-a="ivx">${t("back")}</button><div class="sd"><div class="card"><b>${t("inv")} N° ${r.no}</b> ${invSt(r)}<div style="margin-top:6px">${esc(rlab(r))}${r.guest ? " · " + esc(r.guest) : ""}</div>${r.dl ? `<div class="mut">${t("iv_dl")} : ${dshort(r.dl)}</div>` : ""}<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("net")}</span><span>${f(r.snap.tot)}</span></div>` +
     r.pays
       .map(
         (p) =>
@@ -7964,7 +8216,8 @@ function vIvPay() {
       ? ivDueCard(r)
       : `<div class="card"><b>${t("iv_pay")}</b><div class="two"><select id="ipm">${metOpts(IVM())}</select><input id="ipa" type="number" inputmode="numeric" value="${left}"></div>` +
         `<div id="ipasw" style="display:none;margin-top:8px"><label style="margin-top:0">${t("assocwho")}</label><select id="ipas"><option value="">${t("assocpick")}</option>${ASSOCS.map((z) => `<option value="${z.k}">${esc(z.n)} · ${z.acc}</option>`).join("")}</select></div>` +
-        `<label>${t("iv_payd")}</label><input type="date" id="ipd" value="${td}" max="${td}" min="${iso(new Date(r.ts))}"><div class="mut" style="font-size:12px;margin-top:6px">${t("iv_nocard")}</div>${IVP.err ? `<p style="color:var(--rd)">${esc(IVP.err)}</p>` : ""}<button class="btn" data-a="ivsave">${t("iv_save")}</button></div>`)
+        `<label>${t("iv_payd")}</label><input type="date" id="ipd" value="${td}" max="${td}" min="${iso(new Date(r.ts))}"><div class="mut" style="font-size:12px;margin-top:6px">${t("iv_nocard")}</div>${IVP.err ? `<p style="color:var(--rd)">${esc(IVP.err)}</p>` : ""}<button class="btn" data-a="ivsave">${t("iv_save")}</button></div>`) +
+    `</div>`
   );
 }
 // Heading of the receipts list. Invoices still owed are listed above it, under their own heading, not here again.
@@ -8639,11 +8892,12 @@ function menuEd() {
     `<div class="mr" style="grid-template-columns:1fr 90px"><input id="nc" placeholder="${t("newcat")}"><button class="lgb" style="color:var(--tx);font-size:15px" data-a="ac">${t("addc")}</button></div>`;
   for (const c of catList()) {
     o += `<div style="margin-top:16px;font-weight:700">${esc(c || t("other"))}</div>`;
+    o += `<div class="mgr">`;
     S.menu.forEach((m, i) => {
       if ((m.c || "") !== c) return;
       o += `<div class="card" style="margin:6px 0;padding:8px"><div class="mr" style="grid-template-columns:1fr 100px"><input data-mn="${i}" value="${esc(m.n)}"><input data-mp="${i}" type="number" inputmode="numeric" value="${m.p}"></div><div class="mr" style="grid-template-columns:1fr 1fr"><select data-mc="${i}">${catOpts(m.c || "")}</select><select data-mt="${i}"><option value="1"${m.t ? " selected" : ""}>${t("tvaon")}</option><option value="0"${m.t ? "" : " selected"}>${t("tvaoff")}</option></select></div><div class="row"><label style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto" data-ma="${i}"${m.a === 0 ? "" : " checked"}> ${t("avail")}</label><span><button class="lgb" data-a="iu" data-i="${i}">▲</button> <button class="lgb" data-a="id" data-i="${i}">▼</button> <button class="lgb" style="color:var(--rd)" data-a="delm" data-i="${i}">×</button></span></div></div>`;
     });
-    o += `<button class="btn s" data-a="addm" data-c="${esc(c)}">${t("addm")}</button>`;
+    o += `</div><button class="btn s" data-a="addm" data-c="${esc(c)}">${t("addm")}</button>`;
   }
   return (
     o +
@@ -11261,27 +11515,27 @@ function vCigForm() {
     (ex && ex.x
       ? `<p style="color:var(--rd);font-weight:700;margin:6px 0">${t("cgcanc")} · ${esc(ex.x.by)} · ${shDT(ex.x.at)}${ex.x.why ? `<br><span class="mut" style="font-weight:400">${esc(ex.x.why)}</span>` : ""}</p>`
       : "") +
-    `<div class="two"><div><label>${t("cgdate")}</label><input type="date" data-cg="d" value="${esc(c.d)}" max="${td}"${dis}></div><div><label>${t("cgamt")} (${esc(S.cfg.cur)})</label><input data-cg="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dis}></div></div>`;
+    `<div class="sd"><div><div class="two"><div><label>${t("cgdate")}</label><input type="date" data-cg="d" value="${esc(c.d)}" max="${td}"${dis}></div><div><label>${t("cgamt")} (${esc(S.cfg.cur)})</label><input data-cg="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dis}></div></div>`;
   if (tr)
     o +=
-      `<div class="two"><div><label>${t("cgfrom")}</label>${mo("m", c.m)}</div><div><label>${t("cgto")}</label>${mo("m2", c.m2)}</div></div><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgtrhelp")}</p>` +
+      `<div class="two"><div><label>${t("cgfrom")}</label>${mo("m", c.m)}</div><div><label>${t("cgto")}</label>${mo("m2", c.m2)}</div></div><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgtrhelp")}</p></div><div>` +
       fee;
   else if (inn)
-    o += `<label>${t("cgcat")}</label><select data-cg="cat"${dis}><option value="">${t("cgpick")}</option>${CGI.map((z) => `<option value="${z[0]}"${z[0] === c.cat ? " selected" : ""}>${esc(cgIN(z[0]))}</option>`).join("")}</select><label>${t("cginfrom")}</label><input data-cg="payee" value="${esc(c.payee)}" autocomplete="off"${dis}><label>${t("cgplacc")}</label>${mo("m", c.m)}<label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cginh")}</p>`;
+    o += `<label>${t("cgcat")}</label><select data-cg="cat"${dis}><option value="">${t("cgpick")}</option>${CGI.map((z) => `<option value="${z[0]}"${z[0] === c.cat ? " selected" : ""}>${esc(cgIN(z[0]))}</option>`).join("")}</select><label>${t("cginfrom")}</label><input data-cg="payee" value="${esc(c.payee)}" autocomplete="off"${dis}></div><div><label>${t("cgplacc")}</label>${mo("m", c.m)}<label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cginh")}</p>`;
   else if (inv)
     o +=
-      `<label>${t("cgcat")}</label>${cats}<label>${t("cgsup")}</label><input data-cg="payee" value="${esc(c.payee)}" autocomplete="off" autocorrect="off"${dis}><div id="cgsug" class="cgsg">${ro ? "" : cgSug(c.payee)}</div><div class="two"><div><label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}></div><div><label>${t("cgech")}</label><input type="date" data-cg="ech" value="${esc(c.ech || "")}"${dis}></div></div><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cginvh")}</p>` +
+      `<label>${t("cgcat")}</label>${cats}<label>${t("cgsup")}</label><input data-cg="payee" value="${esc(c.payee)}" autocomplete="off" autocorrect="off"${dis}><div id="cgsug" class="cgsg">${ro ? "" : cgSug(c.payee)}</div></div><div><div class="two"><div><label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}></div><div><label>${t("cgech")}</label><input type="date" data-cg="ech" value="${esc(c.ech || "")}"${dis}></div></div><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cginvh")}</p>` +
       tvf;
   else
     o +=
-      `<label>${t("cgcat")}</label>${cats}<p class="mut" id="cghint" style="font-size:13px;margin:6px 0 0;min-height:1em">${esc(cgH(c.cat))}</p><label>${t("cgpayee")}</label><input data-cg="payee" value="${esc(c.payee)}" autocomplete="off" autocorrect="off"${dis}><div id="cgsug" class="cgsg">${ro ? "" : cgSug(c.payee)}</div><label>${t("cgmeth")}</label>${mo("m", c.m)}<label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}><label>${t("cgadvq")}</label><select data-cg="adv"${dis}><option value="0"${c.adv === "1" ? "" : " selected"}>${t("no")}</option><option value="1"${c.adv === "1" ? " selected" : ""}>${t("yes")}</option></select>` +
+      `<label>${t("cgcat")}</label>${cats}<p class="mut" id="cghint" style="font-size:13px;margin:6px 0 0;min-height:1em">${esc(cgH(c.cat))}</p><label>${t("cgpayee")}</label><input data-cg="payee" value="${esc(c.payee)}" autocomplete="off" autocorrect="off"${dis}><div id="cgsug" class="cgsg">${ro ? "" : cgSug(c.payee)}</div><label>${t("cgmeth")}</label>${mo("m", c.m)}</div><div><label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}><label>${t("cgadvq")}</label><select data-cg="adv"${dis}><option value="0"${c.adv === "1" ? "" : " selected"}>${t("no")}</option><option value="1"${c.adv === "1" ? " selected" : ""}>${t("yes")}</option></select>` +
       tvf +
       fee;
   o +=
     `<label>${t("cgnote")}</label><input data-cg="note" value="${esc(c.note)}" autocomplete="off"${dis}>` +
     errh() +
     (ro ? "" : `<button class="btn" data-a="cgs">${t("save")}</button>`) +
-    `</div>`;
+    `</div></div></div>`;
   if (ex) {
     o +=
       `<div class="card"><div class="mut" style="font-size:14px">${t("cgby")} ${esc(ex.by || "—")} · ${shDT(ex.at)}</div>` +
@@ -14025,14 +14279,14 @@ function vEdit() {
     c = ecalc(w),
     left = c.tot - w.pays.reduce((a, p) => a + p.a, 0);
   return (
-    `<button class="btn s" data-a="ecan">${t("back")}</button><div class="card"><b>${t("edit")} · ${x.no}</b><label>${t("lbl")}</label><input data-ef="label" value="${esc(w.label)}"><label>${t("guest")}</label><input data-ef="guest" value="${esc(w.guest)}"></div><div class="card">` +
+    `<button class="btn s" data-a="ecan">${t("back")}</button><div class="card"><b>${t("edit")} · ${x.no}</b><div class="sd"><div><label>${t("lbl")}</label><input data-ef="label" value="${esc(w.label)}"></div><div><label>${t("guest")}</label><input data-ef="guest" value="${esc(w.guest)}"></div></div></div><div class="sd"><div class="card">` +
     c.ls
       .map(
         (l, i) =>
           `<div class="row"><span>${esc(l.n)}</span><span class="q"><button data-a="em" data-i="${i}">−</button>${l.q}<button data-a="ep" data-i="${i}">+</button></span><span>${nn(l.base)}</span></div>`,
       )
       .join("") +
-    `<div class="row tot"><span>${t("net")}</span><span>${f(c.tot)}</span></div></div><div class="card"><b>${t("pay")}</b>` +
+    `<div class="row tot"><span>${t("net")}</span><span>${f(c.tot)}</span></div></div><div><div class="card"><b>${t("pay")}</b>` +
     w.pays
       .map(
         (p, i) =>
@@ -14042,7 +14296,7 @@ function vEdit() {
           )}</select><input data-epa="${i}" type="number" inputmode="numeric" value="${p.a}"><button data-a="erp" data-i="${i}">×</button></div>`,
       )
       .join("") +
-    `<button class="btn s" data-a="eap">${t("addpay")}</button><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div></div><div class="card"><label>${t("reason")}</label><input data-ef="reason" value="${esc(ER.reason)}"><button class="btn" data-a="esv">${t("save")}</button>${errh()}</div><button class="btn s" data-a="ecan">${t("back")}</button>`
+    `<button class="btn s" data-a="eap">${t("addpay")}</button><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div></div><div class="card"><label>${t("reason")}</label><input data-ef="reason" value="${esc(ER.reason)}"><button class="btn" data-a="esv">${t("save")}</button>${errh()}</div></div></div><button class="btn s" data-a="ecan">${t("back")}</button>`
   );
 }
 
@@ -15815,7 +16069,7 @@ function vBki() {
     dl = BKI.dl || iso(new Date(Date.now() + invDays() * 864e5)),
     cf = CFM && CFM.a === "bki";
   return (
-    `<button class="btn s" data-a="bkix">${t("back")}</button><div class="card"><div class="ttl">${t("bki_t")}</div><p class="mut" style="font-size:13px;margin:4px 0 0">${t("bki_d")}</p><label>${t("bki_who")}</label><input data-bki="to" value="${esc(BKI.to)}" autocomplete="off"><label>${t("bki_q")}</label><input data-bki="q" value="${esc(BKI.q)}" placeholder="${t("bki_qp")}" autocomplete="off"></div>` +
+    `<button class="btn s" data-a="bkix">${t("back")}</button><div class="sl"><div class="card sla"><div class="ttl">${t("bki_t")}</div><p class="mut" style="font-size:13px;margin:4px 0 0">${t("bki_d")}</p><label>${t("bki_who")}</label><input data-bki="to" value="${esc(BKI.to)}" autocomplete="off"><label>${t("bki_q")}</label><input data-bki="q" value="${esc(BKI.q)}" placeholder="${t("bki_qp")}" autocomplete="off"></div><div class="slb">` +
     l
       .map((o) => {
         const ok = bkiOk(o),
@@ -15845,14 +16099,14 @@ function vBki() {
           .join("")
       : "") +
     (l.length || rs.length ? "" : `<p class="mut">${t("bki_none")}</p>`) +
-    `<div class="card"><div class="row"><b>${t("bki_n").replace("{n}", on.length)}</b><b>${f(tot)}</b></div>${pa ? `<div class="row mut"><span>${t("bki_pdt")}</span><span>${f(pa)}</span></div>` : ""}` +
+    `</div><div class="card slc"><div class="row"><b>${t("bki_n").replace("{n}", on.length)}</b><b>${f(tot)}</b></div>${pa ? `<div class="row mut"><span>${t("bki_pdt")}</span><span>${f(pa)}</span></div>` : ""}` +
     (tot
       ? `<label>${t("iv_due")}</label><input type="date" data-bki="dl" value="${dl}" min="${iso(new Date())}">`
       : "") +
     (cf
       ? `<div class="cfm" style="margin-top:12px"><b>${t("iv_cf_t")}</b><div style="margin:4px 0 2px">${esc(BKI.to)} — <b>${f(tot)}</b> · ${t("iv_dl")} ${dshort(dl)}</div><p class="mut" style="margin:0 0 10px">${t("bki_cf")}</p><div class="two"><button class="btn s" data-a="cfmx">${t("cf_no")}</button><button class="btn" data-a="bkigo" data-ok="1">${t("iv_cf_y")}</button></div></div>`
       : `<button class="btn" style="margin-top:12px"  data-a="bkigo"${any ? "" : " disabled"}>${tot || !any ? "🧾 " + t("iv_go") : "📄 " + t("bki_rlb")}</button>`) +
-    `</div>`
+    `</div></div>`
   );
 }
 // one line per kind (room nights, tourist tax) instead of one per night: the stay dates are in the header
@@ -16646,18 +16900,18 @@ function vBlk() {
   return (
     `<button class="btn s" data-a="blback">${t("back")}</button><div class="card">` +
     (B.id ? "" : bkSw(1)) +
-    `<div class="ttl">${t(B.id ? "mt_edit" : "mt_new")}</div><p class="mut" style="margin:2px 0 6px">${t("mt_help")}</p>` +
+    `<div class="ttl">${t(B.id ? "mt_edit" : "mt_new")}</div><p class="mut" style="margin:2px 0 6px">${t("mt_help")}</p><div class="sd"><div>` +
     (B.id
       ? `<label>${t("room")}</label><select data-bl="room">${S.rooms.map((r) => `<option value="${esc(r.n)}"${String(r.n) === B.room ? " selected" : ""}>${esc(rl(r.n))}</option>`).join("")}</select>`
       : `<label>${t("rooms")}</label><div class="chips">${S.rooms.map((r) => `<button class="chip${B.rooms.includes(String(r.n)) ? " on" : ""}" data-a="blt" data-r="${esc(r.n)}">${esc(shn(r.n))}</button>`).join("")}</div>`) +
-    `<div class="two dts"><div><label>${t("mt_from")}</label><input type="date" data-bl="from" value="${B.from}"></div><div><label>${t("mt_to")}</label><input type="date" data-bl="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${n2} ${t("nightsw")}</div>` +
+    `<div class="two dts"><div><label>${t("mt_from")}</label><input type="date" data-bl="from" value="${B.from}"></div><div><label>${t("mt_to")}</label><input type="date" data-bl="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${ntsL(n2)}</div></div><div>` +
     `<label>${t("mt_why")}</label><input data-bl="why" value="${esc(B.why || "")}" placeholder="${t("mt_whyph")}" autocomplete="off">` +
     `<button class="btn" data-a="blsave" style="margin-top:16px">${t(B.id ? "save" : "mt_go")}</button>` +
     (cur ? `<button class="btn s" data-a="blend">${t("mt_end")}</button>` : "") +
     (B.id
       ? `<button class="btn s" style="color:var(--rd)" data-a="bldel">${B.cd ? t("delconf") : t("mt_del")}</button>`
       : "") +
-    `${errh()}</div>`
+    `${errh()}</div></div></div>`
   );
 }
 function blOpen(id) {
@@ -17018,7 +17272,7 @@ function vBook() {
       ? Math.round((new Date(B.to + "T12:00:00") - new Date(B.from + "T12:00:00")) / 864e5)
       : 0;
   const h =
-    `<button class="btn s" data-a="bback">${t("back")}</button><div class="card">${!B.id && B.tid === undefined ? bkSw(0) : ""}<div class="ttl">${ro ? "🔒 " + t("resv") : t(B.id ? "editbook" : "newbook")}</div><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}" autocomplete="off"><div class="two dts"><div><label>${t("bkin")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("bkout")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${ntsL(nn2)}</div><label>${t("ttcn")}</label><div class="two"><select data-bk="tariff"><option value="">${t("tarifpick")}</option>${S.tariffs.map((z) => `<option value="${z.t}"${B.ttc === z.t ? " selected" : ""}>${esc(z.n)} · ${nn(z.t)}</option>`).join("")}</select><input data-bk="ttc" type="number" inputmode="numeric" placeholder="${t("ttcph")}" value="${B.ttc || ""}"></div><label>${t("pers")}</label><input data-bk="persons" type="number" inputmode="numeric" value="${B.persons || 1}">${S.cfg.tvaRoom ? (SES && SES.role === "admin" ? `<label>${t("tvamode")}</label><select data-bk="notva"><option value="0"${B.notva ? "" : " selected"}>${t("tva_yes")}</option><option value="1"${B.notva ? " selected" : ""}>${t("tva_no")}</option></select>${B.notva ? `<input data-bk="tvaref" value="${esc(B.tvaref || "")}" placeholder="${t("tvarefp")}" style="margin-top:6px">` : ""}` : B.notva ? `<div class="mut" style="margin-top:8px">${esc(tvaExTxt(B))}</div>` : "") : ""}<div class="mut" id="bkcalc" style="margin-top:8px;font-size:13px">${bkCalc(B)}</div>${
+    `<button class="btn s" data-a="bback">${t("back")}</button><div class="card">${!B.id && B.tid === undefined ? bkSw(0) : ""}<div class="ttl">${ro ? "🔒 " + t("resv") : t(B.id ? "editbook" : "newbook")}</div><div class="sd"><div><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}" autocomplete="off"><div class="two dts"><div><label>${t("bkin")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("bkout")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${ntsL(nn2)}</div><label>${t("ttcn")}</label><div class="two"><select data-bk="tariff"><option value="">${t("tarifpick")}</option>${S.tariffs.map((z) => `<option value="${z.t}"${B.ttc === z.t ? " selected" : ""}>${esc(z.n)} · ${nn(z.t)}</option>`).join("")}</select><input data-bk="ttc" type="number" inputmode="numeric" placeholder="${t("ttcph")}" value="${B.ttc || ""}"></div><label>${t("pers")}</label><input data-bk="persons" type="number" inputmode="numeric" value="${B.persons || 1}">${S.cfg.tvaRoom ? (SES && SES.role === "admin" ? `<label>${t("tvamode")}</label><select data-bk="notva"><option value="0"${B.notva ? "" : " selected"}>${t("tva_yes")}</option><option value="1"${B.notva ? " selected" : ""}>${t("tva_no")}</option></select>${B.notva ? `<input data-bk="tvaref" value="${esc(B.tvaref || "")}" placeholder="${t("tvarefp")}" style="margin-top:6px">` : ""}` : B.notva ? `<div class="mut" style="margin-top:8px">${esc(tvaExTxt(B))}</div>` : "") : ""}<div class="mut" id="bkcalc" style="margin-top:8px;font-size:13px">${bkCalc(B)}</div></div><div>${
       rmo
         ? ""
         : `<label>${t("status")}</label><div class="seg">${[
@@ -17060,7 +17314,7 @@ function vBook() {
           ? ""
           : `<button class="btn s" data-a="bci">${t(bkPaid(B).all ? "cixo" : "checkinb")}</button><button class="btn s" style="color:var(--rd)" data-a="bdel">${B.cd ? t("delconf") : t("delbook")}</button>`)
       : "") +
-    `${errh()}</div><button class="btn s" data-a="bback">${t("back")}</button>`;
+    `${errh()}</div></div></div><button class="btn s" data-a="bback">${t("back")}</button>`;
   return ro ? h.replace(/<(input|select) data-bk=/g, "<$1 disabled data-bk=") : h;
 }
 

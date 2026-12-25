@@ -4265,6 +4265,7 @@ let S = {
     roomRate: 500000,
     cardFee: 3.6,
     coh: "06:00",
+    dend: "03:00",
     lct: "14:00",
     lcp: 0,
     sig: "",
@@ -6473,11 +6474,11 @@ Object.assign(L.en, { refused: "change(s) refused by the server and put back" })
 Object.assign(L.fr, {
   ngt_of: "nuit du",
   ngt_t: "Nuit du {d}",
-  ngt_d:
-    "Les ventes et paiements comptent encore pour le {d}, jusqu’à la clôture de la nuit (ou 06:00). Ensuite, le nouveau jour commence.",
-  ngt_b: "Clôturer la nuit",
-  ngt_ok: "Nuit clôturée. Colony compte maintenant pour le {d}",
-  ngt_nc: "Laissez vide ce que vous ne comptez pas : ce sera noté « non compté ».",
+  ngt_d: "Les ventes et paiements comptent pour le {d} jusqu’à {h}.",
+  dend_t: "Fin de la journée",
+  dend_h:
+    "La journée se termine à cette heure, tous les jours, et non à minuit. Avant cette heure, les ventes, paiements et reçus comptent pour la veille. Les nuits des chambres ne changent pas.",
+  dend_l: "La journée se termine à",
   shift: "Clôture de service",
   shbtn: "Clôturer mon service",
   shbtnad: "Clôturer le service du bar",
@@ -6520,11 +6521,11 @@ Object.assign(L.fr, {
 Object.assign(L.en, {
   ngt_of: "night of",
   ngt_t: "Night of {d}",
-  ngt_d:
-    "Sales and payments still count for {d}, until the night is closed (or 06:00). The new day starts after that.",
-  ngt_b: "Close the night",
-  ngt_ok: "Night closed. Colony now counts for {d}",
-  ngt_nc: "Leave empty what you do not count: it will be marked “not counted”.",
+  ngt_d: "Sales and payments count for {d} until {h}.",
+  dend_t: "End of the day",
+  dend_h:
+    "The day ends at this time, every day, and not at midnight. Before it, sales, payments and receipts count for the day before. Room nights do not change.",
+  dend_l: "The day ends at",
   shift: "End-of-shift close",
   shbtn: "Close my shift",
   shbtnad: "Close the bar shift",
@@ -7618,7 +7619,7 @@ function vTabs() {
   // Calme: page title with today's date, the two "new note" buttons beside it
   let o =
     `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(wday()))}</div><h1>${t("tabs")}</h1></div>${isVw() ? "" : `<div class="pga"><button class="btn s" data-a="na">${t("na")}</button><button class="btn" data-a="nb">${t("nb")}</button></div>`}</div>` +
-    nightBar(1);
+    nightBar();
   // summary cards: what is still to collect, rooms taken tonight, guests still to arrive today
   if (!bo) {
     const op = S.tabs.filter((x) => !isJoined(x)),
@@ -7822,7 +7823,7 @@ function joinCard(x) {
   );
 }
 // The bar's view of a room or account bill: what guests ordered, with prices, never the room nights.
-// "This service" runs from the last till close (or 06:00), like the shift close.
+// "This service" runs from the last till close (or the end of the day before), like the shift close.
 function itemAmt(x, l) {
   const c = S.cfg,
     r = c.rate / 100,
@@ -8887,6 +8888,7 @@ function vSetL() {
     (isHotel()
       ? `<div class="card" data-g="tax"><b>${t("hrs")}</b><p class="mut" style="margin:4px 0 0">${t("hrsh")}</p><label>${t("cohS")}</label><input data-c="coh" type="time" value="${esc(coT())}"><div class="two"><div><label>${t("lctS")}</label><input data-c="lct" type="time" value="${esc(hhmm(S.cfg.lct) || "14:00")}"></div><div><label>${t("lcpS")}</label><input data-c="lcp" type="number" inputmode="decimal" min="0" value="${esc(S.cfg.lcp || 0)}"></div></div></div>`
       : "") +
+    `<div class="card" data-g="tax"><b>${t("dend_t")}</b><p class="mut" style="margin:4px 0 0">${t("dend_h")}</p><label>${t("dend_l")}</label><input data-c="dend" type="time" max="11:59" value="${esc(dayEnd())}"></div>` +
     `<div class="card" data-g="app"><b>${t("dayclose")}</b><p class="mut">${t("dayhelp")}</p><input type="date" data-cd="1" value="${cdv()}"><p class="mut">${dayInfo()}</p><button class="btn" data-a="cday">${t("closeday")}</button>${
       S.closed.length
         ? `<label>${t("closedlist")}</label>` +
@@ -14180,8 +14182,9 @@ function shiftFrom() {
   });
   if (a) return a;
   const d = new Date();
-  if (d.getHours() < 6) d.setDate(d.getDate() - 1);
-  d.setHours(6, 0, 0, 0);
+  const [h, m] = dayEnd().split(":");
+  if (nowHm() < dayEnd()) d.setDate(d.getDate() - 1);
+  d.setHours(+h, +m, 0, 0);
   return d.toISOString();
 }
 function shiftCalc(from, to) {
@@ -14223,20 +14226,21 @@ function shiftCalc(from, to) {
   const op = S.tabs.filter((x) => x.type === "bar" && due(x) > 0);
   return { by, n, tot, rmp, opn: op.length, opd: op.reduce((a, x) => a + due(x), 0) };
 }
-// v113: the hotel's day goes on after midnight. Until NITH (06:00), what is sold, paid or closed still counts for the day
-// before, or until someone closes the night: a till close made in those hours keeps in nd the day it ends (or an admin
-// closes that day in Réglages). From then on the new day counts. Real times (p.ts, r.at, l.e) never change.
-// Rooms (nights, arrivals, departures) stay on calendar dates.
-const NITH = 6;
+// v113: every day closes at 03:00 (cfg.dend, Réglages › "Fin de la journée"), not at midnight: until then what is sold,
+// paid or closed counts for the day before. An admin who closes that day in Réglages ends it at once. Real times
+// (p.ts, r.at, l.e) never change. Rooms (nights, arrivals, departures) stay on calendar dates.
+const dayEnd = () => {
+  const h = hhmm(S.cfg.dend);
+  return h && h < "12:00" ? h : "03:00";
+};
 function wday() {
-  const n = new Date(),
-    td = iso(n);
-  if (n.getHours() >= NITH) return td;
+  const td = iso(new Date());
+  if (nowHm() >= dayEnd()) return td;
   const pd = prevDay(td);
-  return isClosed(pd) || (S.shifts || []).some((s) => !s.x && s.nd === pd) ? td : pd;
+  return isClosed(pd) ? td : pd;
 }
 const nightOn = () => wday() !== iso(new Date());
-// the day a till close belongs to
+// the day a till close belongs to (nd: made after midnight, before the day's end)
 const shDay = (s) => s.nd || iso(new Date(s.at));
 // a moment of the real clock, written on day d
 const onDay = (d, n) =>
@@ -14245,12 +14249,14 @@ const onDay = (d, n) =>
 const recNight = (x) => {
   if (!x.at) return "";
   const a = new Date(x.at);
-  return a.getHours() < NITH && iso(new Date(x.ts)) === prevDay(iso(a)) ? t("ngt_of") + " " : "";
+  return p2(a.getHours()) + ":" + p2(a.getMinutes()) < dayEnd() && iso(new Date(x.ts)) === prevDay(iso(a))
+    ? t("ngt_of") + " "
+    : "";
 };
-// the line saying that the night still counts for the day before; w: with the button that closes it
-const nightBar = (w) =>
+// the line saying that the day before is still going on
+const nightBar = () =>
   nightOn()
-    ? `<div class="card ngtb"><b>🌙 ${t("ngt_t").replace("{d}", dlong(wday()))}</b><div class="mut">${t("ngt_d").replace("{d}", dshort(wday()))}</div>${w && !subRO() && (isBar() || (SES && SES.role === "admin")) ? `<button class="btn" data-a="shc">${t("ngt_b")}</button>` : ""}</div>`
+    ? `<div class="card ngtb"><b>🌙 ${t("ngt_t").replace("{d}", dlong(wday()))}</b><div class="mut">${t("ngt_d").replace("{d}", dshort(wday())).replace("{h}", dayEnd())}</div></div>`
     : "";
 // Reports opens on the day being worked; dates chosen by hand are kept
 let RPD = "";
@@ -14279,12 +14285,12 @@ function vShift() {
   const fr = shiftFrom(),
     c = shiftCalc(fr, new Date().toISOString()),
     inp = (k, lb) =>
-      `<label>${lb}</label><input data-sh="${k}" inputmode="numeric" placeholder="${t("shnc")}" value="${esc(SHF[k])}">`;
+      `<label>${lb}</label><input data-sh="${k}" inputmode="numeric" placeholder="0" value="${esc(SHF[k])}">`;
   return (
-    `<button class="btn s" data-a="shb">${t("back")}</button>${nightBar()}<div class="card"><b>${t(nightOn() ? "ngt_b" : "shift")}</b><p class="mut">${t("shsince")} ${shDT(fr)} · ${c.n} ${t(c.n === 1 ? "shrec1" : "shrecs")}</p><p class="mut">${t("shhelp")} ${t("ngt_nc")}</p>` +
+    `<button class="btn s" data-a="shb">${t("back")}</button>${nightBar()}<div class="card"><b>${t("shift")}</b><p class="mut">${t("shsince")} ${shDT(fr)} · ${c.n} ${t(c.n === 1 ? "shrec1" : "shrecs")}</p><p class="mut">${t("shhelp")}</p>` +
     inp("cash", t("shcash")) +
     inp("om", t("shom")) +
-    `<label>${t("shnote")}</label><input data-sh="note" value="${esc(SHF.note)}"><button class="btn" data-a="shs">${t(nightOn() ? "ngt_b" : "shsave")}</button></div>`
+    `<label>${t("shnote")}</label><input data-sh="note" value="${esc(SHF.note)}"><button class="btn" data-a="shs">${t("shsave")}</button></div>`
   );
 }
 function shiftSave() {
@@ -14309,12 +14315,8 @@ function shiftSave() {
   MET.forEach((m) => {
     s.exp[m] = c.by[m] || 0;
   });
-  // a box left empty is not a till of 0: it is "not counted", no difference is recorded (nor booked in Cigale)
   SHM.forEach((m) => {
-    if (m in SHF && String(SHF[m]).trim() === "") {
-      s.cnt[m] = s.exp[m];
-      if (s.exp[m]) (s.nc = s.nc || {})[m] = 1;
-    } else s.cnt[m] = num(SHF[m]);
+    s.cnt[m] = num(SHF[m]);
   });
   if (nightOn()) s.nd = wday();
   S.shifts = S.shifts || [];
@@ -14326,7 +14328,7 @@ function shiftHtml(s) {
   const dd = shDiff(s),
     rows = MET.filter((m) => (SHM.includes(m) && (momoF(m) || s.cnt[m])) || s.exp[m])
       .map((m) => {
-        const cn = SHM.includes(m) && !(s.nc || {})[m],
+        const cn = SHM.includes(m),
           e = s.exp[m] || 0,
           k = cn ? s.cnt[m] || 0 : 0,
           d = k - e;
@@ -14361,7 +14363,7 @@ function shiftCards() {
   if ((ad || bar) && !subRO()) {
     const fr = shiftFrom(),
       c = shiftCalc(fr, new Date().toISOString());
-    top = `<div class="card"><b>${t("shift")}</b><p class="mut">${t("shsince")} ${shDT(fr)} · ${c.n} ${t(c.n === 1 ? "shrec1" : "shrecs")}</p><button class="btn" data-a="shc">${t(nightOn() ? "ngt_b" : bar ? "shbtn" : "shbtnad")}</button></div>`;
+    top = `<div class="card"><b>${t("shift")}</b><p class="mut">${t("shsince")} ${shDT(fr)} · ${c.n} ${t(c.n === 1 ? "shrec1" : "shrecs")}</p><button class="btn" data-a="shc">${t(bar ? "shbtn" : "shbtnad")}</button></div>`;
   }
   const ls = (S.shifts || [])
     .filter((s) => shInRange(s) && (!bar || s.by === (SES && SES.name)))
@@ -14373,7 +14375,7 @@ function shiftCards() {
       ? ls
           .map(
             (s) =>
-              `<div class="row"><span>${shDT(s.at)} · ${esc(s.by)}${s.nd ? ` · 🌙 ${dshort(s.nd)}` : ""}${s.x ? ` <span class="mut">(${t("shcanl")})</span>` : ""}</span><span>${s.x ? "" : s.nc && !shDiff(s) ? `<span class="mut">${t("shnc")}</span>` : shLbl(shDiff(s))}</span></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px"><button class="lgb" data-a="shp" data-z="${s.id}">${t("shview")}</button>${ad && !s.x ? `<button class="lgb" data-a="shx" data-z="${s.id}">${SHX === s.id ? t("shcanc") : t("shcan")}</button>` : ""}</div>`,
+              `<div class="row"><span>${shDT(s.at)} · ${esc(s.by)}${s.nd ? ` · 🌙 ${dshort(s.nd)}` : ""}${s.x ? ` <span class="mut">(${t("shcanl")})</span>` : ""}</span><span>${s.x ? "" : shLbl(shDiff(s))}</span></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px"><button class="lgb" data-a="shp" data-z="${s.id}">${t("shview")}</button>${ad && !s.x ? `<button class="lgb" data-a="shx" data-z="${s.id}">${SHX === s.id ? t("shcanc") : t("shcan")}</button>` : ""}</div>`,
           )
           .join("")
       : `<p class="mut">${t("shnone")}</p>`) +
@@ -17841,14 +17843,11 @@ function buildReportSheets() {
           }),
           z.n,
           z.tot,
-        ].concat(
-          ...shm.map((m) => [
-            z.exp[m] || 0,
-            (z.nc || {})[m] ? "" : z.cnt[m] || 0,
-            (z.nc || {})[m] ? t("shnc") : (z.cnt[m] || 0) - (z.exp[m] || 0),
-          ]),
-          [z.x ? 0 : shDiff(z), z.note || "", z.x ? t("shcanl") + " (" + z.x.by + ")" : ""],
-        ),
+        ].concat(...shm.map((m) => [z.exp[m] || 0, z.cnt[m] || 0, (z.cnt[m] || 0) - (z.exp[m] || 0)]), [
+          z.x ? 0 : shDiff(z),
+          z.note || "",
+          z.x ? t("shcanl") + " (" + z.x.by + ")" : "",
+        ]),
       );
     });
   return [
@@ -21703,12 +21702,11 @@ document.addEventListener("click", async (e) => {
     V = "rep";
   } else if (a === "shs") {
     const s = shiftSave();
-    if (s.nd) RP = { from: s.nd, to: s.nd };
     save();
     V = "rep";
     R();
     shiftHtml(s);
-    toast("✓ " + (s.nd ? t("ngt_ok").replace("{d}", dshort(wday())) : t("shdone")));
+    toast("✓ " + t("shdone"));
     return;
   } else if (a === "shp") {
     const s = (S.shifts || []).find((z) => z.id === b.dataset.z);

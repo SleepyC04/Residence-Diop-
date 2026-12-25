@@ -4,8 +4,8 @@
   "notes": [
     {
       "v": 113,
-      "fr": "Après minuit, ventes et paiements comptent encore pour la veille jusqu’à « Clôturer la nuit » (ou 06:00). Ensuite, le nouveau jour commence.",
-      "en": "After midnight, sales and payments still count for the day before until you tap “Close the night” (or 06:00). Then the new day starts."
+      "fr": "La journée se termine maintenant à 03:00, et non à minuit : avant 03:00, ventes, paiements et reçus comptent pour la veille.",
+      "en": "The day now ends at 03:00, not at midnight: before 03:00, sales, payments and receipts count for the day before."
     },
     {
       "v": 112,

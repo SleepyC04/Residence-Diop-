@@ -1,7 +1,12 @@
 {
-  "v": 113,
-  "min": 113,
+  "v": 115,
+  "min": 115,
   "notes": [
+    {
+      "v": 115,
+      "fr": "Acomptes : sur une réservation, « Encaisser un acompte » enregistre un paiement avant l’arrivée, pour une ou plusieurs chambres, avec le reste à payer.",
+      "en": "Deposits: on a booking, “Take a deposit” records a payment before arrival, for one or several rooms, with what is left to pay."
+    },
     {
       "v": 113,
       "fr": "La journée se termine maintenant à 03:00, et non à minuit : avant 03:00, ventes, paiements et reçus comptent pour la veille.",

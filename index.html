@@ -373,6 +373,14 @@ nav button:active {
   color: #1d4f8a;
 }
 
+.bk.dep {
+  background: rgba(124, 77, 204, 0.2);
+  color: #5b2fa6;
+}
+:root[data-theme="dark"] .bk.dep {
+  background: rgba(150, 110, 230, 0.34);
+  color: #d9c8ff;
+}
 :root[data-theme="dark"] .bk.ivd {
   background: rgba(66, 140, 220, 0.3);
   color: #a9cdf5;
@@ -387,6 +395,9 @@ nav button:active {
   height: 12px;
   border-radius: 3px;
   vertical-align: middle;
+}
+.lg.dep {
+  background: #7c4dcc;
 }
 .lg.red {
   background: #c1121f;
@@ -1750,6 +1761,9 @@ nav button.on::after {
 .bkr.ivd {
   border-left-color: #2b6cb0;
 }
+.bkr.dep {
+  border-left-color: #7c4dcc;
+}
 .seg {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -2581,6 +2595,7 @@ h1,
   main.v-blk,
   main.v-edit,
   main.v-ivpay,
+  main.v-dep,
   main.v-cgf {
     max-width: 1040px;
   }
@@ -3227,6 +3242,10 @@ header h1 {
   --k: #2b6cb0;
   --kt: #1d4f8a;
 }
+.rk-dep {
+  --k: #7c4dcc;
+  --kt: #5b2fa6;
+}
 .rk-red {
   --k: #c1121f;
   --kt: #a30f1a;
@@ -3241,6 +3260,10 @@ header h1 {
 :root[data-theme="dark"] .rk-ivd {
   --k: #5b9be0;
   --kt: #a9cdf5;
+}
+:root[data-theme="dark"] .rk-dep {
+  --k: #a583ee;
+  --kt: #cdb8ff;
 }
 :root[data-theme="dark"] .rk-red {
   --k: #ff6b62;
@@ -6663,6 +6686,87 @@ Object.assign(L.en, {
   updgo: "Refresh",
   newst: "New in Colony (v{v})",
 });
+// Deposits taken on a booking before the guest arrives (v115)
+Object.assign(L.fr, {
+  dpo: "Acompte sur réservation",
+  dp_t: "Acompte",
+  dp_b: "💰 Encaisser un acompte",
+  dp_b2: "💰 Acompte : voir ou ajouter",
+  dp_got: "Acompte reçu",
+  dp_tot: "Total du séjour",
+  dp_h: "L’argent reçu avant l’arrivée. Il compte tout de suite dans la caisse et passe tout seul sur la note au check-in.",
+  dp_all: "Compter aussi les autres chambres de ce client ({r})",
+  dp_allh: "L’acompte vaut alors pour toutes ces chambres, qui seront sur une seule note.",
+  dp_rc: "🧾 Reçu d’acompte",
+  dp_rct: "REÇU D’ACOMPTE",
+  dp_rcd: "Acompte reçu sur le séjour réservé. La facture sera établie au départ.",
+  dp_inc: "dont acomptes (vente comptée au départ)",
+  dp_ct: "REÇU D’ANNULATION",
+  dp_sec: "Acomptes reçus sur réservations",
+  dp_sech: "Clients pas encore arrivés. Compté comme vente seulement au départ.",
+  dp_gone: "Réservation supprimée",
+  dp_first:
+    "Un acompte a été reçu : indiquez d’abord ce qui est rendu au client. La réservation sera ensuite supprimée.",
+  dp_end: "Annulation : rendre ou garder l’acompte",
+  dp_ref: "Montant rendu au client",
+  dp_refm: "Rendu en",
+  dp_refh:
+    "Ce qui n’est pas rendu est gardé par l’hôtel et devient une vente. Un reçu garde la trace des deux.",
+  dp_go: "Enregistrer",
+  dp_go2: "Enregistrer et supprimer la réservation",
+  dp_cf: "Appuyez encore pour confirmer",
+  dp_l0: "Réservation annulée, acompte rendu",
+  dp_l1: "Réservation annulée, acompte gardé",
+  dp_back: "Acompte rendu",
+  dp_max: "Le montant rendu dépasse l’acompte reçu.",
+  dp_iv: "Acompte déjà reçu, déduit",
+  dp_mv: "Acompte ajouté à la note",
+  dp_open: "Une note est ouverte pour ce séjour : encaissez sur la note.",
+  dp_none: "Aucun acompte pour le moment.",
+  dp_tr: "Retirer ce paiement ? Appuyez encore sur ×",
+  st_dep: "Acompte reçu",
+  rb_dep: "Acompte reçu",
+});
+Object.assign(L.en, {
+  dpo: "Deposit on a booking",
+  dp_t: "Deposit",
+  dp_b: "💰 Take a deposit",
+  dp_b2: "💰 Deposit: view or add",
+  dp_got: "Deposit received",
+  dp_tot: "Total for the stay",
+  dp_h: "Money received before arrival. It counts in the till right away and moves to the bill by itself at check-in.",
+  dp_all: "Include this client’s other rooms ({r})",
+  dp_allh: "The deposit then covers all these rooms, which will be on one bill.",
+  dp_rc: "🧾 Deposit receipt",
+  dp_rct: "DEPOSIT RECEIPT",
+  dp_rcd: "Deposit received for the booked stay. The invoice will be issued at departure.",
+  dp_inc: "including deposits (sale counted at departure)",
+  dp_ct: "CANCELLATION RECEIPT",
+  dp_sec: "Deposits received on bookings",
+  dp_sech: "Guests not arrived yet. Counted as a sale only at departure.",
+  dp_gone: "Booking deleted",
+  dp_first:
+    "A deposit was received: first enter what is given back to the client. The booking is then deleted.",
+  dp_end: "Cancellation: give back or keep the deposit",
+  dp_ref: "Amount given back",
+  dp_refm: "Given back in",
+  dp_refh:
+    "What is not given back is kept by the hotel and becomes a sale. A receipt keeps a record of both.",
+  dp_go: "Save",
+  dp_go2: "Save and delete the booking",
+  dp_cf: "Tap again to confirm",
+  dp_l0: "Booking cancelled, deposit given back",
+  dp_l1: "Booking cancelled, deposit kept",
+  dp_back: "Deposit given back",
+  dp_max: "The amount given back is more than the deposit received.",
+  dp_iv: "Deposit already received, taken off",
+  dp_mv: "Deposit added to the bill",
+  dp_open: "A bill is open for this stay: take the payment on the bill.",
+  dp_none: "No deposit yet.",
+  dp_tr: "Remove this payment? Tap × again",
+  st_dep: "Deposit received",
+  rb_dep: "Deposit received",
+});
 // Invoices paid later (long-term clients)
 Object.assign(L.fr, {
   iv_t: "🧾 Facture à payer plus tard",
@@ -7057,7 +7161,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 113;
+const APPV = 115;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -7115,6 +7219,11 @@ const ASSOCS = [
   ],
   assocOf = (p) => (p && p.m === "assoc" && ASSOCS.find((z) => z.k === p.as)) || null,
   payNm = (p) => t(p.m) + (assocOf(p) ? " · " + assocOf(p).n : "");
+// a payment as printed on a note or receipt: a deposit taken before arrival says so, with its day (as on an invoice)
+const payPr = (x, p) =>
+  (p.a < 0 ? t("dp_back") + " · " : p.dp ? t("dp_t") + " · " : "") +
+  payNm(p) +
+  (x.inv || p.dp ? " · " + dlabel(payDay(p, x.ts)) : "");
 const payWas = (p) =>
   p.mx ? `<span class="mut" style="display:block;font-size:12px">(${t(p.mx)} → ${t(p.m)})</span>` : "";
 // "assoc" settles a note against a partner's current account (p.as: 462001 Ken Fagan / 462002 Zenab Diop; old ones 462000): no money comes in, admin only
@@ -7650,7 +7759,7 @@ function vTabs() {
       ? `<div class="ntg">${l2.map(tile).join("")}</div>`
       : `<p class="mut" style="margin:4px 0">${t("none")}</p>`;
   }
-  o += ivSec(1);
+  o += dpSec() + ivSec(1);
   if (bo) o += barRooms() + barNext();
   return o;
 }
@@ -8115,7 +8224,7 @@ function vTab() {
     x.pays
       .map(
         (p, i) =>
-          `<div class="row"><span>${payFix(p) ? payFixSel(x, p) : esc(payNm(p))}${payWas(p)}${p.vd || p.wd ? ` <span class="mut">· ${dshort(p.vd || p.wd)}</span>` : ""}</span><span>${f(p.a)} ${isBar() ? "" : `<button class="lgb" data-a="rp" data-i="${i}">×</button>`}</span></div>`,
+          `<div class="row"><span>${p.dp ? t("dp_t") + " · " : ""}${payFix(p) ? payFixSel(x, p) : esc(payNm(p))}${payWas(p)}${p.vd || p.wd || p.dp ? ` <span class="mut">· ${dshort(p.vd || payDay(p))}</span>` : ""}</span><span>${f(p.a)} ${isBar() ? "" : `<button class="lgb" data-a="rp" data-i="${i}">×</button>`}</span></div>`,
       )
       .join("") +
     `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot big"><span>${t("left")}</span><span>${f(left)}</span></div>` +
@@ -8162,7 +8271,7 @@ function vTabRo(x) {
     x.pays
       .map(
         (p) =>
-          `<div class="row"><span>${esc(payNm(p))}${payWas(p)}${p.vd || p.wd ? ` <span class="mut">· ${dshort(p.vd || p.wd)}</span>` : ""}${p.by ? ` <span class="mut">· ${esc(p.by)}</span>` : ""}</span><span>${f(p.a)}</span></div>`,
+          `<div class="row"><span>${p.dp ? t("dp_t") + " · " : ""}${esc(payNm(p))}${payWas(p)}${p.vd || p.wd || p.dp ? ` <span class="mut">· ${dshort(p.vd || payDay(p))}</span>` : ""}${p.by ? ` <span class="mut">· ${esc(p.by)}</span>` : ""}</span><span>${f(p.a)}</span></div>`,
       )
       .join("") +
     `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot big"><span>${t("left")}</span><span>${f(left)}</span></div>` +
@@ -9021,7 +9130,7 @@ function showHtml(h, w, x, wk, nm) {
   $("rc").querySelector(".p").classList.toggle("wide", !!w);
   $("wab").style.display = x || wk === "menu" ? "" : "none";
   $("dlb").style.display = x || wk === "menu" ? "none" : "";
-  $("edb").style.display = ad ? "" : "none";
+  $("edb").style.display = ad && !x.dpc ? "" : "none";
   $("vdb").style.display = ad ? "" : "none";
   $("ipb").style.display = ad && invLeft(x) > 0 ? "" : "none";
   $("idb").style.display = ad && invLeft(x) > 0 ? "" : "none";
@@ -9067,7 +9176,8 @@ function repData() {
     tour = 0,
     tot = 0,
     fee = 0,
-    db = 0;
+    db = 0,
+    dp = 0;
   const by = {},
     bt = { room: 0, bar: 0, acct: 0 };
   rs.forEach((r) => {
@@ -9083,9 +9193,20 @@ function repData() {
     });
     if (!r.inv)
       r.pays.forEach((p) => {
-        by[p.m] = (by[p.m] || 0) + p.a;
+        if (!p.dp) by[p.m] = (by[p.m] || 0) + p.a;
       });
   });
+  // a deposit counts on the day it came in, whether the guest is still to come, in the hotel or gone
+  if (!isBar())
+    S.tabs.concat(S.rec).forEach((x) => {
+      if (x.inv || x.void) return;
+      (x.pays || []).forEach((p) => {
+        const k = p.dp ? payDay(p, x.ts).replace(/-/g, "") : "";
+        if (!k || k < a || k > b) return;
+        by[p.m] = (by[p.m] || 0) + p.a;
+        dp += p.a;
+      });
+    });
   // an invoice paid later: each payment counts on the day it came in, whenever the invoice was issued
   if (!isBar())
     S.rec.forEach((r) => {
@@ -9096,10 +9217,10 @@ function repData() {
       });
     });
   const op = S.tabs
-    .filter((x) => (!isBar() || x.type === "bar") && !isJoined(x))
+    .filter((x) => (isBar() ? x.type === "bar" : x.type !== "dpo") && !isJoined(x))
     .map((x) => ({ x, due: due(x), tot: calc(x).tot }))
     .concat(isBar() ? [] : invOpen().map((r) => ({ x: r, due: invLeft(r), tot: r.snap.tot })));
-  return { rs, ht, tva, tour, fee, db, tot, by, bt, op, owed: op.reduce((z, q) => z + q.due, 0) };
+  return { rs, ht, tva, tour, fee, db, dp, tot, by, bt, op, owed: op.reduce((z, q) => z + q.due, 0) };
 }
 const sumRows = (d) =>
   `<div class="row"><span>${t("sales")}</span><span>${f(d.ht - d.tour - d.fee - (d.db || 0))}</span></div><div class="row"><span>${t("tva")}</span><span>${f(d.tva)}</span></div><div class="row"><span>${t("tour")}</span><span>${f(d.tour)}</span></div>${d.fee ? `<div class="row"><span>${t("cardfee")}</span><span>${f(d.fee)}</span></div>` : ""}${d.db ? `<div class="row"><span>${t("dbrep")}</span><span>${f(d.db)}</span></div>` : ""}<div class="row tot"><span>${t("tot")}</span><span>${f(d.tot)}</span></div>` +
@@ -9110,7 +9231,8 @@ const sumRows = (d) =>
   (Object.keys(d.by).length ? `<hr style="border:0;border-top:1px solid var(--bd);margin:4px 0">` : "") +
   Object.keys(d.by)
     .map((m) => `<div class="row mut"><span>${t(m)}</span><span>${f(d.by[m])}</span></div>`)
-    .join("");
+    .join("") +
+  (d.dp ? `<div class="row mut"><span>${t("dp_inc")}</span><span>${f(d.dp)}</span></div>` : "");
 const opJn = (x) => S.tabs.filter((z) => z.into === x.id && !z.mv).map((z) => String(z.label)),
   opLb = (x) =>
     (x.type === "room" ? rl(x.label) : String(x.label)) +
@@ -9565,9 +9687,11 @@ function cigFlows() {
           d,
           m: cgIn(p.m),
           a: +p.a,
-          k: "in",
+          // a deposit given back (p.a below 0) is money out
+          k: p.a < 0 ? "out" : "in",
           tm: p.ts || r.ts || "",
           lb:
+            (p.a < 0 ? t("dp_back") + " · " : "") +
             t("cgrecn") +
             " " +
             (r.no || "") +
@@ -11242,20 +11366,23 @@ function cgJournals(from, to) {
   };
   const T = (m) => CGAT[m] || "",
     tre = (m, d, ref, lb, amt, ctr, tiers, debitSide, acc) =>
-      add(
-        CGJ[m] || m,
-        d,
-        ref,
-        debitSide
-          ? [
-              [acc || T(m), lb, amt, 0],
-              [ctr, lb, 0, amt, tiers],
-            ]
-          : [
-              [ctr, lb, amt, 0, tiers],
-              [T(m), lb, 0, amt],
-            ],
-      );
+      // a deposit given back: the same entry the other way round
+      amt < 0
+        ? tre(m, d, ref, t("dp_back") + " · " + lb, -amt, ctr, tiers, 0)
+        : add(
+            CGJ[m] || m,
+            d,
+            ref,
+            debitSide
+              ? [
+                  [acc || T(m), lb, amt, 0],
+                  [ctr, lb, 0, amt, tiers],
+                ]
+              : [
+                  [ctr, lb, amt, 0, tiers],
+                  [T(m), lb, 0, amt],
+                ],
+          );
   const cli = (r) => String(r.guest || rlab(r) || "").slice(0, 40),
     dOf = (v) => (v ? iso(new Date(v)) : ""),
     inr = (d) => d >= from && d <= to;
@@ -12070,12 +12197,12 @@ function bdAct(y) {
     };
   S.rec.forEach((r) => {
     if (r.void || !(r.pays || []).length) return;
-    const w = bdShare((r.snap || {}).ls, r.type);
+    const w = bdShare((r.snap || {}).ls, r.dpc ? "room" : r.type);
     r.pays.forEach((p) => pay(p, payBk(p, payDay(p, r.at || r.ts)), w, (r.guest || "") + " " + rlab(r)));
   });
   S.tabs.forEach((x) => {
     if (!(x.pays || []).length) return;
-    const w = bdShare(calc(x).ls, x.type);
+    const w = bdShare(calc(x).ls, x.type === "dpo" ? "room" : x.type);
     x.pays.forEach((p) => pay(p, payBk(p, payDay(p) || x.ar || ""), w, (x.guest || "") + " " + x.label));
   });
   cgR().forEach((e) => {
@@ -14144,6 +14271,7 @@ function vRep() {
       ? `<div class="row" style="margin-top:10px;border-top:1px solid var(--bd)"><span>${t("openowed")}</span><span>${f(sum(op))}</span></div><div class="row"><span>${t("iv_sec")} (${iv.length})</span><span>${f(sum(iv))}</span></div>`
       : "") +
     `<div class="row tot"><span>${t("owed")}</span><span>${f(d.owed)}</span></div></div>` +
+    dpCard() +
     `<div class="card"><b>${t("closed")} (${d.rs.length})</b><div class="mut" style="font-size:13px;margin-bottom:4px">${perL(RP.from, RP.to)}</div>${sumRows(d)}</div>` +
     sc.list +
     `<button class="btn" data-a="rpr">${t("printrep")}</button>${isBar() ? "" : `<button class="btn s" data-a="rex">${t("expx")}</button>`}`
@@ -14517,15 +14645,18 @@ const PVD = ["bank", "card"],
   payDateH = () =>
     `<div id="pdw" style="display:none;margin-bottom:8px"><label style="margin-top:0">${t("payvd")}</label><input type="date" id="pd" value="${pdDef()}" max="${iso(new Date())}"></div>` +
     `<div id="pasw" style="display:none;margin-bottom:8px"><label style="margin-top:0">${t("assocwho")}</label><select id="pas"><option value="">${t("assocpick")}</option>${ASSOCS.map((z) => `<option value="${z.k}">${esc(z.n)} · ${z.acc}</option>`).join("")}</select></div>`;
+// the bill (or booking, on the deposit page) the payment form is about, and what is left to pay on it
+const payX = () => (V === "dep" ? dpX() : tab()),
+  payDue = (x) => Math.round(V === "dep" ? x.left : due(x));
 function updFee() {
   const e = $("fpv"),
-    x = tab();
+    x = payX();
   if (!e || !x || !$("pm")) return;
   const m = $("pm").value,
     r = S.cfg.cardFee || 0;
   if ($("pae")) {
     // the amount with its spaces, and what it does to the bill (one zero too many shows at once)
-    const du = Math.round(due(x)),
+    const du = payDue(x),
       v = Math.round(+$("pa").value || 0),
       o = Math.max(0, v - du);
     $("pae").classList.toggle("wr", o > 0 && m !== "cash");
@@ -14546,7 +14677,7 @@ function updFee() {
     return;
   }
   // the card fee as its own line and the total the card machine must charge, in large print
-  const am = Math.min(Math.round(+$("pa").value || 0), Math.round(due(x))),
+  const am = Math.min(Math.round(+$("pa").value || 0), payDue(x)),
     fee = Math.round((am * r) / 100),
     ln = (a, b, st) =>
       `<div style="display:flex;justify-content:space-between;gap:8px;${st}"><span>${a}</span><span style="white-space:nowrap">${b}</span></div>`;
@@ -15535,7 +15666,7 @@ function invPages(x, rd) {
     nl();
   }
   if (!x.rlv) {
-    T(t(x.type) + " " + rlab(x), M, 1);
+    T((x.dpc ? "" : t(x.type) + " ") + rlab(x), M, 1);
     nl();
   }
   if (x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv) {
@@ -15607,11 +15738,11 @@ function invPages(x, rd) {
     T(f(s.tot), R, 1, 13, "r");
     nl(20);
     x.pays.forEach((p) => {
-      T(payNm(p) + (x.inv ? " · " + dlabel(payDay(p, x.ts)) : ""), M);
+      T(payPr(x, p), M);
       T(nn(p.a), R, 0, 10, "r");
       nl();
     });
-    if ((x.pf && !x.pfm) || x.inv) {
+    if ((x.pf && (!x.pfm || x.pays.length)) || x.inv) {
       const lf = s.tot - x.pays.reduce((a, p) => a + p.a, 0);
       nl(4);
       T(t("left"), M, 1);
@@ -15644,7 +15775,7 @@ function invPages(x, rd) {
   }
   if (x.pfm) {
     nl(6);
-    T(t("pfmd"), M);
+    T(t(x.dpr ? "dp_rcd" : "pfmd"), M);
     nl();
   }
   if (x.inv && !x.void) {
@@ -15859,14 +15990,18 @@ function noteOf(x) {
 }
 // A pro forma for a booking, before the guest arrives: the stay as Check-in would bill it (nights, tourist tax,
 // VAT), not numbered as an invoice and not kept anywhere. Number PF-<first night>-<room>.
-function bkPf(B) {
+// With a deposit received (dpOf), it shows what was paid and what is left; dpr = 1 prints it as the deposit's receipt.
+function bkPf(B, dpr) {
   const c0 = S.cfg,
     x = bkBill(B, B.from),
+    dp = dpOf(B),
     // rooms booked together: one pro forma for all of them, with each room's dates when they differ
     ot = bkGrp(B.grp).filter((b) => b.id !== B.id && !!b.notva === !!B.notva),
     df = ot.some((b) => b.from !== B.from || b.to !== B.to),
     dt = (ls, b) =>
       df ? ls.map((l) => (l.rm ? { ...l, n: l.n + " · " + dshort(b.from) + " → " + dshort(b.to) } : l)) : ls;
+  x.pays = dp.flatMap((d) => d.pays);
+  x.fee = dp.reduce((a, d) => a + (d.fee || 0), 0);
   if (ot.length) {
     x.jx = 1;
     x.also = ot.map((b) => ({ label: String(b.room), guest: b.name, ar: b.from, out: b.to }));
@@ -15880,7 +16015,8 @@ function bkPf(B) {
     ...x,
     pf: 1,
     pfm: 1,
-    no: "PF-" + B.from.replace(/-/g, "") + "-" + String(B.room).replace(/[^A-Za-z0-9]+/g, ""),
+    ...(dpr ? { dpr: 1 } : {}),
+    no: (dpr ? "AC-" : "PF-") + B.from.replace(/-/g, "") + "-" + String(B.room).replace(/[^A-Za-z0-9]+/g, ""),
     ts: new Date().toISOString(),
     hd: { name: c0.name, addr: c0.addr, nif: c0.nif, cle: c0.cle, foot: c0.foot },
     snap: pfSnap(s),
@@ -16110,6 +16246,7 @@ function bkiMake(dl) {
   delete x.g;
   if (ys.length > 1)
     x.also = ys.slice(1).map((y) => ({ label: y.label, guest: y.guest, ar: y.ar, out: y.out }));
+  dpToInv(us, x);
   // per-night lines like any room receipt (reports, Cigale), each marked with its booking (g) for bkiSnap
   x.snap = calc(
     x,
@@ -16132,6 +16269,7 @@ function bkiMake(dl) {
   x.inv = 1;
   x.dl = /^\d{4}-\d{2}-\d{2}$/.test(dl || "") ? dl : "";
   x.bki = os.map((o) => o.b.id);
+  if (!invLeft(x)) x.pd = wd;
   S.rec.unshift(x);
   save();
   return x;
@@ -16203,6 +16341,7 @@ function vBki() {
     tot = on.reduce((a, o) => a + o.tot, 0),
     pa = bkiPdl(on).reduce((a, z) => a + z.a, 0),
     any = on.length || BKI.rs.length,
+    dpi = tot ? dpFit(on.filter((o) => o.tot)).reduce((a, p) => a + p.a - (p.fee || 0), 0) : 0,
     dl = BKI.dl || iso(new Date(Date.now() + invDays() * 864e5)),
     cf = CFM && CFM.a === "bki";
   return (
@@ -16236,7 +16375,7 @@ function vBki() {
           .join("")
       : "") +
     (l.length || rs.length ? "" : `<p class="mut">${t("bki_none")}</p>`) +
-    `</div><div class="card slc"><div class="row"><b>${t("bki_n").replace("{n}", on.length)}</b><b>${f(tot)}</b></div>${pa ? `<div class="row mut"><span>${t("bki_pdt")}</span><span>${f(pa)}</span></div>` : ""}` +
+    `</div><div class="card slc"><div class="row"><b>${t("bki_n").replace("{n}", on.length)}</b><b>${f(tot)}</b></div>${pa ? `<div class="row mut"><span>${t("bki_pdt")}</span><span>${f(pa)}</span></div>` : ""}${dpi ? `<div class="row mut"><span>${t("dp_iv")}</span><span>− ${f(dpi)}</span></div>` : ""}` +
     (tot
       ? `<label>${t("iv_due")}</label><input type="date" data-bki="dl" value="${dl}" min="${iso(new Date())}">`
       : "") +
@@ -16262,13 +16401,24 @@ function pfSnap(c) {
   });
   return { ...c, ls: Object.values(m) };
 }
-const docT = (x) => (x.rlv ? t("rlvt") : x.pfm ? t("pfmt") : x.pf ? t("billt") : t("inv"));
+const docT = (x) =>
+  x.rlv
+    ? t("rlvt")
+    : x.dpr
+      ? t("dp_rct")
+      : x.dpc
+        ? t("dp_ct")
+        : x.pfm
+          ? t("pfmt")
+          : x.pf
+            ? t("billt")
+            : t("inv");
 // PDF file names: a receipt by its number, a note by its bill, client and day
 const invName = (x) =>
   (x.rlv
     ? "Releve-" + (x.guest || x.label) + "-" + iso(new Date(x.ts))
     : x.pfm
-      ? "ProForma-" + rl(x.label) + (x.guest ? "-" + x.guest : "") + "-" + x.ar
+      ? (x.dpr ? "Acompte-" : "ProForma-") + rl(x.label) + (x.guest ? "-" + x.guest : "") + "-" + x.ar
       : x.pf
         ? "Note-" + x.label + (x.guest ? "-" + x.guest : "") + "-" + iso(new Date(x.ts))
         : "Facture-" + x.no
@@ -16585,6 +16735,8 @@ function bstat(b, ds) {
   );
   if (tb && rk.inv > rk[st]) st = "inv";
   if (!ds && bkPaid(b).all) st = bkPaid(b).ns.some((d) => invLeft(nightRec(b.room, d)) > 0) ? "ivd" : "paid";
+  // nothing billed yet, but a deposit was received for it
+  if (st === "red" && dpOf(b).length) st = "dep";
   return st;
 }
 // A new name on a room bill follows the guest: onto the rooms they stayed in before a move, and onto their bookings,
@@ -16834,10 +16986,12 @@ function roomTiles() {
       const bk = S.books.find((z) => z.room === String(r.n) && z.from <= d0 && d0 < z.to);
       if (bk) {
         const bs = bstat(bk, d0),
-          z = { inv: ["occ", "st_inv"], paid: ["paid", "st_paid"], ivd: ["ivd", "rb_ivd"] }[bs] || [
-            "red",
-            "rb_red",
-          ];
+          z = {
+            inv: ["occ", "st_inv"],
+            paid: ["paid", "st_paid"],
+            ivd: ["ivd", "rb_ivd"],
+            dep: ["dep", "rb_dep"],
+          }[bs] || ["red", "rb_red"];
         return tl(
           "arr",
           z[0],
@@ -16953,7 +17107,7 @@ function vRes() {
     roomTiles() +
     clnCard() +
     `<div class="sech" id="cal"><h2>${t("res_cal")}</h2><span class="sp"></span>${RM === today.slice(0, 7) ? "" : `<button class="lgb" data-a="mtoday">${t("today")}</button>`}<button class="ib" data-a="mprev" aria-label="‹">‹</button><span class="mon">${mn.charAt(0).toUpperCase() + mn.slice(1)}</span><button class="ib" data-a="mnext" aria-label="›">›</button></div>` +
-    `<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg ivd"></i>${t("st_ivd")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div>`;
+    `<div class="leg"><span><i class="lg red"></i>${t("st_red")}</span><span><i class="lg dep"></i>${t("st_dep")}</span><span><i class="lg inv"></i>${t("st_inv")}</span><span><i class="lg paid"></i>${t("st_paid")}</span><span><i class="lg ivd"></i>${t("st_ivd")}</span><span><i class="lg away"></i>${t("st_away")}</span><span><i class="lg mt"></i>${t("mt_lbl")}</span></div>`;
   // Calme: rooms are rows and the days run across (the table scrolls sideways), totals in the last row
   let tot = 0,
     mtn = 0;
@@ -17112,7 +17266,10 @@ const bkGrp = (g) =>
         nmKey(x.guest) === nmKey(b.name),
     );
 function grpDrop(k) {
-  const g = k.grp;
+  const g = k.grp,
+    // the deposit stays with the rooms still together
+    o = bkGrp(g).find((b) => b !== k);
+  if (o) S.tabs.forEach((x) => x.type === "dpo" && x.bk === k.id && dpSet(x, o));
   delete k.grp;
   const l = bkGrp(g);
   if (l.length === 1) delete l[0].grp;
@@ -17170,6 +17327,256 @@ function grpCard(B) {
       : "") +
     `<p class="mut" style="font-size:13px;margin:6px 0 0">${t("bkg_h")}</p>`
   );
+}
+// Deposits (v115): money received on a booking before the guest arrives. Each is kept in S.tabs as a record of type
+// "dpo" (bk = its booking, pays marked dp: 1), so tills, Cigale, the budget and the accounting export count it on the
+// day it came in, like a payment on any open bill, while no bill is open and no night is sold. Rooms booked together
+// (grp) share it. Check-in moves it onto the bill (dpTake), the client invoice onto the invoice (dpToInv); when the
+// booking is cancelled, dpEnd writes a receipt with what is given back and what is kept (dpc: 1).
+// DP = the page: { bk: booking id, id: deposit id when the booking is gone, back, del, cf, rm }
+let DP = null;
+const dpCan = () => !!SES && !isBar() && !isAcc() && !isRm(),
+  dpBks = (B) => {
+    const g = B && B.id ? bkGrp((S.books.find((b) => b.id === B.id) || B).grp) : [];
+    return g.length ? g : B ? [B] : [];
+  };
+function dpOf(B) {
+  if (!B || !B.id || !S.tabs.some((x) => x.type === "dpo")) return [];
+  const ids = dpBks(B).map((b) => b.id);
+  return S.tabs.filter((x) => x.type === "dpo" && ids.includes(x.bk));
+}
+// the nights still to pay on a booking and its group, the deposits received (card fees apart) and what is left
+function dpInf(B) {
+  const bs = dpBks(B),
+    dps = dpOf(B),
+    tot = bs.reduce((a, b) => {
+      const p = bkPaid(b);
+      return a + (p.ns.length - p.paid.length) * calc(bkBill(b, b.from, nextDay(b.from))).tot;
+    }, 0),
+    paid = dps.reduce((a, d) => a + d.pays.reduce((z, p) => z + p.a - (p.fee || 0), 0), 0);
+  return { bs, dps, tot, paid, left: Math.max(0, tot - paid) };
+}
+// what the deposit page is about: the booking with its figures, or a deposit whose booking is gone
+function dpX() {
+  if (!DP) return null;
+  const B = S.books.find((b) => b.id === DP.bk);
+  if (B) return { id: "dp-" + B.id, B, ...dpInf(B) };
+  const d = S.tabs.find((x) => x.type === "dpo" && String(x.id) === String(DP.id));
+  if (!d) return null;
+  const paid = d.pays.reduce((z, p) => z + p.a - (p.fee || 0), 0);
+  return { id: "dp-" + d.id, B: null, bs: [], dps: [d], tot: paid, paid, left: 0 };
+}
+const dpRms = (bs) => bs.map((b, i) => (i ? String(b.room) : rl(b.room))).join(" + ");
+// ties deposit d to booking b, with the rooms, client and arrival it is shown under
+function dpSet(d, b) {
+  d.bk = b.id;
+  d.label = dpRms(dpBks(b));
+  d.guest = String(b.name || "").trim();
+  d.ar = b.from;
+}
+// the open bill of a booking or of a room booked with it: money is then taken on that bill
+const dpBill = (B) => dpBks(B).map(bkBillOf).find(Boolean);
+// the client's other bookings on the same dates, not on the same bill yet
+const dpMore = (B) =>
+  grpCand(B).filter(
+    (b) => nmKey(b.name) === nmKey(B.name) && b.from === B.from && b.to === B.to && !dpBill(b),
+  );
+// check-in: the deposits of booking k go onto bill x
+function dpTake(k, x) {
+  const l = dpOf(k);
+  if (!x || !l.length) return;
+  l.forEach((d) => {
+    x.pays = x.pays.concat(d.pays);
+    if (d.fee) x.fee = (x.fee || 0) + d.fee;
+  });
+  S.tabs = S.tabs.filter((z) => !l.includes(z));
+  toast("✓ " + t("dp_mv"));
+}
+function dpSweep() {
+  S.tabs
+    .filter((d) => d.type === "dpo")
+    .forEach((d) => {
+      const k = S.books.find((b) => b.id === d.bk),
+        y = k && dpBill(k);
+      if (y) dpTake(k, isJoined(y) ? S.tabs.find((z) => z.id === y.into) : y);
+    });
+}
+// the deposit payments that fit on an invoice for the picker's rows us (a payment is never cut in two)
+function dpFit(us) {
+  let left = us.reduce((a, o) => a + o.tot, 0);
+  const ds = [...new Set(us.flatMap((o) => dpOf(o.b)))];
+  return ds
+    .flatMap((d) => d.pays)
+    .filter((p) => {
+      const n = p.a - (p.fee || 0);
+      if (n > left) return false;
+      left -= n;
+      return true;
+    });
+}
+function dpToInv(us, x) {
+  const l = dpFit(us);
+  if (!l.length) return;
+  x.pays = l;
+  const fee = l.reduce((a, p) => a + (p.fee || 0), 0);
+  if (fee) x.fee = fee;
+  S.tabs.forEach((d) => {
+    if (d.type !== "dpo") return;
+    d.pays.forEach((p) => {
+      if (l.includes(p) && p.fee) d.fee = Math.max(0, (d.fee || 0) - p.fee);
+    });
+    d.pays = d.pays.filter((p) => !l.includes(p));
+  });
+  S.tabs = S.tabs.filter((d) => d.type !== "dpo" || d.pays.length);
+}
+// On the booking page: what was received and is left, and the button to the deposit page
+function dpBk(B) {
+  const k = S.books.find((b) => b.id === B.id);
+  if (!k || !dpCan()) return "";
+  const z = dpInf(k);
+  if (!z.dps.length && (dpBill(k) || !z.tot)) return "";
+  return (
+    (z.dps.length
+      ? `<div style="margin-top:12px"><div class="row"><span>${t("dp_got")}${z.bs.length > 1 ? ` <span class="mut">(${esc(dpRms(z.bs))})</span>` : ""}</span><b style="color:var(--ac);white-space:nowrap">${f(z.paid)}</b></div><div class="row"><span>${t("left")}</span><b>${f(z.left)}</b></div></div>`
+      : "") + `<button class="btn s" data-a="dpo">${t(z.dps.length ? "dp_b2" : "dp_b")}</button>`
+  );
+}
+// Every deposit still held, on the Notes page (tiles) and in Reports (lines)
+const dpAll = () =>
+    S.tabs
+      .filter((d) => d.type === "dpo")
+      .map((d) => ({
+        d,
+        B: S.books.find((b) => b.id === d.bk),
+        a: d.pays.reduce((z, p) => z + p.a - (p.fee || 0), 0),
+      }))
+      .sort((p, q) => ((p.d.ar || "") < (q.d.ar || "") ? -1 : 1)),
+  dpNm = (z) => (z.B ? dpRms(dpBks(z.B)) : z.d.label);
+function dpSec() {
+  const l = isBar() ? [] : dpAll();
+  if (!l.length) return "";
+  return (
+    `<div class="sech"><h2>${t("dp_sec")}</h2><span class="mut">${l.length} · ${f(l.reduce((a, z) => a + z.a, 0))}</span></div><p class="mut" style="font-size:13px;margin:-4px 0 10px">${t("dp_sech")}</p><div class="ntg">` +
+    l
+      .map((z) => {
+        const lf = z.B ? dpInf(z.B).left : 0;
+        return `<button class="ntl" data-a="${isVw() ? (z.B ? "bedit" : "") : "dpo"}" data-b="${esc(z.d.bk)}" data-d="${esc(z.d.id)}"><span class="ntt"><b>${esc((z.B ? z.B.name : z.d.guest) || "—")}</b><span class="bdg ${z.B ? "p" : "d"}">${t(z.B ? "dp_t" : "dp_gone")}</span></span><span class="mut">${esc(dpNm(z))} · ${dshort(z.B ? z.B.from : z.d.ar)}</span><span class="nta">${f(z.a)}${lf ? ` <span class="mut" style="font-weight:500">· ${t("nb_rest").toLowerCase()} ${nn(lf)}</span>` : ""}</span></button>`;
+      })
+      .join("") +
+    `</div>`
+  );
+}
+function dpCard() {
+  const l = isBar() ? [] : dpAll();
+  if (!l.length) return "";
+  return (
+    `<div class="card"><b>${t("dp_sec")} (${l.length})</b><div class="mut" style="font-size:13px;margin-bottom:4px">${t("dp_sech")}</div>` +
+    l
+      .map(
+        (z) =>
+          `<div class="row"><span>${esc((z.B ? z.B.name : z.d.guest) || "—")}<br><span class="mut" style="font-size:13px">${esc(dpNm(z))} · ${dshort(z.B ? z.B.from : z.d.ar)}</span></span><span>${f(z.a)}</span></div>`,
+      )
+      .join("") +
+    `<div class="row tot"><span>${t("tot")}</span><span>${f(l.reduce((a, z) => a + z.a, 0))}</span></div></div>`
+  );
+}
+// what can be given back: the whole amount received, card fee included
+const dpGross = (z) => z.dps.reduce((a, d) => a + d.pays.reduce((q, p) => q + p.a, 0), 0);
+// The deposit page: the stay and its rooms, what was received, a new payment, the receipt, and the cancellation
+function vDep() {
+  const z = dpX(),
+    B = z.B,
+    d0 = z.dps[0],
+    mo = B && !DP.del ? dpMore(B) : [],
+    bill = B && dpBill(B),
+    g = dpGross(z);
+  return (
+    `<button class="btn s" data-a="dpx">${t("back")}</button><div class="sd"><div><div class="card"><div class="ttl">💰 ${t("dp_t")}</div><p class="mut" style="font-size:13px;margin:4px 0 8px">${t("dp_h")}</p><b>${esc((B ? B.name : d0.guest) || "—")}</b>` +
+    (B
+      ? z.bs
+          .map(
+            (b) =>
+              `<div class="row mut"><span>${esc(rl(b.room))} · ${dshort(b.from)} → ${dshort(b.to)}</span><span>${ntsL(ndays(b.from, b.to))}</span></div>`,
+          )
+          .join("")
+      : `<div class="mut">${esc(d0.label)} · ${dshort(d0.ar)}</div><p style="color:var(--rd);font-weight:600;margin:6px 0 0">${t("dp_gone")}</p>`) +
+    (mo.length
+      ? `<button class="btn s" data-a="dpgrp">+ ${esc(t("dp_all").replace("{r}", mo.map((b) => b.room).join(", ")))}</button><p class="mut" style="font-size:13px;margin:6px 0 0">${t("dp_allh")}</p>`
+      : "") +
+    `<hr style="border:0;border-top:1px solid var(--bd)">` +
+    (B ? `<div class="row"><span>${t("dp_tot")}</span><span>${f(z.tot)}</span></div>` : "") +
+    (z.dps
+      .flatMap((d) =>
+        d.pays.map(
+          (p, i) =>
+            `<div class="row"><span>${esc(payNm(p))} <span class="mut">· ${dshort(p.vd || payDay(p))}${p.by ? " · " + esc(p.by) : ""}</span></span><span style="white-space:nowrap">${f(p.a)} <button class="lgb"${DP.rm === d.id + "|" + i ? ` style="color:var(--rd)"` : ""} data-a="dprm" data-d="${esc(d.id)}" data-i="${i}" aria-label="${t("trpay")}">×</button></span></div>`,
+        ),
+      )
+      .join("") || `<p class="mut">${t("dp_none")}</p>`) +
+    (DP.rm ? `<p style="color:var(--rd);margin:4px 0">${t("dp_tr")}</p>` : "") +
+    (B ? `<div class="row tot big"><span>${t("left")}</span><span>${f(z.left)}</span></div>` : "") +
+    (B && z.dps.length ? `<button class="btn s" data-a="dprc">${t("dp_rc")}</button>` : "") +
+    `</div></div><div>` +
+    (B && !DP.del && bill
+      ? `<div class="card"><p class="mut" style="margin:0">${t("dp_open")}</p></div>`
+      : B && !DP.del && z.left > 0
+        ? `<div class="card" id="payc"><b>${t(z.dps.length ? "addpay" : "pay")}</b>${pmPick()}<label for="pa">${t("pa_l")}</label><input id="pa" type="number" inputmode="numeric" value="" placeholder="0"><div class="mut" id="pae"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="dpadd">${t("addpay")}</button></div>`
+        : "") +
+    (z.dps.length
+      ? `<details class="card"${DP.del || !B ? " open" : ""} id="dpe"><summary><b>${t("dp_end")}</b></summary>${DP.del ? `<p style="font-weight:600">${t("dp_first")}</p>` : ""}<label for="dpr">${t("dp_ref")}</label><input id="dpr" type="number" inputmode="numeric" value="${DP.r === undefined ? g : DP.r}"${DP.cf ? " disabled" : ""}><label for="dpm">${t("dp_refm")}</label><select id="dpm"${DP.cf ? " disabled" : ""}>${metOpts(DPRM, DP.m || (DPRM.includes(d0.pays[0].m) ? d0.pays[0].m : "cash"))}</select><p class="mut" style="font-size:13px">${t("dp_refh")}</p>` +
+        (DP.cf
+          ? `<div class="cfm del"><div class="row"><span>${t("dp_back")}</span><b>${f(DP.r)}</b></div><div class="row"><span>${t("dp_l1")}</span><b>${f(g - DP.r)}</b></div><div class="two"><button class="btn s" data-a="dpno">${t("cf_no")}</button><button class="btn dg" data-a="dpend">${t(DP.del ? "dp_go2" : "dp_go")}</button></div></div>`
+          : `<button class="btn s" data-a="dpend">${t(DP.del ? "dp_go2" : "dp_go")}</button>`) +
+        `</details>`
+      : "") +
+    `</div></div>`
+  );
+}
+// methods a deposit can be given back in
+const DPRM = ["cash", "om", "bank"];
+// A cancelled booking's deposit: one receipt with the money received, the money given back today (a payment below 0)
+// and what is kept as its total. Kept money is a sale without VAT. Then the booking goes, when that was asked.
+function dpEnd(z, ref, m) {
+  const c = S.cfg,
+    wd = wday(),
+    nw = new Date(),
+    dd = onDay(wd, nw),
+    g = dpGross(z),
+    kept = g - ref,
+    d0 = z.dps[0],
+    pw = payWd(),
+    x = {
+      id: sb ? "t" + rnd() : ++S.seq,
+      type: "acct",
+      dpc: 1,
+      label: z.B ? dpRms(z.bs) : d0.label,
+      guest: (z.B ? z.B.name : d0.guest) || "",
+      persons: 1,
+      nights: 1,
+      rate: 0,
+      ttc: 0,
+      nm: 1,
+      items: [{ n: t(kept ? "dp_l1" : "dp_l0"), p: kept, q: 1, t: 0, rm: 1, d: wd }],
+      pays: z.dps.flatMap((d) => d.pays),
+    };
+  if (ref)
+    x.pays = x.pays.concat({
+      m,
+      a: -ref,
+      ts: nw.toISOString(),
+      by: SES.name,
+      dp: 1,
+      ...(pw ? { wd: pw } : {}),
+    });
+  x.snap = { ...calc(x), on: false };
+  x.no = nextNo(dd);
+  x.ts = dd.toISOString();
+  x.at = nw.toISOString();
+  x.hd = { name: c.name, addr: c.addr, nif: c.nif, cle: c.cle, foot: c.foot };
+  x.by = SES.name;
+  S.rec.unshift(x);
+  S.tabs = S.tabs.filter((d) => !z.dps.includes(d));
+  return x;
 }
 function openAccount(room, B) {
   const tdy = iso(new Date()),
@@ -17360,7 +17767,7 @@ function setTva(o, B) {
 // closed room receipt covering the stay → paid), the same as the calendar and the room tiles (bstat)
 const bkSt = (B) => {
   const s = B.id && B.room && B.from && B.to ? bstat(B) : B.st || "";
-  return s === "red" ? "" : s === "ivd" ? "inv" : s;
+  return s === "red" || s === "dep" ? "" : s === "ivd" ? "inv" : s;
 };
 // Lecture seule: the booking as plain text (no form at all), what is paid, and the pro forma to print
 function vBookRo(B) {
@@ -17390,6 +17797,7 @@ function vBookRo(B) {
       : pd.paid.length
         ? `<div class="mut" style="margin-top:12px;font-weight:600"><span style="color:var(--ac)">✓ ${pd.paid.length} ${t("bkpart1")} ${esc(pd.no)}</span></div>`
         : "") +
+    (dpOf(B).length ? row(t("dp_got"), f(dpInf(B).paid)) + row(t("left"), f(dpInf(B).left)) : "") +
     (n ? `<button class="btn s" data-a="bpf" style="margin-top:12px">${t("pfmb")}</button>` : "") +
     `</div><button class="btn s" data-a="bback">${t("back")}</button>`
   );
@@ -17441,6 +17849,7 @@ function vBook() {
             : bkPaid(B).paid.length
               ? `<div class="mut" style="margin-top:12px;font-weight:600"><span style="color:var(--ac)">✓ ${bkPaid(B).paid.length} ${t("bkpart1")} ${esc(bkPaid(B).no)}</span><br><span style="color:var(--rd)">${bkPaid(B).ns.length - bkPaid(B).paid.length} ${t("bkpart2")} ${dlabel(bkPaid(B).ns.find((d) => !bkPaid(B).paid.includes(d)))}</span></div>`
               : "") +
+        dpBk(B) +
         (B.from && B.to > B.from && !isBar()
           ? `<button class="btn s" data-a="bpf">${t("pfmb")}</button>`
           : "") +
@@ -18165,7 +18574,7 @@ function bkList(today) {
       .sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0)),
     nt = (b) => Math.round((new Date(b.to + "T12:00:00") - new Date(b.from + "T12:00:00")) / 864e5),
     row = (b) =>
-      `<div class="bkr ${bstat(b)}" data-a="bedit" data-b="${b.id}"><span><b>${esc(b.name)}</b><br><span class="mut">${esc(rl(b.room))} · ${dshort(b.from)} → ${dshort(b.to)}</span></span><span class="mut" style="text-align:right">${ntsL(nt(b))}${b.ttc ? `<br><b style="color:var(--tx)">${nn(nt(b) * b.ttc)} ${t("ttcw")}</b>` : ""}</span></div>`,
+      `<div class="bkr ${bstat(b)}" data-a="bedit" data-b="${b.id}"><span><b>${esc(b.name)}</b><br><span class="mut">${esc(rl(b.room))} · ${dshort(b.from)} → ${dshort(b.to)}</span></span><span class="mut" style="text-align:right">${ntsL(nt(b))}${b.ttc ? `<br><b style="color:var(--tx)">${nn(nt(b) * b.ttc)} ${t("ttcw")}</b>` : ""}${!isRm() && dpOf(b).length ? `<br><span class="bdg p">${t("dp_t")}</span>` : ""}</span></div>`,
     // the next arrivals first, by day; the stays already begun come last
     nx = l.filter((b) => b.from >= today),
     cur = l.filter((b) => b.from < today),
@@ -19197,6 +19606,7 @@ function R() {
   if ((V === "set" || V === "edit" || V === "ivpay" || V === "bki" || (V === "sub" && !subRO())) && !ad)
     V = "tabs";
   if (V === "rep" && !ad && !bar && !acc) V = "tabs";
+  if (V === "dep" && (!dpCan() || !dpX())) V = "tabs";
   if (
     acc &&
     !(isVw() && ["tabs", "tab", "res", "book"].includes(V)) &&
@@ -19284,7 +19694,8 @@ function R() {
         ((V === "edit" || V === "ivpay") && b.dataset.v === "rec") ||
         (V === "sub" && b.dataset.v === "set") ||
         (V === "shift" && b.dataset.v === "rep") ||
-        ((V === "book" || V === "blk" || (V === "bki" && !(BKI && BKI.back))) && b.dataset.v === "res") ||
+        ((V === "book" || V === "blk" || V === "dep" || (V === "bki" && !(BKI && BKI.back))) &&
+          b.dataset.v === "res") ||
         (V === "bki" && BKI && BKI.back && b.dataset.v === "rec") ||
         (V === "cgf" && b.dataset.v === CGBK) ||
         ((V === "cgop" || V === "cgacc" || V === "cgjr") && b.dataset.v === "cgcash") ||
@@ -19310,49 +19721,51 @@ function R() {
                 ? vEdit()
                 : V === "ivpay"
                   ? vIvPay()
-                  : V === "bki"
-                    ? vBki()
-                    : V === "res"
-                      ? vRes()
-                      : V === "book"
-                        ? vBook()
-                        : V === "blk"
-                          ? vBlk()
-                          : V === "rep"
-                            ? vRep()
-                            : V === "shift"
-                              ? vShift()
-                              : V === "wiz"
-                                ? vWiz()
-                                : V === "cig"
-                                  ? vCig()
-                                  : V === "cgcash"
-                                    ? vCigCash()
-                                    : V === "cgrep"
-                                      ? vCigRep()
-                                      : V === "cgf"
-                                        ? vCigForm()
-                                        : V === "cgop"
-                                          ? vCigOpen()
-                                          : V === "cgday"
-                                            ? vCigDay()
-                                            : V === "cgmon"
-                                              ? vCigMonth()
-                                              : V === "cgfut"
-                                                ? vCigFut()
-                                                : V === "cgbud"
-                                                  ? vCigBud()
-                                                  : V === "cgpl"
-                                                    ? vCigPlan()
-                                                    : V === "cgacc"
-                                                      ? vCigAcc()
-                                                      : V === "cgsal"
-                                                        ? vCigSal()
-                                                        : V === "cgjr"
-                                                          ? vCigJr()
-                                                          : V === "sub"
-                                                            ? vSub()
-                                                            : vSet()),
+                  : V === "dep"
+                    ? vDep()
+                    : V === "bki"
+                      ? vBki()
+                      : V === "res"
+                        ? vRes()
+                        : V === "book"
+                          ? vBook()
+                          : V === "blk"
+                            ? vBlk()
+                            : V === "rep"
+                              ? vRep()
+                              : V === "shift"
+                                ? vShift()
+                                : V === "wiz"
+                                  ? vWiz()
+                                  : V === "cig"
+                                    ? vCig()
+                                    : V === "cgcash"
+                                      ? vCigCash()
+                                      : V === "cgrep"
+                                        ? vCigRep()
+                                        : V === "cgf"
+                                          ? vCigForm()
+                                          : V === "cgop"
+                                            ? vCigOpen()
+                                            : V === "cgday"
+                                              ? vCigDay()
+                                              : V === "cgmon"
+                                                ? vCigMonth()
+                                                : V === "cgfut"
+                                                  ? vCigFut()
+                                                  : V === "cgbud"
+                                                    ? vCigBud()
+                                                    : V === "cgpl"
+                                                      ? vCigPlan()
+                                                      : V === "cgacc"
+                                                        ? vCigAcc()
+                                                        : V === "cgsal"
+                                                          ? vCigSal()
+                                                          : V === "cgjr"
+                                                            ? vCigJr()
+                                                            : V === "sub"
+                                                              ? vSub()
+                                                              : vSet()),
   );
   // Lecture seule: no button that would change something (tiles stay: a tap on them does nothing)
   if (isVw())
@@ -19389,7 +19802,7 @@ function recHtml(x) {
     s = snapOf(x),
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB",
     d = new Date(x.ts);
-  let o = `<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${recNight(x)}${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}${x.rlv ? "" : `<div>${t(x.type)} ${esc(rlab(x))}</div>`}${x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
+  let o = `<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${recNight(x)}${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}${x.rlv ? "" : `<div>${x.dpc ? "" : t(x.type) + " "}${esc(rlab(x))}</div>`}${x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
   if (x.rlv)
     return (
       o.slice(0, o.lastIndexOf('<hr><table class="lt">')) +
@@ -19421,16 +19834,13 @@ function recHtml(x) {
     (s.on ? `<div class="row"><span>${t("tva")} ${s.rate}%</span><span>${nn(s.tva)}</span></div>` : "") +
     `<div class="net"><span>${t("net")}</span><span>${f(s.tot)}</span></div>` +
     x.pays
-      .map(
-        (p) =>
-          `<div class="row"><span>${esc(payNm(p))}${x.inv ? " · " + dlabel(payDay(p, x.ts)) : ""}</span><span>${nn(p.a)}</span></div>`,
-      )
+      .map((p) => `<div class="row"><span>${esc(payPr(x, p))}</span><span>${nn(p.a)}</span></div>`)
       .join("") +
-    ((x.pf && !x.pfm) || x.inv
+    ((x.pf && (!x.pfm || x.pays.length)) || x.inv
       ? `<div class="row"><b>${t("left")}</b><b>${f(s.tot - x.pays.reduce((a, p) => a + p.a, 0))}</b></div>`
       : "") +
     pdlHtml(x) +
-    (x.pfm ? `<div style="margin-top:8px">${t("pfmd")}</div>` : "") +
+    (x.pfm ? `<div style="margin-top:8px">${t(x.dpr ? "dp_rcd" : "pfmd")}</div>` : "") +
     (x.inv && !x.void
       ? `<div class="c" style="margin-top:6px;font-weight:700">${invLeft(x) ? t("iv_st0").toUpperCase() : t("iv_st1").toUpperCase() + (x.pd ? " · " + dlabel(x.pd) : "")}</div>`
       : "") +
@@ -19971,7 +20381,7 @@ const pmPick = () =>
 let PAYD = null,
   PAYS = 0;
 function payKeep() {
-  const x = tab();
+  const x = payX();
   if (!x || !$("pm")) return;
   const v = $("pa").value;
   PAYD = {
@@ -19983,7 +20393,8 @@ function payKeep() {
   };
 }
 function payBack() {
-  if (PAYD && (V !== "tab" || PAYD.id !== CUR)) PAYD = null;
+  if (PAYD && ((V !== "tab" && V !== "dep") || PAYD.id !== (V === "dep" ? (dpX() || {}).id : CUR)))
+    PAYD = null;
   if (!PAYD || !$("pm") || !METS().includes(PAYD.m)) return;
   $("pm").value = PAYD.m;
   document.querySelectorAll(".pmc button").forEach((b) => b.classList.toggle("on", b.dataset.v === PAYD.m));
@@ -20501,6 +20912,10 @@ document.addEventListener("click", async (e) => {
     ADT = "";
     CUR = isNaN(+b.dataset.id) ? b.dataset.id : +b.dataset.id;
     V = "tab";
+    if (tab() && tab().type === "dpo") {
+      DP = { bk: tab().bk, id: tab().id, back: "tabs" };
+      V = "dep";
+    }
   } else if (a === "back") {
     JP = false;
     AWF = false;
@@ -21457,6 +21872,7 @@ document.addEventListener("click", async (e) => {
               if (openAccount(rm, B)) opn++;
             });
           if (opn && B.grp) grpJoin(B.grp);
+          if (opn) dpSweep();
           if (B.tid !== undefined) {
             CUR = B.tid;
             V = "tab";
@@ -21521,7 +21937,10 @@ document.addEventListener("click", async (e) => {
         bkGrp(k.grp).forEach((b) => b !== k && openAccount(b.room, b));
         grpJoin(k.grp);
       }
+      const y = S.tabs.find((z) => z.id === CUR);
+      if (k) dpTake(k, isJoined(y) ? S.tabs.find((z) => z.id === y.into) : y);
     }
+    dpSweep();
     const c0 = S.tabs.find((z) => z.id === CUR);
     if (c0 && isJoined(c0)) CUR = c0.into;
     BK = null;
@@ -21540,6 +21959,7 @@ document.addEventListener("click", async (e) => {
     BK.grp = k.grp;
     BK.gp = false;
     grpJoin(k.grp);
+    dpSweep();
     toast("✓ " + rl(k.room) + " + " + rl(o.room));
   } else if (a === "bkgx") {
     const o = S.books.find((z) => z.id === b.dataset.b),
@@ -21551,6 +21971,110 @@ document.addEventListener("click", async (e) => {
     }
     grpDrop(o);
     BK.grp = (S.books.find((z) => z.id === BK.id) || {}).grp;
+  } else if (a === "dpo") {
+    if (!dpCan()) return;
+    DP = { bk: b.dataset.b || (BK && BK.id), id: b.dataset.d || "", back: V === "book" ? "book" : V };
+    PAYD = null;
+    V = "dep";
+    window.scrollTo(0, 0);
+  } else if (a === "dpx") {
+    const k = DP && S.books.find((z) => z.id === DP.bk);
+    V = DP && DP.back === "book" && k ? "book" : DP && DP.back !== "book" ? DP.back : "res";
+    if (V === "book") BK = { ...k, cd: 0 };
+    DP = null;
+    window.scrollTo(0, 0);
+  } else if (a.startsWith("dp") && a !== "dpo") {
+    const z = dpCan() && V === "dep" ? dpX() : null;
+    if (!z) return;
+    if (a !== "dprm") DP.rm = "";
+    if (a === "dpgrp" && z.B) {
+      const l = dpMore(z.B);
+      if (!z.B.grp) z.B.grp = "g" + rnd();
+      l.forEach((o) => (o.grp ? bkGrp(o.grp) : [o]).forEach((q) => (q.grp = z.B.grp)));
+      dpOf(z.B).forEach((d) => dpSet(d, z.B));
+    } else if (a === "dpadd") {
+      const m = $("pm").value,
+        am = Math.min(Math.round(+$("pa").value || 0), Math.round(z.left)),
+        as = m === "assoc" ? ASSOCS.find((q) => q.k === ($("pas") || {}).value) : null;
+      if (!z.B || dpBill(z.B) || !(am > 0) || !METS().includes(m)) return;
+      if (m === "assoc" && !as) {
+        toast(t("assocpick"));
+        return;
+      }
+      ADT = "";
+      const wd = payWd();
+      if (isClosed(wd || wday())) {
+        toast("⛔ " + t("dayclosed"));
+        return;
+      }
+      const fee = m === "card" && S.cfg.cardFee > 0 ? Math.round((am * S.cfg.cardFee) / 100) : 0,
+        py = { m, a: am + fee, ...(fee ? { fee } : {}), ts: new Date().toISOString(), by: SES.name, dp: 1 },
+        vd = PVD.includes(m) && $("pd") ? $("pd").value : "";
+      if (as) py.as = as.k;
+      if (wd) py.wd = wd;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(vd) && vd !== pdDef() && vd <= iso(new Date())) py.vd = vd;
+      let d = z.dps[0];
+      if (!d) {
+        d = {
+          id: sb ? "t" + rnd() : ++S.seq,
+          type: "dpo",
+          persons: 1,
+          nights: 1,
+          rate: 0,
+          nm: 1,
+          items: [],
+          pays: [],
+        };
+        S.tabs.push(d);
+      }
+      dpSet(d, S.books.find((q) => q.id === d.bk) || z.B);
+      d.pays.push(py);
+      if (fee) d.fee = (d.fee || 0) + fee;
+      PAYD = null;
+      toast("✓ " + t("dp_t") + " · " + t(m) + " " + nn(am + fee));
+    } else if (a === "dprm") {
+      const d = z.dps.find((q) => String(q.id) === b.dataset.d),
+        p = d && d.pays[i],
+        key = d && d.id + "|" + i;
+      if (!p) return;
+      if (DP.rm !== key) DP.rm = key;
+      else {
+        DP.rm = "";
+        logDel("pay", { tid: d.id, label: d.label, guest: d.guest, ttype: "dpo", pay: { ...p } });
+        if (p.fee) d.fee = Math.max(0, (d.fee || 0) - p.fee);
+        d.pays.splice(i, 1);
+        if (!d.pays.length) S.tabs = S.tabs.filter((q) => q !== d);
+      }
+    } else if (a === "dprc" && z.B) {
+      show(bkPf(z.B, 1));
+      return;
+    } else if (a === "dpno") {
+      DP.cf = 0;
+    } else if (a === "dpend" && !DP.cf) {
+      const v = Math.round(+$("dpr").value || 0);
+      if (v < 0 || v > dpGross(z)) {
+        toast(t("dp_max"));
+        return;
+      }
+      if (isClosed(wday())) {
+        toast("⛔ " + t("dayclosed"));
+        return;
+      }
+      DP.r = v;
+      DP.m = $("dpm").value;
+      DP.cf = Date.now();
+    } else if (a === "dpend") {
+      if (Date.now() - DP.cf < 600) return;
+      const r = dpEnd(z, DP.r, DP.m);
+      if (DP.del) S.books = S.books.filter((q) => q.id !== DP.bk);
+      V = DP.del || !z.B ? "res" : "book";
+      BK = V === "book" ? { ...z.B, cd: 0 } : null;
+      DP = null;
+      save();
+      R();
+      show(r);
+      return;
+    }
   } else if (a === "bpf") {
     if (!BK || !BK.id || !(BK.to > BK.from)) return;
     show(bkPf(BK));
@@ -21609,6 +22133,18 @@ document.addEventListener("click", async (e) => {
     if (!BK.cd) {
       BK.cd = 1;
     } else {
+      const k = S.books.find((z) => z.id === BK.id),
+        o = k && bkGrp(k.grp).find((z) => z !== k),
+        dl = k ? S.tabs.filter((z) => z.type === "dpo" && z.bk === k.id) : [];
+      // a deposit follows the other rooms of the group; without any, say first what becomes of it
+      if (o) dl.forEach((z) => dpSet(z, o));
+      else if (dl.length) {
+        DP = { bk: k.id, id: dl[0].id, back: "book", del: 1 };
+        V = "dep";
+        R();
+        window.scrollTo(0, 0);
+        return;
+      }
       S.books = S.books.filter((z) => z.id !== BK.id);
       BK = null;
       V = "res";

@@ -1,7 +1,12 @@
 {
-  "v": 112,
-  "min": 112,
+  "v": 113,
+  "min": 113,
   "notes": [
+    {
+      "v": 113,
+      "fr": "La journée se termine maintenant à 03:00, et non à minuit : avant 03:00, ventes, paiements et reçus comptent pour la veille.",
+      "en": "The day now ends at 03:00, not at midnight: before 03:00, sales, payments and receipts count for the day before."
+    },
     {
       "v": 112,
       "fr": "Connexion réparée : Colony ne renvoie plus à la page de connexion, et se déconnecter d’un appareil ne déconnecte plus les autres.",

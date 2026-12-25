@@ -1,7 +1,12 @@
 {
-  "v": 110,
-  "min": 110,
+  "v": 111,
+  "min": 111,
   "notes": [
+    {
+      "v": 111,
+      "fr": "Nouvelle présentation : recherche en haut de l’écran, bouton « Encaisser » toujours visible sur une note, chambres par couleur et reçus par jour. Langue et déconnexion : touchez votre initiale en haut à droite.",
+      "en": "New look: search at the top of the screen, “Take payment” always in view on a bill, rooms by colour and receipts by day. Language and sign out: tap your initial, top right."
+    },
     {
       "v": 110,
       "fr": "Un paiement saisi avec une date de travail passée compte maintenant pour ce jour-là, comme le reçu.",

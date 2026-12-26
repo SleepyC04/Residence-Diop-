@@ -2282,7 +2282,35 @@ button:focus-visible {
   gap: 0 12px;
   margin-top: 6px;
 }
+/* six entries in Cigale's bottom menu: smaller labels on a phone */
+@media (max-width: 599px) {
+  html.cg nav > button[data-v] {
+    padding-left: 0;
+    padding-right: 0;
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+}
 /* v123: the answer, the graph of the accounts, "Et si" */
+.bdlw {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--brg);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bd) 30%, var(--card));
+  font-size: 15px;
+}
+.bdlw.no b {
+  color: var(--rd);
+}
+.bdt.bdsf tr > th:first-child {
+  min-width: 96px;
+}
+.bdt.bdsf th,
+.bdt.bdsf td {
+  padding: 7px 6px;
+}
 .bdh {
   font-size: 17px;
 }
@@ -2408,8 +2436,17 @@ button:focus-visible {
 .bdsg {
   max-width: 560px;
 }
+.bdsg {
+  grid-template-columns: repeat(4, 1fr);
+}
 .bdsg button {
   font-size: 15px;
+}
+@media (max-width: 480px) {
+  .bdsg button {
+    padding: 6px 2px;
+    font-size: 13.5px;
+  }
 }
 .bdg12 button.on .mut {
   color: var(--ac);
@@ -4607,7 +4644,7 @@ main.v-login {
 <div id="stl" data-a="syncnow" class="mut" style="padding:6px 16px;font-size:12px;border-bottom:1px solid var(--bd);cursor:pointer"></div>
 <main id="app"></main>
 <div id="brandf" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 16px 28px;font-family:'Space Grotesk',system-ui,sans-serif"><svg viewBox="-1.5 -1.4 100 100" width="20" height="20" aria-hidden="true" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><span style="font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ac)">Colony</span><span id="brandby" style="font-size:9px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</span></div>
-<nav><button data-v="tabs"></button><button data-v="res"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button><button data-v="cgday" data-l="cgtday" data-g="1"></button><button data-v="cgmon" data-l="cgtmon" data-g="1"></button><button data-v="cig" data-l="cgtexp" data-g="1"></button><button data-v="cgcash" data-l="cgtcash" data-g="1"></button><button data-v="cgrep" data-l="cgtrep" data-g="1"></button></nav>
+<nav><button data-v="tabs"></button><button data-v="res"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button><button data-v="cgday" data-l="cgtday" data-g="1"></button><button data-v="cgmon" data-l="cgtmon" data-g="1"></button><button data-v="cig" data-l="cgtexp" data-g="1"></button><button data-v="cgcash" data-l="cgtcash" data-g="1"></button><button data-v="cgbud" data-l="bd_t" data-g="1"></button><button data-v="cgrep" data-l="cgtrep" data-g="1"></button></nav>
 <div id="mn" hidden></div>
 <div id="fnd" hidden></div>
 <div id="tst" role="status" aria-live="polite"></div>
@@ -6007,12 +6044,70 @@ Object.assign(L.fr, {
   cgplnoend: "Sans fin",
   bd_yr: "L’année {y}",
   bd_dec: "Dans les comptes au 31 décembre",
+  cgamtu: "Montant pas clair ou trop petit : écrivez-le en entier (30 000 000) ou 30M.",
+  cgrst: "reste",
+  cgakq: "Est-ce une dépense prévue ?",
+  cgakh: "Si oui, touchez-la : elle ne comptera pas deux fois dans les mois à venir.",
+  cgakn: "Non, c’est autre chose",
+  cgrsq: "Il reste {a} sur ce qui était prévu",
+  cgrsh: "Est-ce encore à payer ?",
+  cgrsy: "Oui, garder {a} pour ce mois",
+  cgrsn: "Non, c’est tout payé",
+  cgbxq: "Le budget « {l} » de {m} est de {a}. Cette dépense est :",
+  cgbx0: "déjà dedans",
+  cgbx1: "en plus",
+  bd_mio: "millions",
+  bd_mio1: "million",
+  bd_plt: "Prévu",
+  bd_all: "Tous les comptes ensemble, à la fin de chaque mois, épargne comprise.",
+  bd_sav: "Dont {a} à garder de côté (épargne).",
+  bd_savb: "Toujours garder {a}",
+  bd_lw1: "Avec 10 % de ventes en moins :",
+  bd_lw2: "Ventes des 3 derniers mois : {p} par rapport au budget. Si cela continue :",
+  bd_lw3: "Et avec encore 10 % de ventes en moins :",
+  bd_lwy: "encore environ {a} à dépenser.",
+  bd_lwn: "il manquerait environ {a} en {m}.",
+  bd_af: "Est-ce que je peux me le permettre ?",
+  bd_afb: "Vérifier",
+  bd_afy: "Oui",
+  bd_afn: "Non",
+  bd_af1: "Il resterait encore environ {a} à dépenser au mois le plus juste ({m}).",
+  bd_af2: "Il manquerait environ {a} en {m}.",
+  bd_af3: "Même sans cette dépense, il manque déjà environ {a} en {m}.",
+  bd_af4: "Avec elle, il manquerait environ {a} en {m}.",
+  bd_af5: "Premier mois qui marche : {m}.",
+  bd_af6: "Aucun des 12 mois à venir ne marche.",
+  bd_af7: "Même avec 10 % de ventes en moins, cela passe.",
+  bd_af8: "Mais avec 10 % de ventes en moins, il manquerait environ {a} en {m}.",
+  bd_afm: "Voir en {m}",
+  bd_afp: "Prévoir cette dépense",
+  bd_sf: "Où en est {y}",
+  bd_sf0: "budget tel qu’il était au départ",
+  bd_sff: "Les plus gros écarts",
+  bd_rst: "Ventes attendues, jours restants",
+  bd_ck5: "{a} payés sous « {l} » en {m}. C’est cela ?",
+  bd_more4: "Voir les {n} autres",
+  bd_ck3: "Trouvé : {l}, {a}, le {d}. C’est ce paiement ?",
+  bd_ckb5: "Oui, c’est lui",
+  bd_ckb6: "Non",
+  bd_ckb7: "Ajouter au budget",
+  bd_ck4: "Dans les comptes de {p}, mais rien dans le budget {y} :",
+  bd_undob: "Annuler ces changements",
+  bd_undid: "Changements annulés",
+  bd_pbad: "Rien n’a été collé : il faut des montants en entier (30 000 000), sans texte.",
+  bd_pok: "{n} montants collés",
+  bd_prope: "Déplacer des dépenses ne suffit pas",
+  bd_ppn:
+    "Reporter les grosses dépenses ne suffit pas : il manque encore environ {a}. Regardez les montants, les ventes ou une autre entrée d’argent.",
+  bd_s8: "déjà compté dans le budget « {l} »",
+  bd_wn: "Budget préparé avec seulement {n} mois de chiffres. Vérifiez chaque ligne.",
+  bd_wn0: "Budget préparé avec les chiffres de ce mois seulement, qui n’est pas fini. Vérifiez chaque ligne.",
   bd_an: "Les 12 mois à venir",
-  bd_an1: "Vous pouvez encore dépenser {a} sans manquer d’argent.",
-  bd_an2: "Vous pouvez encore dépenser {a} en gardant toujours {k}.",
-  bd_an3: "Il manquera {a} en {m}.",
-  bd_an4: "Le mois le plus juste : {m}, avec {a} dans les comptes à la fin.",
-  bd_an5: "Les plus gros montants prévus d’ici là : {l}.",
+  bd_an1: "Vous pouvez encore dépenser environ {a} sans manquer d’argent.",
+  bd_an2: "Vous pouvez encore dépenser environ {a} en gardant toujours {k}.",
+  bd_an3: "Il manquera environ {a} en {m}.",
+  bd_an4: "Le mois le plus juste : {m}, avec environ {a} dans les comptes à la fin.",
+  bd_an5: "Les plus gros montants d’ici là : {l}.",
   bd_anx: "Le calcul s’arrête en {m} : il n’y a pas de budget après.",
   bd_an6: "Les comptes passent sous zéro dès {m}.",
   bd_an7: "Les comptes passent sous {k} dès {m}.",
@@ -6023,7 +6118,8 @@ Object.assign(L.fr, {
   bd_ck: "À vérifier",
   bd_ck1:
     "Supprimés par {n} parce que c’était payé. Ils ne comptent donc plus pour les mois suivants non plus.",
-  bd_ck2: "Prévus dans un mois terminé, ni payés ni annulés. Ils ne comptent plus nulle part.",
+  bd_ck2:
+    "Prévus dans un mois terminé, ni payés ni annulés. Les dépenses comptent encore, ce mois-ci, jusqu’à votre réponse.",
   bd_ckb1: "↺ Remettre",
   bd_ckb2: "Laisser",
   bd_ckb3: "Reporter à ce mois-ci",
@@ -6082,7 +6178,7 @@ Object.assign(L.fr, {
   bd_s6: "En plus, entrée : {l}, {a}, {m}",
   bd_s7: "En plus, sortie : {l}, {a}, {m}",
   bd_tabw:
-    "Touchez un montant pour le changer sur place : Entrée passe au mois suivant, ↑ ↓ changent de ligne. Touchez un nom pour ouvrir la ligne.",
+    "Touchez un montant pour le changer sur place : Entrée passe au mois suivant, ↑ ↓ changent de ligne. Vous pouvez y coller des cellules copiées d’Excel. Touchez un nom pour ouvrir la ligne.",
   bd_dot: "Plus que le budget, à cause de ce qui est prévu dans Cigale.",
   bd_x5: "Budget + prévu",
   bd_pin: "Prévu dans Cigale",
@@ -6130,8 +6226,8 @@ Object.assign(L.fr, {
   bd_if0: "Sans changement",
   bd_ifh:
     "La nourriture, les boissons, la TVA et la taxe touristique suivent les ventes ; le reste ne bouge pas.",
-  bd_year: "Vue d’ensemble",
-  bd_month: "Mois par mois",
+  bd_year: "Résumé",
+  bd_month: "Par mois",
   bd_mil: "En millions {c}",
   bd_real: "Réel",
   bd_tot: "Total",
@@ -6144,7 +6240,7 @@ Object.assign(L.fr, {
   bd_live: "mois en cours",
   bd_fut: "à venir",
   bd_tabh: "Touchez un montant ou un nom pour le changer.",
-  bd_tabh2: "Les montants exacts sont dans « Mois par mois ».",
+  bd_tabh2: "Les montants exacts sont dans « Par mois ».",
   bd_op: "Dans les comptes au 1er janvier {y}",
   bd_oph:
     "Estimé : tous les comptes aujourd’hui, plus et moins ce qui est encore prévu d’ici là. Vous pouvez taper le vrai montant.",
@@ -6152,7 +6248,7 @@ Object.assign(L.fr, {
   bd_opp: "Automatique",
   bd_none: "Pas encore de budget pour {y}.",
   bd_noneh:
-    "Cigale peut le remplir avec la moyenne de vos derniers mois et vos prévus qui se répètent. Vous corrigez ensuite ligne par ligne.",
+    "Cigale peut le remplir avec vos 12 derniers mois et ce qui est déjà prévu. Vous corrigez ensuite ligne par ligne.",
   bd_prep: "Préparer le budget {y}",
   bd_nodata: "Pas encore assez de données dans Cigale.",
   bd_add: "+ Ajouter une ligne",
@@ -6326,12 +6422,70 @@ Object.assign(L.en, {
   cgplnoend: "No end",
   bd_yr: "The year {y}",
   bd_dec: "In the accounts on 31 December",
+  cgamtu: "Amount unclear or too small: write it in full (30 000 000) or 30M.",
+  cgrst: "rest",
+  cgakq: "Is this a planned expense?",
+  cgakh: "If so, tap it: it will not count twice in the coming months.",
+  cgakn: "No, something else",
+  cgrsq: "{a} is left of what was planned",
+  cgrsh: "Is it still to pay?",
+  cgrsy: "Yes, keep {a} for that month",
+  cgrsn: "No, it is all paid",
+  cgbxq: "The “{l}” budget for {m} is {a}. This expense is:",
+  cgbx0: "already in it",
+  cgbx1: "extra",
+  bd_mio: "million",
+  bd_mio1: "million",
+  bd_plt: "Planned",
+  bd_all: "All accounts together, at the end of each month, savings included.",
+  bd_sav: "{a} of it is to be kept as savings.",
+  bd_savb: "Always keep {a}",
+  bd_lw1: "With 10% fewer sales:",
+  bd_lw2: "Sales of the last 3 months: {p} against the budget. If that goes on:",
+  bd_lw3: "And with another 10% fewer sales:",
+  bd_lwy: "about {a} left to spend.",
+  bd_lwn: "about {a} short in {m}.",
+  bd_af: "Can I afford it?",
+  bd_afb: "Check",
+  bd_afy: "Yes",
+  bd_afn: "No",
+  bd_af1: "About {a} would still be free to spend in the tightest month ({m}).",
+  bd_af2: "You would be about {a} short in {m}.",
+  bd_af3: "Even without it, you are already about {a} short in {m}.",
+  bd_af4: "With it, you would be about {a} short in {m}.",
+  bd_af5: "The first month that works: {m}.",
+  bd_af6: "None of the next 12 months works.",
+  bd_af7: "It still works with 10% fewer sales.",
+  bd_af8: "But with 10% fewer sales, you would be about {a} short in {m}.",
+  bd_afm: "See {m}",
+  bd_afp: "Plan this expense",
+  bd_sf: "{y} so far",
+  bd_sf0: "budget as it was at the start",
+  bd_sff: "The biggest gaps",
+  bd_rst: "Sales expected, days left",
+  bd_ck5: "{a} paid under “{l}” in {m}. Is that it?",
+  bd_more4: "See {n} more",
+  bd_ck3: "Found: {l}, {a}, on {d}. Is it this payment?",
+  bd_ckb5: "Yes, that’s it",
+  bd_ckb6: "No",
+  bd_ckb7: "Add to the budget",
+  bd_ck4: "In the {p} accounts, but nothing in the {y} budget:",
+  bd_undob: "Undo these changes",
+  bd_undid: "Changes undone",
+  bd_pbad: "Nothing was pasted: amounts must be written in full (30 000 000), with no text.",
+  bd_pok: "{n} amounts pasted",
+  bd_prope: "Moving expenses is not enough",
+  bd_ppn:
+    "Moving the big expenses later is not enough: you are still about {a} short. Look at the amounts, the sales or other money in.",
+  bd_s8: "already counted in the “{l}” budget",
+  bd_wn: "Prepared from only {n} month(s) of figures. Check every line.",
+  bd_wn0: "Prepared from this month only, which is not over. Check every line.",
   bd_an: "The next 12 months",
-  bd_an1: "You can still spend {a} without running out of money.",
-  bd_an2: "You can still spend {a} and always keep {k}.",
-  bd_an3: "You will be {a} short in {m}.",
-  bd_an4: "The tightest month: {m}, with {a} in the accounts at the end.",
-  bd_an5: "The biggest amounts planned until then: {l}.",
+  bd_an1: "You can still spend about {a} without running out of money.",
+  bd_an2: "You can still spend about {a} and always keep {k}.",
+  bd_an3: "You will be about {a} short in {m}.",
+  bd_an4: "The tightest month: {m}, with about {a} in the accounts at the end.",
+  bd_an5: "The biggest amounts until then: {l}.",
   bd_anx: "The calculation stops in {m}: there is no budget after that.",
   bd_an6: "The accounts go below zero from {m}.",
   bd_an7: "The accounts go below {k} from {m}.",
@@ -6341,7 +6495,8 @@ Object.assign(L.en, {
   bd_kp: "Always keep at least",
   bd_ck: "To check",
   bd_ck1: "Deleted by {n} because they were paid. So they no longer count for the following months either.",
-  bd_ck2: "Planned in a month that is over, neither paid nor cancelled. They no longer count anywhere.",
+  bd_ck2:
+    "Planned in a month that is over, neither paid nor cancelled. Money out still counts, this month, until you answer.",
   bd_ckb1: "↺ Put back",
   bd_ckb2: "Leave it",
   bd_ckb3: "Move to this month",
@@ -6399,7 +6554,7 @@ Object.assign(L.en, {
   bd_s6: "Extra money in: {l}, {a}, {m}",
   bd_s7: "Extra money out: {l}, {a}, {m}",
   bd_tabw:
-    "Tap an amount to change it in place: Enter goes to the next month, ↑ ↓ to another line. Tap a name to open the line.",
+    "Tap an amount to change it in place: Enter goes to the next month, ↑ ↓ to another line. You can paste cells copied from Excel. Tap a name to open the line.",
   bd_dot: "More than the budget, because of what is planned in Cigale.",
   bd_x5: "Budget + planned",
   bd_pin: "Planned in Cigale",
@@ -6447,7 +6602,7 @@ Object.assign(L.en, {
   bd_if0: "No change",
   bd_ifh: "Food, drinks, VAT and tourist tax follow sales; the rest stays the same.",
   bd_year: "Overview",
-  bd_month: "Month by month",
+  bd_month: "By month",
   bd_mil: "In millions of {c}",
   bd_real: "Real",
   bd_tot: "Total",
@@ -6460,7 +6615,7 @@ Object.assign(L.en, {
   bd_live: "this month",
   bd_fut: "to come",
   bd_tabh: "Tap an amount or a name to change it.",
-  bd_tabh2: "Exact amounts are under “Month by month”.",
+  bd_tabh2: "Exact amounts are under “By month”.",
   bd_op: "In the accounts on 1 January {y}",
   bd_oph:
     "Estimate: all accounts today, plus and minus what is still planned until then. You can type the real amount.",
@@ -6468,7 +6623,7 @@ Object.assign(L.en, {
   bd_opp: "Automatic",
   bd_none: "No budget for {y} yet.",
   bd_noneh:
-    "Cigale can fill it in from the average of your last months and your repeating planned items. You then correct it line by line.",
+    "Cigale can fill it in from your last 12 months and what is already planned. You then correct it line by line.",
   bd_prep: "Prepare the {y} budget",
   bd_nodata: "Not enough data in Cigale yet.",
   bd_add: "+ Add a line",
@@ -8048,7 +8203,6 @@ const ACCA = [
   "cgimp",
   "cgsc",
   "cgfut",
-  "cgfb",
   "cgfx",
   "cgbd",
   "cgbdy",
@@ -8845,6 +8999,8 @@ document.addEventListener(
   "toggle",
   (e) => {
     if (e.target && e.target.id === "stay" && tab()) STAYO = { id: tab().id, o: e.target.open };
+    if (e.target && e.target.id === "bdmon" && BUD) BUD.mon = e.target.open;
+    if (e.target && e.target.id === "bdmore" && BUD) BUD.more = e.target.open;
   },
   true,
 );
@@ -10148,6 +10304,7 @@ const NAVI = {
   cgmon: nvIco('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/>'),
   cig: nvIco('<path d="M12 5v14M5 12l7 7 7-7"/>'),
   cgcash: nvIco('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2"/>'),
+  cgbud: nvIco('<path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5M3 21h18"/>'),
   cgrep: nvIco('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
 };
 const antIco = (sz) => ANTI.replace('width="18" height="18"', `width="${sz}" height="${sz}"`);
@@ -10455,10 +10612,43 @@ const cgC = (k) => CGC.find((c) => c[0] === k),
     const c = CGG.find((z) => z[0] === g);
     return c ? (cgFr() ? c[1] : c[2]) : g;
   };
-const cgNum = (v) => {
-  const n = Math.round(+String(v == null ? "" : v).replace(/[^\d-]/g, ""));
-  return isFinite(n) ? n : 0;
-};
+// an amount typed by hand: 25 000 000, 25,000,000, 25.000.000,00, 25M, 2,5 millions, 500k. null when it can't be read
+const cgRead = (v) => {
+    if (typeof v === "number") return isFinite(v) ? Math.round(v) : null;
+    const s = String(v == null ? "" : v)
+      .toLowerCase()
+      .replace(String(S.cfg.cur || "GNF").toLowerCase(), "")
+      .replace("−", "-")
+      .replace(/[\s\u00a0\u202f'’]/g, "");
+    if (!s) return 0;
+    const m =
+      /^(-?)(\d[\d.,]*)(m|mio|millions?|k|mille|thousand|md|mds|mrd|milliards?|bn|billions?)?(?:gnf|fg|fcfa)?$/.exec(
+        s,
+      );
+    if (!m) return null;
+    const u = !m[3]
+        ? 1
+        : /^(k|mille|thousand)$/.test(m[3])
+          ? 1e3
+          : /^m(io|illions?)?$/.test(m[3])
+            ? 1e6
+            : 1e9,
+      // decimals: the last separator, alone with its unit (2,5M) or followed by one or two digits (1 500,00)
+      dc = (u > 1 ? /^(\d+)[.,](\d+)$/ : /^([\d.,]*\d)[.,](\d{1,2})$/).exec(m[2]),
+      n = dc ? +(dc[1].replace(/\D/g, "") + "." + dc[2]) : +m[2].replace(/\D/g, "");
+    return isFinite(n) ? Math.round(n * u) * (m[1] ? -1 : 1) : null;
+  },
+  cgNum = (v) => cgRead(v) || 0,
+  // for budgets and planned items: nothing typed is 0, what can't be read or is clearly too small (30 for 30M) is null
+  cgAmt = (v) => {
+    const n = cgRead(v);
+    return n === null || (n && n < 1000) ? null : n;
+  },
+  // under the box while typing: the amount in full
+  cgFull = (v) => {
+    const n = cgRead(v);
+    return n === null ? "⛔ " + t("cgamtu") : n >= 1000 ? "= " + f(n) : "";
+  };
 // Each money-out gets a fixed number for filing and audits: YYMM of its date + 3 digits, from 001 each month
 // (2612001, 2612002 … 2701001). Given on the admin's device when saved (and to older outs, in date order) and
 // never changed after, even if the date moves or it is cancelled (a cancelled out with no number gets none). Two devices that gave the same number before syncing: the one
@@ -12532,6 +12722,46 @@ function cgSug(v) {
     .map((n) => `<button type="button" class="btn s" data-a="cgsug" data-v="${esc(n)}">${esc(n)}</button>`)
     .join("");
 }
+// before an expense is saved: is it one of the planned items (else it would count twice in the months to come), and
+// when less than planned is paid, is the rest still to pay
+function cgPlAsk(c) {
+  if (c.ask)
+    return `<div class="bdok"><b>${t("cgakq")}</b><p style="margin:4px 0 0;font-size:14px">${t("cgakh")}</p>${c.ask
+      .map(({ id, mo }) => {
+        const p = (S.exps || []).find((z) => z.id === id);
+        return p
+          ? `<button class="btn" data-a="cgaq" data-z="${esc(id)}" data-mo="${mo}">${esc(p.lb)} · ${nn(p.amt)} · ${esc(cgMoL(mo))}</button>`
+          : "";
+      })
+      .join("")}<button class="btn s" data-a="cgaq" data-z="">${t("cgakn")}</button></div>`;
+  if (c.rq)
+    return `<div class="bdok"><b>${t("cgrsq").replace("{a}", nn(c.rq))}</b><p style="margin:4px 0 0;font-size:14px">${t("cgrsh")}</p><label for="cgrm">${t("cgplmon")}</label><select id="cgrm" data-cg="rm">${bdMoOpt(c.rm)}</select><button class="btn" data-a="cgrq" data-v="1">${t("cgrsy").replace("{a}", nn(c.rq))}</button><button class="btn s" data-a="cgrq" data-v="0">${t("cgrsn")}</button></div>`;
+  return "";
+}
+// planned items an expense typed by hand could be: same heading, and the same name, about the same amount, or a good
+// part of something planned once. From the late ones to those of the next 3 months
+function cgPlCand(v) {
+  if (v.cat === "avs" || bdTax(v.cat)) return [];
+  const cm = cgMo(),
+    L = bdLate()
+      .filter((z) => z.e.dir === "out")
+      .map((z) => ({ p: z.e, mo: z.mo }));
+  [0, 1, 2, 3].forEach((n) => {
+    const mo = cgMoAdd(cm, n);
+    cgPlans(mo).forEach((p) => {
+      if (p.dir === "out" && !(p.dn || {})[mo] && (!n || !p.rep)) L.push({ p, mo });
+    });
+  });
+  return L.filter(
+    ({ p }) =>
+      bdK(p.cat) === bdK(v.cat) &&
+      (cgNear(v.amt, +p.amt) ||
+        (cgLike(p.lb, v.payee) && v.amt >= p.amt * 0.1) ||
+        (!p.rep && v.amt >= p.amt * 0.25 && v.amt <= p.amt * 1.1)),
+  )
+    .slice(0, 3)
+    .map(({ p, mo }) => ({ id: p.id, mo }));
+}
 function vCigForm() {
   const c = CE,
     ad = SES && SES.role === "admin",
@@ -12563,7 +12793,7 @@ function vCigForm() {
     (ex && ex.x
       ? `<p style="color:var(--rd);font-weight:700;margin:6px 0">${t("cgcanc")} · ${esc(ex.x.by)} · ${shDT(ex.x.at)}${ex.x.why ? `<br><span class="mut" style="font-weight:400">${esc(ex.x.why)}</span>` : ""}</p>`
       : "") +
-    `<div class="sd"><div><div class="two"><div><label>${t("cgdate")}</label><input type="date" data-cg="d" value="${esc(c.d)}" max="${td}"${dis}></div><div><label>${t("cgamt")} (${esc(S.cfg.cur)})</label><input data-cg="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dis}></div></div>`;
+    `<div class="sd"><div><div class="two"><div><label>${t("cgdate")}</label><input type="date" data-cg="d" value="${esc(c.d)}" max="${td}"${dis}></div><div><label>${t("cgamt")} (${esc(S.cfg.cur)})</label><input data-cg="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dis}><div class="mut" id="amtx" style="font-size:13px;min-height:18px">${ro ? "" : cgFull(c.amt)}</div></div></div>`;
   if (tr)
     o +=
       `<div class="two"><div><label>${t("cgfrom")}</label>${mo("m", c.m)}</div><div><label>${t("cgto")}</label>${mo("m2", c.m2)}</div></div><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgtrhelp")}</p></div><div>` +
@@ -12582,7 +12812,8 @@ function vCigForm() {
   o +=
     `<label>${t("cgnote")}</label><input data-cg="note" value="${esc(c.note)}" autocomplete="off"${dis}>` +
     errh() +
-    (ro ? "" : `<button class="btn" data-a="cgs">${t("save")}</button>`) +
+    cgPlAsk(c) +
+    (ro || c.ask || c.rq ? "" : `<button class="btn" data-a="cgs">${t("save")}</button>`) +
     `</div></div></div>`;
   if (ex) {
     o +=
@@ -12632,9 +12863,18 @@ const cgPlEdit = (e) => ({
   ym: String(+(e.mo || cgMo()).slice(5)),
   to: e.to || "",
   mo: e.mo || cgMo(),
+  bx: e.bx === undefined ? "" : String(+!!e.bx),
   cx: 0,
   why: "",
 });
+// the form of an item planned once, when its line has a budget that month: is it already in that budget, or extra?
+// {v: budget of the line, on: extra}; null when there is nothing to ask
+function cgPlBx(c) {
+  const p = { ty: "pl", dir: c.dir, rep: +c.rep, cat: c.cat, lb: c.lb, mo: c.mo, amt: cgNum(c.amt) };
+  if (!c.cat || !c.mo || !bdTopQ(p)) return null;
+  const v = bdLineV(p, c.mo);
+  return v > 0 ? { v, on: c.bx !== "" ? c.bx === "1" : bdTop(p, c.mo) } : null;
+}
 // month as a number of months, to count the gap between two months
 const cgMoN = (mo) => +mo.slice(0, 4) * 12 + +mo.slice(5, 7) - 1,
   cgMoAdd = (mo, n) => {
@@ -13000,11 +13240,6 @@ const BDIN = ["b_room", "b_bar", "encl", "autin", "remb", "apt", "empr", "db", "
             : cgN(k),
   bdName = (l) => (l.r && l.r.lb) || bdL(l.dir, l.k),
   bdCat = (l) => (l.r && l.r.cat) || l.k,
-  // an amount typed in the budget: 25 000 000, 25,000,000 or 25M (2.5M, 2,5M)
-  bdNum = (v) => {
-    const m = /^\s*(\d+(?:[.,]\d+)?)\s*m\s*$/i.exec(String(v == null ? "" : v));
-    return m ? Math.round(+m[1].replace(",", ".") * 1e6) : cgNum(v);
-  },
   bdLow = (v) =>
     String(v || "")
       .trim()
@@ -13045,7 +13280,9 @@ function bdShare(ls, type) {
 // what really came in and went out in a year, by line and month. From the day Cigale starts, the total of it is
 // exactly the change of all the accounts together (transfers between accounts only count for their fee).
 function bdAct(y) {
-  const A = { in: {}, out: {} },
+  // t: today's part of the money in, by line
+  const A = { in: {}, out: {}, t: {} },
+    td = iso(new Date()),
     st = (S.cig || {}).start || "",
     dOf = (v) => (v ? iso(new Date(v)) : ""),
     // lines with a key of their own, longest name first
@@ -13057,6 +13294,7 @@ function bdAct(y) {
       const o = who && own.find((z) => z.dir === dir && z.cat === k && bdLow(who).includes(bdLow(z.lb)));
       if (o) k = o.k;
       (A[dir][k] = A[dir][k] || bd0())[+d.slice(5, 7) - 1] += a;
+      if (dir === "in" && d === td) A.t[k] = (A.t[k] || 0) + a;
     },
     pay = (p, d, w, who) => {
       if (!d || !p.a || p.m === "assoc") return;
@@ -13091,18 +13329,35 @@ function bdAct(y) {
   });
   return A;
 }
-// items marked "on top of the budget" already paid in a month, on a line
-const bdPaidX = (dir, k, mo, v) =>
+// lines with a name of their own, longest name first, and the line an amount belongs to
+const bdOwn = (y) =>
+    bdMem("own" + y, () =>
+      bdRecs(y)
+        .filter((z) => z.cat && z.lb)
+        .sort((a, b) => b.lb.length - a.lb.length),
+    ),
+  bdLineOf = (y, dir, k, who) => {
+    const o = bdOwn(y).find((z) => z.dir === dir && z.cat === k && bdLow(who).includes(bdLow(z.lb)));
+    return o ? o.k : k;
+  };
+// items on top of the budget already paid in a month, on a line (by the date of the payment)
+const bdPaidX = (dir, k, mo) =>
   dir === "in"
     ? 0
     : bdSum(
         (S.exps || [])
-          .filter((p) => p.ty === "pl" && !p.x && p.dir === "out" && bdK(p.cat) === k && (p.dn || {})[mo])
-          .map((p) => {
-            const e = (S.exps || []).find((z) => z.id === p.dn[mo] && !z.x),
-              a = e ? +e.amt || 0 : 0;
-            return bdTop(p, a, v) ? a : 0;
-          }),
+          .filter((p) => p.ty === "pl" && !p.x && p.dir === "out" && p.dn)
+          .flatMap((p) =>
+            Object.values(p.dn).map((id) => {
+              const e = id !== "ok" && (S.exps || []).find((z) => z.id === id && !z.x);
+              return e &&
+                (e.d || "").slice(0, 7) === mo &&
+                bdLineOf(+mo.slice(0, 4), "out", bdK(e.cat), e.payee) === k &&
+                bdTop(p, mo)
+                ? +e.amt || 0
+                : 0;
+            }),
+          ),
       );
 // all the accounts together at the end of a day (null without a starting balance)
 function bdBal(d) {
@@ -13112,7 +13367,10 @@ function bdBal(d) {
 // ---- one forecast (v123): the budget and what is planned in Cigale, together ----
 // For a month to come, a line counts for its budget, or for what is planned in Cigale under that heading when it comes to
 // more (the budget already covers it). An item on top of the budget is added: planned once and bigger than the whole budget
-// of its line (a renovation next to the usual repairs), except taxes and staff, or as chosen by hand (bx 1 or 0 on it).
+// of its line (a renovation next to the usual repairs), except taxes and staff and lines with a name of their own, or as
+// chosen by hand (bx 1 or 0 on it, asked in the form). Room and bar sales of this month: the real ones so far, plus the
+// budget of the days left (never the whole month's budget: sales missed do not come back). An item of a month over, not
+// paid nor cancelled, still counts, this month, on top (bdLate).
 // The automatic VAT and tourist tax estimates only fill the months where the budget has nothing (next month's is real).
 // X = changes being tried ("Et si"), nothing saved: {w: % on sales, fm: from this month, l: {"dir|line": %}, it: {planned
 // item id: {off, a: amount, to: month}}, add: [{id, dir, k, lb, a, mo, rep}]}. bdApply writes them for good, and the
@@ -13140,28 +13398,106 @@ const bdOnce = (f) => {
   // amounts in millions with their unit, for the graph
   bdMu = (v) => bdM(v) + " M",
   bdTax = (c) => c === "tva" || c === "txs",
-  // a planned item of a, on a line with v in its budget: on top of it (true) or within it
-  bdTop = (p, a, v) =>
+  // the budget of a planned item's line in a month, as saved
+  bdLineV = (p, mo) => {
+    const k = bdLineOf(+mo.slice(0, 4), "out", bdK(p.cat), p.lb),
+      r = bdRecs(+mo.slice(0, 4)).find((z) => z.dir === "out" && z.k === k);
+    return r ? +(r.v || [])[+mo.slice(5) - 1] || 0 : 0;
+  },
+  // a planned item counted in month mo: on top of the budget of its line (true) or within it. Without a choice made by
+  // hand, it goes by its saved amount and month, so that trying another month or amount does not change the rule.
+  bdTop = (p, mo) =>
     !!p &&
     (p.bx !== undefined
       ? !!p.bx
-      : p.dir === "out" &&
-        !p.rep &&
-        v > 0 &&
-        a > v &&
-        !["impo", "pers", "cnss", "tva", "txs"].includes(bdK(p.cat)));
+      : bdTopQ(p) &&
+        bdLineOf(+mo.slice(0, 4), "out", bdK(p.cat), p.lb) === bdK(p.cat) &&
+        ((v) => v > 0 && +p.amt > v)(bdLineV(p, p.mo || mo) || bdLineV(p, mo))),
+  // items for which the question makes sense: money out planned once, taxes and staff left out
+  bdTopQ = (p) => p.dir === "out" && !p.rep && !["impo", "pers", "cnss", "tva", "txs"].includes(bdK(p.cat)),
+  // an amount in words, rounded: a forecast is never exact to the franc
+  bdR = (v) => {
+    const a = Math.abs(v);
+    if (a < 1e6) return nn(Math.round(a / 1e4) * 1e4);
+    const n = a < 1e7 ? Math.round(a / 1e5) / 10 : Math.round(a / 1e6);
+    return n.toLocaleString(cgFr() ? "fr-FR" : "en-GB") + " " + t(n < 2 ? "bd_mio1" : "bd_mio");
+  },
+  bdR5 = (v) => Math.round(v / 1e5) * 1e5;
+// planned items of the months over, neither ticked nor cancelled: [{e, mo, f: a payment that looks like it}]. Repeated
+// ones: the last 3 months, from the day Cigale starts
+const cgLk = () =>
+    bdMem(
+      "lk",
+      () =>
+        new Set(
+          (S.exps || []).filter((p) => p.ty === "pl" && !p.x && p.dn).flatMap((p) => Object.values(p.dn)),
+        ),
+    ),
+  cgNrm = (v) =>
+    String(v || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim(),
+  cgLike = (a, b) => {
+    const x = cgNrm(a),
+      y = cgNrm(b);
+    return x.length > 3 && y.length > 3 && (x.includes(y) || y.includes(x));
+  },
+  cgNear = (a, b) => Math.abs(a - b) <= b * 0.05;
+// paid under a heading in a month, payments of planned items left out
+const bdSpent = (k, mo) =>
+  bdSum(
+    (S.exps || [])
+      .filter((z) => !z.x && !z.ty && (z.d || "").slice(0, 7) === mo && bdK(z.cat) === k && !cgLk().has(z.id))
+      .map((z) => z.amt),
+  );
+function bdLate() {
+  return bdMem("late", () => {
+    const cm = cgMo(),
+      st = ((S.cig || {}).start || "").slice(0, 7),
+      L = [];
+    (S.exps || []).forEach((e) => {
+      if (e.ty !== "pl" || e.x || e.dir === "tr" || bdTax(e.cat) || !e.mo) return;
+      const ms = e.rep
+        ? [3, 2, 1].map((n) => cgMoAdd(cm, -n)).filter((m) => m >= st && cgPlOn(e, m))
+        : [e.mo];
+      ms.forEach((mo) => {
+        if (mo >= cm || (e.dn || {})[mo]) return;
+        const f =
+          e.dir === "out" &&
+          (S.exps || []).find(
+            (z) =>
+              !z.x &&
+              !z.ty &&
+              (z.d || "") >= mo + "-01" &&
+              z.d < cgMoAdd(mo, 2) &&
+              bdK(z.cat) === bdK(e.cat) &&
+              !cgLk().has(z.id) &&
+              !(e.nf || []).includes(z.id) &&
+              (cgNear(+z.amt, +e.amt) || (cgLike(z.payee, e.lb) && +z.amt >= e.amt * 0.9)),
+          );
+        // no such payment, but the whole heading has about that much in that month (salaries paid one by one): asked,
+        // not counted. A repeated item of 2 or 3 months ago is dropped once its heading has been spent
+        const ln = e.dir === "out" && !f ? bdSpent(bdK(e.cat), mo) : 0,
+          cov = ln >= e.amt * 0.8;
+        if (e.rep && cov && mo < cgMoAdd(cm, -1)) return;
+        const all = cov && e.amt >= ln / 2 && !(e.nf || []).includes("s" + mo);
+        L.push({ e, mo, f: f || (all ? { id: "ok", sum: ln } : null) });
+      });
+    });
+    return L;
+  });
+}
 // what is planned in Cigale (and in X) for each line of a year, from this month on: {in: {line: 12 lists}, out: …}
 function bdPlans(y, X) {
   const cm = cgMo(),
     P = { in: {}, out: {} },
     n = cgMoN(bdMo(y, 11)) - cgMoN(cm) + 1,
-    own = bdRecs(y)
-      .filter((z) => z.cat && z.lb)
-      .sort((a, b) => b.lb.length - a.lb.length),
     put = (mo, dir, k, q) => {
       if (+mo.slice(0, 4) !== y || mo < cm || !q.a) return;
-      const o = own.find((z) => z.dir === dir && z.cat === k && bdLow(q.lb).includes(bdLow(z.lb)));
-      if (o) k = o.k;
+      k = bdLineOf(y, dir, k, q.lb);
       (P[dir][k] = P[dir][k] || Array.from({ length: 12 }, () => []))[+mo.slice(5) - 1].push(q);
     };
   if (n < 1 || n > 36) return P;
@@ -13196,6 +13532,10 @@ function bdPlans(y, X) {
       put(z.mo, "in", "b_bar", Object.assign({}, it, { a: it.a - r }));
     }),
   );
+  bdLate().forEach(({ e, mo, f }) => {
+    if (e.dir === "out" && !f)
+      put(cm, "out", bdK(e.cat), { lb: e.lb, a: +e.amt || 0, day: "", m: e.m, pl: e, late: mo, bx: 1 });
+  });
   if (X)
     X.add.forEach((q) => {
       for (let i = 0; i < 12; i++) {
@@ -13205,8 +13545,14 @@ function bdPlans(y, X) {
     });
   return P;
 }
+// sales still to come this month on a budget of v for the month: the days left, and today up to its share
+const bdRest = (v, td) => {
+  const d = new Date(),
+    n = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  return Math.round((v * (n - d.getDate())) / n + Math.max(0, v / n - (td || 0)));
+};
 // the year worked out: lines with budget (b), real (a), planned in Cigale (p) and expected (e: real for months over, the
-// higher of real and budget for this month, budget or planned after), month totals, and what is in the accounts at the
+// higher of real and budget for this month (sales: real so far and the days left), budget or planned after), month totals, and what is in the accounts at the
 // end of each month (bal)
 const bdYear = (y, X) => {
   const on = bdXon(X) ? X : null;
@@ -13245,21 +13591,27 @@ function bdYearX(y, X) {
             p && !past[i]
               ? p[i]
                   .filter((q) => !(q.au && x > 0))
-                  .map((q) => (q.pl ? Object.assign({}, q, { bx: bdTop(q.pl, q.a, x) ? 1 : 0 }) : q))
+                  .map((q) =>
+                    q.pl && !q.late ? Object.assign({}, q, { bx: bdTop(q.pl, bdMo(y, i)) ? 1 : 0 }) : q,
+                  )
               : [],
           ),
           pi = ps.map((L) => bdSum(L.filter((q) => !q.bx).map((q) => q.a))),
           px = ps.map((L) => bdSum(L.filter((q) => q.bx).map((q) => q.a))),
           // already paid this month, on top of the budget
-          dx = now >= 0 && !hist[now] ? Math.min(ac[now], bdPaidX(dir, k, bdMo(y, now), v[now])) : 0,
+          dx = now >= 0 && !hist[now] ? Math.min(ac[now], bdPaidX(dir, k, bdMo(y, now))) : 0,
+          sale = dir === "in" && ["b_room", "b_bar"].includes((r && r.cat) || k),
+          rs = sale && now >= 0 ? bdRest(v[now], A.t[k]) : 0,
           e = v.map((x, i) =>
             past[i]
               ? ac[i]
               : i === now
-                ? Math.max(x, ac[i] - dx + pi[i]) + dx + px[i]
+                ? sale
+                  ? ac[i] + Math.max(rs, pi[i]) + px[i]
+                  : Math.max(x, ac[i] - dx + pi[i]) + dx + px[i]
                 : Math.max(x, pi[i]) + px[i],
           );
-        G[dir].push({ dir, k, r, v, a: ac, e, p: ps, pi, px });
+        G[dir].push({ dir, k, r, v, a: ac, e, p: ps, pi, px, rs });
       });
     ["v", "a", "e"].forEach((q) => {
       G.tot[dir + q] = bd0().map((_, i) => G[dir].reduce((s, l) => s + l[q][i], 0));
@@ -13311,53 +13663,66 @@ function bdYearX(y, X) {
   }
   return G;
 }
-// first figures for a year with no budget yet: the average of the last 12 full months in Cigale (or this month so far),
-// and for money out the planned items of each month when they come to more
+// first figures for a year with no budget yet, from the last 12 months with real figures: sales, food and taxes take the
+// same month of the year before, the rest its usual month (months far above the usual left out); money out, the planned
+// items of each month when they come to more. Returns [lines written, months used] (0 months: only this month so far)
 function bdPrep(y) {
-  const cy = +cgMo().slice(0, 4),
-    st = ((S.cig || {}).start || "").slice(0, 7) || "9999-99",
-    A = { [cy]: bdAct(cy), [cy - 1]: bdAct(cy - 1) },
-    full = Array.from({ length: 12 }, (_, i) => cgMoAdd(cgMo(), -1 - i)).filter((m) => m >= st),
-    ms = full.length ? full : [cgMo()],
-    at = new Date().toISOString();
-  let n = 0;
-  S.exps = S.exps || [];
-  ["in", "out"].forEach((dir) =>
-    bdKeys(dir).forEach((k) => {
-      if (dir === "in" && ["apt", "empr", "remb"].includes(k)) return;
-      const get = (m) => ((A[+m.slice(0, 4)] || {})[dir] || {})[k],
-        av =
-          Math.round(ms.reduce((a, m) => a + ((get(m) || [])[+m.slice(5) - 1] || 0), 0) / ms.length / 1e3) *
-          1e3,
-        v = bd0().map((_, i) =>
-          Math.max(
-            av,
-            bdSum(
-              cgPlans(bdMo(y, i))
-                .filter((p) => p.dir === dir && dir === "out" && bdK(p.cat) === k)
-                .map((p) => p.amt),
-            ),
-          ),
-        );
-      if (!bdSum(v)) return;
-      bdPut(
-        y,
-        dir,
-        k,
-        { v, ly: (A[y - 1] || {})[dir] && A[y - 1][dir][k] ? A[y - 1][dir][k] : undefined },
-        at,
-      );
-      n++;
+  const cm = cgMo(),
+    at = new Date().toISOString(),
+    val = (dir, k, m) =>
+      bdSum(
+        bdYear(+m.slice(0, 4))
+          [dir].filter((l) => bdCat(l) === k)
+          .map((l) => l[m < cm ? "e" : "a"][+m.slice(5) - 1]),
+      ),
+    ms = Array.from({ length: 12 }, (_, i) => cgMoAdd(cm, -1 - i)).filter((m) => {
+      const G = bdYear(+m.slice(0, 4)),
+        i = +m.slice(5) - 1;
+      return G.tot.ine[i] || G.tot.oute[i];
     }),
+    use = ms.length ? ms : [cm],
+    W = [];
+  bdOnce(() =>
+    ["in", "out"].forEach((dir) =>
+      bdKeys(dir).forEach((k) => {
+        if (dir === "in" && ["apt", "empr", "remb"].includes(k)) return;
+        const a = use.map((m) => val(dir, k, m)),
+          nz = a.filter((v) => v > 0).sort((p, q) => p - q),
+          md = nz[Math.floor((nz.length - 1) / 2)] || 0,
+          // seen once or twice in a year: not a usual expense
+          us = a.length >= 6 && nz.length < 3 ? [] : a.filter((v) => v <= md * 3),
+          av = us.length ? Math.round(bdSum(us) / us.length / 1e3) * 1e3 : 0,
+          sm = BDVAR.includes(k) || k === "impo",
+          v = bd0().map((_, i) => {
+            const m = bdMo(y - 1, i);
+            return Math.max(
+              sm && ms.includes(m) ? val(dir, k, m) : av,
+              bdSum(
+                cgPlans(bdMo(y, i))
+                  .filter((p) => p.dir === dir && dir === "out" && bdK(p.cat) === k && !bdTop(p, bdMo(y, i)))
+                  .map((p) => p.amt),
+              ),
+            );
+          }),
+          ly = bd0().map((_, i) => (bdMo(y - 1, i) <= cm ? val(dir, k, bdMo(y - 1, i)) : 0));
+        if (bdSum(v)) W.push([dir, k, { v, ly: bdSum(ly) ? ly : undefined }]);
+      }),
+    ),
   );
-  return n;
+  W.forEach(([dir, k, o]) => bdPut(y, dir, k, o, at));
+  return [W.length, ms.length];
 }
 // write one line (a line taken off before comes back)
+// changed once the year has begun: the amounts agreed at its start are kept in v0, "So far this year" compares with them
+const bdBeg = (y) => ((S.cig || {}).start || "9999") <= bdMo(y, 0) + "-01" && cgMo() >= bdMo(y, 0);
 function bdPut(y, dir, k, o, at) {
   const id = bdId(y, dir, k),
     ex = (S.exps = S.exps || []).find((z) => z.id === id);
+  // the first figures of a whole year (they come with their time) are the agreed ones
+  const fresh = !!at;
   at = at || new Date().toISOString();
   Object.keys(o).forEach((z) => o[z] === undefined && delete o[z]);
+  if (o.v && !fresh && bdBeg(y) && !(ex && ex.v0)) o.v0 = ex && ex.v ? ex.v.slice() : bd0();
   if (ex) {
     delete ex.x;
     Object.assign(ex, o, { eby: SES.name, eat: at });
@@ -13386,14 +13751,24 @@ function bdAns(X) {
   const low = k.reduce((a, z) => (z.bal < a.bal ? z : a));
   return { H, low, end: k[k.length - 1], free: low.bal - bdKeep() };
 }
-// the biggest amounts planned once from now to the tightest month
-const bdBig = (A) =>
-  A.H.filter((z) => z.mo <= A.low.mo)
-    .flatMap((z) => z.G.out.flatMap((l) => l.p[z.i]))
-    .filter((q) => q.pl && !q.pl.rep && !bdTax(q.pl.cat))
-    .sort((a, b) => b.a - a.a)
-    .slice(0, 3)
-    .filter((q, i, L) => q.a >= L[0].a / 5);
+// the biggest amounts until the tightest month: planned once, or a month where a budget line is far above its usual month
+const bdBig = (A) => {
+  const L = A.H.filter((z) => z.mo <= A.low.mo).flatMap((z) =>
+    z.G.out.flatMap((l) => {
+      const md = l.v.slice().sort((a, b) => a - b)[6],
+        one = l.p[z.i].filter((q) => (q.pl && !q.pl.rep && !bdTax(q.pl.cat)) || q.tr),
+        sp =
+          !["marc", "ingr"].includes(bdCat(l)) &&
+          l.v[z.i] - md > 1e6 &&
+          l.v[z.i] >= md * 2 &&
+          bdSum(one.filter((q) => !q.bx).map((q) => q.a)) < l.v[z.i] / 2;
+      return one.concat(sp ? [{ lb: bdName(l) + ", " + cgMoL(z.mo), a: l.v[z.i] }] : []);
+    }),
+  );
+  return L.sort((a, b) => b.a - a.a)
+    .slice(0, 4)
+    .filter((q) => q.a >= L[0].a / 4);
+};
 // what is in the accounts at the end of each month: A as saved, T with the changes being tried
 function bdChart(A, T) {
   const H = (T || A).H,
@@ -13440,6 +13815,19 @@ function bdChart(A, T) {
       : "")
   );
 }
+// the same with fewer sales from next month on: at the pace of the last 3 months when they are behind, else 10 % lower
+function bdLowRow(X) {
+  const pc = bdPace(),
+    slow = pc !== null && pc <= -5 && !(X && X.w),
+    B = X || bdX0(),
+    A = bdAns(Object.assign({}, B, { w: slow ? pc : (B.w || 0) - 10 }));
+  if (!A.low) return "";
+  return `<div class="bdlw${A.free < 0 ? " no" : ""}">${t(slow ? "bd_lw2" : B.w ? "bd_lw3" : "bd_lw1").replace("{p}", bdPct(slow ? pc : -10))} <b>${t(
+    A.free < 0 ? "bd_lwn" : "bd_lwy",
+  )
+    .replace("{a}", bdR(A.free))
+    .replace("{m}", esc(cgMoL(A.low.mo)))}</b></div>`;
+}
 // the answer in words, with the graph and the amount to always keep
 function bdAnsCard(ad) {
   const A = bdAns(null),
@@ -13449,19 +13837,20 @@ function bdAnsCard(ad) {
   const big = bdBig(A),
     neg = A.free < 0,
     // the first month below what is always kept
-    f1 = A.H.find((z) => z.bal !== null && z.bal < kp);
+    f1 = A.H.find((z) => z.bal !== null && z.bal < kp),
+    sv = bdSum((cgA().sv || []).map((z) => z.t));
   return (
     `<div class="card bdan"><b class="bdh">${t("bd_an")}</b>` +
     `<p class="bdsay">${t(neg ? "bd_an3" : kp ? "bd_an2" : "bd_an1")
-      .replace("{a}", `<b${neg ? ' style="color:var(--rd)"' : ""}>${nn(Math.abs(A.free))}</b>`)
-      .replace("{k}", nn(kp))
+      .replace("{a}", `<b${neg ? ' style="color:var(--rd)"' : ""}>${bdR(A.free)}</b>`)
+      .replace("{k}", bdR(kp))
       .replace("{m}", esc(cgMoL(A.low.mo)))}</p>` +
     `<p class="mut" style="margin:0">${
       neg && f1.mo !== A.low.mo
         ? esc(
             t(kp ? "bd_an7" : "bd_an6")
               .replace("{m}", cgMoL(f1.mo))
-              .replace("{k}", nn(kp)),
+              .replace("{k}", bdR(kp)),
           ) + " "
         : ""
     }${
@@ -13469,18 +13858,113 @@ function bdAnsCard(ad) {
         ? ""
         : t("bd_an4")
             .replace("{m}", esc(cgMoL(A.low.mo)))
-            .replace("{a}", cgSgn(A.low.bal))
+            .replace("{a}", (A.low.bal < 0 ? "−" : "") + bdR(A.low.bal))
     }${big.length ? " " + esc(t("bd_an5").replace("{l}", big.map((q) => q.lb + " (" + bdMu(q.a) + ")").join(", "))) : ""}</p>` +
+    bdLowRow(null) +
     (neg && ad ? `<button class="btn" data-a="cgbtp">${t("bd_prop")}</button>` : "") +
     bdChart(A, null) +
-    (A.H.length < 13
-      ? `<p class="mut" style="font-size:13px;margin:8px 0 0">${t("bd_anx").replace("{m}", esc(cgMoL(A.H[A.H.length - 1].mo)))}</p>`
+    `<p class="mut" style="font-size:13px;margin:8px 0 0">${t("bd_all")}${sv && !kp ? " " + t("bd_sav").replace("{a}", bdR(sv)) : ""}${A.H.length < 13 ? " " + t("bd_anx").replace("{m}", esc(cgMoL(A.H[A.H.length - 1].mo))) : ""}</p>` +
+    (sv && !kp && ad
+      ? `<button class="chip" data-a="cgbdkp" data-v="${sv}" style="margin-top:8px">${t("bd_savb").replace("{a}", bdR(sv))}</button>`
       : "") +
     (ad
       ? `<div class="bdkp"><label for="bdkeep">${t("bd_kp")}</label><input id="bdkeep" data-bk="keep" inputmode="text" autocomplete="off" placeholder="0" value="${kp ? nn(kp) : ""}"></div>`
       : "") +
     `</div>`
   );
+}
+// "Can I afford it?": an expense, in a month, tried on the 12 months to come (nothing is saved)
+function bdAffX(a, mo, w) {
+  return bdAns(
+    Object.assign(bdX0(), {
+      w: w || 0,
+      add: [{ id: "q", dir: "out", k: "div", lb: "", a, mo, rep: 0 }],
+    }),
+  );
+}
+function bdAffCard() {
+  const q = (BUD.af = BUD.af || { a: "", mo: cgMoAdd(cgMo(), 1), on: 0 }),
+    a = q.on ? cgAmt(q.a) : 0,
+    A0 = bdAns(null);
+  if (!A0.low) return "";
+  let o = "";
+  if (a > 0) {
+    const T = bdAffX(a, q.mo),
+      W = bdAffX(a, q.mo, -10),
+      ok = T.free >= 0,
+      // short already, and this changes nothing to the tightest month
+      was = A0.free < 0;
+    let fm = "";
+    if (!ok && !was)
+      for (let m = cgMoAdd(q.mo, 1); m <= A0.H[A0.H.length - 1].mo && !fm; m = cgMoAdd(m, 1))
+        if (bdAffX(a, m).free >= 0) fm = m;
+    const mt = (k, Z) =>
+      t(k)
+        .replace("{a}", bdR(Z.free))
+        .replace("{m}", esc(cgMoL(Z.low.mo)));
+    o =
+      `<div class="bdok" role="status"${ok ? "" : ' style="border-color:var(--rd)"'}><b style="font-size:18px${ok ? "" : ";color:var(--rd)"}">${t(ok ? "bd_afy" : "bd_afn")}</b><p style="margin:4px 0 0">${
+        ok
+          ? mt("bd_af1", T)
+          : was
+            ? mt("bd_af3", A0) + (T.free < A0.free ? " " + mt("bd_af4", T) : "")
+            : mt("bd_af2", T) + " " + t(fm ? "bd_af5" : "bd_af6").replace("{m}", esc(cgMoL(fm || q.mo)))
+      }</p>${ok ? `<p style="margin:4px 0 0">${mt(W.free >= 0 ? "bd_af7" : "bd_af8", W)}</p>` : ""}` +
+      (fm
+        ? `<button class="chip" data-a="cgbdaf" data-v="${fm}" style="margin-top:8px">${t("bd_afm").replace("{m}", esc(cgMoL(fm)))}</button>`
+        : "") +
+      `<button class="btn s" data-a="cgbdpl" style="margin-top:10px">${t("bd_afp")}</button></div>`;
+  }
+  return `<div class="card"><b class="bdh">${t("bd_af")}</b><div class="two"><div><label for="bdafa">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bdafa" data-bk="afa" inputmode="text" autocomplete="off" placeholder="30M" value="${esc(q.a)}"></div><div><label for="bdafm">${t("cgplmon")}</label><select id="bdafm" data-bk="afm">${bdMoOpt(q.mo)}</select></div></div><button class="btn s" data-a="cgbdaf">${t("bd_afb")}</button>${o}</div>`;
+}
+// so far this year: the months over, budget (as agreed when the year began) against real, and the lines furthest off
+function bdSoFar(G) {
+  const base = (l) => (l.r ? l.r.v0 || l.r.v || bd0() : bd0()),
+    ms = bd0()
+      .map((_, i) => i)
+      .filter((i) => G.past[i] && !G.hist[i] && ["in", "out"].some((d) => G[d].some((l) => +base(l)[i] > 0)));
+  if (!ms.length) return "";
+  const sum = (a) => bdSum(ms.map((i) => a[i])),
+    R = ["in", "out"].map((dir) => {
+      const L = G[dir].map((l) => ({ l, dir, v: sum(base(l)), a: sum(l.a) }));
+      return { dir, L, v: bdSum(L.map((z) => z.v)), a: bdSum(L.map((z) => z.a)) };
+    }),
+    bad = (dir, d) => (dir === "in" ? d < 0 : d > 0),
+    row = (nm, dir, v, a, b) => {
+      const d = a - v;
+      return `<tr${b ? ' class="gq"' : ""}><th>${esc(nm)}</th><td>${bdM(v)}</td><td>${bdM(a)}</td><td style="${bad(dir, d) && Math.abs(d) >= 5e4 ? "color:var(--rd);font-weight:700" : ""}">${d > 0 ? "+" : ""}${bdM(d)}${v > 0 ? ` <small class="mut">${bdPct(Math.round((d / v) * 100))}</small>` : ""}</td></tr>`;
+    },
+    far = R.flatMap((z) => z.L)
+      .filter((z) => Math.abs(z.a - z.v) >= 5e5)
+      .sort((p, q) => Math.abs(q.a - q.v) - Math.abs(p.a - p.v))
+      .slice(0, 5),
+    nm = (i) => cgMoL(bdMo(G.y, i)).replace(" " + G.y, "");
+  return `<div class="card"><b class="bdh">${t("bd_sf").replace("{y}", G.y)}</b><p class="mut" style="font-size:13px;margin:2px 0 6px">${esc(nm(ms[0]) + (ms.length > 1 ? " – " + nm(ms[ms.length - 1]) : ""))} · ${t("bd_mil").replace("{c}", esc(S.cfg.cur))}${["in", "out"].some((d) => G[d].some((l) => l.r && l.r.v0)) ? " · " + t("bd_sf0") : ""}</p><div class="bdw"><table class="bdt bdsf"><thead><tr><th></th><th>${t("bd_plan")}</th><th>${t("bd_real")}</th><th>${t("bd_gap")}</th></tr></thead><tbody>${R.map((z) => row(t(z.dir === "in" ? "bd_in" : "bd_out"), z.dir, z.v, z.a, 1)).join("")}${row(t("bd_net"), "in", R[0].v - R[1].v, R[0].a - R[1].a, 1)}${far.length ? `<tr class="gh"><th colspan="4">${t("bd_sff")}</th></tr>` + far.map((z) => row(bdName(z.l), z.dir, z.v, z.a)).join("") : ""}</tbody></table></div></div>`;
+}
+// lines with money the year before and nothing in this budget (loans, owner's contributions …), until told to leave them
+const bdNk = () => ((S.exps || []).find((z) => z.id === "budmin" && !z.x) || {}).nk || [];
+function bdGone() {
+  const cy = +cgMo().slice(0, 4),
+    y = bdHas(cy + 1) ? cy + 1 : cy;
+  if (!bdHas(y)) return [];
+  const P = bdYear(y - 1),
+    N = bdYear(y),
+    big = bdSum(P.tot.oute) * 0.01;
+  return ["out", "in"]
+    .flatMap((dir) =>
+      P[dir]
+        .filter((l) => !["db", "ec"].includes(l.k) && !(l.r && l.r.cat))
+        .map((l) => ({ y, dir, k: l.k, l, a: bdSum(l.e) }))
+        .filter(
+          (z) =>
+            z.a > big &&
+            z.a >= 1e6 &&
+            !N[dir].some((l) => bdCat(l) === z.k && bdSum(l.e) > 0) &&
+            !bdNk().includes(y + "|" + dir + "|" + z.k),
+        ),
+    )
+    .sort((a, b) => b.a - a.a)
+    .slice(0, 5);
 }
 // things in the planned items that make the months to come wrong: a repeated item cancelled because it was paid, and an
 // item planned once in a month now over, never paid nor cancelled
@@ -13500,20 +13984,27 @@ function bdChk() {
         !pl.some((z) => !z.x && z.dir === e.dir && bdLow(z.lb) === bdLow(e.lb))
       )
         L.push({ k: "off", e });
-    } else if (!e.rep && e.mo && e.mo < cm && !(e.dn || {})[e.mo] && !e.nk && !bdTax(e.cat))
-      L.push({ k: "old", e });
+    }
   });
+  bdLate().forEach((z) => L.push(Object.assign({ k: "old" }, z)));
   return L;
 }
 function bdChkCard() {
-  const L = bdChk();
-  if (!L.length) return "";
-  const btn = (a, z, k, on) =>
-      `<button class="chip${on ? " on" : ""}" data-a="${a}" data-z="${esc(z)}">${t(k)}</button>`,
-    row = (e, b) =>
-      `<div class="bdcr"><span style="min-width:0;flex:1 1 150px"><b>${esc(e.lb)}</b><br><span class="mut" style="font-size:13px">${nn(e.amt)} · ${e.rep ? cgRepL(e.rep) : esc(cgMoL(e.mo))}</span></span><span class="chips" style="margin:0">${b}</span></div>`,
+  const L = bdChk(),
+    gn = bdGone();
+  if (!L.length && !gn.length) return "";
+  const btn = (a, z, k, on, mo) =>
+      `<button class="chip${on ? " on" : ""}" data-a="${a}" data-z="${esc(z)}"${mo ? ` data-mo="${mo}"` : ""}>${t(k)}</button>`,
+    row = (e, b, mo, x) =>
+      `<div class="bdcr"><span style="min-width:0;flex:1 1 150px"><b>${esc(e.lb)}</b><br><span class="mut" style="font-size:13px">${nn(e.amt)} · ${mo ? esc(cgMoL(mo)) : cgRepL(e.rep)}</span>${x || ""}</span><span class="chips" style="margin:0">${b}</span></div>`,
+    // a long list: the first 4, the rest folded
+    more = (R) =>
+      R.slice(0, 4).join("") +
+      (R.length > 4
+        ? `<details id="bdmore"${BUD.more ? " open" : ""}><summary class="mut" style="cursor:pointer;min-height:38px;padding-top:9px;font-weight:700;font-size:14px">${t("bd_more4").replace("{n}", R.length - 4)}</summary>${R.slice(4).join("")}</details>`
+        : ""),
     off = L.filter((z) => z.k === "off").map((z) => z.e),
-    old = L.filter((z) => z.k === "old").map((z) => z.e),
+    old = L.filter((z) => z.k === "old"),
     by = [...new Set(off.map((e) => e.x.by).filter(Boolean))].join(", ");
   return (
     `<div class="card"><b class="bdh">${t("bd_ck")}</b>` +
@@ -13524,11 +14015,56 @@ function bdChkCard() {
       : "") +
     (old.length
       ? `<p style="font-size:14px;margin:${off.length ? 14 : 4}px 0 6px">${t("bd_ck2")}</p>` +
-        old.map((e) => row(e, btn("cgbdr3", e.id, "bd_ckb3", 1) + btn("cgbdr4", e.id, "bd_ckb4"))).join("")
+        more(
+          old.map(({ e, mo, f }) =>
+            f
+              ? row(
+                  e,
+                  btn("cgbdr4", e.id, "bd_ckb5", 1, mo) + btn("cgbdr5", e.id, "bd_ckb6", 0, mo),
+                  mo,
+                  `<br><span style="font-size:13px">${esc(
+                    f.sum
+                      ? t("bd_ck5")
+                          .replace("{l}", bdL("out", bdK(e.cat)))
+                          .replace("{a}", nn(f.sum))
+                          .replace("{m}", cgMoL(mo))
+                      : t("bd_ck3")
+                          .replace("{d}", dshort(f.d))
+                          .replace("{l}", f.payee || cgN(f.cat))
+                          .replace("{a}", nn(f.amt)),
+                  )}</span>`,
+                )
+              : row(e, btn("cgbdr3", e.id, "bd_ckb3", 1, mo) + btn("cgbdr4", e.id, "bd_ckb4", 0, mo), mo),
+          ),
+        )
+      : "") +
+    (gn.length
+      ? `<p style="font-size:14px;margin:${L.length ? 14 : 4}px 0 6px">${t("bd_ck4")
+          .replace("{p}", gn[0].y - 1)
+          .replace("{y}", gn[0].y)}</p>` +
+        gn
+          .map(
+            (z) =>
+              `<div class="bdcr"><span style="min-width:0;flex:1 1 150px"><b>${esc(bdL(z.dir, z.k))}</b><br><span class="mut" style="font-size:13px">${t(z.dir === "in" ? "bd_in" : "bd_out")} ${z.y - 1} · ${nn(z.a)}</span></span><span class="chips" style="margin:0"><button class="chip on" data-a="cgbde" data-y="${z.y}" data-d="${z.dir}" data-k="${z.k}">${t("bd_ckb7")}</button>${btn("cgbdr6", z.y + "|" + z.dir + "|" + z.k, "bd_ckb2")}</span></div>`,
+          )
+          .join("")
       : "") +
     `</div>`
   );
 }
+// the pages of the Budget place: the 12 months to come, month by month, "Et si", and what is planned (V = "cgfut")
+const bdTabs = (on) =>
+  `<div class="seg bdsg">${[
+    ["y", "bd_year"],
+    ["m", "bd_month"],
+    ["t", "bd_try"],
+    ["p", "bd_plt"],
+  ]
+    .map(
+      ([v, k]) =>
+        `<button class="${on === v ? "on" : ""}" data-a="${v === "p" ? "cgfut" : V === "cgfut" ? "cgbd" : "cgbdv"}" data-v="${v}" aria-pressed="${on === v}">${t(k)}</button>`,
+    )
+    .join("")}</div>`;
 function vCigBud() {
   return bdOnce(vCigBud1);
 }
@@ -13541,19 +14077,8 @@ function vCigBud1() {
     tr = BUD.vw === "t",
     red = (v) => (v < 0 ? "color:var(--rd)" : ""),
     chip = (a, on, d, l) => `<button class="chip${on ? " on" : ""}" data-a="${a}" ${d}>${l}</button>`,
-    tabs = `<div class="seg bdsg">${[
-      ["y", "bd_year"],
-      ["m", "bd_month"],
-      ["t", "bd_try"],
-    ]
-      .map(
-        ([v, k]) =>
-          `<button class="${BUD.vw === v ? "on" : ""}" data-a="cgbdv" data-v="${v}" aria-pressed="${BUD.vw === v}">${t(k)}</button>`,
-      )
-      .join("")}</div>`;
-  let o =
-    `<button class="btn s" data-a="cgfb">${t("back")}</button>` +
-    `<div class="row" style="align-items:center;gap:8px">${cgHead("bd_t")}${tr ? "" : `<span class="chips" style="align-items:center;margin:0">${chip("cgbdy", 0, `data-n="-1" aria-label="${y - 1}"`, "‹")}<b style="font-size:20px">${y}</b>${chip("cgbdy", 0, `data-n="1" aria-label="${y + 1}"`, "›")}</span>`}</div>`;
+    tabs = bdTabs(BUD.vw);
+  let o = `<div class="row" style="align-items:center;gap:8px">${cgHead("bd_t")}${tr ? "" : `<span class="chips" style="align-items:center;margin:0">${chip("cgbdy", 0, `data-n="-1" aria-label="${y - 1}"`, "‹")}<b style="font-size:20px">${y}</b>${chip("cgbdy", 0, `data-n="1" aria-label="${y + 1}"`, "›")}</span>`}</div>`;
   if (tr) return o + `<div class="bdhd">${tabs}</div>` + vBudTry(ad);
   if (!has)
     return (
@@ -13582,7 +14107,14 @@ function vCigBud1() {
   if (BUD.vw === "m") {
     const [hd, li] = bdMonth(G, ad);
     o += `<div class="bdtop"><div>${hd}</div><div class="bdyr">${yr}</div></div>` + li;
-  } else o += `<div class="bdtop"><div>${bdAnsCard(ad)}${ck}</div><div>${yr}</div></div>` + bdTable(G, ad);
+  } else
+    o +=
+      bdUndoBar() +
+      (BUD.wn && BUD.wn.y === y
+        ? `<div class="bdok" style="margin:0 0 10px;border-color:var(--rd)">${t(BUD.wn.n ? "bd_wn" : "bd_wn0").replace("{n}", BUD.wn.n)}</div>`
+        : "") +
+      `<div class="bdtop"><div>${bdAnsCard(ad)}${ad ? bdAffCard() : ""}</div><div>${ck}${bdSoFar(G)}${yr}</div></div>` +
+      bdTable(G, ad);
   if (ad) {
     const off = (S.exps || []).filter((z) => z.ty === "bud" && z.x && +z.y === y && z.k !== "open");
     o += `<button class="btn" data-a="cgbda">${t("bd_add")}</button>${
@@ -13648,9 +14180,16 @@ function bdSay(X) {
     if (!p || p.x) return;
     if (o.off) L.push(t("bd_s3").replace("{l}", p.lb));
     else {
+      // covered by the budget of its line: says so, as the figures above may not move
+      const mo = o.to || p.mo,
+        inn =
+          p.dir === "out" && !bdTop(p, mo) && bdLineV(p, mo) >= (o.a || p.amt)
+            ? " (" + t("bd_s8").replace("{l}", bdL("out", bdK(p.cat))) + ")"
+            : "";
       if (o.to)
-        L.push(t("bd_s4").replace("{l}", p.lb).replace("{a}", cgMoL(p.mo)).replace("{b}", cgMoL(o.to)));
-      if (o.a) L.push(t("bd_s5").replace("{l}", p.lb).replace("{a}", nn(p.amt)).replace("{b}", nn(o.a)));
+        L.push(t("bd_s4").replace("{l}", p.lb).replace("{a}", cgMoL(p.mo)).replace("{b}", cgMoL(o.to)) + inn);
+      if (o.a)
+        L.push(t("bd_s5").replace("{l}", p.lb).replace("{a}", nn(p.amt)).replace("{b}", nn(o.a)) + inn);
     }
   });
   X.add.forEach((q) =>
@@ -13681,7 +14220,7 @@ function vBudTry(ad) {
     chip = (a, o, d, l) => `<button class="chip${o ? " on" : ""}" data-a="${a}" ${d}>${l}</button>`;
   if (!A.low) return `<div class="card"><p class="mut" style="margin:0">${t("cgnostart")}</p></div>`;
   const red = (v) => (v < 0 ? "color:var(--rd)" : ""),
-    cmp = (k, a, b, sub) =>
+    cmp = (k, a0, b0, sub, a = bdR5(a0), b = bdR5(b0)) =>
       `<div class="bdcp"><span class="mut">${t(k)}</span><b style="${red(b)}">${cgSgn(b)}</b>${on && a !== b ? `<span style="font-size:13px"><span class="mut">${t("bd_was")} ${cgSgn(a)}</span> <b style="font-size:13px;color:${b > a ? "var(--brc)" : "var(--rd)"}">${b > a ? "+" : "−"}${nn(Math.abs(b - a))}</b></span>` : ""}${sub ? `<span class="mut" style="font-size:13px">${esc(sub)}</span>` : ""}</div>`,
     say = bdSay(X),
     saved = (S.exps || []).filter((z) => z.ty === "bud" && z.k === "try" && !z.x);
@@ -13689,7 +14228,12 @@ function vBudTry(ad) {
     `<div class="card bdst"><b class="bdh">${t(on ? "bd_tr1" : "bd_tr0")}</b>` +
     `<div class="bdcps">${cmp(B.free < 0 ? "bd_tfn" : "bd_tf", A.free, B.free, kp ? t("bd_tfk").replace("{k}", nn(kp)) : "")}${cmp("bd_low", A.low.bal, B.low.bal, cgMoL(B.low.mo) + (on && B.low.mo !== A.low.mo ? " (" + t("bd_was") + " " + cgMoL(A.low.mo) + ")" : ""))}${cmp("bd_te", A.end.bal, B.end.bal, cgMoL(B.end.mo))}</div>` +
     bdChart(A, T) +
-    (ad && B.free < 0 ? `<button class="btn" data-a="cgbtp">${t("bd_prop")}</button>` : "") +
+    bdLowRow(on ? X : null) +
+    (BUD.pp && B.free < 0
+      ? `<p style="color:var(--rd);margin:10px 0 0">${t("bd_ppn").replace("{a}", bdR(B.free))}</p>`
+      : ad && B.free < 0
+        ? `<button class="btn" data-a="cgbtp">${t("bd_prop")}</button>`
+        : "") +
     (on
       ? `<ul class="bdul">${say.map((z) => `<li>${esc(z)}</li>`).join("")}</ul><button class="btn s" data-a="cgbt0">${t("bd_trx")}</button>` +
         (ad
@@ -13702,9 +14246,10 @@ function vBudTry(ad) {
     errh() +
     `</div>`;
   const pace = bdPace();
-  let c = "";
+  let c = "",
+    kept = "";
   if (saved.length)
-    c += `<div class="card"><b class="bdh">${t("bd_svt")}</b>${saved
+    kept = `<div class="card"><b class="bdh">${t("bd_svt")}</b>${saved
       .map((r) => {
         const Q = bdTidy(r.tr),
           Z = bdAns(Q);
@@ -13726,30 +14271,27 @@ function vBudTry(ad) {
       one = L.filter(([p]) => !p.rep),
       mon = L.filter(([p]) => p.rep),
       na = (BUD.na = BUD.na || { dir: "out", lb: "", a: "", k: "", mo: cgMoAdd(cgMo(), 1), rep: 0 });
-    c +=
-      `<div class="card"><b class="bdh">${t("bd_t1")}</b><p class="mut" style="font-size:13px;margin:2px 0 6px">${t("bd_t1h")}</p>${one.length ? one.map(row).join("") : ""}${mon.length ? `<p class="mut" style="margin:12px 0 0;font-weight:700;font-size:13px">${t("bd_t1m")}</p>` + mon.map(row).join("") : ""}${L.length ? "" : `<p class="mut" style="margin:0">${t("cgnothing")}</p>`}</div>` +
-      `<div class="card"><b class="bdh">${t("bd_t2")}</b><div class="seg" style="margin-top:8px">${[
-        ["out", "cgplout"],
-        ["in", "cgplin"],
-      ]
-        .map(
-          ([v, k]) =>
-            `<button class="${na.dir === v ? "on" : ""}" data-a="cgbti" data-v="${v}">${t(k)}</button>`,
-        )
-        .join(
-          "",
-        )}</div><div class="two"><div><label for="bkl">${t("cgpllb")}</label><input id="bkl" data-bk="nlb" autocomplete="off" maxlength="60" placeholder="${esc(t(na.dir === "in" ? "bd_t2i" : "bd_t2p"))}" value="${esc(na.lb)}"></div><div><label for="bka">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bka" data-bk="na" inputmode="text" autocomplete="off" placeholder="0" value="${esc(na.a)}"></div></div><div class="two"><div><label for="bkr">${t("cgplrep")}</label><select id="bkr" data-bk="nrep"><option value="0"${na.rep ? "" : " selected"}>${t("cgplonce")}</option><option value="1"${na.rep ? " selected" : ""}>${t("cgmonthly")}</option></select></div><div><label for="bkm">${t(na.rep ? "cgplfrom" : "cgplmon")}</label><select id="bkm" data-bk="nmo">${bdMoOpt(na.mo)}</select></div></div>${
-        na.dir === "out"
-          ? `<label for="bkk">${t("cgcat")}</label><select id="bkk" data-bk="nk"><option value="">${t("cgpick")}</option>${bdKeys(
-              "out",
-            )
-              .filter((k) => !bdTax(k))
-              .map(
-                (k) => `<option value="${k}"${na.k === k ? " selected" : ""}>${esc(bdL("out", k))}</option>`,
-              )
-              .join("")}</select>`
-          : ""
-      }<button class="btn s" data-a="cgbt+">${t("bd_t2b")}</button>${X.add.map((q) => `<div class="row" style="border-top:1px solid var(--bd);align-items:center"><span style="min-width:0">${esc(q.lb)}<br><span class="mut" style="font-size:13px">${q.rep ? t("cgmonthly") + ", " + t("bd_from") + " " : ""}${esc(cgMoL(q.mo))}</span></span><span style="white-space:nowrap"><b>${q.dir === "in" ? "+" : "−"}${nn(q.a)}</b> ${chip("cgbt-", 0, `data-z="${esc(q.id)}" aria-label="${esc(t("bd_rm3"))}"`, "✕")}</span></div>`).join("")}</div>`;
+    const pln = `<div class="card"><b class="bdh">${t("bd_t1")}</b><p class="mut" style="font-size:13px;margin:2px 0 6px">${t("bd_t1h")}</p>${one.length ? one.map(row).join("") : ""}${mon.length ? `<details id="bdmon"${BUD.mon || mon.some(([p]) => X.it[p.id]) ? " open" : ""} style="margin-top:12px"><summary class="mut" style="cursor:pointer;min-height:34px;font-weight:700;font-size:14px">${t("bd_t1m")} (${mon.length})</summary>${mon.map(row).join("")}</details>` : ""}${L.length ? "" : `<p class="mut" style="margin:0">${t("cgnothing")}</p>`}</div>`;
+    c += `<div class="card"><b class="bdh">${t("bd_t2")}</b><div class="seg" style="margin-top:8px">${[
+      ["out", "cgplout"],
+      ["in", "cgplin"],
+    ]
+      .map(
+        ([v, k]) =>
+          `<button class="${na.dir === v ? "on" : ""}" data-a="cgbti" data-v="${v}">${t(k)}</button>`,
+      )
+      .join(
+        "",
+      )}</div><div class="two"><div><label for="bkl">${t("cgpllb")}</label><input id="bkl" data-bk="nlb" autocomplete="off" maxlength="60" placeholder="${esc(t(na.dir === "in" ? "bd_t2i" : "bd_t2p"))}" value="${esc(na.lb)}"></div><div><label for="bka">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bka" data-bk="na" inputmode="text" autocomplete="off" placeholder="0" value="${esc(na.a)}"></div></div><div class="two"><div><label for="bkr">${t("cgplrep")}</label><select id="bkr" data-bk="nrep"><option value="0"${na.rep ? "" : " selected"}>${t("cgplonce")}</option><option value="1"${na.rep ? " selected" : ""}>${t("cgmonthly")}</option></select></div><div><label for="bkm">${t(na.rep ? "cgplfrom" : "cgplmon")}</label><select id="bkm" data-bk="nmo">${bdMoOpt(na.mo)}</select></div></div>${
+      na.dir === "out"
+        ? `<label for="bkk">${t("cgcat")}</label><select id="bkk" data-bk="nk"><option value="">${t("cgpick")}</option>${bdKeys(
+            "out",
+          )
+            .filter((k) => !bdTax(k))
+            .map((k) => `<option value="${k}"${na.k === k ? " selected" : ""}>${esc(bdL("out", k))}</option>`)
+            .join("")}</select>`
+        : ""
+    }<button class="btn s" data-a="cgbt+">${t("bd_t2b")}</button>${X.add.map((q) => `<div class="row" style="border-top:1px solid var(--bd);align-items:center"><span style="min-width:0">${esc(q.lb)}<br><span class="mut" style="font-size:13px">${q.rep ? t("cgmonthly") + ", " + t("bd_from") + " " : ""}${esc(cgMoL(q.mo))}</span></span><span style="white-space:nowrap"><b>${q.dir === "in" ? "+" : "−"}${nn(q.a)}</b> ${chip("cgbt-", 0, `data-z="${esc(q.id)}" aria-label="${esc(t("bd_rm3"))}"`, "✕")}</span></div>`).join("")}</div>`;
     const G = bdYear(+X.fm.slice(0, 4)),
       opt = (dir) =>
         `<optgroup label="${esc(t(dir === "in" ? "bd_in" : "bd_out"))}">${bdOrd(G[dir])
@@ -13759,6 +14301,7 @@ function vBudTry(ad) {
               `<option value="${dir}|${esc(l.k)}"${BUD.lk === dir + "|" + l.k ? " selected" : ""}>${esc(bdName(l))}</option>`,
           )
           .join("")}</optgroup>`;
+    c += pln;
     c += `<div class="card"><b class="bdh">${t("bd_t3")}</b><div class="two"><div><label for="bkk2">${t("bd_line")}</label><select id="bkk2" data-bk="lk"><option value="">${t("cgpick")}</option>${opt("in")}${opt("out")}</select></div><div><label for="bkp">${t("bd_ifp")}</label><input id="bkp" data-bk="lp" inputmode="text" autocomplete="off" placeholder="-10" value="${esc(BUD.lp || "")}"></div></div><button class="btn s" data-a="cgbtl">${t("bd_t2b")}</button>${Object.keys(
       X.l,
     )
@@ -13770,8 +14313,8 @@ function vBudTry(ad) {
       .join("")}</div>`;
   }
   return (
-    `<p class="mut" style="font-size:14px;margin:0 0 10px">${t("bd_trh")}</p><div class="sl bdtl"><div class="slb">${c}</div><div class="sla">${res}</div></div>` +
-    `<div class="bdmb"><span><span class="mut">${t(B.free < 0 ? "bd_tfn" : "bd_tf")}</span><b style="${red(B.free)}">${cgSgn(B.free)}</b></span><span><span class="mut">${t("bd_low")} · ${esc(cgMoL(B.low.mo))}</span><b style="${red(B.low.bal)}">${cgSgn(B.low.bal)}</b></span></div>`
+    `<p class="mut" style="font-size:14px;margin:0 0 10px">${t("bd_trh")}</p>${bdUndoBar()}<div class="sl bdtl"><div class="slb">${c}${kept}</div><div class="sla">${res}</div></div>` +
+    `<div class="bdmb"><span><span class="mut">${t(B.free < 0 ? "bd_tfn" : "bd_tf")}</span><b style="${red(B.free)}">${cgSgn(bdR5(B.free))}</b></span><span><span class="mut">${t("bd_low")} · ${esc(cgMoL(B.low.mo))}</span><b style="${red(B.low.bal)}">${cgSgn(bdR5(B.low.bal))}</b></span></div>`
   );
 }
 // a saved try opened later: changes on items paid or cancelled since are left out, months over move to this month
@@ -13793,7 +14336,12 @@ function bdTidy(q) {
 // save for good what is being tried: planned items moved, changed, cancelled or added, budget lines changed
 function bdApply(X) {
   const at = new Date().toISOString(),
-    st = (e) => Object.assign(e, { eby: SES.name, eat: at });
+    st = (e) => Object.assign(e, { eby: SES.name, eat: at }),
+    // within the budget or on top of it: as while trying, whatever the new amounts
+    to = (p) => (X.it[p.id] || {}).to || p.mo,
+    bx = (S.exps || [])
+      .filter((p) => p.ty === "pl" && !p.x && p.bx === undefined && bdTopQ(p))
+      .map((p) => [p, bdTop(p, to(p)), !!X.it[p.id]]);
   // the budget lines first: a try is worked out on them as they are
   if (X.w || Object.keys(X.l).length)
     (S.exps || [])
@@ -13802,6 +14350,7 @@ function bdApply(X) {
         const f =
           (BDVAR.includes(r.cat || r.k) ? 1 + X.w / 100 : 1) * (1 + (X.l[r.dir + "|" + r.k] || 0) / 100);
         if (f === 1) return;
+        if (bdBeg(+r.y) && !r.v0) r.v0 = r.v.slice();
         r.v = bd0().map((_, i) => {
           const v = +r.v[i] || 0;
           return bdMo(+r.y, i) >= X.fm ? Math.round(v * f) : v;
@@ -13821,6 +14370,11 @@ function bdApply(X) {
       }
       st(p);
     }
+  });
+  bx.forEach(([p, on, ch]) => {
+    if (p.x || (!ch && bdTop(p, p.mo) === on)) return;
+    p.bx = on ? 1 : 0;
+    st(p);
   });
   X.add.forEach((q) =>
     S.exps.unshift({
@@ -13885,6 +14439,7 @@ function bdTryClick(a, b) {
     at = new Date().toISOString(),
     rec = (id) => (S.exps || []).find((e) => e.id === id);
   if (a !== "cgbta") BUD.ok = 0;
+  if (a !== "cgbts") BUD.pp = 0;
   ERR = "";
   if (a === "cgbt0") {
     BUD.x = bdX0();
@@ -13904,7 +14459,8 @@ function bdTryClick(a, b) {
     BUD.x = Y;
     BUD.vw = "t";
     BUD.ce = null;
-    toast(ok ? "✓ " + t("bd_propd") : t("bd_propn"));
+    BUD.pp = 1;
+    toast(!ok ? t("bd_propn") : bdAns(Y).free < 0 ? t("bd_prope") : "✓ " + t("bd_propd"));
     window.scrollTo(0, 0);
     return true;
   }
@@ -13921,10 +14477,10 @@ function bdTryClick(a, b) {
   }
   if (a === "cgbt+") {
     const n = BUD.na,
-      v = bdNum(n.a),
+      v = cgAmt(n.a),
       lb = String(n.lb || "").trim();
     if (!lb) ERR = "cgpllbq";
-    else if (!(v > 0)) ERR = "cgamtq";
+    else if (!(v > 0)) ERR = v === null ? "cgamtu" : "cgamtq";
     else if (n.dir === "out" && !n.k) ERR = "bd_hdq";
     if (ERR) {
       toast("⛔ " + t(ERR));
@@ -13994,7 +14550,7 @@ function bdTryClick(a, b) {
       BUD.ok = 1;
       return true;
     }
-    bdApply(X);
+    bdKeepUndo(() => bdApply(X));
     BUD.x = null;
     BUD.ok = 0;
     toast("✓ " + t("bd_apd"));
@@ -14003,36 +14559,77 @@ function bdTryClick(a, b) {
   }
   return false;
 }
-// things to check: put a repeated item back from the month after it was paid, or leave it; move an item never paid
-function bdFix(a, z) {
+// the record with the amount to always keep (o) and the lines left out on purpose (nk)
+function bdMinSet(o) {
+  const at = new Date().toISOString(),
+    r = (S.exps = S.exps || []).find((e) => e.id === "budmin");
+  if (r) {
+    delete r.x;
+    Object.assign(r, o, { eby: SES.name, eat: at });
+  } else
+    S.exps.push(
+      Object.assign({ id: "budmin", ty: "bud", y: 0, dir: "x", k: "min", o: 0, by: SES.name, at }, o),
+    );
+}
+// things to check: put a repeated item back from the month after it was paid, or leave it; an item of a month over
+// moves to this month (a repeated one: this occurrence only), is ticked as paid, or linked to the payment found
+function bdFix(a, z, mo) {
   const at = new Date().toISOString(),
     st = { eby: SES.name, eat: at },
     cm = cgMo();
-  bdChk().forEach(({ k, e }) => {
-    if (z !== "*" && e.id !== z) return;
-    if (k === "off" && a === "cgbdr1") {
-      const nx = cgMoAdd(iso(new Date(e.x.at)).slice(0, 7), 1);
-      e.h = (e.h || []).concat({ x: e.x, by: SES.name, at });
-      delete e.x;
-      if (e.rep === 1 && e.mo < nx) {
-        e.mo = nx;
-        e.d = nx + "-01";
-      }
+  if (a === "cgbdr6") bdMinSet({ nk: bdNk().concat(z) });
+  else
+    bdChk().forEach((q) => {
+      const { k, e, f } = q;
+      if ((z !== "*" && e.id !== z) || (k === "old" && mo && q.mo !== mo)) return;
+      const tick = (v) => (e.dn = Object.assign({}, e.dn || {}, { [q.mo]: v }));
+      if (k === "off" && a === "cgbdr1") {
+        const nx = cgMoAdd(iso(new Date(e.x.at)).slice(0, 7), 1);
+        e.h = (e.h || []).concat({ x: e.x, by: SES.name, at });
+        delete e.x;
+        if (e.rep === 1 && e.mo < nx) {
+          e.mo = nx;
+          e.d = nx + "-01";
+        }
+      } else if (k === "off" && a === "cgbdr2") e.x = Object.assign({}, e.x, { ok: 1 });
+      else if (k === "old" && a === "cgbdr3") {
+        if (e.rep) {
+          tick("ok");
+          cgPlRest(e, +e.amt, cm, q.mo);
+        } else {
+          e.mo = cm;
+          e.d = cm + "-01";
+          if (e.dir === "out") e.bx = 1;
+        }
+      } else if (k === "old" && a === "cgbdr4") tick(f ? f.id : "ok");
+      else if (k === "old" && a === "cgbdr5" && f) e.nf = (e.nf || []).concat(f.sum ? "s" + q.mo : f.id);
+      else return;
       Object.assign(e, st);
-    } else if (k === "off" && a === "cgbdr2") {
-      e.x = Object.assign({}, e.x, { ok: 1 });
-      Object.assign(e, st);
-    } else if (k === "old" && a === "cgbdr3") {
-      e.mo = cm;
-      e.d = cm + "-01";
-      Object.assign(e, st);
-    } else if (k === "old" && a === "cgbdr4") {
-      e.dn = Object.assign({}, e.dn || {}, { [e.mo]: "ok" });
-      Object.assign(e, st);
-    }
-  });
+    });
   toast("✓ " + t("saved"));
   return true;
+}
+// what is left of a planned item (the rest of a job paid in part, a month not paid): an item of its own, planned once
+function cgPlRest(p, a, mo, was) {
+  S.exps.unshift({
+    id: "p" + rnd(),
+    ty: "pl",
+    lb: p.lb + " (" + (was ? cgMoL(was) : t("cgrst")) + ")",
+    dir: p.dir,
+    amt: a,
+    m: p.m,
+    m2: "",
+    cat: p.cat || "",
+    day: "",
+    rep: 0,
+    mo,
+    d: mo + "-01",
+    to: "",
+    // a month not paid is not in this month's budget; the rest of a job follows the job
+    bx: was || bdTop(p, p.mo) ? 1 : 0,
+    by: SES.name,
+    at: new Date().toISOString(),
+  });
 }
 // a box of "Et si", or the amount to always keep: read when it is left
 function bdBox(el) {
@@ -14043,17 +14640,10 @@ function bdBox(el) {
     na = BUD.na || {};
   if (!ad) return;
   if (k === "keep") {
-    const n = bdNum(v),
-      r = (S.exps || []).find((e) => e.id === "budmin");
-    if (n >= 0 && n !== bdKeep()) {
-      const o = { o: n, eby: SES.name, eat: new Date().toISOString() };
-      if (r) {
-        delete r.x;
-        Object.assign(r, o);
-      } else
-        (S.exps = S.exps || []).push(
-          Object.assign({ id: "budmin", ty: "bud", y: 0, dir: "x", k: "min", by: SES.name, at: o.eat }, o),
-        );
+    const n = cgAmt(v);
+    if (n === null || n < 0) toast("⛔ " + t("cgamtu"));
+    else if (n !== bdKeep()) {
+      bdMinSet({ o: n });
       save();
       toast("✓ " + t("saved"));
     }
@@ -14077,18 +14667,19 @@ function bdBox(el) {
     if (!p) return;
     if (k === "to") o.to = v;
     else {
-      const n = bdNum(v);
+      const n = cgAmt(v);
       if (n > 0) o.a = n;
       else if (!v.trim()) delete o.a;
-      else toast("⛔ " + t("cgamtq"));
+      else toast("⛔ " + t("cgamtu"));
     }
     BUD.x = bdTidy(X);
   } else if (k === "nmo") na.mo = v;
   else if (k === "nrep") na.rep = +v;
   else if (k === "nk") na.k = v;
   else if (k === "lk") BUD.lk = v;
+  else if (k === "afm") BUD.af.mo = v;
   else return;
-  BUD.ok = 0;
+  BUD.ok = BUD.pp = 0;
   // a tap on a button that left the box draws the page itself
   setTimeout(
     () => {
@@ -14111,14 +14702,25 @@ function bdBoxIn(el) {
   const k = el.dataset.bk;
   if (k === "nlb" && BUD.na) BUD.na.lb = el.value;
   else if (k === "na" && BUD.na) BUD.na.a = el.value;
-  else if (k === "lp") BUD.lp = el.value;
+  else if (k === "afa" && BUD.af) {
+    BUD.af.a = el.value;
+    BUD.af.on = 0;
+  } else if (k === "lp") BUD.lp = el.value;
   else if (k === "nm") BUD.nm = el.value;
 }
 // opens on this year when it has a budget, else on the year to come
-function bdOpen() {
+// (was: what is being tried and what can be undone stay)
+function bdOpen(was) {
   const cy = +cgMo().slice(0, 4),
     cur = bdRecs(cy).length > 0;
-  return { y: cur ? cy : cy + 1, vw: "y", i: cur ? +cgMo().slice(5) - 1 : 0, x: null, ed: null };
+  return {
+    y: cur ? cy : cy + 1,
+    vw: "y",
+    i: cur ? +cgMo().slice(5) - 1 : 0,
+    x: (was || {}).x || null,
+    un: (was || {}).un,
+    ed: null,
+  };
 }
 // a line with its own name comes right after the heading's line it belongs to
 const bdOrd = (L) => {
@@ -14191,7 +14793,7 @@ function bdPlRows(l, i, ps, e, ad, np) {
     ps
       .map((q) => {
         const tap = q.pl && ad ? ` data-a="cgo" data-z="${esc(q.pl.id)}" role="button" tabindex="0"` : "";
-        return `<div class="row bdpr" style="padding:5px 0;align-items:center;gap:8px"><span style="min-width:0;flex:1${tap ? ";cursor:pointer" : ""}"${tap}>${esc(q.lb)}${tap ? " ›" : ""}<br><span class="mut" style="font-size:12px">${esc(cgmL(q.m))}${q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.est ? " · " + t("cgest") : ""}</span></span>${l.v[i] && q.pl && ad && l.dir === "out" ? `<button class="chip${q.bx ? " on" : ""}" data-a="cgbdb" data-v="${q.bx ? 1 : 0}" data-z="${esc(q.pl.id)}" aria-pressed="${!!q.bx}">${t(q.bx ? "bd_on" : "bd_in1")}</button>` : ""}<b style="white-space:nowrap;font-size:14px">${nn(q.a)}</b></div>`;
+        return `<div class="row bdpr" style="padding:5px 0;align-items:center;gap:8px"><span style="min-width:0;flex:1${tap ? ";cursor:pointer" : ""}"${tap}>${esc(q.lb)}${tap ? " ›" : ""}<br><span class="mut" style="font-size:12px">${esc(cgmL(q.m))}${q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.est ? " · " + t("cgest") : ""}</span></span>${l.v[i] && q.pl && ad && l.dir === "out" && !q.late ? `<button class="chip${q.bx ? " on" : ""}" data-a="cgbdb" data-v="${q.bx ? 1 : 0}" data-z="${esc(q.pl.id)}" aria-pressed="${!!q.bx}">${t(q.bx ? "bd_on" : "bd_in1")}</button>` : ""}<b style="white-space:nowrap;font-size:14px">${nn(q.a)}</b></div>`;
       })
       .join("") +
     (e > Math.max(l.v[i], l.a[i]) && !np
@@ -14208,6 +14810,7 @@ function bdLeft(G, i) {
   const f = (dir) => bdSum(G[dir].map((l) => bdSum(l.p[i].map((q) => q.a)))),
     d = +wday().slice(8),
     len = new Date(G.y, i + 1, 0).getDate(),
+    now = i === G.now,
     sl = bdSum(G.in.filter((l) => ["b_room", "b_bar"].includes(bdCat(l))).map((l) => l.a[i])),
     row = (k, sg, v) =>
       v
@@ -14216,6 +14819,7 @@ function bdLeft(G, i) {
   return (
     row("bd_po", "−", f("out")) +
     row("bd_pi", "+", f("in")) +
+    (now ? row("bd_rst", "+", bdSum(G.in.map((l) => l.rs))) : "") +
     (d >= 5 && d < len && wday().slice(0, 7) === bdMo(G.y, i)
       ? row("bd_pcm", "≈ ", Math.round(((sl / d) * len) / 1e5) * 1e5)
       : "")
@@ -14343,7 +14947,7 @@ function vBudLine() {
           `<div><label for="bdv${i}">${esc(cgMoL(bdMo(y, i)).replace(" " + y, ""))}</label><input id="bdv${i}" data-bd="${i}" inputmode="text" autocomplete="off" placeholder="0" value="${esc(v)}">${ly ? `<span class="mut" style="font-size:12px">${y - 1} : ${nn(ly[i])}</span>` : ""}</div>`,
       )
       .join("")}</div>` +
-    `<div class="row" style="border-top:2px solid var(--bd);margin-top:10px"><b>${t("bd_tot")} ${y}</b><b id="bdtot">${nn(bdSum(c.v.map(bdNum)))}</b></div>` +
+    `<div class="row" style="border-top:2px solid var(--bd);margin-top:10px"><b>${t("bd_tot")} ${y}</b><b id="bdtot">${nn(bdSum(c.v.map(cgNum)))}</b></div>` +
     `<label>${t("bd_nt")}</label><input data-bd="nt" autocomplete="off" value="${esc(c.nt)}">` +
     errh() +
     `<button class="btn" data-a="cgbds">${t("save")}</button>${r ? `<button class="btn s" data-a="cgbdr" style="color:var(--rd)">${t(c.rm ? "bd_rm2" : "bd_rm")}</button>` : ""}</div>`
@@ -14415,7 +15019,7 @@ function bdClick(a, b) {
     top = () => window.scrollTo(0, 0);
   if (!cigOn()) return false;
   if (a === "cgbd") {
-    BUD = bdOpen();
+    BUD = bdOpen(BUD);
     if (b.dataset.v) BUD.vw = b.dataset.v;
     ERR = "";
     V = "cgbud";
@@ -14457,7 +15061,29 @@ function bdClick(a, b) {
   if (a.startsWith("cgbt")) return bdTryClick(a, b);
   // from here on: changes, admins only
   if (!ad) return false;
-  if (/^cgbdr[1-4]$/.test(a)) return bdFix(a, b.dataset.z);
+  if (/^cgbdr[1-6]$/.test(a)) return bdFix(a, b.dataset.z, b.dataset.mo);
+  if (a === "cgbdkp") {
+    bdMinSet({ o: +b.dataset.v || 0 });
+    toast("✓ " + t("saved"));
+    return true;
+  }
+  if (a === "cgbdun") return bdUndo();
+  // "Can I afford it?"
+  if (a === "cgbdaf") {
+    const q = BUD.af;
+    if (b.dataset.v) q.mo = b.dataset.v;
+    q.on = cgAmt(q.a) > 0 ? 1 : 0;
+    if (!q.on) toast("⛔ " + t(cgAmt(q.a) === null ? "cgamtu" : "cgamtq"));
+    return true;
+  }
+  if (a === "cgbdpl") {
+    CPL = cgPlEdit({ mo: BUD.af.mo, amt: cgAmt(BUD.af.a) || "", bx: 1 });
+    CGBK = V;
+    ERR = "";
+    V = "cgpl";
+    top();
+    return true;
+  }
   // a planned item: within the budget of its heading, or on top of it
   if (a === "cgbdb") {
     const p = (S.exps || []).find((z) => z.id === b.dataset.z);
@@ -14500,8 +15126,11 @@ function bdClick(a, b) {
       toast("✓ " + t("saved"));
       return true;
     }
-    if (bdPrep(BUD.y)) toast("✓ " + t("saved"));
-    else toast(t("bd_nodata"));
+    const [n, ms] = bdPrep(BUD.y);
+    if (n) {
+      BUD.wn = ms < 3 ? { y: BUD.y, n: ms } : null;
+      toast("✓ " + t("saved"));
+    } else toast(t("bd_nodata"));
     return true;
   }
   // a cell of the year table, on a wide screen: type in it
@@ -14511,9 +15140,11 @@ function bdClick(a, b) {
   }
   if (a === "cgbde" || a === "cgbda") {
     BUD.ce = null;
+    if (b.dataset.y) BUD.y = +b.dataset.y;
     const nw = a === "cgbda",
       r = nw ? null : bdRecs(BUD.y).find((z) => z.dir === b.dataset.d && z.k === b.dataset.k);
     BUD.sy = window.scrollY;
+    ERR = "";
     BUD.ed = {
       nw,
       dir: nw ? "" : b.dataset.d,
@@ -14566,7 +15197,12 @@ function bdClick(a, b) {
   };
   if (a === "cgbdc") return back();
   if (a === "cgbdq") {
-    const n = bdNum(c.same);
+    const n = cgAmt(c.same);
+    if (n === null) {
+      ERR = "cgamtu";
+      return true;
+    }
+    ERR = "";
     c.v = c.v.map((v, i) => (i < (+c.sf || 0) ? v : n > 0 ? nn(n) : ""));
     return true;
   }
@@ -14577,9 +15213,9 @@ function bdClick(a, b) {
     return true;
   }
   if (a === "cgbds") {
-    const v = c.v.map(bdNum);
-    if (v.some((z) => z < 0)) {
-      ERR = "cgamtq";
+    const v = c.v.map(cgAmt);
+    if (v.some((z) => z === null || z < 0)) {
+      ERR = "cgamtu";
       return true;
     }
     const lb = String(c.lb || "").trim(),
@@ -14657,20 +15293,89 @@ function bdKey(e) {
 // the amount in a box of the budget, saved when it changed
 function bdSet(el) {
   const i = +el.dataset.bdi,
-    n = bdNum(el.value),
+    n = cgAmt(el.value),
     r = bdRecs(BUD.y).find((z) => z.dir === el.dataset.d && z.k === el.dataset.k);
   if (!SES || SES.role !== "admin") return;
-  if (n < 0) toast("⛔ " + t("cgamtq"));
+  if (n === null || n < 0) toast("⛔ " + t("cgamtu"));
   else {
     const v = bd0().map((_, m) => (r && +(r.v || [])[m]) || 0);
     if (v[i] !== n) {
       v[i] = n;
       bdPut(BUD.y, el.dataset.d, el.dataset.k, { v });
       save();
-      toast("✓ " + t("saved"));
+      toast("✓ " + t("saved") + " : " + nn(n));
     }
   }
 }
+// cells copied from Excel, pasted in the year table (months to the right, lines down) or in the boxes of a line. Only
+// amounts written in full: one cell that can't be read and nothing is pasted
+function bdPaste(e) {
+  const el = e.target,
+    d = (el && el.dataset) || {},
+    ln = /^\d+$/.test(d.bd || "") && BUD && BUD.ed,
+    ce = d.ce && BUD && BUD.ce,
+    tx = ((e.clipboardData && e.clipboardData.getData("text")) || "").replace(/\r/g, "").replace(/\n+$/, "");
+  if ((!ln && !ce) || !/[\t\n]/.test(tx) || !SES || SES.role !== "admin") return;
+  e.preventDefault();
+  let T = tx.split("\n").map((z) => z.split("\t"));
+  // a column pasted in the boxes of a line: its months
+  if (ln && T.every((z) => z.length === 1)) T = [T.map((z) => z[0])];
+  const N = T.map((z) => z.map((v) => (/^\s*[-–—]?\s*$/.test(v) ? 0 : cgAmt(v))));
+  if (N.some((z) => z.some((v) => v === null || v < 0))) return toast("⛔ " + t("bd_pbad"));
+  let n = 0;
+  if (ln) {
+    N[0].slice(0, 12 - +d.bd).forEach((v, i) => {
+      BUD.ed.v[+d.bd + i] = v ? nn(v) : "";
+      n++;
+    });
+  } else {
+    const L = [...document.querySelectorAll(".bdt tbody tr")]
+        .map((z) => z.querySelector("td.ed, td.ce input"))
+        .filter(Boolean),
+      at = L.findIndex((z) => z.dataset.d === ce.dir && z.dataset.k === ce.k);
+    bdKeepUndo(() =>
+      N.slice(0, L.length - at).forEach((row, q) => {
+        const { d: dir, k } = L[at + q].dataset,
+          z = bdRecs(BUD.y).find((x) => x.dir === dir && x.k === k),
+          v = bd0().map((_, m) => (z && +(z.v || [])[m]) || 0);
+        row.slice(0, 12 - ce.i).forEach((a, i) => {
+          v[ce.i + i] = a;
+          n++;
+        });
+        bdPut(BUD.y, dir, k, { v });
+      }),
+    );
+    save();
+    BUD.ce = null;
+  }
+  R();
+  toast("✓ " + t("bd_pok").replace("{n}", n));
+}
+// a big change can be undone until the app is closed: the records as they were before it and after it. One changed
+// again since (here or on another device) is left as it is
+function bdKeepUndo(f) {
+  const of = () =>
+      new Map((S.exps || []).filter((e) => ["bud", "pl"].includes(e.ty)).map((e) => [e.id, cj(e)])),
+    a = of();
+  f();
+  BUD.un = [...of()].filter(([id, j]) => a.get(id) !== j).map(([id, j]) => ({ id, was: a.get(id), now: j }));
+}
+function bdUndo() {
+  const st = { eby: SES.name, eat: new Date().toISOString() };
+  (BUD.un || []).forEach((u) => {
+    const i = S.exps.findIndex((e) => e.id === u.id);
+    if (i < 0 || cj(S.exps[i]) !== u.now) return;
+    if (u.was) S.exps[i] = Object.assign(JSON.parse(u.was), st);
+    else S.exps[i].x = { by: SES.name, at: st.eat, ok: 1 };
+  });
+  BUD.un = null;
+  toast("✓ " + t("bd_undid"));
+  return true;
+}
+const bdUndoBar = () =>
+  BUD.un && BUD.un.length && SES && SES.role === "admin"
+    ? `<div class="bdok" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px"><span>${t("bd_apd")}</span><button class="chip on" data-a="cgbdun">↺ ${t("bd_undob")}</button></div>`
+    : "";
 // an amount typed on the month page or in the year table: saved as soon as the box is left, then the page is redrawn
 // with the cursor kept in place
 function bdType(el) {
@@ -14862,7 +15567,7 @@ function vCigMonth() {
   }
   return (
     cgHead("cgtmon") +
-    `<div class="cgw"><div>${ad ? `<div class="two"><button class="btn" data-a="cgpn">${t("cgplnew")}</button><button class="btn s" data-a="cgsal">${t("cgsal")}</button></div>` : ""}<div class="two"><button class="btn s" data-a="cgfut">📅 ${t("cgfut")}</button><button class="btn s" data-a="cgbd">📊 ${t("bd_t")}</button></div>${sum}${grp("in", "cgexpin")}${grp("out", "cgexpout")}${grp("tr", "cgexptr")}</div><div>${cgRdCard(mo)}${svc}${avc}${spc}</div></div>`
+    `<div class="cgw"><div>${ad ? `<div class="two"><button class="btn" data-a="cgpn">${t("cgplnew")}</button><button class="btn s" data-a="cgsal">${t("cgsal")}</button></div>` : ""}<button class="btn s" data-a="cgfut">📅 ${t("cgfut")}</button>${sum}${grp("in", "cgexpin")}${grp("out", "cgexpout")}${grp("tr", "cgexptr")}</div><div>${cgRdCard(mo)}${svc}${avc}${spc}</div></div>`
   );
 }
 // all accounts together today, then what is left after each month (z.left; transfers between accounts change
@@ -14931,8 +15636,8 @@ function vCigFut() {
       : "") +
     `</details>`;
   return (
-    `<button class="btn s" data-a="cgfb">${t("back")}</button>` +
-    cgHead("cgfut") +
+    cgHead("bd_t") +
+    `<div class="bdhd">${bdTabs("p")}</div><b class="bdh">${t("cgfut")}</b>` +
     `<p class="mut" style="font-size:14px;margin:0 0 10px">${t("cgfuth")}</p>` +
     `<div class="cgw"><div><div class="card"><div class="row" style="padding-top:0"><b>${t("cgfutt")}</b><b style="font-size:17px">${nn(tot)}</b></div>` +
     Object.keys(by)
@@ -14950,7 +15655,6 @@ function vCigFut() {
         ).join("") +
         `<p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgfutsh")}</p>`
       : `<p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgnostart")}</p>`) +
-    (now !== null ? `<button class="btn" data-a="cgbd" data-v="t">${t("bd_tryb")}</button>` : "") +
     `<button class="btn s" data-a="cgfx" style="margin-top:10px">⬇ Excel</button>` +
     (ad ? `<button class="btn s" data-a="cgpn" style="margin-top:8px">${t("cgplnew")}</button>` : "") +
     `</div></div><div>${M.map(card).join("")}</div></div>`
@@ -15004,6 +15708,7 @@ function vCigPlan() {
     mo0 = cgMo(),
     ex = c.id ? (S.exps || []).find((z) => z.id === c.id) : null,
     ro = !!(ex && ex.x),
+    bx = ro ? null : cgPlBx(c),
     dis = ro ? " disabled" : "";
   const mo = (k, v) =>
     `<select data-cp2="${k}"${dis}>${cgTills()
@@ -15028,7 +15733,7 @@ function vCigPlan() {
           `<button class="${c.dir === v ? "on" : ""}" data-a="cgpd" data-v="${v}"${dis}>${t(k)}</button>`,
       )
       .join("")}</div>` +
-    `<div class="two"><div><label>${t("cgamt")} (${esc(S.cfg.cur)})</label><input data-cp2="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dis}></div><div><label>${t("cgplday")}</label><input data-cp2="day" inputmode="numeric" placeholder="—" value="${esc(c.day)}" autocomplete="off"${dis}></div></div>` +
+    `<div class="two"><div><label>${t("cgamt")} (${esc(S.cfg.cur)})</label><input data-cp2="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dis}><div class="mut" id="amtx" style="font-size:13px;min-height:18px">${ro ? "" : cgFull(c.amt)}</div></div><div><label>${t("cgplday")}</label><input data-cp2="day" inputmode="numeric" placeholder="—" value="${esc(c.day)}" autocomplete="off"${dis}></div></div>` +
     (c.dir === "tr"
       ? `<div class="two"><div><label>${t("cgfrom")}</label>${mo("m", c.m)}</div><div><label>${t("cgto")}</label>${mo("m2", c.m2)}</div></div>`
       : `<label>${t(c.dir === "in" ? "cgplacc" : "cgmeth")}</label>${mo("m", c.m)}`) +
@@ -15056,6 +15761,20 @@ function vCigPlan() {
           .concat(c.to && c.to < mo0 ? [c.to] : [])
           .map((m) => `<option value="${m}"${m === c.to ? " selected" : ""}>${esc(cgMoL(m))}</option>`)
           .join("")}</select>`
+      : "") +
+    (bx
+      ? `<label>${t("cgbxq")
+          .replace("{l}", esc(bdL("out", bdK(c.cat))))
+          .replace("{a}", nn(bx.v))
+          .replace("{m}", esc(cgMoL(c.mo)))}</label><div class="seg">${[
+          ["0", "cgbx0"],
+          ["1", "cgbx1"],
+        ]
+          .map(
+            ([v, k]) =>
+              `<button class="${(bx.on ? "1" : "0") === v ? "on" : ""}" data-a="cgpb" data-v="${v}">${t(k)}</button>`,
+          )
+          .join("")}</div>`
       : "") +
     errh() +
     (ro ? "" : `<button class="btn" data-a="cgps">${t("save")}</button>`) +
@@ -15087,17 +15806,22 @@ function cgPlClick(a, b) {
     if (CPL) CPL.dir = b.dataset.v;
     return true;
   }
+  if (a === "cgpb") {
+    if (CPL) CPL.bx = b.dataset.v;
+    return true;
+  }
   if (a === "cgps") {
     const c = CPL;
     if (!c) return false;
-    const amt = cgNum(c.amt),
+    const amt = cgAmt(c.amt),
+      bx = cgPlBx(c),
       day = c.day ? Math.round(+c.day) : 0;
     if (!String(c.lb || "").trim()) {
       ERR = "cgpllbq";
       return true;
     }
     if (!(amt > 0)) {
-      ERR = "cgamtq";
+      ERR = amt === null ? "cgamtu" : "cgamtq";
       return true;
     }
     if (c.day && !(day >= 1 && day <= 31)) {
@@ -15122,6 +15846,7 @@ function cgPlClick(a, b) {
       d: (c.mo || mo) + "-01",
       to: c.rep !== "0" ? c.to || "" : "",
     };
+    if (bx) v.bx = bx.on ? 1 : 0;
     // every 3 months: the first month is in this year (a start already past keeps the same rhythm)
     if (v.rep === 3) {
       v.mo = cgMo().slice(0, 4) + "-" + String(Math.min(12, Math.max(1, +c.ym || 1))).padStart(2, "0");
@@ -15736,6 +16461,26 @@ function cigSave() {
     if (!tr && (c.adv === "1" || (ex && ex.adv))) v.adv = c.adv === "1" ? 1 : 0;
   }
   S.exps = S.exps || [];
+  // a new expense: linked to the planned item it pays, and what is left of it
+  const pl = !ex && c.pl && S.exps.find((z) => z.id === c.pl);
+  if (!ex && !tr && !inv && !inn) {
+    if (!pl && !c.npl) {
+      const L = cgPlCand(v);
+      if (L.length) {
+        c.ask = L;
+        ERR = "";
+        return false;
+      }
+    }
+    const left = pl && pl.dir === "out" && !bdTax(pl.cat) ? +pl.amt - amt : 0;
+    if (pl && left >= Math.max(1000, pl.amt * 0.1) && !c.rs) {
+      c.rq = left;
+      c.rm = c.rm || cgMoAdd(cgMo(), 1);
+      ERR = "";
+      return false;
+    }
+    if (left > 0 && c.rs === "1") cgPlRest(pl, left, c.rm);
+  }
   if (ex) {
     const was = {};
     let ch = false;
@@ -15754,7 +16499,6 @@ function cigSave() {
   } else {
     const id = "e" + rnd();
     S.exps.unshift(Object.assign({ id }, v, { by: SES.name, at: new Date().toISOString() }));
-    const pl = c.pl && S.exps.find((z) => z.id === c.pl);
     if (pl) {
       pl.dn = Object.assign({}, pl.dn || {}, { [c.mo]: id });
     }
@@ -15844,10 +16588,10 @@ function cigClick(a, b) {
     window.scrollTo(0, 0);
     return true;
   }
-  // coming months: open, back to Mois, Excel
-  if (a === "cgfut" || a === "cgfb") {
+  // coming months (a page of Budget)
+  if (a === "cgfut") {
     if (!cigOn()) return false;
-    V = a === "cgfut" ? "cgfut" : "cgmon";
+    V = "cgfut";
     window.scrollTo(0, 0);
     return true;
   }
@@ -15967,7 +16711,7 @@ function cigClick(a, b) {
     if (CE) CE.payee = b.dataset.v || "";
     return true;
   }
-  if (["cgpn", "cgpd", "cgps", "cgpx", "cgpxn", "cgpk", "cgpp", "cgpu", "cgiv"].includes(a))
+  if (["cgpn", "cgpd", "cgpb", "cgps", "cgpx", "cgpxn", "cgpk", "cgpp", "cgpu", "cgiv"].includes(a))
     return cgPlClick(a, b);
   if (a === "cgsal" || a.startsWith("cgsl")) return cgSalClick(a, b);
   if (a === "cgmc") {
@@ -16019,9 +16763,24 @@ function cigClick(a, b) {
     window.scrollTo(0, 0);
     return true;
   }
-  if (a === "cgs") {
+  if (a === "cgs" || a === "cgaq" || a === "cgrq") {
     if (!CE) return false;
+    if (a === "cgaq") {
+      CE.ask = null;
+      if (b.dataset.z) Object.assign(CE, { pl: b.dataset.z, mo: b.dataset.mo });
+      else CE.npl = 1;
+    }
+    if (a === "cgrq") {
+      CE.rq = 0;
+      CE.rs = b.dataset.v;
+    }
     if (cigSave()) window.scrollTo(0, 0);
+    // a question before saving: in view
+    else if (CE && (CE.ask || CE.rq))
+      setTimeout(() => {
+        const q = document.querySelector(".bdok");
+        if (q) q.scrollIntoView({ block: "center" });
+      }, 0);
     return true;
   }
   if (a === "cgx") {
@@ -16037,6 +16796,11 @@ function cigClick(a, b) {
       return true;
     }
     e.x = { by: SES.name, at: new Date().toISOString(), why: String(CE.why).trim() };
+    // the planned item it had paid is to pay again
+    S.exps.forEach((p) => {
+      if (p.ty === "pl" && p.dn && Object.values(p.dn).includes(e.id))
+        p.dn = Object.fromEntries(Object.entries(p.dn).filter((z) => z[1] !== e.id));
+    });
     CE = null;
     V = CGBK || "cig";
     ERR = "";
@@ -16735,6 +17499,7 @@ document.addEventListener("input", (e) => {
   }
   if (dg.ca !== undefined && CA) CA[dg.ca] = e.target.value;
   if (dg.cp2 !== undefined && CPL) CPL[dg.cp2] = e.target.value;
+  if ((dg.cp2 === "amt" || dg.cg === "amt") && $("amtx")) $("amtx").textContent = cgFull(e.target.value);
   if (dg.bk !== undefined && BUD) bdBoxIn(e.target);
   if (dg.bd !== undefined && BUD && BUD.ed) {
     if (/^\d+$/.test(dg.bd)) {
@@ -20918,6 +21683,22 @@ function cgApply(d, h) {
       h[k] = n;
       return c ? 1 : 0;
     }
+    // a budget line changed on two devices: both sets of changes stay, month by month and field by field
+    const l = S.exps[i],
+      n = cj(d.data);
+    if (d.data.ty === "bud" && d.data.v && l.v && n !== h[k]) {
+      const b = JSON.parse(h[k]),
+        o = Object.assign({}, d.data);
+      new Set([...Object.keys(b), ...Object.keys(l)]).forEach((q) => {
+        if (q === "v" || cj(l[q]) === cj(b[q])) return;
+        if (l[q] === undefined) delete o[q];
+        else o[q] = l[q];
+      });
+      o.v = d.data.v.map((v, m) => (+l.v[m] !== +(b.v || [])[m] ? l.v[m] : v));
+      S.exps[i] = o;
+      h[k] = n;
+      return 1;
+    }
     return 0;
   }
   if (h[k] === undefined || cj(S.cig || {}) === h[k]) {
@@ -21688,7 +22469,7 @@ function R() {
   document.documentElement.classList.toggle("cg", gm);
   if (SES && V !== "wiz") {
     if (gm) {
-      if (["cgday", "cgmon", "cig", "cgcash", "cgrep"].includes(V)) LASTG = V;
+      if (["cgday", "cgmon", "cig", "cgcash", "cgbud", "cgrep"].includes(V)) LASTG = V;
     } else if (["tabs", "res", "rec", "rep", "set"].includes(V)) LASTC = V;
   }
   if (gm && !cigOn()) document.querySelector("nav").style.display = "none";
@@ -21726,7 +22507,9 @@ function R() {
         (V === "bki" && BKI && BKI.back && b.dataset.v === "rec") ||
         (V === "cgf" && b.dataset.v === CGBK) ||
         ((V === "cgop" || V === "cgacc" || V === "cgjr") && b.dataset.v === "cgcash") ||
-        ((V === "cgpl" || V === "cgsal" || V === "cgfut" || V === "cgbud") && b.dataset.v === "cgmon"),
+        (V === "cgfut" && b.dataset.v === "cgbud") ||
+        (V === "cgpl" && b.dataset.v === (CGBK === "cgbud" || CGBK === "cgfut" ? "cgbud" : "cgmon")) ||
+        (V === "cgsal" && b.dataset.v === "cgmon"),
     );
   });
   const tr0 = trKeep();
@@ -22795,6 +23578,7 @@ document.addEventListener("keydown", (e) => {
 // ============================================================================
 // 24. Taps on buttons
 // ============================================================================
+document.addEventListener("paste", (e) => bdPaste(e));
 // budget, month page: Enter goes to the next amount
 document.addEventListener("keydown", (e) => {
   if (e.target.dataset && e.target.dataset.ce) return bdKey(e);
@@ -22814,6 +23598,7 @@ document.addEventListener("click", async (e) => {
     SEL = null;
     RF = RQ = "";
     V = n.dataset.v;
+    if (V === "cgbud") BUD = bdOpen(BUD);
     if (V === "rep") rpDay();
     R();
     if (V === "set" && sb) loadMem();
@@ -24628,13 +25413,20 @@ document.addEventListener("change", (e) => {
       CPL[d.cp2] = el.value;
       // an end before the new start would never fall in any month
       if (d.cp2 === "mo" && CPL.to && CPL.to < CPL.mo) CPL.to = "";
-      if (d.cp2 === "rep" || d.cp2 === "mo") R();
+      if (["rep", "mo", "cat"].includes(d.cp2)) R();
     }
     return;
   }
   if (d.cg !== undefined) {
     if (CE) {
       CE[d.cg] = el.value;
+      if (["amt", "cat", "payee"].includes(d.cg) && (CE.ask || CE.rq)) {
+        CE.ask = null;
+        CE.rq = 0;
+        setTimeout(() => {
+          if (CE && V === "cgf" && !CE.ask && !CE.rq) R();
+        }, 250);
+      }
       if (d.cg === "cat") {
         const hn = $("cghint");
         if (hn) hn.textContent = cgH(el.value);

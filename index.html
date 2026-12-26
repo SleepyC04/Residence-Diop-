@@ -1186,6 +1186,69 @@ select.pfx {
   white-space: nowrap;
   padding-right: 0;
 }
+/* printed report: money received by section and payment type (repPay) */
+#rc .rpT {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+#rc .rpw {
+  overflow-x: auto;
+}
+#rc .rpx {
+  font-family: var(--ff);
+  font-variant-numeric: tabular-nums;
+}
+#rc .rpx th {
+  vertical-align: bottom;
+  white-space: normal;
+}
+#rc .rpx td,
+#rc .rpx th {
+  padding-right: 0;
+}
+#rc .rpx .r {
+  padding-left: 8px;
+}
+#rc .rpx .rpz td {
+  border-top: 1px solid #000;
+}
+#rc .rph {
+  margin-top: 16px;
+  font-weight: 700;
+  border-bottom: 2px solid #000;
+  break-after: avoid;
+}
+#rc .rph b:last-child,
+#rc .rps b {
+  white-space: nowrap;
+}
+#rc .rpm {
+  margin-top: 6px;
+  font-weight: 700;
+  break-after: avoid;
+}
+#rc .rpt {
+  table-layout: fixed;
+}
+#rc .rpt td {
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+#rc .rpt td:first-child {
+  width: 16ch;
+}
+#rc .rpt td:last-child {
+  width: 11ch;
+}
+#rc .rpt td:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+#rc .rps {
+  border-top: 1px solid #000;
+  font-weight: 700;
+  break-before: avoid;
+  break-inside: avoid;
+}
 #rc .net {
   border-top: 2px solid #000;
   border-bottom: 2px solid #000;
@@ -1364,6 +1427,24 @@ select.pfx {
   }
 }
 /* 58 mm till paper: the code goes under the QR */
+@media print and (max-width: 90mm) {
+  /* report on a till slip: no room for the table (the subtotals say the same), the client under the number */
+  #rc .rpT,
+  #rc .rpw {
+    display: none;
+  }
+  #rc .rpt tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  #rc .rpt td {
+    width: auto !important;
+  }
+  #rc .rpt td:nth-child(2) {
+    grid-area: 2 / 1 / 3 / 3;
+    padding-bottom: 4px;
+  }
+}
 @media print and (max-width: 62mm) {
   #rc .omh span {
     display: none;
@@ -6690,6 +6771,29 @@ Object.assign(L.en, {
   updgo: "Refresh",
   newst: "New in Colony (v{v})",
 });
+// Printed report: detail by payment type (v117)
+Object.assign(L.fr, {
+  rpp_t: "Argent reçu, par type de paiement",
+  rpp_dep: "Acomptes sur réservations",
+  rpp_sub: "Sous-total",
+  rpp_part: "une partie de {n}",
+  rpp_bar: "encaissé par le bar",
+  rpp_no: "Reçus sans argent encaissé à ces dates",
+  rpp_ivo: "facture à payer plus tard",
+  rpp_ivp: "facture payée un autre jour",
+  rpp_dpo: "déjà payé un autre jour (acompte)",
+});
+Object.assign(L.en, {
+  rpp_t: "Money received, by payment type",
+  rpp_dep: "Deposits on bookings",
+  rpp_sub: "Subtotal",
+  rpp_part: "part of {n}",
+  rpp_bar: "taken by the bar",
+  rpp_no: "Receipts with no money received on these dates",
+  rpp_ivo: "invoice to be paid later",
+  rpp_ivp: "invoice paid on another day",
+  rpp_dpo: "already paid on another day (deposit)",
+});
 // Deposits taken on a booking before the guest arrives (v115)
 Object.assign(L.fr, {
   dpo: "Acompte sur réservation",
@@ -7167,7 +7271,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 116;
+const APPV = 118;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -9185,7 +9289,13 @@ function repData() {
     db = 0,
     dp = 0;
   const by = {},
+    pl = [],
     bt = { room: 0, bar: 0, acct: 0 };
+  // every payment counted in "by" is also kept with its bill, for the printed detail by payment type (repPay)
+  const got = (x, p) => {
+    by[p.m] = (by[p.m] || 0) + p.a;
+    pl.push({ x, p, k: p.dp || x.dpc || !(x.type in bt) ? "dep" : x.type });
+  };
   rs.forEach((r) => {
     const q = r.snap;
     bt[r.type] = (bt[r.type] || 0) + q.tot;
@@ -9199,7 +9309,7 @@ function repData() {
     });
     if (!r.inv)
       r.pays.forEach((p) => {
-        if (!p.dp) by[p.m] = (by[p.m] || 0) + p.a;
+        if (!p.dp) got(r, p);
       });
   });
   // a deposit counts on the day it came in, whether the guest is still to come, in the hotel or gone
@@ -9209,7 +9319,7 @@ function repData() {
       (x.pays || []).forEach((p) => {
         const k = p.dp ? payDay(p, x.ts).replace(/-/g, "") : "";
         if (!k || k < a || k > b) return;
-        by[p.m] = (by[p.m] || 0) + p.a;
+        got(x, p);
         dp += p.a;
       });
     });
@@ -9219,14 +9329,14 @@ function repData() {
       if (!r.inv || r.void) return;
       (r.pays || []).forEach((p) => {
         const k = payDay(p, r.ts).replace(/-/g, "");
-        if (k >= a && k <= b) by[p.m] = (by[p.m] || 0) + p.a;
+        if (k >= a && k <= b) got(r, p);
       });
     });
   const op = S.tabs
     .filter((x) => (isBar() ? x.type === "bar" : x.type !== "dpo") && !isJoined(x))
     .map((x) => ({ x, due: due(x), tot: calc(x).tot }))
     .concat(isBar() ? [] : invOpen().map((r) => ({ x: r, due: invLeft(r), tot: r.snap.tot })));
-  return { rs, ht, tva, tour, fee, db, dp, tot, by, bt, op, owed: op.reduce((z, q) => z + q.due, 0) };
+  return { rs, ht, tva, tour, fee, db, dp, tot, by, pl, bt, op, owed: op.reduce((z, q) => z + q.due, 0) };
 }
 const sumRows = (d) =>
   `<div class="row"><span>${t("sales")}</span><span>${f(d.ht - d.tour - d.fee - (d.db || 0))}</span></div><div class="row"><span>${t("tva")}</span><span>${f(d.tva)}</span></div><div class="row"><span>${t("tour")}</span><span>${f(d.tour)}</span></div>${d.fee ? `<div class="row"><span>${t("cardfee")}</span><span>${f(d.fee)}</span></div>` : ""}${d.db ? `<div class="row"><span>${t("dbrep")}</span><span>${f(d.db)}</span></div>` : ""}<div class="row tot"><span>${t("tot")}</span><span>${f(d.tot)}</span></div>` +
@@ -9239,6 +9349,89 @@ const sumRows = (d) =>
     .map((m) => `<div class="row mut"><span>${t(m)}</span><span>${f(d.by[m])}</span></div>`)
     .join("") +
   (d.dp ? `<div class="row mut"><span>${t("dp_inc")}</span><span>${f(d.dp)}</span></div>` : "");
+// Printed report: the money received by section (bar, rooms, monthly clients, deposits), then by payment type, with a
+// subtotal under each, so that it can be compared with the bar's own sheet. It uses the same payments as d.by, so the
+// table always adds up to the totals above it. A receipt paid in two ways is listed under both, each with its part.
+// Receipts (or parts of them) that brought no money on these dates come last: invoices to be paid later, deposits
+// received on another day.
+const RPK = ["bar", "room", "acct", "dep"];
+function repPay(d) {
+  const nm = (k) => t(k === "dep" ? "rpp_dep" : "sec_" + k),
+    ks = RPK.filter((k) => d.pl.some((z) => z.k === k)),
+    ms = MET.filter((m) => d.pl.some((z) => z.p.m === m)),
+    sum = (k, m) => d.pl.reduce((a, z) => a + ((!k || z.k === k) && (!m || z.p.m === m) ? z.p.a : 0), 0),
+    who = (x, k) =>
+      (k !== "bar" && x.type === "room" ? t("room") + " " : "") +
+      (rlab(x).trim() || t(x.type)) +
+      (x.guest ? " · " + x.guest : ""),
+    row = (no, lb, v) => `<tr><td>${esc(no || "—")}</td><td>${esc(lb)}</td><td class="r">${nn(v)}</td></tr>`,
+    hd = (a, b) => `<div class="row rph"><b>${a}</b><b>${b}</b></div>`,
+    tb = (h) => `<table class="rpt">${h}</table>`,
+    cell = (v, b) => `<td class="r">${b ? `<b>${nn(v)}</b>` : v ? nn(v) : "—"}</td>`;
+  const det = (k, m) => {
+    // two payments of the same kind on one bill make one line
+    const l = [];
+    d.pl.forEach((z) => {
+      if (z.k !== k || z.p.m !== m) return;
+      const o = l.find((q) => q.x === z.x && !q.p.bar === !z.p.bar && q.p.as === z.p.as);
+      if (o) o.a += z.p.a;
+      else l.push({ x: z.x, p: z.p, a: z.p.a });
+    });
+    return (
+      `<div class="rpm">${t(m)} (${l.length})</div>` +
+      tb(
+        l
+          .map(({ x, p, a }) => {
+            const n = [who(x, k)],
+              as = assocOf(p);
+            if (as) n.push(as.n);
+            if (x.inv) n.push(t("inv").toLowerCase());
+            if (p.bar && k !== "bar") n.push(t("rpp_bar"));
+            if (x.no && !x.inv && k !== "dep" && Math.round(a) !== Math.round(x.snap.tot))
+              n.push(t("rpp_part").replace("{n}", nn(x.snap.tot).replace(/\s/g, "\u00a0")));
+            return row(x.no, n.join(" · "), a);
+          })
+          .join(""),
+      ) +
+      `<div class="row rps"><span>${t("rpp_sub")} ${nm(k)} · ${t(m)}</span><b>${nn(sum(k, m))}</b></div>`
+    );
+  };
+  const no = d.rs
+      .map((x) => ({
+        x,
+        a: Math.round(x.snap.tot - d.pl.reduce((a, z) => a + (z.x === x ? z.p.a : 0), 0)),
+      }))
+      .filter((z) => z.a > 0),
+    why = (x) => t(!x.inv ? "rpp_dpo" : invLeft(x) > 0 ? "rpp_ivo" : "rpp_ivp");
+  return (
+    (ks.length
+      ? `<div class="rpT">${t("rpp_t")}</div><div class="rpw"><table class="rpx"><tr><th></th>${ms.map((m) => `<th class="r">${t(m)}</th>`).join("")}<th class="r">${t("tot")}</th></tr>` +
+        ks
+          .map(
+            (k) => `<tr><td>${nm(k)}</td>${ms.map((m) => cell(sum(k, m))).join("")}${cell(sum(k), 1)}</tr>`,
+          )
+          .join("") +
+        (ks.length > 1
+          ? `<tr class="rpz"><td><b>${t("tot")}</b></td>${ms.map((m) => cell(sum("", m), 1)).join("")}${cell(sum(), 1)}</tr>`
+          : "") +
+        `</table></div>` +
+        ks
+          .map(
+            (k) =>
+              hd(nm(k), f(sum(k))) +
+              ms
+                .filter((m) => d.pl.some((z) => z.k === k && z.p.m === m))
+                .map((m) => det(k, m))
+                .join(""),
+          )
+          .join("")
+      : "") +
+    (no.length
+      ? hd(t("rpp_no"), f(no.reduce((a, z) => a + z.a, 0))) +
+        tb(no.map(({ x, a }) => row(x.no, who(x) + " · " + why(x), a)).join(""))
+      : "")
+  );
+}
 const opJn = (x) => S.tabs.filter((z) => z.into === x.id && !z.mv).map((z) => String(z.label)),
   opLb = (x) =>
     (x.type === "room" ? rl(x.label) : String(x.label)) +
@@ -14295,14 +14488,9 @@ function repHtml() {
   showHtml(
     `<div class="c"><b>${esc(S.cfg.name)}</b><br>${t("rep")} ${RP.from} → ${RP.to}</div><hr>` +
       (sv ? svHtml(1) + `<hr>` : "") +
-      `<b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}<hr><table><tr><th>N°</th><th>${t("room")} / ${t("bar")}</th><th class="r">${t("tot")}</th></tr>` +
-      d.rs
-        .map(
-          (r) =>
-            `<tr><td>${r.no}</td><td>${t(r.type)} ${esc(rlab(r))}</td><td class="r">${nn(r.snap.tot)}</td></tr>`,
-        )
-        .join("") +
-      `</table><hr><b>${t("openowed")} (${d.op.length})</b>` +
+      `<b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}<hr>` +
+      repPay(d) +
+      `<hr><b>${t("openowed")} (${d.op.length})</b>` +
       grpOp(d.op, opRowP) +
       `<div class="net"><span>${t("owed")}</span><span>${f(d.owed)}</span></div>`,
     1,

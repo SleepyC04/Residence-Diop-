@@ -5629,7 +5629,7 @@ Object.assign(L.fr, {
   cgnow: "Aujourd’hui",
   cgcome: "À recevoir",
   cggo: "À payer",
-  cgexpin: "Entrées attendues",
+  cgexpin: "Entrées prévues",
   cgivnx: "Factures et notes à échéance plus tard",
   cgivnxh: "Pas encore payées. Comptées dans le mois de leur échéance, pas dans celui-ci.",
   cgexpout: "Sorties prévues",
@@ -5856,7 +5856,7 @@ Object.assign(L.en, {
   cgnow: "Today",
   cgcome: "To come in",
   cggo: "To pay",
-  cgexpin: "Money expected in",
+  cgexpin: "Planned money in",
   cgivnx: "Invoices and notes due later",
   cgivnxh: "Not paid yet. Counted in the month they are due, not in this one.",
   cgexpout: "Planned money out",
@@ -7326,7 +7326,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 121;
+const APPV = 122;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -13356,17 +13356,33 @@ function vCigFut() {
     const op = q.pl && ad;
     return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px"><span style="min-width:0;flex:1${op || q.iv || (q.tb && ad) ? ";cursor:pointer" : ""}"${op ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : q.iv ? ` data-a="ivo" data-no="${esc(q.iv.no)}"` : q.tb && ad ? ` data-a="open" data-id="${esc(q.tb.id)}"` : ""}>${esc(q.lb)}<br><span class="mut" style="font-size:13px">${q.g === "tr" ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.iv ? cgInvS(q.iv) : q.tb ? cgTabS(q.tb) : q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}${q.est ? " · " + t("cgest") : ""}${q.why ? "<br>" + esc(q.why) : ""}</span></span>${amt(q)}</div>`;
   };
+  // one month: its heading, then money out by date, money in by date, transfers, each with its total (Ken, 26/12),
+  // and what is left at the end of the month last
+  const sec = (z, g, k) => {
+    const l = z.L.filter((q) => q.g === g),
+      tt = l.reduce((a, q) => a + Math.abs(q.a), 0);
+    if (!l.length && g === "tr") return "";
+    return (
+      `<div style="margin-top:12px"><div class="row" style="padding:0 0 4px;border-bottom:2px solid var(--bd)"><b style="font-size:13px;letter-spacing:.04em;text-transform:uppercase${g === "in" ? ";color:var(--brc)" : ""}">${t(k)}</b><b style="white-space:nowrap${g === "in" ? ";color:var(--brc)" : ""}">${g === "out" ? "−" : g === "in" ? "+" : "⇄ "}${nn(tt)}</b></div>` +
+      (g === "out" && Object.keys(z.by).length > 1
+        ? `<p class="mut" style="font-size:13px;margin:4px 0 2px">${Object.keys(z.by)
+            .map((m) => esc(cgmL(m)) + " " + nn(z.by[m]))
+            .join(" · ")}</p>`
+        : "") +
+      (l.length
+        ? l.map(line).join("")
+        : `<p class="mut" style="margin:6px 0 0;font-size:14px">${t("cgnothing")}</p>`) +
+      `</div>`
+    );
+  };
   const card = (z, i) =>
-    `<details class="card"${i < 2 ? " open" : ""}><summary class="row" style="padding:0;cursor:pointer;list-style:none"><b>${esc(cgMoL(z.mo))}${!i ? `<span class="mut" style="font-weight:400;font-size:13px"> · ${t("cgfutrest")}</span>` : ""}</b><b style="white-space:nowrap">−${nn(z.out)}${z.in ? ` <span style="color:var(--brc)">+${nn(z.in)}</span>` : ""}</b></summary>` +
+    `<details class="card"${i < 2 ? " open" : ""}><summary class="row" style="padding:0;cursor:pointer;list-style:none;align-items:baseline"><span style="font-size:19px;font-weight:800;font-family:'Space Grotesk',system-ui,sans-serif">${esc(cgMoL(z.mo))}${!i ? `<span class="mut" style="font-weight:400;font-size:13px;font-family:inherit"> · ${t("cgfutrest")}</span>` : ""}</span><b style="white-space:nowrap">−${nn(z.out)}${z.in ? ` <span style="color:var(--brc)">+${nn(z.in)}</span>` : ""}</b></summary>` +
+    (z.L.length
+      ? sec(z, "out", "cgexpout") + sec(z, "in", "cgexpin") + sec(z, "tr", "cgexptr")
+      : `<p class="mut" style="margin:6px 0 0">${t("cgfutno")}</p>`) +
     (z.left !== null
-      ? `<div class="row" style="padding:4px 0 0"><span class="mut" style="font-size:13px">${esc(t("cgfutleft").replace("{m}", cgMoL(z.mo)))}</span><b style="white-space:nowrap;${red(z.left)}">${nn(z.left)}</b></div>`
+      ? `<div class="row" style="border-top:2px solid var(--bd);margin-top:10px;padding-bottom:0"><b>${esc(t("cgfutleft").replace("{m}", cgMoL(z.mo)))}</b><b style="white-space:nowrap;${red(z.left)}">${nn(z.left)}</b></div>`
       : "") +
-    (Object.keys(z.by).length > 1
-      ? `<p class="mut" style="font-size:13px;margin:4px 0 2px">${Object.keys(z.by)
-          .map((m) => esc(cgmL(m)) + " " + nn(z.by[m]))
-          .join(" · ")}</p>`
-      : "") +
-    (z.L.length ? z.L.map(line).join("") : `<p class="mut" style="margin:6px 0 0">${t("cgfutno")}</p>`) +
     `</details>`;
   return (
     `<button class="btn s" data-a="cgfb">${t("back")}</button>` +
@@ -13405,17 +13421,20 @@ function cgFutExport() {
         [t("cgtmon"), t("cgdate"), t("cgpllb"), t("cgsacc"), t("cgplout"), t("cgplin"), t("cgest")].map(HD),
       ];
     M.forEach((z) => {
-      z.L.forEach((q) =>
-        rows.push([
-          cgMoL(z.mo),
-          q.day || "",
-          q.lb,
-          q.g === "tr" ? cgmL(q.m) + " → " + cgmL(q.m2) : cgmL(q.m),
-          q.g === "out" ? -q.a : q.g === "tr" ? q.a : "",
-          q.g === "in" ? q.a : "",
-          q.est ? "≈" : "",
-        ]),
-      );
+      // money out, then money in, then transfers, each by date (as on the page)
+      ["out", "in", "tr"]
+        .flatMap((g) => z.L.filter((q) => q.g === g))
+        .forEach((q) =>
+          rows.push([
+            cgMoL(z.mo),
+            q.day || "",
+            q.lb,
+            q.g === "tr" ? cgmL(q.m) + " → " + cgmL(q.m2) : cgmL(q.m),
+            q.g === "out" ? -q.a : q.g === "tr" ? q.a : "",
+            q.g === "in" ? q.a : "",
+            q.est ? "≈" : "",
+          ]),
+        );
       if (z.left !== null)
         rows.push([cgMoL(z.mo), "", TL(t("cgfutleft").replace("{m}", cgMoL(z.mo))), "", "", TN(z.left), ""]);
     });

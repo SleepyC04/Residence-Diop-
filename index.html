@@ -6703,19 +6703,18 @@ Object.assign(L.fr, {
   dp_allh: "L’acompte vaut alors pour toutes ces chambres, qui seront sur une seule note.",
   dp_rc: "🧾 Reçu d’acompte",
   dp_rct: "REÇU D’ACOMPTE",
-  dp_rcd: "Acompte reçu sur le séjour réservé. La facture sera établie au départ.",
-  dp_inc: "dont acomptes (vente comptée au départ)",
+  dp_rcd: "Acompte reçu sur le séjour réservé.",
+  dp_inc: "dont acomptes",
   dp_ct: "REÇU D’ANNULATION",
   dp_sec: "Acomptes reçus sur réservations",
-  dp_sech: "Clients pas encore arrivés. Compté comme vente seulement au départ.",
+  dp_sech: "Clients pas encore arrivés.",
   dp_gone: "Réservation supprimée",
   dp_first:
     "Un acompte a été reçu : indiquez d’abord ce qui est rendu au client. La réservation sera ensuite supprimée.",
   dp_end: "Annulation : rendre ou garder l’acompte",
   dp_ref: "Montant rendu au client",
   dp_refm: "Rendu en",
-  dp_refh:
-    "Ce qui n’est pas rendu est gardé par l’hôtel et devient une vente. Un reçu garde la trace des deux.",
+  dp_refh: "Ce qui n’est pas rendu est gardé par l’hôtel. Un reçu garde la trace des deux.",
   dp_go: "Enregistrer",
   dp_go2: "Enregistrer et supprimer la réservation",
   dp_cf: "Appuyez encore pour confirmer",
@@ -6743,19 +6742,18 @@ Object.assign(L.en, {
   dp_allh: "The deposit then covers all these rooms, which will be on one bill.",
   dp_rc: "🧾 Deposit receipt",
   dp_rct: "DEPOSIT RECEIPT",
-  dp_rcd: "Deposit received for the booked stay. The invoice will be issued at departure.",
-  dp_inc: "including deposits (sale counted at departure)",
+  dp_rcd: "Deposit received for the booked stay.",
+  dp_inc: "including deposits",
   dp_ct: "CANCELLATION RECEIPT",
   dp_sec: "Deposits received on bookings",
-  dp_sech: "Guests not arrived yet. Counted as a sale only at departure.",
+  dp_sech: "Guests not arrived yet.",
   dp_gone: "Booking deleted",
   dp_first:
     "A deposit was received: first enter what is given back to the client. The booking is then deleted.",
   dp_end: "Cancellation: give back or keep the deposit",
   dp_ref: "Amount given back",
   dp_refm: "Given back in",
-  dp_refh:
-    "What is not given back is kept by the hotel and becomes a sale. A receipt keeps a record of both.",
+  dp_refh: "What is not given back is kept by the hotel. A receipt keeps a record of both.",
   dp_go: "Save",
   dp_go2: "Save and delete the booking",
   dp_cf: "Tap again to confirm",
@@ -7169,7 +7167,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 115;
+const APPV = 116;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)

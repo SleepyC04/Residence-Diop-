@@ -12793,7 +12793,7 @@ function vCigForm() {
     (ex && ex.x
       ? `<p style="color:var(--rd);font-weight:700;margin:6px 0">${t("cgcanc")} · ${esc(ex.x.by)} · ${shDT(ex.x.at)}${ex.x.why ? `<br><span class="mut" style="font-weight:400">${esc(ex.x.why)}</span>` : ""}</p>`
       : "") +
-    `<div class="sd"><div><div class="two"><div><label>${t("cgdate")}</label><input type="date" data-cg="d" value="${esc(c.d)}" max="${td}"${dis}></div><div><label>${t("cgamt")} (${esc(S.cfg.cur)})</label><input data-cg="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dis}><div class="mut" id="amtx" style="font-size:13px;min-height:18px">${ro ? "" : cgFull(c.amt)}</div></div></div>`;
+    `<div class="sd"><div><div class="two" style="align-items:start"><div><label>${t("cgdate")}</label><input type="date" data-cg="d" value="${esc(c.d)}" max="${td}"${dis}></div><div><label>${t("cgamt")} (${esc(S.cfg.cur)})</label><input data-cg="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dis}><div class="mut" id="amtx" style="font-size:13px;min-height:18px">${ro ? "" : cgFull(c.amt)}</div></div></div>`;
   if (tr)
     o +=
       `<div class="two"><div><label>${t("cgfrom")}</label>${mo("m", c.m)}</div><div><label>${t("cgto")}</label>${mo("m2", c.m2)}</div></div><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgtrhelp")}</p></div><div>` +
@@ -15733,7 +15733,7 @@ function vCigPlan() {
           `<button class="${c.dir === v ? "on" : ""}" data-a="cgpd" data-v="${v}"${dis}>${t(k)}</button>`,
       )
       .join("")}</div>` +
-    `<div class="two"><div><label>${t("cgamt")} (${esc(S.cfg.cur)})</label><input data-cp2="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dis}><div class="mut" id="amtx" style="font-size:13px;min-height:18px">${ro ? "" : cgFull(c.amt)}</div></div><div><label>${t("cgplday")}</label><input data-cp2="day" inputmode="numeric" placeholder="—" value="${esc(c.day)}" autocomplete="off"${dis}></div></div>` +
+    `<div class="two" style="align-items:start"><div><label>${t("cgamt")} (${esc(S.cfg.cur)})</label><input data-cp2="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dis}><div class="mut" id="amtx" style="font-size:13px;min-height:18px">${ro ? "" : cgFull(c.amt)}</div></div><div><label>${t("cgplday")}</label><input data-cp2="day" inputmode="numeric" placeholder="—" value="${esc(c.day)}" autocomplete="off"${dis}></div></div>` +
     (c.dir === "tr"
       ? `<div class="two"><div><label>${t("cgfrom")}</label>${mo("m", c.m)}</div><div><label>${t("cgto")}</label>${mo("m2", c.m2)}</div></div>`
       : `<label>${t(c.dir === "in" ? "cgplacc" : "cgmeth")}</label>${mo("m", c.m)}`) +

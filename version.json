@@ -1,7 +1,17 @@
 {
-  "v": 117,
-  "min": 117,
+  "v": 120,
+  "min": 120,
   "notes": [
+    {
+      "v": 120,
+      "fr": "Si une commande ou un paiement arrive sur une note déjà clôturée sur un autre appareil, ou si une note est clôturée deux fois, Colony le signale maintenant en haut de l’écran.",
+      "en": "If an order or a payment reaches a bill already closed on another device, or a bill is closed twice, Colony now says so at the top of the screen."
+    },
+    {
+      "v": 119,
+      "fr": "Une note payée en trop le dit maintenant en rouge avant la clôture. Après minuit, la page Reçus montre le total de la journée en cours.",
+      "en": "A bill paid too much now says so in red before closing. After midnight, the Receipts page shows the total of the day still open."
+    },
     {
       "v": 117,
       "fr": "Rapport imprimé : le détail est séparé entre bar / restaurant et chambres, puis par type de paiement (espèces, Orange Money, carte), avec un sous-total pour chacun.",

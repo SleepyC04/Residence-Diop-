@@ -1243,6 +1243,17 @@ select.pfx {
 #rc .rpt td:nth-child(2) {
   overflow-wrap: anywhere;
 }
+#rc .rpa {
+  font-weight: 700;
+  break-after: avoid;
+}
+#rc .rpi {
+  padding: 0 0 0 12px;
+}
+#rc .rpa span:last-child,
+#rc .rpi span:last-child {
+  white-space: nowrap;
+}
 #rc .rps {
   border-top: 1px solid #000;
   font-weight: 700;
@@ -6789,6 +6800,12 @@ Object.assign(L.fr, {
   rpp_ivo: "facture à payer plus tard",
   rpp_ivp: "facture payée un autre jour",
   rpp_dpo: "déjà payé un autre jour (acompte)",
+  rpa_t: "Mis sur les comptes et les chambres",
+  rpa_h:
+    "Commandes de ces dates, sur une note encore ouverte ou fermée depuis. Ce n’est pas de l’argent reçu.",
+  rpa_open: "note ouverte",
+  rpa_inv: "facture {n}",
+  rpa_rec: "reçu {n}",
 });
 Object.assign(L.en, {
   rpp_t: "Money received, by payment type",
@@ -6800,6 +6817,11 @@ Object.assign(L.en, {
   rpp_ivo: "invoice to be paid later",
   rpp_ivp: "invoice paid on another day",
   rpp_dpo: "already paid on another day (deposit)",
+  rpa_t: "Put on accounts and rooms",
+  rpa_h: "Orders of these dates, on a bill still open or closed since. This is not money received.",
+  rpa_open: "open bill",
+  rpa_inv: "invoice {n}",
+  rpa_rec: "receipt {n}",
 });
 // Deposits taken on a booking before the guest arrives (v115)
 Object.assign(L.fr, {
@@ -7304,7 +7326,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 120;
+const APPV = 121;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -9474,6 +9496,72 @@ function repPay(d) {
       ? hd(t("rpp_no"), f(no.reduce((a, z) => a + z.a, 0))) +
         tb(no.map(({ x, a }) => row(x.no, who(x) + " · " + why(x), a)).join(""))
       : "")
+  );
+}
+// Printed report: what was ordered on a monthly client's account or a room on these dates, whether that bill is still
+// open or closed since (the bar's "Fiche" column). It is worked out from the items' own dates, so a day's report stays
+// the same once the account is invoiced. Never added to the money received nor to the totals above.
+function repAcc() {
+  const l = [],
+    add = (x, ls) => {
+      ls = ls.filter((q) => q.d >= RP.from && q.d <= RP.to && !q.rm && !q.tour && !q.fee);
+      if (!ls.length) return;
+      // the same item ordered twice makes one line
+      const its = [];
+      ls.forEach((q) => {
+        const o = its.find((z) => z.n === q.n && z.p === q.p);
+        if (o) {
+          o.q += q.q;
+          o.amt += q.amt;
+        } else its.push({ n: q.n, p: q.p, q: q.q, amt: q.amt });
+      });
+      l.push({ x, its, a: its.reduce((a, q) => a + q.amt, 0) });
+    };
+  S.rec.forEach((x) => {
+    if (!x.void && !x.dpc && (x.type === "acct" || x.type === "room"))
+      add(
+        x,
+        x.snap.ls.map((q) => ({ ...q, amt: q.base + q.v })),
+      );
+  });
+  S.tabs.forEach((x) => {
+    if (x.type === "acct" || x.type === "room")
+      add(
+        x,
+        x.items.map((q) => ({ ...q, amt: itemAmt(x, q) })),
+      );
+  });
+  if (!l.length) return "";
+  const nm = (x) => (x.type === "room" ? rl(rlab(x)) : rlab(x)).trim() + (x.guest ? " · " + x.guest : ""),
+    st = (x) => (x.no ? t(x.inv ? "rpa_inv" : "rpa_rec").replace("{n}", x.no) : t("rpa_open")),
+    sum = (z) => z.reduce((a, q) => a + q.a, 0),
+    one = RP.from === RP.to;
+  l.sort((a, b) => nm(a.x).localeCompare(nm(b.x), undefined, { numeric: true }));
+  return (
+    `<div class="row rph"><b>${t("rpa_t")}</b><b>${f(sum(l))}</b></div><div>${t("rpa_h")}</div>` +
+    ["acct", "room"]
+      .map((k) => {
+        const z = l.filter((q) => q.x.type === k);
+        return z.length
+          ? `<div class="rpm">${t("sec_" + k)} (${z.length})</div>` +
+              z
+                .map(
+                  (q) =>
+                    `<div class="row rpa"><span>${esc(nm(q.x))} · ${st(q.x)}</span><span>${nn(q.a)}</span></div>` +
+                    (one
+                      ? q.its
+                          .map(
+                            (i) =>
+                              `<div class="row rpi"><span>${i.q} × ${esc(i.n)}</span><span>${nn(i.amt)}</span></div>`,
+                          )
+                          .join("")
+                      : ""),
+                )
+                .join("") +
+              `<div class="row rps"><span>${t("rpp_sub")} ${t("sec_" + k)}</span><b>${nn(sum(z))}</b></div>`
+          : "";
+      })
+      .join("")
   );
 }
 const opJn = (x) => S.tabs.filter((z) => z.into === x.id && !z.mv).map((z) => String(z.label)),
@@ -14538,6 +14626,7 @@ function repHtml() {
       (sv ? svHtml(1) + `<hr>` : "") +
       `<b>${t("closed")} (${d.rs.length})</b>${sumRows(d)}<hr>` +
       repPay(d) +
+      repAcc() +
       `<hr><b>${t("openowed")} (${d.op.length})</b>` +
       grpOp(d.op, opRowP) +
       `<div class="net"><span>${t("owed")}</span><span>${f(d.owed)}</span></div>`,

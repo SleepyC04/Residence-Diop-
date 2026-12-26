@@ -1,7 +1,12 @@
 {
-  "v": 120,
-  "min": 120,
+  "v": 121,
+  "min": 121,
   "notes": [
+    {
+      "v": 121,
+      "fr": "Rapport imprimé : les commandes du jour mises sur un compte ou une chambre sont maintenant listées par client, même sans facture.",
+      "en": "Printed report: the day’s orders put on an account or a room are now listed by client, even when not invoiced."
+    },
     {
       "v": 120,
       "fr": "Si une commande ou un paiement arrive sur une note déjà clôturée sur un autre appareil, ou si une note est clôturée deux fois, Colony le signale maintenant en haut de l’écran.",

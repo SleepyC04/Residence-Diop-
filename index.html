@@ -7982,7 +7982,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 123;
+const APPV = 124;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -13868,7 +13868,7 @@ function bdAnsCard(ad) {
       ? `<button class="chip" data-a="cgbdkp" data-v="${sv}" style="margin-top:8px">${t("bd_savb").replace("{a}", bdR(sv))}</button>`
       : "") +
     (ad
-      ? `<div class="bdkp"><label for="bdkeep">${t("bd_kp")}</label><input id="bdkeep" data-bk="keep" inputmode="text" autocomplete="off" placeholder="0" value="${kp ? nn(kp) : ""}"></div>`
+      ? `<div class="bdkp"><label for="bdkeep">${t("bd_kp")}</label><input id="bdkeep" data-bw="keep" inputmode="text" autocomplete="off" placeholder="0" value="${kp ? nn(kp) : ""}"></div>`
       : "") +
     `</div>`
   );
@@ -13915,7 +13915,7 @@ function bdAffCard() {
         : "") +
       `<button class="btn s" data-a="cgbdpl" style="margin-top:10px">${t("bd_afp")}</button></div>`;
   }
-  return `<div class="card"><b class="bdh">${t("bd_af")}</b><div class="two"><div><label for="bdafa">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bdafa" data-bk="afa" inputmode="text" autocomplete="off" placeholder="30M" value="${esc(q.a)}"></div><div><label for="bdafm">${t("cgplmon")}</label><select id="bdafm" data-bk="afm">${bdMoOpt(q.mo)}</select></div></div><button class="btn s" data-a="cgbdaf">${t("bd_afb")}</button>${o}</div>`;
+  return `<div class="card"><b class="bdh">${t("bd_af")}</b><div class="two"><div><label for="bdafa">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bdafa" data-bw="afa" inputmode="text" autocomplete="off" placeholder="30M" value="${esc(q.a)}"></div><div><label for="bdafm">${t("cgplmon")}</label><select id="bdafm" data-bw="afm">${bdMoOpt(q.mo)}</select></div></div><button class="btn s" data-a="cgbdaf">${t("bd_afb")}</button>${o}</div>`;
 }
 // so far this year: the months over, budget (as agreed when the year began) against real, and the lines furthest off
 function bdSoFar(G) {
@@ -14240,7 +14240,7 @@ function vBudTry(ad) {
           ? BUD.ok
             ? `<div class="bdok"><b>${t("bd_apq")}</b><p style="margin:4px 0 0;font-size:14px">${t("bd_aph")}</p><div class="two"><button class="btn s" data-a="cgbtn">${t("awcancel")}</button><button class="btn" data-a="cgbta">${t("bd_apy")}</button></div></div>`
             : `<button class="btn" data-a="cgbta">${t("bd_ap")}</button>` +
-              `<div class="two" style="margin-top:8px"><input data-bk="nm" autocomplete="off" maxlength="60" aria-label="${esc(t("bd_svn"))}" placeholder="${esc(t("bd_svn"))}" value="${esc(BUD.nm || "")}"><button class="btn s" data-a="cgbts" style="margin:0">${t("bd_sv")}</button></div>`
+              `<div class="two" style="margin-top:8px"><input data-bw="nm" autocomplete="off" maxlength="60" aria-label="${esc(t("bd_svn"))}" placeholder="${esc(t("bd_svn"))}" value="${esc(BUD.nm || "")}"><button class="btn s" data-a="cgbts" style="margin:0">${t("bd_sv")}</button></div>`
           : "")
       : "") +
     errh() +
@@ -14259,14 +14259,14 @@ function vBudTry(ad) {
   c +=
     `<div class="card"><b class="bdh">${t("bd_if")}</b><div class="chips" style="margin:8px 0 0">${[-30, -20, -10, 0, 10, 20].map((p) => chip("cgbdw", X.w === p, `data-w="${p}"`, p ? bdPct(p) : t("bd_if0"))).join("")}${pace ? chip("cgbdw", X.w === pace, `data-w="${pace}"`, t("bd_pc3").replace("{p}", bdPct(pace))) : ""}</div>` +
     (ad
-      ? `<div class="two"><div><label for="bkw">${t("bd_ifp")}</label><input id="bkw" data-bk="w" inputmode="text" autocomplete="off" placeholder="0" value="${X.w || ""}"></div><div><label for="bkf">${t("cgplfrom")}</label><select id="bkf" data-bk="fm">${bdMoOpt(X.fm)}</select></div></div>`
+      ? `<div class="two"><div><label for="bkw">${t("bd_ifp")}</label><input id="bkw" data-bw="w" inputmode="text" autocomplete="off" placeholder="0" value="${X.w || ""}"></div><div><label for="bkf">${t("cgplfrom")}</label><select id="bkf" data-bw="fm">${bdMoOpt(X.fm)}</select></div></div>`
       : "") +
     `<p class="mut" style="font-size:13px;margin:8px 0 0">${t("bd_ifh")}</p></div>`;
   if (ad) {
     const L = bdTryPl(),
       row = ([p, mo]) => {
         const o = X.it[p.id] || {};
-        return `<div class="bdtr${o.off ? " of" : ""}"><button class="chip${o.off ? "" : " on"}" data-a="cgbtf" data-z="${esc(p.id)}" aria-pressed="${!o.off}" aria-label="${esc(p.lb)}">${o.off ? "○" : "✓"}</button><span class="nm"><b>${esc(p.lb)}</b><span class="mut">${p.dir === "in" ? t("bd_in") + " · " : ""}${p.rep ? cgRepL(p.rep) : esc(cgMoL(mo))}</span></span>${o.off ? "" : `<input data-bk="a" data-z="${esc(p.id)}" inputmode="text" autocomplete="off" aria-label="${esc(t("cgamt") + " " + p.lb)}" class="${o.a ? "ch" : ""}" value="${nn(o.a || p.amt)}">${p.rep ? "" : `<select data-bk="to" data-z="${esc(p.id)}" aria-label="${esc(t("cgplmon") + " " + p.lb)}" class="${o.to ? "ch" : ""}">${bdMoOpt(o.to || mo)}</select>`}`}</div>`;
+        return `<div class="bdtr${o.off ? " of" : ""}"><button class="chip${o.off ? "" : " on"}" data-a="cgbtf" data-z="${esc(p.id)}" aria-pressed="${!o.off}" aria-label="${esc(p.lb)}">${o.off ? "○" : "✓"}</button><span class="nm"><b>${esc(p.lb)}</b><span class="mut">${p.dir === "in" ? t("bd_in") + " · " : ""}${p.rep ? cgRepL(p.rep) : esc(cgMoL(mo))}</span></span>${o.off ? "" : `<input data-bw="a" data-z="${esc(p.id)}" inputmode="text" autocomplete="off" aria-label="${esc(t("cgamt") + " " + p.lb)}" class="${o.a ? "ch" : ""}" value="${nn(o.a || p.amt)}">${p.rep ? "" : `<select data-bw="to" data-z="${esc(p.id)}" aria-label="${esc(t("cgplmon") + " " + p.lb)}" class="${o.to ? "ch" : ""}">${bdMoOpt(o.to || mo)}</select>`}`}</div>`;
       },
       one = L.filter(([p]) => !p.rep),
       mon = L.filter(([p]) => p.rep),
@@ -14282,9 +14282,9 @@ function vBudTry(ad) {
       )
       .join(
         "",
-      )}</div><div class="two"><div><label for="bkl">${t("cgpllb")}</label><input id="bkl" data-bk="nlb" autocomplete="off" maxlength="60" placeholder="${esc(t(na.dir === "in" ? "bd_t2i" : "bd_t2p"))}" value="${esc(na.lb)}"></div><div><label for="bka">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bka" data-bk="na" inputmode="text" autocomplete="off" placeholder="0" value="${esc(na.a)}"></div></div><div class="two"><div><label for="bkr">${t("cgplrep")}</label><select id="bkr" data-bk="nrep"><option value="0"${na.rep ? "" : " selected"}>${t("cgplonce")}</option><option value="1"${na.rep ? " selected" : ""}>${t("cgmonthly")}</option></select></div><div><label for="bkm">${t(na.rep ? "cgplfrom" : "cgplmon")}</label><select id="bkm" data-bk="nmo">${bdMoOpt(na.mo)}</select></div></div>${
+      )}</div><div class="two"><div><label for="bkl">${t("cgpllb")}</label><input id="bkl" data-bw="nlb" autocomplete="off" maxlength="60" placeholder="${esc(t(na.dir === "in" ? "bd_t2i" : "bd_t2p"))}" value="${esc(na.lb)}"></div><div><label for="bka">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bka" data-bw="na" inputmode="text" autocomplete="off" placeholder="0" value="${esc(na.a)}"></div></div><div class="two"><div><label for="bkr">${t("cgplrep")}</label><select id="bkr" data-bw="nrep"><option value="0"${na.rep ? "" : " selected"}>${t("cgplonce")}</option><option value="1"${na.rep ? " selected" : ""}>${t("cgmonthly")}</option></select></div><div><label for="bkm">${t(na.rep ? "cgplfrom" : "cgplmon")}</label><select id="bkm" data-bw="nmo">${bdMoOpt(na.mo)}</select></div></div>${
       na.dir === "out"
-        ? `<label for="bkk">${t("cgcat")}</label><select id="bkk" data-bk="nk"><option value="">${t("cgpick")}</option>${bdKeys(
+        ? `<label for="bkk">${t("cgcat")}</label><select id="bkk" data-bw="nk"><option value="">${t("cgpick")}</option>${bdKeys(
             "out",
           )
             .filter((k) => !bdTax(k))
@@ -14302,7 +14302,7 @@ function vBudTry(ad) {
           )
           .join("")}</optgroup>`;
     c += pln;
-    c += `<div class="card"><b class="bdh">${t("bd_t3")}</b><div class="two"><div><label for="bkk2">${t("bd_line")}</label><select id="bkk2" data-bk="lk"><option value="">${t("cgpick")}</option>${opt("in")}${opt("out")}</select></div><div><label for="bkp">${t("bd_ifp")}</label><input id="bkp" data-bk="lp" inputmode="text" autocomplete="off" placeholder="-10" value="${esc(BUD.lp || "")}"></div></div><button class="btn s" data-a="cgbtl">${t("bd_t2b")}</button>${Object.keys(
+    c += `<div class="card"><b class="bdh">${t("bd_t3")}</b><div class="two"><div><label for="bkk2">${t("bd_line")}</label><select id="bkk2" data-bw="lk"><option value="">${t("cgpick")}</option>${opt("in")}${opt("out")}</select></div><div><label for="bkp">${t("bd_ifp")}</label><input id="bkp" data-bw="lp" inputmode="text" autocomplete="off" placeholder="-10" value="${esc(BUD.lp || "")}"></div></div><button class="btn s" data-a="cgbtl">${t("bd_t2b")}</button>${Object.keys(
       X.l,
     )
       .map((k) => {
@@ -14633,7 +14633,7 @@ function cgPlRest(p, a, mo, was) {
 }
 // a box of "Et si", or the amount to always keep: read when it is left
 function bdBox(el) {
-  const k = el.dataset.bk,
+  const k = el.dataset.bw,
     v = el.value,
     ad = SES && SES.role === "admin",
     X = (BUD.x = BUD.x || bdX0()),
@@ -14685,8 +14685,8 @@ function bdBox(el) {
     () => {
       if (V !== "cgbud" || !BUD || BUD.ed) return;
       const f = document.activeElement,
-        d = f && f.dataset && f.dataset.bk ? f.dataset : null,
-        s = d && `[data-bk="${d.bk}"]${d.z ? `[data-z="${d.z}"]` : ""}`;
+        d = f && f.dataset && f.dataset.bw ? f.dataset : null,
+        s = d && `[data-bw="${d.bw}"]${d.z ? `[data-z="${d.z}"]` : ""}`;
       R();
       const e = s && document.querySelector(s);
       if (e) {
@@ -14699,7 +14699,7 @@ function bdBox(el) {
 }
 // text being typed in those boxes (kept if another device's changes redraw the page)
 function bdBoxIn(el) {
-  const k = el.dataset.bk;
+  const k = el.dataset.bw;
   if (k === "nlb" && BUD.na) BUD.na.lb = el.value;
   else if (k === "na" && BUD.na) BUD.na.a = el.value;
   else if (k === "afa" && BUD.af) {
@@ -17500,7 +17500,7 @@ document.addEventListener("input", (e) => {
   if (dg.ca !== undefined && CA) CA[dg.ca] = e.target.value;
   if (dg.cp2 !== undefined && CPL) CPL[dg.cp2] = e.target.value;
   if ((dg.cp2 === "amt" || dg.cg === "amt") && $("amtx")) $("amtx").textContent = cgFull(e.target.value);
-  if (dg.bk !== undefined && BUD) bdBoxIn(e.target);
+  if (dg.bw !== undefined && BUD) bdBoxIn(e.target);
   if (dg.bd !== undefined && BUD && BUD.ed) {
     if (/^\d+$/.test(dg.bd)) {
       BUD.ed.v[+dg.bd] = e.target.value;
@@ -25394,7 +25394,7 @@ document.addEventListener("change", (e) => {
     if (BUD) bdType(el);
     return;
   }
-  if (d.bk !== undefined) {
+  if (d.bw !== undefined) {
     if (BUD) bdBox(el);
     return;
   }

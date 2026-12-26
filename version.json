@@ -1,7 +1,12 @@
 {
-  "v": 123,
-  "min": 123,
+  "v": 124,
+  "min": 124,
   "notes": [
+    {
+      "v": 124,
+      "fr": "Réservations : le nom, les dates et le prix saisis sont de nouveau bien enregistrés.",
+      "en": "Bookings: the name, dates and price you type are saved again."
+    },
     {
       "v": 121,
       "fr": "Rapport imprimé : les commandes du jour mises sur un compte ou une chambre sont maintenant listées par client, même sans facture.",

@@ -1,7 +1,12 @@
 {
-  "v": 117,
-  "min": 117,
+  "v": 119,
+  "min": 119,
   "notes": [
+    {
+      "v": 119,
+      "fr": "Une note payée en trop le dit maintenant en rouge avant la clôture. Après minuit, la page Reçus montre le total de la journée en cours.",
+      "en": "A bill paid too much now says so in red before closing. After midnight, the Receipts page shows the total of the day still open."
+    },
     {
       "v": 117,
       "fr": "Rapport imprimé : le détail est séparé entre bar / restaurant et chambres, puis par type de paiement (espèces, Orange Money, carte), avec un sous-total pour chacun.",

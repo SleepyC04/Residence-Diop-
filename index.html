@@ -6797,6 +6797,9 @@ Object.assign(L.en, {
 // Deposits taken on a booking before the guest arrives (v115)
 Object.assign(L.fr, {
   dpo: "Acompte sur réservation",
+  ovp: "Payé en trop",
+  ovp_h:
+    "Le client a payé plus que le total. Rendez-lui la différence, puis corrigez les paiements ci-dessus.",
   dp_t: "Acompte",
   dp_b: "💰 Encaisser un acompte",
   dp_b2: "💰 Acompte : voir ou ajouter",
@@ -6837,6 +6840,8 @@ Object.assign(L.fr, {
 });
 Object.assign(L.en, {
   dpo: "Deposit on a booking",
+  ovp: "Paid too much",
+  ovp_h: "The guest paid more than the total. Give back the difference, then correct the payments above.",
   dp_t: "Deposit",
   dp_b: "💰 Take a deposit",
   dp_b2: "💰 Deposit: view or add",
@@ -7273,7 +7278,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 117;
+const APPV = 119;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -7591,6 +7596,7 @@ function rmOcc(tid, rno, rm, ds) {
   );
 }
 const BARA = [
+  "cfmx",
   "prm",
   "prmok",
   "prmbar",
@@ -7740,6 +7746,13 @@ function calc(x, extra) {
   return { ls, ht, tva, tot: ht + tva, on: !!on, rate: c.rate, ex: on0 && !!x.notva };
 }
 const due = (x) => Math.max(0, calc(x).tot - x.pays.reduce((a, p) => a + p.a, 0));
+// paid more than the bill (a deposit for a stay made shorter, an item taken off after the payment): said on the bill
+// and before closing, nothing is changed by itself
+const overP = (x) => Math.max(0, Math.round(x.pays.reduce((a, p) => a + p.a, 0) - calc(x).tot)),
+  overH = (x, sh) =>
+    overP(x)
+      ? `<div class="row" style="color:var(--rd);font-weight:700"><span>${t("ovp")}</span><span>${f(overP(x))}</span></div>${sh || isBar() ? "" : `<p style="color:var(--rd);font-size:13px;margin:0 0 8px">${t("ovp_h")}</p>`}`
+      : "";
 // An invoice paid later: a receipt closed with money still owed (r.inv = 1, r.dl = due date). Payments are added
 // to it afterwards (admin), each counted on its own date. invLeft is what is still owed on it.
 const invLeft = (r) =>
@@ -8238,7 +8251,7 @@ function cfmBox(x, c) {
   const cl = CFM.a === "close",
     who = esc(x.type === "room" ? rl(x.label) : x.label || "") + (x.guest ? " · " + esc(x.guest) : "");
   return (
-    `<div class="cfm${cl ? "" : " del"}"><b>${t(cl ? "cf_close_t" : "cf_del_t")}</b><div style="margin:4px 0 2px">${who} — <b>${f(c.tot)}</b></div><p class="mut" style="margin:0 0 10px">${t(cl ? "cf_close_d" : "cf_del_d")}</p>` +
+    `<div class="cfm${cl ? "" : " del"}"><b>${t(cl ? "cf_close_t" : "cf_del_t")}</b><div style="margin:4px 0 2px">${who} — <b>${f(c.tot)}</b></div><p class="mut" style="margin:0 0 10px">${t(cl ? "cf_close_d" : "cf_del_d")}</p>${cl ? overH(x, 1) : ""}` +
     `<div class="two"><button class="btn s" data-a="cfmx">${t("cf_no")}</button><button class="btn${cl ? "" : " dg"}" data-a="${cl ? "close" : "del"}" data-ok="1">${t(cl ? "cf_close_y" : "cf_del_y")}</button></div></div>`
   );
 }
@@ -8340,6 +8353,7 @@ function vTab() {
       )
       .join("") +
     `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot big"><span>${t("left")}</span><span>${f(left)}</span></div>` +
+    overH(x) +
     (left > 0
       ? `${pmPick()}<label for="pa">${t("pa_l")}</label><input id="pa" type="number" inputmode="numeric" value="${left}"><div class="mut" id="pae"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("addpay")}</button>`
       : "") +
@@ -8529,7 +8543,8 @@ const clHead = (n) =>
 function vRec() {
   if (SEL) return vSel();
   recSort();
-  const k = ymd(new Date()),
+  // the day being worked: until 03:00 the receipts of the night belong to the day before, like their numbers
+  const k = wday().replace(/-/g, ""),
     acc = isAcc(),
     l = acc
       ? accRecs()
@@ -9916,7 +9931,11 @@ function cigFlows() {
           lb:
             t("cgadv") +
             " · " +
-            (x.type === "room" ? rl(x.label) : String(x.label)) +
+            (x.type === "room"
+              ? rl(x.label)
+              : x.type === "dpo"
+                ? dpNm({ d: x, B: S.books.find((b) => b.id === x.bk) })
+                : String(x.label)) +
             (x.guest ? " · " + x.guest : "") +
             (p.m === "card" ? " · " + t("card") : ""),
         });
@@ -17470,11 +17489,12 @@ const bkGrp = (g) =>
 function grpDrop(k) {
   const g = k.grp,
     // the deposit stays with the rooms still together
-    o = bkGrp(g).find((b) => b !== k);
-  if (o) S.tabs.forEach((x) => x.type === "dpo" && x.bk === k.id && dpSet(x, o));
+    o = bkGrp(g).find((b) => b !== k),
+    dl = S.tabs.filter((x) => x.type === "dpo" && bkGrp(g).some((b) => b.id === x.bk));
   delete k.grp;
   const l = bkGrp(g);
   if (l.length === 1) delete l[0].grp;
+  if (o) dl.forEach((x) => dpSet(x, x.bk === k.id ? o : S.books.find((b) => b.id === x.bk)));
 }
 function grpJoin(g) {
   const l = bkGrp(g).map(bkBillOf).filter(Boolean),
@@ -19581,10 +19601,14 @@ async function sync() {
       }
     };
     // a refused change is put back to the server's copy; something the server has never seen is kept on this device
+    // a receipt cancelled or corrected here while it was being sent (weak signal) is not marked as sent: it goes again
+    const sent = (u) => {
+      if (u.ok && (u.x.mt || "") === u.mt) u.x._s = 1;
+    };
     // new receipts first: the server only lets the bar close a bill once its receipt is there
     const nr = S.rec
       .filter((x) => !x._s && !x.mt)
-      .map((x) => ({ row: { company_id: co, kind: "rec", id: x.no, data: x }, x }));
+      .map((x) => ({ row: { company_id: co, kind: "rec", id: x.no, data: x }, x, mt: "" }));
     for (const u of await push(nr, { onConflict: "company_id,kind,id", ignoreDuplicates: true }))
       await refuse(u);
     // the server keeps the first receipt with a given number: if another device's receipt already had ours, this device
@@ -19612,9 +19636,7 @@ async function sync() {
           }
         });
     }
-    nr.forEach((u) => {
-      if (u.ok) u.x._s = 1;
-    });
+    nr.forEach(sent);
     const up = [],
       add = (kind, id, d) => {
         const j = cj(d),
@@ -19750,11 +19772,9 @@ async function sync() {
     if (ad) {
       const er = S.rec
         .filter((x) => !x._s && x.mt)
-        .map((x) => ({ row: { company_id: co, kind: "rec", id: x.no, data: x }, x }));
+        .map((x) => ({ row: { company_id: co, kind: "rec", id: x.no, data: x }, x, mt: x.mt }));
       for (const u of await push(er)) await refuse(u);
-      er.forEach((u) => {
-        if (u.ok) u.x._s = 1;
-      });
+      er.forEach(sent);
     }
     if (nref) SERR = nref + " " + t("refused");
     if (!SERR) S.cloud.ls = new Date().toISOString();
@@ -21133,8 +21153,14 @@ document.addEventListener("click", async (e) => {
     CUR = isNaN(+b.dataset.id) ? b.dataset.id : +b.dataset.id;
     V = "tab";
     if (tab() && tab().type === "dpo") {
-      DP = { bk: tab().bk, id: tab().id, back: "tabs" };
-      V = "dep";
+      const k = S.books.find((z) => z.id === tab().bk);
+      if (dpCan()) {
+        DP = { bk: tab().bk, id: tab().id, back: "tabs" };
+        V = "dep";
+      } else if (k) {
+        BK = { ...k, cd: 0 };
+        V = "book";
+      } else V = "tabs";
     }
   } else if (a === "back") {
     JP = false;
@@ -22195,6 +22221,7 @@ document.addEventListener("click", async (e) => {
     if (!dpCan()) return;
     DP = { bk: b.dataset.b || (BK && BK.id), id: b.dataset.d || "", back: V === "book" ? "book" : V };
     PAYD = null;
+    ADT = "";
     V = "dep";
     window.scrollTo(0, 0);
   } else if (a === "dpx") {
@@ -22357,7 +22384,7 @@ document.addEventListener("click", async (e) => {
         o = k && bkGrp(k.grp).find((z) => z !== k),
         dl = k ? S.tabs.filter((z) => z.type === "dpo" && z.bk === k.id) : [];
       // a deposit follows the other rooms of the group; without any, say first what becomes of it
-      if (o) dl.forEach((z) => dpSet(z, o));
+      if (o) grpDrop(k);
       else if (dl.length) {
         DP = { bk: k.id, id: dl[0].id, back: "book", del: 1 };
         V = "dep";

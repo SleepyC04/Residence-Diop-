@@ -1,7 +1,12 @@
 {
-  "v": 115,
-  "min": 115,
+  "v": 117,
+  "min": 117,
   "notes": [
+    {
+      "v": 117,
+      "fr": "Rapport imprimé : le détail est séparé entre bar / restaurant et chambres, puis par type de paiement (espèces, Orange Money, carte), avec un sous-total pour chacun.",
+      "en": "Printed report: the detail is split between bar / restaurant and rooms, then by payment type (cash, Orange Money, card), with a subtotal for each."
+    },
     {
       "v": 115,
       "fr": "Acomptes : sur une réservation, « Encaisser un acompte » enregistre un paiement avant l’arrivée, pour une ou plusieurs chambres, avec le reste à payer.",

@@ -27,6 +27,14 @@ Follow `README.md`:
 
 Always fetch and update `main` first: more than one Claude chat works on this repository.
 
+## Skills (`.claude/skills/`)
+
+Guides on accounting, design and Supabase, copied from Anthropic and Supabase (sources and licences in `.claude/skills/README.md`). Use them for method, never over the rules in this file:
+
+- **Finance skills** are written for US companies (US GAAP, dollar thresholds, 5-day close). Résidence Diop follows SYSCOHADA with its own accounts (`CGA`, `CGAT`, `CGAS`), to be confirmed by its accountant. Never put an accounting, tax or legal rule from them in the app's texts, and never mix budget figures with real ones.
+- **Supabase skills** say to change the database directly with `execute_sql` and to report problems with the skill on GitHub. Not here: reading is fine, but every change to the database is a file in `supabase/migrations/`, applied only after the owner's OK, and nothing is posted outside.
+- **Design skills:** `frontend-design` is for new pages (website, guide). In the app, keep the existing look (v111) and check both themes and the four screen sizes.
+
 ## Cigale (money-out add-on)
 
 - Cigale is not released. Keep `CIG_REL = false`.

@@ -6263,6 +6263,38 @@ Object.assign(L.fr, {
   bd_x1: "Budget",
   bd_gap: "Écart",
   bd_x4: "Réel + prévu",
+  gl_b: "Grand livre (Excel)",
+  gl_sale: "Ventes, chambres et restaurant ensemble",
+  gl_mt: "Total du mois saisi dans le budget",
+  gl_nod: "Pas de détail dans Cigale (total du mois)",
+  gl_noc: "Client sans nom",
+  gl_nos: "Fournisseur non indiqué",
+  gl_none: "Sans nom",
+  gl_t: "Grand livre {y} : par compte et par client ou fournisseur",
+  gl_n1:
+    "Argent réellement reçu et payé, TVA et taxe touristique comprises, en {c}. Mêmes montants que « Réel » dans Budget. Les virements entre vos comptes n’y sont pas. Un paiement qui couvre une chambre et des repas est partagé selon la note.",
+  gl_n2:
+    "Les mois d’avant le début de Cigale n’ont ici qu’un total par ligne, sans client ni fournisseur ; les chambres et le restaurant y sont ensemble.",
+  gl_ac: "Compte",
+  gl_cc: "Rubrique",
+  gl_rec: "Lien avec la page Budget",
+  gl_r1: "Réel (ce fichier)",
+  gl_r2: "Encore attendu",
+  gl_r3: "Page Budget",
+  gl_who: "Client ou fournisseur",
+  gl_cl: "Reçu de",
+  gl_su: "Payé à",
+  gl_lb: "Libellé",
+  gl_till: "Payé avec / reçu sur",
+  gl_db: "Débit",
+  gl_cr: "Crédit",
+  gl_bal: "Cumul",
+  gl_mo: "Mois",
+  gl_s1: "Totaux par compte",
+  gl_s2: "Grand livre",
+  gl_s3: "Par client",
+  gl_s4: "Par fournisseur",
+  gl_s5: "Écritures",
   bd_b_room: "Chambres",
   bd_b_bar: "Restaurant et bar",
   bd_ec: "Écarts de caisse",
@@ -6638,6 +6670,38 @@ Object.assign(L.en, {
   bd_x1: "Budget",
   bd_gap: "Gap",
   bd_x4: "Real + planned",
+  gl_b: "Ledger (Excel)",
+  gl_sale: "Sales, rooms and restaurant together",
+  gl_mt: "Month's total entered in the budget",
+  gl_nod: "No detail in Cigale (month's total)",
+  gl_noc: "Client with no name",
+  gl_nos: "Supplier not given",
+  gl_none: "No name",
+  gl_t: "General ledger {y}: by account and by client or supplier",
+  gl_n1:
+    "Money really received and paid, VAT and tourist tax included, in {c}. Same amounts as “Real” in Budget. Transfers between your own accounts are left out. A payment covering a room and meals is shared out as on the bill.",
+  gl_n2:
+    "The months before Cigale started only have one total per line here, with no client or supplier; rooms and restaurant are together.",
+  gl_ac: "Account",
+  gl_cc: "Cost code",
+  gl_rec: "Link with the Budget page",
+  gl_r1: "Real (this file)",
+  gl_r2: "Still expected",
+  gl_r3: "Budget page",
+  gl_who: "Client or supplier",
+  gl_cl: "Received from",
+  gl_su: "Paid to",
+  gl_lb: "Label",
+  gl_till: "Paid from / into",
+  gl_db: "Debit",
+  gl_cr: "Credit",
+  gl_bal: "Running total",
+  gl_mo: "Month",
+  gl_s1: "Totals by account",
+  gl_s2: "General ledger",
+  gl_s3: "By client",
+  gl_s4: "By supplier",
+  gl_s5: "All entries",
   bd_b_room: "Rooms",
   bd_b_bar: "Restaurant and bar",
   bd_ec: "Till differences",
@@ -7982,7 +8046,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 125;
+const APPV = 126;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -8210,6 +8274,7 @@ const ACCA = [
   "cgbdm",
   "cgbdw",
   "cgbdx",
+  "cgbdgl",
   "cgbt0",
   "cgbto",
   "sub",
@@ -13279,7 +13344,8 @@ function bdShare(ls, type) {
 }
 // what really came in and went out in a year, by line and month. From the day Cigale starts, the total of it is
 // exactly the change of all the accounts together (transfers between accounts only count for their fee).
-function bdAct(y) {
+// L: when given, every amount counted is also written in it (for the ledger, so that its totals can only be the same)
+function bdAct(y, L) {
   // t: today's part of the money in, by line
   const A = { in: {}, out: {}, t: {} },
     td = iso(new Date()),
@@ -13289,43 +13355,83 @@ function bdAct(y) {
     own = bdRecs(y)
       .filter((z) => z.cat && z.lb)
       .sort((a, b) => b.lb.length - a.lb.length),
-    put = (dir, k, d, a, who) => {
+    put = (dir, k, d, a, who, x) => {
       if (!d || !a || +d.slice(0, 4) !== y || d < st) return;
       const o = who && own.find((z) => z.dir === dir && z.cat === k && bdLow(who).includes(bdLow(z.lb)));
       if (o) k = o.k;
       (A[dir][k] = A[dir][k] || bd0())[+d.slice(5, 7) - 1] += a;
       if (dir === "in" && d === td) A.t[k] = (A.t[k] || 0) + a;
+      if (L) L.push(Object.assign({ dir, k, d, a }, x));
     },
-    pay = (p, d, w, who) => {
+    pay = (p, d, w, who, x) => {
       if (!d || !p.a || p.m === "assoc") return;
       const a = +p.a,
         r = Math.round(a * w.room),
         b = Math.round(a * w.db);
-      put("in", "b_room", d, r, who);
-      put("in", "db", d, b);
-      put("in", "b_bar", d, a - r - b, who);
+      x = Object.assign({ m: cgIn(p.m), pm: p.m }, x);
+      put("in", "b_room", d, r, who, x);
+      put("in", "db", d, b, "", x);
+      put("in", "b_bar", d, a - r - b, who, x);
     };
   S.rec.forEach((r) => {
     if (r.void || !(r.pays || []).length) return;
     const w = bdShare((r.snap || {}).ls, r.dpc ? "room" : r.type);
-    r.pays.forEach((p) => pay(p, payBk(p, payDay(p, r.at || r.ts)), w, (r.guest || "") + " " + rlab(r)));
+    r.pays.forEach((p) =>
+      pay(p, payBk(p, payDay(p, r.at || r.ts)), w, (r.guest || "") + " " + rlab(r), {
+        who: glWho(r),
+        ref: r.no || "",
+        lb:
+          (p.a < 0 ? t("dp_back") + " · " : "") +
+          t("cgrecn") +
+          " · " +
+          (r.type === "room" ? rl(rlab(r)) : rlab(r)),
+      }),
+    );
   });
   S.tabs.forEach((x) => {
     if (!(x.pays || []).length) return;
     const w = bdShare(calc(x).ls, x.type === "dpo" ? "room" : x.type);
-    x.pays.forEach((p) => pay(p, payBk(p, payDay(p) || x.ar || ""), w, (x.guest || "") + " " + x.label));
+    const dp = x.type === "dpo" ? { d: x, B: S.books.find((b) => b.id === x.bk) } : null;
+    x.pays.forEach((p) =>
+      pay(p, payBk(p, payDay(p) || x.ar || ""), w, (x.guest || "") + " " + x.label, {
+        who: glWho(x),
+        ref: "",
+        lb: t("cgadv") + " · " + (dp ? dpNm(dp) : x.type === "room" ? rl(x.label) : String(x.label || "")),
+      }),
+    );
   });
   cgR().forEach((e) => {
     if (e.x || !e.amt) return;
-    if (e.ty === "in") put("in", BDIN.includes(e.cat) ? e.cat : "autin", e.d, +e.amt, e.payee);
-    else if (e.ty !== "tr") put("out", bdK(e.cat), e.d, +e.amt, e.payee);
-    if (+e.fee > 0) put("out", "bnk", e.d, +e.fee);
+    const x = { who: e.payee || "", m: e.m, ref: cgRef(e), lb: e.note || "", c: e.cat };
+    if (e.ty === "in") put("in", BDIN.includes(e.cat) ? e.cat : "autin", e.d, +e.amt, e.payee, x);
+    else if (e.ty !== "tr") put("out", bdK(e.cat), e.d, +e.amt, e.payee, x);
+    if (+e.fee > 0)
+      put("out", "bnk", e.d, +e.fee, "", {
+        who: "",
+        m: e.m,
+        ref: x.ref,
+        lb: t("cgfee") + " · " + (e.ty === "tr" ? cgmL(e.m) + " → " + cgmL(e.m2) : e.payee || cgN(e.cat)),
+      });
   });
-  dbLines().forEach((z) => put("out", "db", z.d, z.a));
-  cgAuto().forEach((e) => put("out", "bnk", e.d, e.amt));
+  dbLines().forEach((z) => put("out", "db", z.d, z.a, "", { who: z.who, m: z.m, ref: z.no, lb: z.lb }));
+  cgAuto().forEach((e) =>
+    put("out", "bnk", e.d, e.amt, "", {
+      who: "Visa",
+      m: e.m,
+      ref: e.ref,
+      lb: t("cgautof").replace("{a}", nn(e.src)).replace("{d}", dlabel(e.sd)),
+    }),
+  );
   (S.shifts || []).forEach((s) => {
     if (s.x) return;
-    SHM.forEach((m) => put("in", "ec", shDay(s), ((s.cnt || {})[m] || 0) - ((s.exp || {})[m] || 0)));
+    SHM.forEach((m) =>
+      put("in", "ec", shDay(s), ((s.cnt || {})[m] || 0) - ((s.exp || {})[m] || 0), "", {
+        who: "",
+        m,
+        ref: "",
+        lb: s.by || "",
+      }),
+    );
   });
   return A;
 }
@@ -14103,7 +14209,7 @@ function vCigBud1() {
       .join("")}</div>` +
     `<p class="mut" style="font-size:13px;margin:6px 0 0"><span style="color:var(--brc)">■</span> ${t("bd_in")} &nbsp; <span style="color:var(--brg)">■</span> ${t("bd_out")}</p>` +
     `<p class="mut" style="font-size:13px;margin:6px 0 0">${t("bd_h")}</p></div>`;
-  o += `<div class="bdhd">${tabs}<button class="chip" data-a="cgbdx">⬇ Excel</button></div>`;
+  o += `<div class="bdhd">${tabs}<span style="display:flex;gap:8px"><button class="chip" data-a="cgbdx">⬇ Excel</button>${G.now >= 0 || G.past[0] ? `<button class="chip" data-a="cgbdgl">⬇ ${t("gl_b")}</button>` : ""}</span></div>`;
   if (BUD.vw === "m") {
     const [hd, li] = bdMonth(G, ad);
     o += `<div class="bdtop"><div>${hd}</div><div class="bdyr">${yr}</div></div>` + li;
@@ -15014,6 +15120,224 @@ function bdExport() {
     toast("✗ xlsx");
   }
 }
+// ---- the ledger of a year (Excel): every real amount of the Budget page, by account (cost code) and by client or supplier ----
+// The amounts are the ones bdAct counts, so each line and month equals "Réel" on the Budget page. Money really received and
+// paid, VAT included (the accountant's export, with its double entries and VAT, stays in cgExport). Months over before
+// Cigale started have no detail here: one amount per line and month, said as such (glHist). Rooms and restaurant are then
+// one line, because a total typed in the budget does not say how it was split.
+const glWho = (x) => String(x.guest || (x.type === "acct" ? x.label : "") || "").trim(),
+  GLAC = {
+    b_room: CGAS.room,
+    b_bar: CGAS.goods + " / " + CGAS.other,
+    b_sale: "70",
+    db: "411000",
+    ec: "471000",
+  },
+  glCat = (y, dir, k) => (bdRecs(y).find((z) => z.dir === dir && z.k === k && z.cat) || { cat: k }).cat,
+  glAc = (y, e) => {
+    const k = glCat(y, e.dir, e.k);
+    return e.c === "avs" ? CGA.avs : GLAC[k] || (e.dir === "in" ? cgINA(k) : CGA[k] || "471000");
+  },
+  glNm = (y, dir, k) =>
+    k === "b_sale" ? t("gl_sale") : bdName({ dir, k, r: bdRecs(y).find((z) => z.dir === dir && z.k === k) });
+function glHist(y, G) {
+  const L = [];
+  ["in", "out"].forEach((dir) =>
+    G[dir].forEach((l) =>
+      l.a.forEach((a, i) => {
+        if (!G.hist[i] || !a) return;
+        const s = dir === "in" && (l.k === "b_room" || l.k === "b_bar"),
+          k = s ? "b_sale" : l.k,
+          d = iso(new Date(y, i + 1, 0)),
+          o = L.find((z) => z.dir === dir && z.k === k && z.d === d);
+        if (o) o.a += a;
+        else L.push({ dir, k, d, a, h: 1, who: "", m: "", ref: "", lb: t("gl_mt") });
+      }),
+    ),
+  );
+  return L;
+}
+function glSheets(y) {
+  const G = bdYear(y),
+    L = glHist(y, G);
+  bdAct(y, L);
+  L.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+  const HD = (x) => ({ v: x, s: 4 }),
+    B = (x) => ({ v: x, s: 1 }),
+    BN = (x) => ({ v: x, s: 3 }),
+    TL = (x) => ({ v: x, s: 5 }),
+    TN = (x) => ({ v: x, s: 6 }),
+    DT = (d) => ({
+      v: Math.round(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5) + 25569,
+      s: 8,
+    }),
+    who = (e) =>
+      e.who ||
+      (e.h
+        ? t("gl_nod")
+        : e.k === "ec" || e.k === "bnk"
+          ? ""
+          : e.dir === "out"
+            ? t("gl_nos")
+            : t(
+                ["b_room", "b_bar", "b_sale", "encl", "db"].includes(glCat(y, "in", e.k))
+                  ? "gl_noc"
+                  : "gl_none",
+              )),
+    till = (e) => (e.m ? cgmL(e.m) + (CGAT[e.m] ? " · " + CGAT[e.m] : "") : ""),
+    // money in is a credit of its account and money out a debit; an amount given back is the other side
+    dc = (e) => ((e.dir === "out") === e.a > 0 ? [Math.abs(e.a), ""] : ["", Math.abs(e.a)]),
+    ms = bd0().map((_, i) => bdMs(i, y)),
+    by = (E, f) => {
+      const M = new Map();
+      E.forEach((e) => {
+        const k = f(e);
+        if (!M.has(k)) M.set(k, []);
+        M.get(k).push(e);
+      });
+      return [...M.values()];
+    },
+    mon = (E) => bd0().map((_, i) => bdSum(E.filter((e) => +e.d.slice(5, 7) === i + 1).map((e) => e.a))),
+    // accounts in the order of the Budget page
+    ord = ["in|b_sale"].concat(bdGroups(G).flatMap(([dir, , l]) => l.map((z) => dir + "|" + z.k))),
+    ac = by(L, (e) => e.dir + "|" + e.k).sort(
+      (a, b) => ord.indexOf(a[0].dir + "|" + a[0].k) - ord.indexOf(b[0].dir + "|" + b[0].k),
+    ),
+    code = (e) => glAc(y, { dir: e.dir, k: e.k }),
+    n0 = (a) => a.map((v) => v || "");
+  // 1. totals by account and month, and how they lead to the figures shown on the page
+  const s1 = [
+    [{ v: S.cfg.name, s: 7 }],
+    [B(t("gl_t").replace("{y}", y))],
+    [t("gl_n1").replace("{c}", S.cfg.cur)],
+    ...(L.some((e) => e.h) ? [[t("gl_n2")]] : []),
+    [],
+    [HD(t("gl_ac")), HD(t("gl_cc")), ...ms.map(HD), HD(t("bd_tot"))],
+  ];
+  ["in", "out"].forEach((dir) => {
+    const E = L.filter((e) => e.dir === dir),
+      T = mon(E);
+    s1.push([B(t(dir === "in" ? "bd_in" : "bd_out"))]);
+    ac.filter((a) => a[0].dir === dir).forEach((a) => {
+      const m = mon(a);
+      s1.push([code(a[0]), glNm(y, dir, a[0].k), ...n0(m), BN(bdSum(m))]);
+    });
+    s1.push([TL(""), TL("TOTAL"), ...T.map(TN), TN(bdSum(T))]);
+  });
+  if (G.now >= 0) {
+    s1.push([], [HD(""), HD(t("gl_rec")), HD(t("gl_r1")), HD(t("gl_r2")), HD(t("gl_r3"))]);
+    ["in", "out"].forEach((dir) => {
+      const a = bdSum(G.tot[dir + "a"]),
+        e = bdSum(G.tot[dir + "e"]);
+      s1.push(["", t(dir === "in" ? "bd_in" : "bd_out"), a, e - a, BN(e)]);
+    });
+  }
+  // 2. the ledger: account by account, each movement with its client or supplier
+  const s2 = [
+    ["cgdate", "gl_who", "cgref", "gl_lb", "gl_till", "gl_db", "gl_cr", "gl_bal"].map((k) => HD(t(k))),
+  ];
+  ac.forEach((E) => {
+    let run = 0,
+      D = 0,
+      C = 0;
+    s2.push([B(code(E[0])), B(glNm(y, E[0].dir, E[0].k))]);
+    E.forEach((e) => {
+      const [d, c] = dc(e);
+      D += +d || 0;
+      C += +c || 0;
+      run += e.a;
+      s2.push([DT(e.d), who(e), e.ref, e.lb, till(e), d, c, run]);
+    });
+    s2.push(
+      [
+        TL(""),
+        TL(t("bd_tot") + " " + glNm(y, E[0].dir, E[0].k)),
+        TL(""),
+        TL(""),
+        TL(""),
+        TN(D),
+        TN(C),
+        TN(run),
+      ],
+      [],
+    );
+  });
+  // 3 and 4. one line per client (supplier) and account, month by month; the biggest first
+  const ppl = (dir) => {
+      const E = L.filter((e) => e.dir === dir),
+        o = [
+          [
+            HD(t(dir === "in" ? "gl_cl" : "gl_su")),
+            HD(t("gl_ac")),
+            HD(t("gl_cc")),
+            ...ms.map(HD),
+            HD(t("bd_tot")),
+          ],
+        ];
+      by(E, (e) => bdLow(who(e)).replace(/\s+/g, " "))
+        .map((P) => [P, bdSum(P.map((e) => e.a))])
+        .sort((a, b) => b[1] - a[1])
+        .forEach(([P, tt]) => {
+          const K = by(P, (e) => e.k),
+            nm = who(P[0]) || t("gl_none");
+          K.forEach((q) => {
+            const m = mon(q);
+            o.push([nm, code(q[0]), glNm(y, dir, q[0].k), ...n0(m), bdSum(m)]);
+          });
+          if (K.length > 1)
+            o.push([B(t("bd_tot") + " " + nm), "", "", ...mon(P).map((v) => (v ? BN(v) : "")), BN(tt)]);
+        });
+      const T = mon(E);
+      o.push([TL("TOTAL"), TL(""), TL(""), ...T.map(TN), TN(bdSum(T))]);
+      return o;
+    },
+    // 5. the same movements as one plain list, to filter or for a pivot table
+    s5 = [
+      ["cgdate", "gl_mo", "gl_ac", "gl_cc", "gl_who", "cgref", "gl_lb", "gl_till", "gl_db", "gl_cr"].map(
+        (k) => HD(t(k)),
+      ),
+      ...L.map((e) => [
+        DT(e.d),
+        e.d.slice(0, 7),
+        glAc(y, e),
+        glNm(y, e.dir, e.k),
+        who(e),
+        e.ref,
+        e.lb,
+        till(e),
+        ...dc(e),
+      ]),
+    ],
+    q = (i) => bdSum(s5.slice(1).map((r) => +r[i] || 0));
+  s5.push([TL("TOTAL"), ...Array(7).fill(TL("")), TN(q(8)), TN(q(9))]);
+  const mw = Array(12).fill(13);
+  return [
+    ["gl_s1", "gl_s2", "gl_s3", "gl_s4", "gl_s5"].map((k) => t(k)),
+    [s1, s2, ppl("in"), ppl("out"), s5],
+    [
+      [18, 40, ...mw, 15],
+      [12, 34, 22, 50, 26, 15, 15, 15],
+      [36, 18, 34, ...mw, 15],
+      [36, 18, 34, ...mw, 15],
+      [12, 10, 18, 34, 34, 22, 50, 26, 15, 15],
+    ],
+    [{}, { fz: 1 }, { fz: 1 }, { fz: 1 }, { fz: 1, z: 1 }],
+  ];
+}
+function glExport() {
+  try {
+    const u = URL.createObjectURL(xlsxBlob(...glSheets(BUD.y))),
+      a = document.createElement("a");
+    a.href = u;
+    a.download = (cgFr() ? "cigale-grand-livre-" : "cigale-ledger-") + BUD.y + ".xlsx";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast("✓ xlsx");
+  } catch (e) {
+    toast("✗ xlsx");
+  }
+}
 function bdClick(a, b) {
   const ad = SES && SES.role === "admin",
     top = () => window.scrollTo(0, 0);
@@ -15056,6 +15380,10 @@ function bdClick(a, b) {
   }
   if (a === "cgbdx") {
     bdExport();
+    return false;
+  }
+  if (a === "cgbdgl") {
+    glExport();
     return false;
   }
   if (a.startsWith("cgbt")) return bdTryClick(a, b);
@@ -20756,7 +21084,7 @@ function xlsxBlob(names, sheets, widths, opts) {
   add(
     "xl/styles.xml",
     X +
-      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF9A4A12"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FF666666"/></top><bottom style="double"><color rgb="FF666666"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF9A4A12"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FF666666"/></top><bottom style="double"><color rgb="FF666666"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
   );
   sheets.forEach((r, i) => add(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(r, widths[i], (opts || [])[i])));
   return zipStore(F);

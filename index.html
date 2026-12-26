@@ -5689,7 +5689,7 @@ Object.assign(L.fr, {
   cggoodsh: "Touchez une rubrique pour la compter dans les ventes de marchandises.",
   cggoodsn: "Aucune rubrique comptée en marchandises.",
   cgsignote:
-    "Ventes : reçus clôturés sur la période, hors TVA et taxe touristique ; les notes encore ouvertes ne sont pas comptées. Dépenses : factures fournisseurs à leur date (leur paiement les solde), autres dépenses à la date du paiement. Stocks, amortissements et impôt sur le résultat : à voir avec votre comptable.",
+    "Ventes : reçus clôturés sur la période, hors TVA et taxe touristique ; les notes encore ouvertes ne sont pas comptées. Dépenses : factures fournisseurs à leur date, sauf ce qui a déjà été payé et compté ; paiements à leur date, sauf la part qui règle une facture déjà saisie. Stocks, amortissements et impôt sur le résultat : à voir avec votre comptable.",
   cgprsig: "Imprimer le compte de résultat",
   cgxacc: "Export pour le comptable (.xlsx)",
 });
@@ -5716,7 +5716,7 @@ Object.assign(L.en, {
   cggoodsh: "Tap a heading to count it in sales of goods.",
   cggoodsn: "No heading counted as goods.",
   cgsignote:
-    "Sales: receipts closed in the period, excluding VAT and tourist tax; tabs still open are not counted. Expenses: supplier invoices on their date (paying them settles them), other expenses on the payment date. Stock, depreciation and income tax: to see with your accountant.",
+    "Sales: receipts closed in the period, excluding VAT and tourist tax; tabs still open are not counted. Expenses: supplier invoices on their date, except what was already paid and counted; payments on their date, except the part that settles an invoice already entered. Stock, depreciation and income tax: to see with your accountant.",
   cgprsig: "Print the profit and loss",
   cgxacc: "Export for the accountant (.xlsx)",
 });
@@ -5809,6 +5809,128 @@ Object.assign(L.en, {
   cgspay: "+ Expense",
   cgsdep: "+ Money in",
   cgstr: "⇄ Transfer",
+});
+Object.assign(L.fr, {
+  cgbk: "déjà compté au paiement",
+  cgavt: "Payé aux fournisseurs, sans facture saisie",
+  cgavh:
+    "Compté dans les dépenses ci-dessus. Quand vous saisirez la facture, seul ce qui n’est pas encore compté s’ajoutera.",
+  cgivq: "Cette facture couvre-t-elle des paiements déjà faits ?",
+  cgivqh: "{a} déjà payés à {n} depuis le {d}. Si oui, ils ne compteront pas deux fois.",
+  cgivy: "Oui, elle les couvre",
+  cgivn: "Non, c’est une nouvelle somme à payer",
+  cgct: "Compter la caisse",
+  cgct0: "Pas encore comptée",
+  cgct1: "Comptée",
+  cgctl: "Dernier comptage : {d}",
+  cgctn: "Jamais comptée jusqu’ici.",
+  cgcts: "Selon Cigale, il doit y avoir",
+  cgctv: "Ce que vous avez compté",
+  cgctok: "Le compte est bon",
+  cgctm: "Il manque {a}",
+  cgctp: "Il y a {a} de trop",
+  cgctr: "Recompter",
+  cgctw: "Selon Cigale à ce moment",
+  cgctd: "Écart",
+  cgctx: "Avec ce qui a été saisi depuis",
+  cgcth:
+    "Le comptage ne change pas le solde. S’il y a un écart, cherchez d’abord un reçu ou une dépense pas encore saisis.",
+  cgctq: "Tapez le montant compté (0 si la caisse est vide).",
+  cgctt: "Comptages de la caisse",
+  cgcte: "Aucun comptage pour l’instant. Il se fait sur la page Aujourd’hui.",
+  cgdq: "Déjà saisie ?",
+  cgdqh: "Cette ligne ressemble à une autre déjà dans Cigale :",
+  cgdqr: "même n° de reçu",
+  cgdqa: "même jour, même montant",
+  cgdqx: "C’est la même, ne pas enregistrer",
+  cgdqn: "C’en est une autre, enregistrer",
+  cgdqe: "Corriger ma saisie",
+  cgkl: "Vérifié avec la banque jusqu’au {d}",
+  cgk0: "Pas encore vérifié avec un relevé de banque.",
+  cgkr: "Relevé du {a} au {b} : {n} lignes à régler",
+  cgkr1: "Relevé du {a} au {b} : 1 ligne à régler",
+  cgkb: "Relevé du {a} au {b} : l’écart de solde reste à expliquer",
+  cgkg: "Reprendre la vérification",
+  cgkc: "Depuis, le solde de Cigale au {d} a changé de {a}.",
+  cgkby: "par {n}, le {d}",
+  cglt: "Mois terminés",
+  cglh: "Un mois verrouillé ne bouge plus : dans Cigale, on ne peut plus y ajouter, changer ou annuler une ligne. Un administrateur peut le déverrouiller.",
+  cgl0: "Le premier mois pourra être verrouillé quand il sera terminé.",
+  cglb: "Verrouiller",
+  cglu: "Déverrouiller",
+  cglq: "Verrouiller {m} ?",
+  cgluq: "Déverrouiller {m} ?",
+  cgluh: "On pourra de nouveau changer les lignes de ce mois.",
+  cglok: "Verrouillé par {n}, le {d}",
+  cglk: "{m} est verrouillé.",
+  cglko: "Un administrateur peut le déverrouiller dans Rapports › Mois terminés.",
+  cglkq: "Cette date est dans un mois verrouillé. Pour y toucher : Rapports › Mois terminés.",
+  cglkc: "Ceci change des mois verrouillés. Déverrouillez-les d’abord : Rapports › Mois terminés.",
+  cglc: "Depuis le verrouillage, le résultat est passé de {a} à {b}. Un reçu a sans doute été corrigé dans Colony.",
+  cglnb: "{m} : pas vérifié avec la banque jusqu’à la fin du mois",
+  cglgo: "Oui, verrouiller",
+  cglug: "Oui, déverrouiller",
+});
+Object.assign(L.en, {
+  cgbk: "already counted when paid",
+  cgavt: "Paid to suppliers, no invoice entered",
+  cgavh:
+    "Counted in the expenses above. When you enter the invoice, only what has not been counted yet will be added.",
+  cgivq: "Does this invoice cover payments already made?",
+  cgivqh: "{a} already paid to {n} since {d}. If so, they will not count twice.",
+  cgivy: "Yes, it covers them",
+  cgivn: "No, this is a new amount to pay",
+  cgct: "Count the cash",
+  cgct0: "Not counted yet",
+  cgct1: "Counted",
+  cgctl: "Last count: {d}",
+  cgctn: "Never counted so far.",
+  cgcts: "According to Cigale, there should be",
+  cgctv: "What you counted",
+  cgctok: "The count is right",
+  cgctm: "{a} missing",
+  cgctp: "{a} too much",
+  cgctr: "Count again",
+  cgctw: "According to Cigale at that time",
+  cgctd: "Difference",
+  cgctx: "With what was entered since",
+  cgcth:
+    "Counting does not change the balance. If there is a difference, first look for a receipt or an expense not entered yet.",
+  cgctq: "Type the amount counted (0 if the till is empty).",
+  cgctt: "Cash counts",
+  cgcte: "No count yet. It is done on the Today page.",
+  cgdq: "Already entered?",
+  cgdqh: "This looks like another line already in Cigale:",
+  cgdqr: "same slip number",
+  cgdqa: "same day, same amount",
+  cgdqx: "It’s the same one, don’t save",
+  cgdqn: "It’s a different one, save it",
+  cgdqe: "Correct what I typed",
+  cgkl: "Checked with the bank up to {d}",
+  cgk0: "Not checked with a bank statement yet.",
+  cgkr: "Statement {a} to {b}: {n} lines to settle",
+  cgkr1: "Statement {a} to {b}: 1 line to settle",
+  cgkb: "Statement {a} to {b}: the difference in balance is still to explain",
+  cgkg: "Continue this check",
+  cgkc: "Since then, Cigale’s balance on {d} has changed by {a}.",
+  cgkby: "by {n}, on {d}",
+  cglt: "Finished months",
+  cglh: "A locked month no longer moves: in Cigale, no line can be added, changed or cancelled in it. An admin can unlock it.",
+  cgl0: "The first month can be locked once it is over.",
+  cglb: "Lock",
+  cglu: "Unlock",
+  cglq: "Lock {m}?",
+  cgluq: "Unlock {m}?",
+  cgluh: "The lines of this month can be changed again.",
+  cglok: "Locked by {n}, on {d}",
+  cglk: "{m} is locked.",
+  cglko: "An admin can unlock it in Reports › Finished months.",
+  cglkq: "This date is in a locked month. To change it: Reports › Finished months.",
+  cglkc: "This changes locked months. Unlock them first: Reports › Finished months.",
+  cglc: "Since it was locked, the result went from {a} to {b}. A receipt was probably corrected in Colony.",
+  cglnb: "{m}: not checked with the bank up to the end of the month",
+  cglgo: "Yes, lock it",
+  cglug: "Yes, unlock it",
 });
 Object.assign(L.fr, {
   cgimb: "📥 Importer un journal vérifié (Excel)",
@@ -8046,7 +8168,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 126;
+const APPV = 127;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -8266,6 +8388,7 @@ const ACCA = [
   "cgjx",
   "cgimp",
   "cgsc",
+  "cgkg",
   "cgfut",
   "cgfx",
   "cgbd",
@@ -10714,11 +10837,14 @@ const cgRead = (v) => {
     const n = cgRead(v);
     return n === null ? "⛔ " + t("cgamtu") : n >= 1000 ? "= " + f(n) : "";
   };
+// Records of Cigale's checks (section "Cigale checks"): a cash count, a bank check, a locked month. They have no "d"
+// and no "amt", so no total ever counts them.
+const CGK = ["cnt", "chk", "lock"];
 // Each money-out gets a fixed number for filing and audits: YYMM of its date + 3 digits, from 001 each month
 // (2612001, 2612002 … 2701001). Given on the admin's device when saved (and to older outs, in date order) and
 // never changed after, even if the date moves or it is cancelled (a cancelled out with no number gets none). Two devices that gave the same number before syncing: the one
 // saved later takes the next free number, the same way on every device.
-const cgNoOk = (e) => !!e && !e.auto && !["in", "tr", "pl", "inv", "bud"].includes(e.ty),
+const cgNoOk = (e) => !!e && !e.auto && !["in", "tr", "pl", "inv", "bud", ...CGK].includes(e.ty),
   cgRef = (e) =>
     [e.no ? "N° " + e.no : "", e.ref ? (cgFr() ? "Réf. " : "Ref. ") + e.ref : ""].filter(Boolean).join(" · ");
 function cgNoFix() {
@@ -10752,7 +10878,7 @@ function cgNoFix() {
   return n;
 }
 // every dated money movement, by till: money in (payments), money out (expenses), transfers, shift-close differences
-const cgR = () => (S.exps || []).filter((e) => e.ty !== "pl" && e.ty !== "inv" && e.ty !== "bud");
+const cgR = () => (S.exps || []).filter((e) => !["pl", "inv", "bud", ...CGK].includes(e.ty));
 // the day a payment reaches the till or bank: the date typed from the bank statement if there is one; a Visa card
 // payment otherwise lands the next working day (Ecobank credits it, and takes its fee, Monday to Friday)
 const workDay = (d) => {
@@ -10918,29 +11044,28 @@ function cgAuto(from, to) {
     .filter((e) => e.amt > 0 && (!from || (e.d >= from && e.d <= to)));
 }
 // every expense line of a period as {d,cat,amt}: expenses, their bank fees, fees on transfers, automatic card fees
-// acc: P&L view (accountant's rule): supplier invoices count on their date, and payments to those
-// suppliers only settle them; without acc, money out counts on the day it is paid
+// acc: P&L view: supplier invoices count on their date; a payment to a supplier followed counts on its day, except the
+// part that settles an invoice (cgSettle). av: the supplier's name on the part paid with no invoice yet; bk: taken off
+// an invoice because its payment had already counted. Without acc, money out counts on the day it is paid
 function cgOuts(from, to, acc) {
   const L = [],
-    sup = {};
-  if (acc)
-    cgSup().forEach((z) => {
-      sup[z.n.trim().toLowerCase()] = 1;
-    });
-  (acc ? (S.exps || []).filter((e) => e.ty !== "pl" && e.ty !== "bud") : cgR()).forEach((e) => {
+    M = acc ? cgSettle() : null,
+    // what is counted of one record between two points of its amount, its VAT apart
+    part = (e, a, b, d, o) => {
+      const tv = Math.min(+e.tva || 0, +e.amt),
+        at = (v) => Math.round((tv * v) / e.amt),
+        v = (at(b) - at(a)) * (o && o.bk ? -1 : 1),
+        n = (b - a) * (o && o.bk ? -1 : 1) - v;
+      if (n) L.push(Object.assign({ d, cat: e.cat, amt: n, m: e.m, e }, o));
+      if (v) L.push(Object.assign({ d, cat: "tvad", amt: v, m: e.m, e }, o));
+    };
+  (acc ? cgR().concat((S.exps || []).filter((e) => e.ty === "inv")) : cgR()).forEach((e) => {
     if (e.x || e.d < from || e.d > to) return;
-    const ps =
-      acc &&
-      sup[
-        String(e.payee || "")
-          .trim()
-          .toLowerCase()
-      ];
-    if ((e.ty === "inv" || (!e.ty && !ps)) && +e.amt) {
-      const tv = Math.min(+e.tva || 0, +e.amt);
-      L.push({ d: e.d, cat: e.cat, amt: +e.amt - tv, m: e.m, e });
-      if (tv) L.push({ d: e.d, cat: "tvad", amt: tv, m: e.m, e });
-    }
+    const st = M && M.get(e.id);
+    if (e.ty === "inv" && +e.amt) {
+      part(e, 0, +e.amt, e.d);
+      ((st && st.bk) || []).forEach((q) => part(q.e, q.a, q.b, e.d, { bk: 1, av: q.e.payee }));
+    } else if (!e.ty && +e.amt) part(e, st ? st.s : 0, +e.amt, e.d, st ? { av: e.payee } : null);
     if (+e.fee > 0) L.push({ d: e.d, cat: "bnk", amt: +e.fee, m: e.m, fee: 1, e });
   });
   cgAuto(from, to).forEach((e) => L.push({ d: e.d, cat: "bnk", amt: e.amt, m: e.m, auto: 1 }));
@@ -11009,7 +11134,7 @@ function cgPosCard() {
         r.tr ? t("cgtrs") + " " + cgSg(r.tr) : "",
         r.ec ? t("cgec") + " " + cgSg(r.ec) : "",
       ].filter(Boolean);
-      return `<div style="padding:9px 0;border-top:1px solid var(--bd)"><div class="row" style="padding:0"><b>${esc(cgmL(m))}${cgmNo(m) ? `<span class="mut" style="font-weight:400;font-size:13px"> · ${esc(cgmNo(m))}</span>` : ""}</b>${r.fin !== null ? `<b${r.fin < 0 ? ' style="color:var(--rd)"' : ""}>${f(r.fin)}</b>` : `<span class="mut" style="font-weight:600">${t("cgnet")} ${cgSg(net)}</span>`}</div><div class="mut" style="font-size:13px;margin-top:2px">${bits.join(" · ")}</div><button class="lgb cgjl" data-a="cgj" data-m="${m}">${t("cgjopen")} ›</button></div>`;
+      return `<div style="padding:9px 0;border-top:1px solid var(--bd)"><div class="row" style="padding:0"><b>${esc(cgmL(m))}${cgmNo(m) ? `<span class="mut" style="font-weight:400;font-size:13px"> · ${esc(cgmNo(m))}</span>` : ""}</b>${r.fin !== null ? `<b${r.fin < 0 ? ' style="color:var(--rd)"' : ""}>${f(r.fin)}</b>` : `<span class="mut" style="font-weight:600">${t("cgnet")} ${cgSg(net)}</span>`}</div><div class="mut" style="font-size:13px;margin-top:2px">${bits.join(" · ")}</div>${cgChkL(m)}<button class="lgb cgjl" data-a="cgj" data-m="${m}">${t("cgjopen")} ›</button></div>`;
     })
     .join("");
   return (
@@ -11036,14 +11161,16 @@ const cgCatL = (L, k) =>
       const e = q.e,
         nm = q.auto
           ? "Visa"
-          : (e.payee || (e.ty === "tr" ? t("cgtr1") : "—")) + (q.fee ? " · " + t("cgfee1") : ""),
+          : (e.payee || (e.ty === "tr" ? t("cgtr1") : "—")) +
+            (q.fee ? " · " + t("cgfee1") : "") +
+            (q.bk ? " · " + t("cgbk") : ""),
         sub = [
           dshort(q.d),
           q.m ? cgmL(q.m) : "",
           e && !q.fee ? cgRef(e) : "",
           e && !q.fee ? e.note : "",
         ].filter(Boolean);
-      return `<div class="row" style="padding:6px 0 6px 12px;border-left:2px solid var(--ac);font-size:14px${e ? ";cursor:pointer" : ""}"${e ? ` data-a="cgo" data-z="${esc(e.id)}"` : ""}><span style="min-width:0">${esc(nm)}<br><span class="mut" style="font-size:12px">${esc(sub.join(" · "))}</span></span><span style="white-space:nowrap">${nn(q.amt)}${e ? " ›" : ""}</span></div>`;
+      return `<div class="row" style="padding:6px 0 6px 12px;border-left:2px solid var(--ac);font-size:14px${e ? ";cursor:pointer" : ""}"${e ? ` data-a="cgo" data-z="${esc(e.id)}"` : ""}><span style="min-width:0">${esc(nm)}<br><span class="mut" style="font-size:12px">${esc(sub.join(" · "))}</span></span><span style="white-space:nowrap">${cgSgn(q.amt)}${e ? " ›" : ""}</span></div>`;
     })
     .join("");
 const cgCatR = (L, k, v) => {
@@ -11196,7 +11323,7 @@ function vCigDay() {
     `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(d))}</div><h1>${t("cgtday")}</h1></div>${ad ? `<div class="pga"><button class="btn s" data-a="cgt">${t("cgtrb")}</button><button class="btn" data-a="cgn">${t("cgnew")}</button></div>` : ""}</div>` +
     (cgGuideOn() ? cgGuide() : "") +
     `<div class="smr">${tc}</div>` +
-    `<div class="cgw"><div>${nav}${sum}</div><div>${cgDayChart(d)}<div class="card"><b>${t("cgmvts")} (${L.length})</b>${L.length ? L.map(row).join("") : `<p class="mut" style="margin:6px 0 0">${t("cgnomv")}</p>`}</div></div></div>` +
+    `<div class="cgw"><div>${cgCntCard(d)}${nav}${sum}</div><div>${cgDayChart(d)}<div class="card"><b>${t("cgmvts")} (${L.length})</b>${L.length ? L.map(row).join("") : `<p class="mut" style="margin:6px 0 0">${t("cgnomv")}</p>`}</div></div></div>` +
     (cgGuideOn() ? "" : `<button class="btn s" data-a="cggo" style="margin-top:4px">${t("cggb")}</button>`)
   );
 }
@@ -11621,6 +11748,10 @@ async function cgStmtFile(f, m) {
     if (!st.rows.length && st.open === null) throw new Error("empty");
     CST = { m, st };
     if (st.from && st.to) CP = { from: st.from, to: st.to };
+    if (cgAdm()) {
+      cgChkKeep();
+      save();
+    }
   } catch (e) {
     toast("✗ " + t("cgserr"));
   }
@@ -11672,7 +11803,7 @@ function cgRecon(m, st) {
 function cgStmtCard(m) {
   const ad = SES && SES.role === "admin";
   if (!CST || CST.m !== m)
-    return `<button class="btn s" data-a="cgimp" data-m="${m}">${t("cgsimp")}</button>`;
+    return cgChkCard(m) + `<button class="btn s" data-a="cgimp" data-m="${m}">${t("cgsimp")}</button>`;
   const st = CST.st,
     X = cgRecon(m, st),
     no = cgmNo(m).replace(/\D/g, ""),
@@ -11889,6 +12020,18 @@ async function cgImpFile(f) {
     const have = new Set((S.exps || []).map((e) => e.id));
     P.dup = P.ok.filter((e) => have.has(e.id)).length;
     P.ok = P.ok.filter((e) => !have.has(e.id));
+    P.bad = P.bad.concat(
+      P.ok
+        .filter((e) => cgLkd(e.d))
+        .map((e) => ({
+          row: "",
+          d: e.d,
+          lb: e.note,
+          a: e.amt,
+          why: "🔒 " + t("cglk").replace("{m}", cgMoL(e.d.slice(0, 7))),
+        })),
+    );
+    P.ok = P.ok.filter((e) => !cgLkd(e.d));
     P.name = f.name;
     CIM = P;
   } catch (e) {
@@ -11936,7 +12079,7 @@ function cgImpGo() {
     have = new Set(S.exps.map((e) => e.id));
   let n = 0;
   CIM.ok.forEach((e) => {
-    if (have.has(e.id)) return;
+    if (have.has(e.id) || cgLkd(e.d)) return;
     S.exps.push(Object.assign({}, e, { by: SES.name, at }));
     n++;
   });
@@ -11949,7 +12092,7 @@ function vCigCash() {
   const ad = SES && SES.role === "admin";
   return (
     cgHead("cgtcash") +
-    `<div class="cgw"><div>${cgPer()}${ad && (S.cig || {}).start ? `<button class="btn s" data-a="cgob" style="margin-bottom:12px">${t("cgstartb")}</button>` : ""}${ad ? `<button class="btn s" data-a="cgac" style="margin-bottom:12px">${t("cgacct")}</button><button class="btn s" data-a="cgimf" style="margin-bottom:12px">${t("cgimb")}</button>` : ""}${ad ? cgImpCard() : ""}</div><div>${cgPosCard()}</div></div>`
+    `<div class="cgw"><div>${cgPer()}${ad && (S.cig || {}).start ? `<button class="btn s" data-a="cgob" style="margin-bottom:12px">${t("cgstartb")}</button>` : ""}${ad ? `<button class="btn s" data-a="cgac" style="margin-bottom:12px">${t("cgacct")}</button><button class="btn s" data-a="cgimf" style="margin-bottom:12px">${t("cgimb")}</button>` : ""}${ad ? cgImpCard() : ""}</div><div>${cgPosCard()}${(S.cig || {}).start ? cgCntHist() : ""}</div></div>`
   );
 }
 // ---------- Cigale delivery 2: profit and loss (SIG, SYSCOHADA style) and the export for the accountant ----------
@@ -12044,9 +12187,11 @@ function cgSales(from, to) {
 }
 function cgSig(from, to) {
   const s = cgSales(from, to),
-    by = {};
+    by = {},
+    pn = {};
   cgOuts(from, to, 1).forEach((e) => {
     by[e.cat] = (by[e.cat] || 0) + e.amt;
+    if (e.av) pn[cgSpK(e.av)] = [e.av, ((pn[cgSpK(e.av)] || [])[1] || 0) + e.amt];
   });
   let ec = 0;
   (S.shifts || []).forEach((z) => {
@@ -12072,8 +12217,12 @@ function cgSig(from, to) {
     im = by.impo || 0,
     ebe = va - pe - im,
     ac = (by.div || 0) + sum(unk),
-    res = ebe - ac + ec;
-  return { s, by, ec, conso, unk, mc, prod, ca, cs, va, pe, im, ebe, ac, res, hc: grp("hc") };
+    res = ebe - ac + ec,
+    // paid in the period to suppliers followed, with no invoice yet
+    av = Object.values(pn)
+      .filter((z) => z[1] > 0)
+      .sort((a, b) => b[1] - a[1]);
+  return { s, by, ec, conso, unk, mc, prod, ca, cs, va, pe, im, ebe, ac, res, hc: grp("hc"), av };
 }
 // the statement as rows: [label, amount, kind] kind: h=heading, t=subtotal, d=detail line, ""=line
 function cgSigRows(G) {
@@ -12137,6 +12286,13 @@ function cgSigCard() {
       )
       .join("") +
     `</div>`;
+  if (G.av.length)
+    o += `<div style="margin-top:12px"><b style="font-size:14px">${t("cgavt")}</b><p class="mut" style="font-size:13px;margin:2px 0 0">${t("cgavh")}</p>${G.av
+      .map(
+        ([n, v]) =>
+          `<div class="row mut" style="font-size:13px;padding:1px 0"><span>${esc(n)}</span><span>${nn(v)}</span></div>`,
+      )
+      .join("")}</div>`;
   o += `<p class="mut" style="font-size:12px;margin:10px 0 0">${t("cgsignote")}</p></div>`;
   if (cats.length)
     o +=
@@ -12151,7 +12307,7 @@ function vCigRep() {
   const L = cigList(CP.from, CP.to);
   return (
     cgHead("cgtrep") +
-    `<div class="cgw"><div>${cgPer()}<button class="btn" data-a="cgxp">${t("cgxacc")}</button><button class="btn s" data-a="cgxt">${t("cgxtxt")}</button><button class="btn s" data-a="cgpr">${t("cgprsig")}</button>${cgCatCard(cgOuts(CP.from, CP.to, 1))}</div><div>${cgSigCard()}</div></div>`
+    `<div class="cgw"><div>${cgPer()}<button class="btn" data-a="cgxp">${t("cgxacc")}</button><button class="btn s" data-a="cgxt">${t("cgxtxt")}</button><button class="btn s" data-a="cgpr">${t("cgprsig")}</button>${cgCatCard(cgOuts(CP.from, CP.to, 1))}</div><div>${cgSigCard()}${cgLkCard()}</div></div>`
   );
 }
 function cgPrint() {
@@ -12206,6 +12362,7 @@ function cgSheets() {
   G.hc.forEach((k) => {
     if (G.by[k]) s1.push([cgN(k), -G.by[k]]);
   });
+  if (G.av.length) s1.push([], [B(t("cgavt")), t("cgavh")], ...G.av);
   s1.push(
     [],
     ...t("cgsignote")
@@ -12444,10 +12601,7 @@ function cgJournals(from, to) {
   const J = {},
     cur = S.cfg.cur,
     n = {},
-    sup = {};
-  cgSup().forEach((z) => {
-    sup[z.n.trim().toLowerCase()] = 1;
-  });
+    M = cgSettle();
   const add = (j, d, ref, lines) => {
     n[j] = (n[j] || 0) + 1;
     const pc = j + "-" + d.slice(2, 4) + d.slice(5, 7) + "-" + String(n[j]).padStart(4, "0");
@@ -12544,6 +12698,18 @@ function cgJournals(from, to) {
         ["445000", lb, tv, 0],
         ["401100", lb, 0, +e.amt || 0, e.payee],
       ]);
+      // what had already counted when it was paid goes from the cost back to the supplier's account
+      ((M.get(e.id) || {}).bk || []).forEach((q) => {
+        const p = q.e,
+          at = (v) => Math.round((Math.min(+p.tva || 0, +p.amt) * v) / p.amt),
+          vt = at(q.b) - at(q.a),
+          l2 = lb + " · " + t("cgbk") + " " + dshort(p.d);
+        add("AC", e.d, e.ref, [
+          ["401100", l2, q.b - q.a, 0, e.payee],
+          [CGA[p.cat] || "471000", l2, 0, q.b - q.a - vt],
+          ["445000", l2, 0, vt],
+        ]);
+      });
     });
   // money out, transfers, other money in
   cgR()
@@ -12565,13 +12731,16 @@ function cgJournals(from, to) {
       else {
         const j = CGJ[e.m] || e.m,
           rf = cgNoOk(e) && e.no ? e.no + (e.ref ? " / " + e.ref : "") : e.ref,
-          tv = +e.tva || 0,
-          k = String(e.payee || "")
-            .trim()
-            .toLowerCase();
-        if (sup[k])
+          st = M.get(e.id),
+          s = st ? st.s : 0,
+          tv0 = Math.min(+e.tva || 0, a),
+          tv = tv0 - (a ? Math.round((tv0 * s) / a) : 0);
+        // paid to a supplier followed: what settles an invoice, then what counts as a cost on its day
+        if (st)
           add(j, e.d, rf, [
-            ["401100", lb, a, 0, e.payee],
+            ["401100", lb, s, 0, e.payee],
+            [CGA[e.cat] || "471000", lb, a - s - tv, 0, e.cat === "avs" ? e.payee : ""],
+            ["445000", lb, tv, 0],
             [T(e.m), lb, 0, a],
           ]);
         else if (e.cat === "avs")
@@ -12831,7 +13000,8 @@ function vCigForm() {
   const c = CE,
     ad = SES && SES.role === "admin",
     ex = c.id ? (S.exps || []).find((z) => z.id === c.id) : null,
-    ro = !ad || !!(ex && ex.x),
+    lk = !!ex && !ex.x && cgLkd(ex.d),
+    ro = !ad || !!(ex && ex.x) || lk,
     dis = ro ? " disabled" : "",
     tr = c.ty === "tr",
     inv = c.ty === "inv",
@@ -12858,6 +13028,9 @@ function vCigForm() {
     (ex && ex.x
       ? `<p style="color:var(--rd);font-weight:700;margin:6px 0">${t("cgcanc")} · ${esc(ex.x.by)} · ${shDT(ex.x.at)}${ex.x.why ? `<br><span class="mut" style="font-weight:400">${esc(ex.x.why)}</span>` : ""}</p>`
       : "") +
+    (lk
+      ? `<p style="font-weight:700;margin:6px 0">🔒 ${esc(t("cglk").replace("{m}", cgMoL(ex.d.slice(0, 7))))}<br><span class="mut" style="font-weight:400">${t("cglko")}</span></p>`
+      : "") +
     `<div class="sd"><div><div class="two" style="align-items:start"><div><label>${t("cgdate")}</label><input type="date" data-cg="d" value="${esc(c.d)}" max="${td}"${dis}></div><div><label>${t("cgamt")} (${esc(S.cfg.cur)})</label><input data-cg="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dis}><div class="mut" id="amtx" style="font-size:13px;min-height:18px">${ro ? "" : cgFull(c.amt)}</div></div></div>`;
   if (tr)
     o +=
@@ -12877,8 +13050,9 @@ function vCigForm() {
   o +=
     `<label>${t("cgnote")}</label><input data-cg="note" value="${esc(c.note)}" autocomplete="off"${dis}>` +
     errh() +
+    cgDupAsk(c) +
     cgPlAsk(c) +
-    (ro || c.ask || c.rq ? "" : `<button class="btn" data-a="cgs">${t("save")}</button>`) +
+    (ro || c.ask || c.rq || c.dq || c.iq ? "" : `<button class="btn" data-a="cgs">${t("save")}</button>`) +
     `</div></div></div>`;
   if (ex) {
     o +=
@@ -12893,7 +13067,7 @@ function vCigForm() {
               .join(", ")}</div>`,
         )
         .join("") +
-      (ad && !ex.x
+      (ad && !ex.x && !lk
         ? c.cx
           ? `<label>${t("cgwhy")}</label><input data-cg="why" value="${esc(c.why || "")}" autocomplete="off"><div class="two"><button class="btn s" data-a="cgxn">${t("awcancel")}</button><button class="btn" data-a="cgx" style="background:var(--rd)">${t("cgxok")}</button></div>`
           : `<button class="btn s" data-a="cgx" style="color:var(--rd)">${t(tr ? "cgxtr" : "cgxexp")}</button>`
@@ -12901,6 +13075,291 @@ function vCigForm() {
       `</div>`;
   }
   return o;
+}
+// ---------- Cigale checks: cash counts, bank checks kept, finished months locked, lines entered twice ----------
+// All are records of kind "exp" with their own "ty" (CGK), so they sync like the rest and no total counts them.
+const cgKs = (ty) => (S.exps || []).filter((e) => e.ty === ty && !e.x),
+  cgAdm = () => !!SES && SES.role === "admin";
+// Cash count, once a day: {day: day being worked, v: counted, ex: what Cigale said then, at, by}. The balance is not
+// changed by it. CNT: the amount being typed, kept when the page is redrawn
+let CNT = "",
+  CNTR = 0;
+const cgCnts = () => cgKs("cnt").sort((a, b) => ((a.at || "") < (b.at || "") ? 1 : -1)),
+  cgCntOf = (d) => cgCnts().find((e) => e.day === d),
+  cgCntB = () => cigPos(iso(new Date()), iso(new Date())).cash.fin,
+  // the working day of a time (the day ends at dayEnd, not at midnight)
+  cgWd = (v) => {
+    const z = new Date(v),
+      d = iso(z);
+    return String(z.getHours()).padStart(2, "0") + ":" + String(z.getMinutes()).padStart(2, "0") < dayEnd()
+      ? prevDay(d)
+      : d;
+  },
+  cgCntT = (v) => (v ? t(v < 0 ? "cgctm" : "cgctp").replace("{a}", f(Math.abs(v))) : "✓ " + t("cgctok"));
+// what Cigale says now for the moment of a count: with what was entered since, but not the money taken later that day
+function cgCntNow(c) {
+  const st = (S.cig || {}).start,
+    lim = iso(new Date(c.at));
+  if (!st || st > lim) return null;
+  return cigFlows().reduce(
+    (a, q) =>
+      q.m !== "cash" || q.d < st || q.d > lim || (!q.z && q.tm > c.at && cgWd(q.tm) === c.day) ? a : a + q.a,
+    +((S.cig || {}).open || {}).cash || 0,
+  );
+}
+function cgCntCard(d) {
+  const wd = wday(),
+    now = d === wd || d === iso(new Date()),
+    c = cgCntOf(now ? wd : d),
+    ad = cgAdm(),
+    ex = cgCntB();
+  if (ex === null || (!c && !now)) return "";
+  const col = (v) => (v ? "var(--rd)" : "var(--brc)"),
+    hd = (k, w) =>
+      `<div class="row" style="padding-top:0"><b>${t("cgct")}</b><span class="bdg ${k ? "p" : "d"}">${w}</span></div>`;
+  if (c && !(CNTR && now)) {
+    const df = c.v - c.ex,
+      nw = cgCntNow(c),
+      dn = nw === null ? df : c.v - nw;
+    return `<div class="card">${hd(1, t("cgct1") + " · " + new Date(c.at).toLocaleTimeString(cgFr() ? "fr-FR" : "en-GB", { hour: "2-digit", minute: "2-digit" }))}<div class="row" style="padding:2px 0"><span>${t("cgctv")}</span><b>${f(c.v)}</b></div><div class="row" style="padding:2px 0"><span>${t("cgctw")}</span><span style="white-space:nowrap">${f(c.ex)}</span></div><div class="row" style="padding:2px 0"><b>${t("cgctd")}</b><b style="color:${col(df)}">${cgCntT(df)}</b></div>${dn !== df ? `<div class="row" style="padding:2px 0"><span>${t("cgctx")}</span><b style="color:${col(dn)}">${cgCntT(dn)}</b></div>` : ""}<div class="mut" style="font-size:13px">${esc(c.by || "—")}</div>${ad && now ? `<button class="btn s" data-a="cgcta" style="margin-top:8px">${t("cgctr")}</button>` : ""}</div>`;
+  }
+  const last = cgCnts()[0];
+  return `<div class="card">${hd(0, t("cgct0"))}<div class="mut" style="font-size:13px">${last ? t("cgctl").replace("{d}", dlabel(last.day)) : t("cgctn")}</div><div class="row"><span>${t("cgcts")}</span><b style="white-space:nowrap">${f(ex)}</b></div>${
+    ad
+      ? `<label for="cntv">${t("cgctv")} (${esc(S.cfg.cur)})</label><input id="cntv" data-cnt="1" inputmode="numeric" value="${esc(CNT)}" autocomplete="off"><div id="cntx" style="font-size:14px;font-weight:700;min-height:20px;margin-top:4px">${cgCntL(ex)}</div><button class="btn" data-a="cgcts">${t("save")}</button><p class="mut" style="font-size:13px;margin:8px 0 0">${t("cgcth")}</p>`
+      : ""
+  }</div>`;
+}
+// under the box while typing: does it match
+function cgCntL(ex) {
+  if (!String(CNT).trim()) return "";
+  const n = cgRead(CNT);
+  if (n === null || n < 0) return `<span style="color:var(--rd)">⛔ ${t("cgctq")}</span>`;
+  return `<span style="color:${n === ex ? "var(--brc)" : "var(--rd)"}">${cgCntT(n - ex)}</span>`;
+}
+function cgCntSave() {
+  const v = String(CNT).trim() ? cgRead(CNT) : null,
+    ex = cgCntB();
+  if (v === null || v < 0) {
+    toast("⛔ " + t("cgctq"));
+    return false;
+  }
+  if (ex === null) return false;
+  (S.exps = S.exps || []).push({
+    id: "cnt" + rnd(),
+    ty: "cnt",
+    day: wday(),
+    v,
+    ex,
+    by: SES.name,
+    at: new Date().toISOString(),
+  });
+  CNT = "";
+  CNTR = 0;
+  toast("✓ " + t("saved"));
+  return true;
+}
+// Cash page: the last count of each day, the 10 latest days
+function cgCntHist() {
+  const seen = new Set(),
+    L = cgCnts()
+      .filter((c) => !seen.has(c.day) && seen.add(c.day))
+      .slice(0, 10);
+  return `<div class="card"><b>${t("cgctt")}</b>${
+    L.length
+      ? L.map((c) => {
+          const n = cgCntNow(c),
+            v = c.v - (n === null ? c.ex : n);
+          return `<div class="row" style="border-top:1px solid var(--bd);align-items:flex-start"><span>${dlabel(c.day)}<br><span class="mut" style="font-size:13px">${f(c.v)} · ${esc(c.by || "—")}</span></span><b style="text-align:right;color:${v ? "var(--rd)" : "var(--brc)"}">${cgCntT(v)}</b></div>`;
+        }).join("")
+      : `<p class="mut" style="margin:6px 0 0">${t("cgcte")}</p>`
+  }</div>`;
+}
+// Bank checks: one record per account and statement {m, from, to, open, close, n: lines found, rest: lines to settle,
+// fin: Cigale's balance at that date}. The statement's lines (rows) stay with the latest one until it is settled, so
+// the check can go on another day or on another device
+const cgChks = (m) =>
+    cgKs("chk")
+      .filter((e) => e.m === m)
+      .sort((a, b) => (a.to !== b.to ? (a.to < b.to ? 1 : -1) : (a.at || "") < (b.at || "") ? 1 : -1)),
+  cgChkOk = (c) =>
+    !c.rest && c.ok && c.close !== null && c.fin !== null && Math.round(c.close) === Math.round(c.fin);
+function cgChkKeep() {
+  if (!CST || !cgAdm() || !cigOn()) return;
+  const { m, st } = CST;
+  if (!st.from || !st.to) return;
+  // a statement of another account is not a check of this one
+  const no = cgmNo(m).replace(/\D/g, "");
+  if (no && st.acc && !st.acc.endsWith(no.slice(-4))) return;
+  const X = cgRecon(m, st),
+    nl = (v) => (v === undefined ? null : v),
+    v = {
+      m,
+      from: st.from,
+      to: st.to,
+      acc: st.acc || "",
+      open: nl(st.open),
+      close: nl(st.close),
+      ok: st.ok ? 1 : 0,
+      n: X.n,
+      tot: st.rows.length,
+      rest: X.miss.length + X.xtra.length,
+      fin: X.fin,
+    },
+    id = "chk" + m + "-" + st.from + "-" + st.to,
+    at = new Date().toISOString();
+  if (!cgChkOk(v))
+    v.rows = st.rows.map((r) => Object.assign({}, r, { lb: String(r.lb || "").slice(0, 240) }));
+  S.exps = S.exps || [];
+  const ex = S.exps.find((e) => e.id === id),
+    was = ex && Object.assign({}, ex);
+  if (ex) {
+    delete ex.rows;
+    Object.assign(ex, v);
+    if (cj(was) !== cj(ex)) Object.assign(ex, { by: SES.name, at });
+  } else S.exps.push(Object.assign({ id, ty: "chk" }, v, { by: SES.name, at }));
+  cgChks(m)
+    .slice(1)
+    .forEach((e) => {
+      if (e.rows) delete e.rows;
+    });
+}
+// the state of an account's bank check: last date checked, and what is left on a later statement
+function cgChkCard(m) {
+  const L = cgChks(m),
+    ok = L.find(cgChkOk),
+    c = L[0];
+  if (!c) return `<div class="mut" style="font-size:14px;margin-top:10px">${t("cgk0")}</div>`;
+  const who = (z) =>
+      `<div class="mut" style="font-size:13px">${t("cgkby")
+        .replace("{n}", esc(z.by || "—"))
+        .replace("{d}", shDT(z.at))}</div>`,
+    fin = ok ? cigPos(ok.to, ok.to)[m].fin : null,
+    ch = ok && fin !== null ? Math.round(fin - ok.fin) : 0;
+  return (
+    `<div class="card cgst">` +
+    (ok
+      ? `<b style="color:var(--brc)">✓ ${t("cgkl").replace("{d}", dlabel(ok.to))}</b>${who(ok)}${ch ? `<div class="err">${t("cgkc").replace("{d}", dlabel(ok.to)).replace("{a}", cgSg(ch))}</div>` : ""}`
+      : "") +
+    (c !== ok
+      ? `<div style="${ok ? "margin-top:10px" : ""}"><b>${cgChkT(c)}</b>${who(c)}</div>${c.rows ? `<button class="btn s" data-a="cgkg" data-z="${esc(c.id)}" style="margin-top:8px">${t("cgkg")}</button>` : ""}`
+      : "") +
+    `</div>`
+  );
+}
+const cgChkT = (c) =>
+  t(!c.rest ? "cgkb" : c.rest === 1 ? "cgkr1" : "cgkr")
+    .replace("{a}", dshort(c.from))
+    .replace("{b}", dshort(c.to))
+    .replace("{n}", c.rest);
+// one line under an account on the Cash page
+function cgChkL(m) {
+  if (!m.startsWith("bank")) return "";
+  const L = cgChks(m),
+    ok = L.find(cgChkOk);
+  return `<div class="mut" style="font-size:13px;margin-top:2px">${ok ? "✓ " + t("cgkl").replace("{d}", dlabel(ok.to)) : t("cgk0")}${L[0] && L[0] !== ok ? "<br>" + cgChkT(L[0]) : ""}</div>`;
+}
+// Finished months: one record per month, id lock<YYYY-MM>, on 1 or 0; sn: the result when it was locked
+const cgLkOf = (mo) => cgKs("lock").find((e) => e.mo === mo && e.on),
+  cgLkd = (d) => !!d && !!cgLkOf(String(d).slice(0, 7)),
+  cgLkAny = (from) => cgKs("lock").some((e) => e.on && (!from || e.mo >= from)),
+  cgLkRes = (mo) => Math.round(cgSig(mo + "-01", cgLkEnd(mo)).res),
+  cgLkEnd = (mo) => iso(new Date(+mo.slice(0, 4), +mo.slice(5, 7), 0));
+let LKQ = "";
+function cgLkCard() {
+  const ad = cgAdm(),
+    st = ((S.cig || {}).start || "").slice(0, 7),
+    L = [];
+  if (!st) return "";
+  for (let mo = cgPrevMo(cgMo()); mo >= st && L.length < 12; mo = cgPrevMo(mo)) L.push(mo);
+  const row = (mo) => {
+    const k = cgLkOf(mo),
+      nm = cgMoL(mo),
+      N = nm.charAt(0).toUpperCase() + nm.slice(1);
+    let o = `<div class="row" style="border-top:1px solid var(--bd)"><span>${k ? "🔒 " : ""}<b>${esc(N)}</b>${
+      k
+        ? `<br><span class="mut" style="font-size:13px">${t("cglok")
+            .replace("{n}", esc(k.by || "—"))
+            .replace("{d}", shDT(k.at))}</span>`
+        : ""
+    }</span>${ad && LKQ !== mo ? `<button class="chip${k ? "" : " on"}" style="flex:none" data-a="cglk" data-mo="${mo}" aria-label="${esc(t(k ? "cglu" : "cglb") + " " + nm)}">${t(k ? "cglu" : "cglb")}</button>` : ""}</div>`;
+    if (k && k.sn !== undefined) {
+      const v = cgLkRes(mo);
+      if (v !== k.sn)
+        o += `<div class="err" style="margin:0 0 8px">${t("cglc").replace("{a}", cgSgn(k.sn)).replace("{b}", cgSgn(v))}</div>`;
+    }
+    if (ad && LKQ === mo) {
+      const nb = k
+        ? []
+        : cgTills()
+            .filter((m) => m.startsWith("bank"))
+            .filter((m) => !cgChks(m).some((c) => cgChkOk(c) && c.to >= cgLkEnd(mo)));
+      o += `<div class="bdok" style="margin:0 0 10px"><b>${esc(t(k ? "cgluq" : "cglq").replace("{m}", nm))}</b>${k ? `<p style="margin:4px 0 0;font-size:14px">${t("cgluh")}</p>` : nb.map((m) => `<p style="margin:4px 0 0;font-size:14px">⚠ ${esc(t("cglnb").replace("{m}", cgmL(m)))}</p>`).join("")}<div class="two"><button class="btn s" data-a="cglkx">${t("awcancel")}</button><button class="btn" data-a="cglkg" data-mo="${mo}">${t(k ? "cglug" : "cglgo")}</button></div></div>`;
+    }
+    return o;
+  };
+  return `<div class="card"><b>${t("cglt")}</b><p class="mut" style="font-size:13px;margin:4px 0 8px">${t(L.length ? "cglh" : "cgl0")}</p>${L.map(row).join("")}</div>`;
+}
+function cgLkSet(mo) {
+  if (!/^\d{4}-\d{2}$/.test(mo || "") || mo >= cgMo()) return false;
+  S.exps = S.exps || [];
+  const ex = S.exps.find((e) => e.id === "lock" + mo),
+    on = ex && ex.on && !ex.x ? 0 : 1,
+    v = { on, by: SES.name, at: new Date().toISOString() };
+  if (on) v.sn = cgLkRes(mo);
+  if (ex) {
+    ex.h = (ex.h || []).concat([{ on: ex.on, by: ex.by, at: ex.at }]).slice(-20);
+    Object.assign(ex, v);
+  } else S.exps.push(Object.assign({ id: "lock" + mo, ty: "lock", mo }, v));
+  LKQ = "";
+  toast("✓ " + t("saved"));
+  return true;
+}
+// A line that looks already entered: the same slip number with the same amount (or the same day, name and heading), or
+// the same day and amount to the same name. Two different slip numbers under two headings are two purchases
+function cgDup(v, id) {
+  const rf = (z) => cgNrm(z.ref).replace(/ /g, ""),
+    r = rf(v),
+    nm = (a, b) => cgNrm(a) === cgNrm(b) || cgLike(a, b),
+    out = [];
+  (S.exps || []).forEach((e) => {
+    if (e.x || e.id === id || (e.ty || "") !== (v.ty || "") || !+e.amt) return;
+    const q = rf(e),
+      am = +e.amt === v.amt,
+      dy = e.d === v.d,
+      pn = nm(e.payee, v.payee);
+    if (v.ty === "tr") {
+      if (am && dy && e.m === v.m && e.m2 === v.m2) out.push({ e, k: "a" });
+    } else if (r && r === q && (am || (dy && pn && e.cat === v.cat))) out.push({ e, k: "r" });
+    else if (am && dy && pn && (e.cat === v.cat || !r || !q)) out.push({ e, k: "a" });
+  });
+  return out.slice(0, 3);
+}
+// payments made to a supplier before it was followed, in the 62 days before its invoice: does the invoice cover them
+function cgIvPrev(v) {
+  const k = cgSpK(v.payee),
+    z = cgSup().find((q) => cgSpK(q.n) === k),
+    lo = iso(new Date(Date.parse(v.d + "T12:00:00") - 62 * 864e5));
+  return (S.exps || []).filter(
+    (e) => !e.x && !e.ty && +e.amt && cgSpK(e.payee) === k && e.d >= lo && e.d <= v.d && (!z || e.d < z.from),
+  );
+}
+// the questions asked in the form before saving
+function cgDupAsk(c) {
+  if (c.dq)
+    return `<div class="bdok" role="alert" style="border-color:var(--rd)"><b>${t("cgdq")}</b><p style="margin:4px 0 0;font-size:14px">${t("cgdqh")}</p>${c.dq
+      .map(({ id, k }) => {
+        const e = (S.exps || []).find((z) => z.id === id);
+        return e
+          ? `<div class="row" style="border-top:1px solid var(--bd);align-items:flex-start"><span style="min-width:0"><b>${esc(e.ty === "tr" ? cgmL(e.m) + " → " + cgmL(e.m2) : e.payee || (e.ty === "in" ? cgIN(e.cat) : cgN(e.cat)))}</b><br><span class="mut" style="font-size:13px">${esc([dlabel(e.d), cgRef(e), e.note].filter(Boolean).join(" · "))}<br>${t("cgby")} ${esc(e.by || "—")} · ${shDT(e.at)}</span><br><span style="font-size:13px;color:var(--rd)">${t(k === "r" ? "cgdqr" : "cgdqa")}</span></span><b style="white-space:nowrap">${nn(+e.amt)}</b></div>`
+          : "";
+      })
+      .join(
+        "",
+      )}<button class="btn" data-a="cgdq" data-v="x">${t("cgdqx")}</button><button class="btn s" data-a="cgdq" data-v="n">${t("cgdqn")}</button><button class="btn s" data-a="cgdq" data-v="e">${t("cgdqe")}</button></div>`;
+  if (c.iq)
+    return `<div class="bdok"><b>${t("cgivq")}</b><p style="margin:4px 0 0;font-size:14px">${esc(t("cgivqh").replace("{a}", f(c.iq.a)).replace("{n}", c.payee).replace("{d}", dlabel(c.iq.d)))}</p><button class="btn" data-a="cgiq" data-v="1">${t("cgivy")}</button><button class="btn s" data-a="cgiq" data-v="0">${t("cgivn")}</button></div>`;
+  return "";
 }
 // ---------- Cigale: the month ahead (like the bank workbook): balances today, what is still to come in and go out, end-of-month balance ----------
 let CPL = null;
@@ -12984,6 +13443,43 @@ function cgSup() {
   return Object.values(R)
     .map((z) => Object.assign(z, { bal: z.inv - z.paid }))
     .sort((a, b) => b.bal - a.bal);
+}
+// Suppliers followed, for the profit and loss: which part of each payment settles an invoice already entered (s), and
+// for each invoice, the payments that had counted before it came (bk: record e, from a to b of its amount), oldest
+// first. The cost of a supplier is so the higher of its invoices and its payments up to that day: nothing counts
+// twice, and an invoice that comes late never changes the months before it.
+function cgSettle() {
+  const M = new Map(),
+    k = (e) => [e.d, e.ty === "inv" ? 0 : 1, e.at || "", e.id].join("|");
+  cgSup().forEach((z) => {
+    let owed = 0;
+    const adv = [];
+    z.list
+      .slice()
+      .sort((a, b) => (k(a) < k(b) ? -1 : 1))
+      .forEach((e) => {
+        let a = +e.amt || 0;
+        if (e.ty === "inv") {
+          const bk = [];
+          while (a > 0 && adv.length) {
+            const q = adv[0],
+              n = Math.min(a, +q.e.amt - q.at);
+            bk.push({ e: q.e, a: q.at, b: q.at + n });
+            q.at += n;
+            a -= n;
+            if (q.at >= +q.e.amt) adv.shift();
+          }
+          owed += a;
+          M.set(e.id, { bk });
+        } else {
+          const s = Math.min(a, owed);
+          owed -= s;
+          M.set(e.id, { s });
+          if (a > s) adv.push({ e, at: s });
+        }
+      });
+  });
+  return M;
 }
 // Suppliers card: a tap on a name shows its invoices and payments; an admin can rename it there, and typing the name of
 // another supplier puts both under that name (cancelled expenses keep theirs; every change is kept in the expense)
@@ -13410,7 +13906,7 @@ function bdAct(y, L) {
         who: "",
         m: e.m,
         ref: x.ref,
-        lb: t("cgfee") + " · " + (e.ty === "tr" ? cgmL(e.m) + " → " + cgmL(e.m2) : e.payee || cgN(e.cat)),
+        lb: cgN("bnk") + " · " + (e.ty === "tr" ? cgmL(e.m) + " → " + cgmL(e.m2) : e.payee || cgN(e.cat)),
       });
   });
   dbLines().forEach((z) => put("out", "db", z.d, z.a, "", { who: z.who, m: z.m, ref: z.no, lb: z.lb }));
@@ -16764,6 +17260,10 @@ function cigSave() {
   }
   const ex = c.id ? (S.exps || []).find((z) => z.id === c.id) : null;
   if (ex && ex.x) return false;
+  if (cgLkd(c.d) || (ex && cgLkd(ex.d))) {
+    ERR = "cglkq";
+    return false;
+  }
   const v = tr
     ? { ty: "tr", d: c.d, amt, m: c.m, m2: c.m2, note: String(c.note || "").trim() }
     : {
@@ -16789,6 +17289,33 @@ function cigSave() {
     if (!tr && (c.adv === "1" || (ex && ex.adv))) v.adv = c.adv === "1" ? 1 : 0;
   }
   S.exps = S.exps || [];
+  // already entered? asked for a new line, and when what tells it apart was changed
+  if (
+    !c.nd &&
+    (!ex || ["amt", "d", "ref", "payee"].some((k) => String(ex[k] || "") !== String(v[k] || "")))
+  ) {
+    const L = cgDup(v, c.id);
+    if (L.length) {
+      c.dq = L.map((z) => ({ id: z.e.id, k: z.k }));
+      ERR = "";
+      return false;
+    }
+  }
+  // the first invoice of a supplier already paid
+  if (inv && !ex) {
+    const P = cgIvPrev(v);
+    if (P.length && !c.is) {
+      c.iq = { a: P.reduce((a, e) => a + +e.amt, 0), d: P.reduce((a, e) => (e.d < a ? e.d : a), v.d) };
+      ERR = "";
+      return false;
+    }
+    if (c.is === "1")
+      P.forEach((e) => {
+        if (e.adv) return;
+        e.h = (e.h || []).concat([{ at: new Date().toISOString(), by: SES.name, was: { adv: 0 } }]);
+        e.adv = 1;
+      });
+  }
   // a new expense: linked to the planned item it pays, and what is left of it
   const pl = !ex && c.pl && S.exps.find((z) => z.id === c.pl);
   if (!ex && !tr && !inv && !inn) {
@@ -16834,6 +17361,7 @@ function cigSave() {
   ERR = "";
   V = CGBK || "cig";
   CE = null;
+  cgChkKeep();
   toast("✓ " + t("saved"));
   return true;
 }
@@ -16882,6 +17410,16 @@ function cigClick(a, b) {
   }
   if (a === "cgsc") {
     CST = null;
+    return true;
+  }
+  if (a === "cgkg") {
+    const c = cgKs("chk").find((z) => z.id === b.dataset.z);
+    if (!c || !c.rows) return false;
+    CST = {
+      m: c.m,
+      st: { rows: c.rows, open: c.open, close: c.close, from: c.from, to: c.to, acc: c.acc, ok: !!c.ok },
+    };
+    CP = { from: c.from, to: c.to };
     return true;
   }
   if (a === "cggx" || a === "cggo") {
@@ -17031,6 +17569,14 @@ function cigClick(a, b) {
     return false;
   }
   if (a === "cgspr") {
+    if (
+      (S.exps || []).some(
+        (e) => !e.x && (!e.ty || e.ty === "inv") && cgSpK(e.payee) === b.dataset.k && cgLkd(e.d),
+      )
+    ) {
+      toast("🔒 " + t("cglkc"));
+      return false;
+    }
     const n = cgSpRen(b.dataset.k, ($("cgspn") || {}).value);
     if (n) toast("✓ " + t("cgspok").replace("{n}", n));
     return true;
@@ -17091,8 +17637,34 @@ function cigClick(a, b) {
     window.scrollTo(0, 0);
     return true;
   }
-  if (a === "cgs" || a === "cgaq" || a === "cgrq") {
+  if (a === "cgcts") return cgCntSave();
+  if (a === "cgcta") {
+    CNTR = 1;
+    CNT = "";
+    return true;
+  }
+  if (a === "cglk" || a === "cglkx") {
+    LKQ = a === "cglk" ? b.dataset.mo : "";
+    return true;
+  }
+  if (a === "cglkg") return cgLkSet(b.dataset.mo);
+  if (a === "cgs" || a === "cgaq" || a === "cgrq" || a === "cgdq" || a === "cgiq") {
     if (!CE) return false;
+    if (a === "cgdq") {
+      CE.dq = null;
+      if (b.dataset.v === "e") return true;
+      if (b.dataset.v === "x") {
+        CE = null;
+        V = CGBK || "cig";
+        window.scrollTo(0, 0);
+        return true;
+      }
+      CE.nd = 1;
+    }
+    if (a === "cgiq") {
+      CE.iq = null;
+      CE.is = b.dataset.v;
+    }
     if (a === "cgaq") {
       CE.ask = null;
       if (b.dataset.z) Object.assign(CE, { pl: b.dataset.z, mo: b.dataset.mo });
@@ -17104,7 +17676,7 @@ function cigClick(a, b) {
     }
     if (cigSave()) window.scrollTo(0, 0);
     // a question before saving: in view
-    else if (CE && (CE.ask || CE.rq))
+    else if (CE && (CE.ask || CE.rq || CE.dq || CE.iq))
       setTimeout(() => {
         const q = document.querySelector(".bdok");
         if (q) q.scrollIntoView({ block: "center" });
@@ -17114,6 +17686,10 @@ function cigClick(a, b) {
   if (a === "cgx") {
     const e = CE && (S.exps || []).find((z) => z.id === CE.id);
     if (!e || e.x) return false;
+    if (cgLkd(e.d)) {
+      ERR = "cglkq";
+      return true;
+    }
     if (!CE.cx) {
       CE.cx = 1;
       ERR = "";
@@ -17130,6 +17706,7 @@ function cigClick(a, b) {
         p.dn = Object.fromEntries(Object.entries(p.dn).filter((z) => z[1] !== e.id));
     });
     CE = null;
+    cgChkKeep();
     V = CGBK || "cig";
     ERR = "";
     toast("✓ " + t("cgcanc"));
@@ -17179,6 +17756,16 @@ function cigClick(a, b) {
       ERR = "cgpcq";
       return true;
     }
+    const o = cgA();
+    if (
+      cgLkAny() &&
+      (cc !== (+o.cc || 0) ||
+        (cc && ct !== (o.ct === undefined ? 18 : +o.ct)) ||
+        (cc && CA.cb !== (o.cb || "bank")))
+    ) {
+      ERR = "cglkc";
+      return true;
+    }
     const b2on = CA.b2on === "1" ? 1 : 0,
       acc = {
         b1: CA.b1.trim(),
@@ -17220,6 +17807,11 @@ function cigClick(a, b) {
     if (!CO) return false;
     if (!CO.start || CO.start > td) {
       ERR = "cgbaddate";
+      return true;
+    }
+    // the starting balance runs through every month after it
+    if (cgLkAny()) {
+      ERR = "cglkc";
       return true;
     }
     const old = S.cig || {},
@@ -17828,6 +18420,10 @@ document.addEventListener("input", (e) => {
   if (dg.ca !== undefined && CA) CA[dg.ca] = e.target.value;
   if (dg.cp2 !== undefined && CPL) CPL[dg.cp2] = e.target.value;
   if ((dg.cp2 === "amt" || dg.cg === "amt") && $("amtx")) $("amtx").textContent = cgFull(e.target.value);
+  if (dg.cnt !== undefined) {
+    CNT = e.target.value;
+    if ($("cntx")) $("cntx").innerHTML = cgCntL(cgCntB());
+  }
   if (dg.bw !== undefined && BUD) bdBoxIn(e.target);
   if (dg.bd !== undefined && BUD && BUD.ed) {
     if (/^\d+$/.test(dg.bd)) {
@@ -25748,11 +26344,18 @@ document.addEventListener("change", (e) => {
   if (d.cg !== undefined) {
     if (CE) {
       CE[d.cg] = el.value;
-      if (["amt", "cat", "payee"].includes(d.cg) && (CE.ask || CE.rq)) {
-        CE.ask = null;
+      if (["amt", "cat", "payee", "d", "ref"].includes(d.cg)) {
+        CE.nd = 0;
+        CE.is = "";
+      }
+      if (
+        (["amt", "cat", "payee"].includes(d.cg) && (CE.ask || CE.rq)) ||
+        (["amt", "cat", "payee", "d", "ref"].includes(d.cg) && (CE.dq || CE.iq))
+      ) {
+        CE.ask = CE.dq = CE.iq = null;
         CE.rq = 0;
         setTimeout(() => {
-          if (CE && V === "cgf" && !CE.ask && !CE.rq) R();
+          if (CE && V === "cgf" && !CE.ask && !CE.rq && !CE.dq && !CE.iq) R();
         }, 250);
       }
       if (d.cg === "cat") {

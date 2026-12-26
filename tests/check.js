@@ -20,7 +20,9 @@ const lines = [];
 const ok = (who, what, cond, got) => {
   done++;
   if (!cond) bad++;
-  lines.push((cond ? "ok    " : "FAIL  ") + who + ": " + what + (cond ? "" : " (got " + JSON.stringify(got) + ")"));
+  lines.push(
+    (cond ? "ok    " : "FAIL  ") + who + ": " + what + (cond ? "" : " (got " + JSON.stringify(got) + ")"),
+  );
 };
 
 // Two fields marked the same way: the first one takes what is typed in the other (this is what broke bookings in v123)
@@ -126,7 +128,11 @@ async function bookings(p, who, role) {
     if (!(await p.evaluate((r) => BK.rooms.includes(r), r))) await tap(p, `[data-a=bkt][data-r="${r}"]`);
   for (const r of await p.evaluate(() => BK.rooms.filter((r) => r > "2")))
     await tap(p, `[data-a=bkt][data-r="${r}"]`);
-  ok(who, "the name stays while rooms are chosen", (await p.inputValue("[data-bk=name]")) === "Total Énergies");
+  ok(
+    who,
+    "the name stays while rooms are chosen",
+    (await p.inputValue("[data-bk=name]")) === "Total Énergies",
+  );
   await tap(p, "[data-a=bsave]");
   let l = await books(p);
   ok(
@@ -178,9 +184,17 @@ async function payClose(p, who, what) {
   const r = await p.evaluate((id) => {
     const k = kept(),
       z = k.rec.find((q) => q.id === id);
-    return { left: k.tabs.some((q) => q.id === id), no: z && z.no, tot: z && z.snap.tot, n: z && z.pays.length };
+    return {
+      left: k.tabs.some((q) => q.id === id),
+      no: z && z.no,
+      tot: z && z.snap.tot,
+      n: z && z.pays.length,
+    };
   }, id);
-  ok(who, what + " closed, receipt made", !r.left && !!r.no && r.tot === tot && r.n === 2, { ...r, want: tot });
+  ok(who, what + " closed, receipt made", !r.left && !!r.no && r.tot === tot && r.n === 2, {
+    ...r,
+    want: tot,
+  });
   await p.evaluate(() => {
     const e = document.querySelector("#rc .rcx");
     if (e) e.click();
@@ -240,6 +254,52 @@ async function closeDay(p, who) {
   ok(who, "the day picked in Réglages is the one closed", l.join() === "2027-01-15", l);
 }
 
+// Cigale, every day: counting the cash, an expense, the same one again, a locked month
+async function cigale(p, who) {
+  const tap = async (a, x) => {
+      await p.click(`#app [data-a=${a}]${x || ""}`);
+      await wait(p);
+    },
+    fill = (k, v) => p.fill(`#app [data-cg=${k}]`, v),
+    exps = () => p.evaluate(() => (kept().exps || []).filter((e) => !e.ty).length),
+    expense = async (d) => {
+      await go(p, "cgday");
+      await tap("cgn");
+      await p.selectOption("#app [data-cg=cat]", "ingr");
+      if (d) await fill("d", d);
+      await fill("amt", "20000");
+      await fill("payee", "Marché");
+      await fill("ref", "1736");
+      await tap("cgs");
+    };
+  await p.evaluate(() => {
+    S.cig = { id: "cfg", start: "2026-12-01", open: { cash: 1000000 } };
+    // the report opened by closing the day
+    $("rc").style.display = "none";
+  });
+  await go(p, "cgday");
+  const ex = await p.evaluate(() => cigPos(wday(), wday()).cash.fin);
+  await p.fill("#cntv", String(ex - 5000));
+  await tap("cgcts");
+  const c = await p.evaluate(() => kept().exps.find((e) => e.ty === "cnt"));
+  ok(who, "Cigale, the cash count is kept", !!c && c.v === ex - 5000 && c.ex === ex, c);
+  ok(
+    who,
+    "Cigale, counting does not move the balance",
+    (await p.evaluate(() => cigPos(wday(), wday()).cash.fin)) === ex,
+  );
+  await expense();
+  ok(who, "Cigale, an expense is saved", (await exps()) === 1, await exps());
+  await expense();
+  ok(who, "Cigale, the same slip again is asked about", (await exps()) === 1, await exps());
+  await tap("cgdq", "[data-v=x]");
+  await go(p, "cgrep");
+  await tap("cglk", '[data-mo="2026-12"]');
+  await tap("cglkg");
+  await expense("2026-12-20");
+  ok(who, "Cigale, nothing is added to a locked month", (await exps()) === 1, await exps());
+}
+
 async function run(b, screen, role) {
   const who = screen + ", " + role;
   let p;
@@ -255,6 +315,7 @@ async function run(b, screen, role) {
     if (role !== "rooms") await table(p, who);
     if (role === "admin" || role === "staff") await room(p, who);
     if (role === "admin") await closeDay(p, who);
+    if (role === "admin") await cigale(p, who);
   } catch (e) {
     ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
   }
@@ -266,7 +327,7 @@ async function run(b, screen, role) {
   const b = await chromium.launch(),
     jobs = Object.keys(SCREENS).flatMap((s) => ["admin", "staff", "bar", "rooms"].map((r) => [s, r]));
   const next = async () => {
-    for (let j; (j = jobs.shift()); ) await run(b, ...j);
+    for (let j; (j = jobs.shift());) await run(b, ...j);
   };
   await Promise.all([next(), next(), next()]);
   await b.close();

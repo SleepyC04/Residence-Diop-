@@ -1,0 +1,276 @@
+// The check to run before every release, whatever was changed (also when only Cigale changed):
+//
+//   node tests/check.js            checks index.html of this folder
+//   node tests/check.js old.html   checks another copy of the app
+//
+// It opens the app in a real browser, on a phone and on a tablet, and does with the keyboard and the taps what the
+// hotel does all day: a new booking, a changed booking, a check-in, a payment, closing a bill. It ends with "ALL OK"
+// or lists what failed (exit code 1). Nothing leaves the computer: no internet, no server, made-up data.
+// Needs Playwright with Chromium (already there in Claude's cloud sessions).
+const { chromium } = require("playwright"),
+  fs = require("fs"),
+  path = require("path");
+const FILE = process.argv[2] || path.join(__dirname, "..", "index.html"),
+  HTML = fs.readFileSync(FILE, "utf8"),
+  NOW = new Date("2027-01-21T18:20:00Z"),
+  SCREENS = { phone: [390, 844], tablet: [1180, 820] };
+let bad = 0,
+  done = 0;
+const lines = [];
+const ok = (who, what, cond, got) => {
+  done++;
+  if (!cond) bad++;
+  lines.push((cond ? "ok    " : "FAIL  ") + who + ": " + what + (cond ? "" : " (got " + JSON.stringify(got) + ")"));
+};
+
+// Two fields marked the same way: the first one takes what is typed in the other (this is what broke bookings in v123)
+function markers() {
+  const a = HTML.indexOf('document.addEventListener("change"'),
+    s = HTML.slice(a, HTML.indexOf("\n});", a)),
+    n = {};
+  for (const m of s.matchAll(/^ {2}if \(d\.(\w+) !== undefined/gm)) n[m[1]] = (n[m[1]] || 0) + 1;
+  const two = Object.keys(n).filter((k) => n[k] > 1);
+  ok("code", "each data- marker is read in one place", Object.keys(n).length > 5 && !two.length, two);
+}
+
+async function open(b, size, role) {
+  const c = await b.newContext({
+      viewport: { width: size[0], height: size[1] },
+      hasTouch: true,
+      locale: "fr-FR",
+      timezoneId: "Africa/Conakry",
+      serviceWorkers: "block",
+    }),
+    p = await c.newPage();
+  p.setDefaultTimeout(4000);
+  p.errs = [];
+  p.on("pageerror", (e) => p.errs.push(e.message));
+  await p.clock.install({ time: NOW });
+  await p.route("**/*", (r) => {
+    const u = r.request().url();
+    if (u === "http://check.local/") return r.fulfill({ contentType: "text/html", body: HTML });
+    if (u.includes("supabase-js"))
+      return r.fulfill({
+        contentType: "text/javascript",
+        body: "window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}}}})}",
+      });
+    return r.abort();
+  });
+  await p.goto("http://check.local/");
+  await p.clock.runFor(1000);
+  await p.evaluate((role) => {
+    S = JSON.parse(DEF);
+    Object.assign(S.cfg, { name: "Hôtel Essai", lang: "fr", till: "AW", seen: 1 });
+    S.menu = [
+      { n: "Poulet", p: 90000, t: 1, c: "Plats", a: 1 },
+      { n: "Eau", p: 10000, t: 1, c: "Boissons", a: 1 },
+    ];
+    S.cats = ["Plats", "Boissons"];
+    S.rooms = ["1", "2", "3", "4"].map((n) => ({ n, r: 550847, ttc: 660000 }));
+    S.cloud = {
+      co: "demo",
+      coName: S.cfg.name,
+      role,
+      name: "Awa",
+      uid: "u1",
+      lp: "",
+      h: {},
+      add: ["cigale"],
+      sub: { pu: "2027-12-31", pl: "12m" },
+    };
+    S.cig = { start: "2027-01-01", open: { cash: 1000000, om: 0, momo: 0, bank: 0 } };
+    SES = { name: "Awa", role, uid: "u1" };
+    localStorage.setItem(KEY + "-seenv", APPV);
+    // what the browser really kept, not only what is on the screen
+    window.kept = () => JSON.parse(localStorage.getItem(KEY));
+    V = "tabs";
+    R();
+  }, role);
+  await p.clock.runFor(500);
+  return p;
+}
+// more than 0.6 s: Colony ignores a second tap that comes too fast after "Clôturer"
+const wait = (p) => p.clock.runFor(700);
+const tap = async (p, sel) => {
+  await p.locator(sel).first().click();
+  await wait(p);
+};
+// types like a person: the box is emptied, filled with the keyboard, then left
+async function type(p, sel, v) {
+  const l = p.locator(sel).first();
+  if (/^\d{4}-/.test(v)) await l.fill(v);
+  else {
+    await l.fill("");
+    await l.pressSequentially(v);
+  }
+  await l.blur();
+  await wait(p);
+}
+const go = (p, v) =>
+  p.evaluate((v) => {
+    V = v;
+    R();
+  }, v);
+const books = (p) =>
+  p.evaluate(() => kept().books.map((z) => [z.room, z.name, z.from, z.to, z.ttc, z.persons].join(" | ")));
+
+async function bookings(p, who, role) {
+  await go(p, "res");
+  await tap(p, "main [data-a=bnew]");
+  await type(p, "[data-bk=name]", "Total Énergies");
+  await type(p, "[data-bk=from]", "2027-01-21");
+  await type(p, "[data-bk=to]", "2027-01-23");
+  await type(p, "[data-bk=ttc]", "650000");
+  await type(p, "[data-bk=persons]", "2");
+  for (const r of ["1", "2"])
+    if (!(await p.evaluate((r) => BK.rooms.includes(r), r))) await tap(p, `[data-a=bkt][data-r="${r}"]`);
+  for (const r of await p.evaluate(() => BK.rooms.filter((r) => r > "2")))
+    await tap(p, `[data-a=bkt][data-r="${r}"]`);
+  ok(who, "the name stays while rooms are chosen", (await p.inputValue("[data-bk=name]")) === "Total Énergies");
+  await tap(p, "[data-a=bsave]");
+  let l = await books(p);
+  ok(
+    who,
+    "new booking of two rooms saved",
+    l.sort().join() ===
+      ["1", "2"].map((r) => r + " | Total Énergies | 2027-01-21 | 2027-01-23 | 650000 | 2").join(),
+    l,
+  );
+  if (role === "rooms") return;
+  await p.evaluate(() => {
+    BK = { ...S.books.find((z) => z.room === "2"), cd: 0 };
+    V = "book";
+    R();
+  });
+  await type(p, "[data-bk=name]", "Société Minière");
+  await type(p, "[data-bk=to]", "2027-01-24");
+  await type(p, "[data-bk=ttc]", "700000");
+  await type(p, "[data-bk=persons]", "1");
+  await p.locator("[data-bk=room]").selectOption("3");
+  await wait(p);
+  await tap(p, "[data-a=bsave]");
+  l = (await books(p)).filter((z) => z[0] !== "1");
+  ok(
+    who,
+    "changed booking saved (name, dates, price, room)",
+    l.join() === "3 | Société Minière | 2027-01-21 | 2027-01-24 | 700000 | 1",
+    l,
+  );
+}
+
+const cur = (p) => p.evaluate(() => (kept().tabs.find((z) => z.id === CUR) || {}).pays || []);
+// pays part of the open bill in Orange Money, then the rest in cash, and closes it
+async function payClose(p, who, what) {
+  const tot = await p.evaluate(() => calc(tab()).tot);
+  await tap(p, "[data-ui=pm][data-v=om]");
+  await type(p, "#pa", "60000");
+  await tap(p, "[data-a=ap]");
+  let l = await cur(p);
+  ok(who, what + ", payment in Orange Money saved", l.length === 1 && l[0].m === "om" && l[0].a === 60000, l);
+  await tap(p, "[data-ui=pm][data-v=cash]");
+  await type(p, "#pa", String(tot - 60000));
+  await tap(p, "[data-a=ap]");
+  l = await cur(p);
+  ok(who, what + ", rest paid in cash", l.length === 2 && l[1].m === "cash" && l[1].a === tot - 60000, l);
+  const id = await p.evaluate(() => CUR);
+  await tap(p, "[data-a=close]:not([data-ok])");
+  await tap(p, "[data-a=close][data-ok]");
+  const r = await p.evaluate((id) => {
+    const k = kept(),
+      z = k.rec.find((q) => q.id === id);
+    return { left: k.tabs.some((q) => q.id === id), no: z && z.no, tot: z && z.snap.tot, n: z && z.pays.length };
+  }, id);
+  ok(who, what + " closed, receipt made", !r.left && !!r.no && r.tot === tot && r.n === 2, { ...r, want: tot });
+  await p.evaluate(() => {
+    const e = document.querySelector("#rc .rcx");
+    if (e) e.click();
+  });
+  await wait(p);
+}
+
+async function table(p, who) {
+  await go(p, "tabs");
+  await tap(p, "main [data-a=nb]");
+  await type(p, "main [data-f=label]", "Table 9");
+  await tap(p, 'main [data-a=add][data-i="0"]');
+  await tap(p, 'main [data-a=add][data-i="1"]');
+  const x = await p.evaluate(() => {
+    const z = kept().tabs.find((q) => q.id === CUR);
+    return z && [z.label, z.items.length, calc(z).tot];
+  });
+  ok(who, "new note with two items saved", !!x && x[0] === "Table 9" && x[1] === 2 && x[2] >= 100000, x);
+  await payClose(p, who, "table");
+}
+
+async function room(p, who) {
+  await p.evaluate(() => {
+    BK = { ...S.books.find((z) => z.room === "1"), cd: 0 };
+    V = "book";
+    R();
+  });
+  await tap(p, "[data-a=bci]");
+  const x = await p.evaluate(() => {
+    const z = kept().tabs.find((q) => q.id === CUR);
+    return z && [z.type, z.label, z.guest, calc(z).tot];
+  });
+  ok(
+    who,
+    "check-in opens the room's bill",
+    !!x && x[0] === "room" && x[1] === "1" && x[2] === "Total Énergies" && x[3] === 1300000,
+    x,
+  );
+  await payClose(p, who, "room");
+}
+
+// Réglages › Clôture d'une journée: the date picked is the one that closes
+async function closeDay(p, who) {
+  await go(p, "set");
+  await p.evaluate(() => {
+    const e = document.querySelector("main [data-a=cday]");
+    e.closest(".card").querySelector("input[type=date]").setAttribute("data-test", "day");
+  });
+  await p.locator("[data-test=day]").evaluate((e) => {
+    e.value = "2027-01-15";
+    e.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await wait(p);
+  await p.evaluate(() => document.querySelector("main [data-a=cday]").click());
+  await wait(p);
+  const l = await p.evaluate(() => kept().closed.map((z) => z.d));
+  ok(who, "the day picked in Réglages is the one closed", l.join() === "2027-01-15", l);
+}
+
+async function run(b, screen, role) {
+  const who = screen + ", " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    // Cigale first: what it leaves behind must not disturb the till
+    if (role === "admin")
+      for (const v of ["cgday", "cgmon", "cgfut", "cgbud"]) {
+        await go(p, v);
+        await wait(p);
+      }
+    if (role !== "bar") await bookings(p, who, role);
+    if (role !== "rooms") await table(p, who);
+    if (role === "admin" || role === "staff") await room(p, who);
+    if (role === "admin") await closeDay(p, who);
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
+(async () => {
+  markers();
+  const b = await chromium.launch(),
+    jobs = Object.keys(SCREENS).flatMap((s) => ["admin", "staff", "bar", "rooms"].map((r) => [s, r]));
+  const next = async () => {
+    for (let j; (j = jobs.shift()); ) await run(b, ...j);
+  };
+  await Promise.all([next(), next(), next()]);
+  await b.close();
+  console.log(lines.sort().join("\n"));
+  console.log(bad ? `\n${bad} of ${done} checks FAILED: do not release` : `\nALL OK (${done} checks)`);
+  process.exit(bad ? 1 : 0);
+})();

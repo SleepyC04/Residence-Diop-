@@ -1,7 +1,12 @@
 {
-  "v": 124,
-  "min": 124,
+  "v": 125,
+  "min": 125,
   "notes": [
+    {
+      "v": 125,
+      "fr": "Réglages › Clôture d’une journée : on peut de nouveau choisir une autre date que la veille.",
+      "en": "Settings › Close the day: you can again pick a date other than yesterday."
+    },
     {
       "v": 124,
       "fr": "Réservations : le nom, les dates et le prix saisis sont de nouveau bien enregistrés.",

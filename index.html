@@ -7982,7 +7982,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 124;
+const APPV = 125;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -9833,7 +9833,7 @@ function vSetL() {
       ? `<div class="card" data-g="tax"><b>${t("hrs")}</b><p class="mut" style="margin:4px 0 0">${t("hrsh")}</p><label>${t("cohS")}</label><input data-c="coh" type="time" value="${esc(coT())}"><div class="two"><div><label>${t("lctS")}</label><input data-c="lct" type="time" value="${esc(hhmm(S.cfg.lct) || "14:00")}"></div><div><label>${t("lcpS")}</label><input data-c="lcp" type="number" inputmode="decimal" min="0" value="${esc(S.cfg.lcp || 0)}"></div></div></div>`
       : "") +
     `<div class="card" data-g="tax"><b>${t("dend_t")}</b><p class="mut" style="margin:4px 0 0">${t("dend_h")}</p><label>${t("dend_l")}</label><input data-c="dend" type="time" max="11:59" value="${esc(dayEnd())}"></div>` +
-    `<div class="card" data-g="app"><b>${t("dayclose")}</b><p class="mut">${t("dayhelp")}</p><input type="date" data-cd="1" value="${cdv()}"><p class="mut">${dayInfo()}</p><button class="btn" data-a="cday">${t("closeday")}</button>${
+    `<div class="card" data-g="app"><b>${t("dayclose")}</b><p class="mut">${t("dayhelp")}</p><input type="date" data-cld="1" value="${cdv()}"><p class="mut">${dayInfo()}</p><button class="btn" data-a="cday">${t("closeday")}</button>${
       S.closed.length
         ? `<label>${t("closedlist")}</label>` +
           S.closed
@@ -25516,7 +25516,7 @@ document.addEventListener("change", (e) => {
     R();
     return;
   }
-  if (d.cd !== undefined) {
+  if (d.cld !== undefined) {
     if (!(SES && SES.role === "admin")) return;
     CLD = el.value;
     RDC = "";

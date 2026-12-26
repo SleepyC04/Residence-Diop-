@@ -3,6 +3,11 @@
   "min": 127,
   "notes": [
     {
+      "v": 127,
+      "fr": "Rapports : les périodes (aujourd’hui, ce mois…) sont sur une seule ligne ; touchez la date en dessous pour en choisir une autre.",
+      "en": "Reports: the periods (today, this month…) are on one line; tap the date below them to pick another one."
+    },
+    {
       "v": 125,
       "fr": "Réglages › Clôture d’une journée : on peut de nouveau choisir une autre date que la veille.",
       "en": "Settings › Close the day: you can again pick a date other than yesterday."

@@ -1,7 +1,12 @@
 {
-  "v": 119,
-  "min": 119,
+  "v": 120,
+  "min": 120,
   "notes": [
+    {
+      "v": 120,
+      "fr": "Si une commande ou un paiement arrive sur une note déjà clôturée sur un autre appareil, ou si une note est clôturée deux fois, Colony le signale maintenant en haut de l’écran.",
+      "en": "If an order or a payment reaches a bill already closed on another device, or a bill is closed twice, Colony now says so at the top of the screen."
+    },
     {
       "v": 119,
       "fr": "Une note payée en trop le dit maintenant en rouge avant la clôture. Après minuit, la page Reçus montre le total de la journée en cours.",

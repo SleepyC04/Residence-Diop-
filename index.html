@@ -2783,6 +2783,12 @@ h1,
   border-color: #b91c1c;
   background: color-mix(in srgb, #b91c1c 10%, var(--card));
 }
+.late .ltb {
+  flex: 0 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .subb.ro b {
   flex-basis: 100%;
 }
@@ -4399,6 +4405,7 @@ let S = {
   tabs: [],
   rec: [],
   trash: [],
+  late: [],
   shifts: [],
   exps: [],
   cig: {},
@@ -6797,6 +6804,17 @@ Object.assign(L.en, {
 // Deposits taken on a booking before the guest arrives (v115)
 Object.assign(L.fr, {
   dpo: "Acompte sur réservation",
+  lt_1: "Ajout arrivé après la clôture",
+  lt_n: "Ajouts arrivés après la clôture",
+  lt_no: "n’est pas sur le reçu {no}",
+  lt_gone: "la note n’existe plus",
+  lt_h: "La note a été clôturée ou supprimée sur un appareil pendant qu’un autre y ajoutait quelque chose. Vérifiez, puis mettez ce qui manque sur une nouvelle note.",
+  lt_2: "Note clôturée deux fois",
+  lt_2h:
+    "Deux reçus existent pour la même note : {nos}. Un administrateur doit annuler celui qui est en trop.",
+  lt_pay: "Paiement",
+  lt_ok: "C’est réglé",
+  lt_ok2: "Touchez encore pour effacer ce message",
   ovp: "Payé en trop",
   ovp_h:
     "Le client a payé plus que le total. Rendez-lui la différence, puis corrigez les paiements ci-dessus.",
@@ -6840,6 +6858,16 @@ Object.assign(L.fr, {
 });
 Object.assign(L.en, {
   dpo: "Deposit on a booking",
+  lt_1: "Added after the bill was closed",
+  lt_n: "Added after bills were closed",
+  lt_no: "is not on receipt {no}",
+  lt_gone: "the bill no longer exists",
+  lt_h: "The bill was closed or deleted on one device while another was adding to it. Check it, then put what is missing on a new bill.",
+  lt_2: "Bill closed twice",
+  lt_2h: "There are two receipts for the same bill: {nos}. An admin must cancel the extra one.",
+  lt_pay: "Payment",
+  lt_ok: "Sorted out",
+  lt_ok2: "Tap again to remove this message",
   ovp: "Paid too much",
   ovp_h: "The guest paid more than the total. Give back the difference, then correct the payments above.",
   dp_t: "Deposit",
@@ -7278,7 +7306,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 119;
+const APPV = 120;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -7597,6 +7625,7 @@ function rmOcc(tid, rno, rm, ds) {
 }
 const BARA = [
   "cfmx",
+  "lateok",
   "prm",
   "prmok",
   "prmbar",
@@ -18955,6 +18984,31 @@ async function subChk() {
   }
 }
 // the line at the top of every screen: trial and renewal reminders for admins, read only for everyone
+// What reached a bill too late (lateBill) and bills closed twice (lateSweep): stays on the main pages until sorted out.
+// A bill closed twice leaves by itself once one of its receipts is cancelled.
+let LTOK = "";
+function lateCard() {
+  if (isAcc() || isRm() || !["tabs", "res", "rec", "rep"].includes(V)) return "";
+  const two = (z) => S.rec.filter((r) => !r.void && String(r.id) === z.two),
+    l = (S.late || []).filter((z) => !z.two || two(z).length > 1);
+  return l
+    .map((z) => {
+      const nm = `<b>${esc(z.ty === "room" ? rl(z.label) : z.label)}</b>${z.guest ? " · " + esc(z.guest) : ""}`,
+        rs = z.two ? two(z) : S.rec.filter((r) => z.no && r.no === z.no),
+        its = z.two
+          ? []
+          : [
+              ...z.its.map((i) => `${i.q} × ${esc(i.n)} (${f(i.q * i.p)})`),
+              ...z.ps.map((p) => `${t("lt_pay")} ${t(p.m)} ${f(p.a)}`),
+            ];
+      return `<div class="subb gr late"><div><b>${t(z.two ? "lt_2" : its.length > 1 ? "lt_n" : "lt_1")}</b> · ${nm}<br>${
+        z.two
+          ? t("lt_2h").replace("{nos}", rs.map((r) => esc(r.no)).join(", "))
+          : `${its.join("<br>")}<br>${z.no ? t("lt_no").replace("{no}", esc(z.no)) : t("lt_gone")}<br><span class="mut">${t("lt_h")}</span>`
+      }</div><div class="ltb">${isBar() ? "" : rs.map((r) => `<button class="btn s" data-a="ivo" data-no="${esc(r.no)}">${esc(r.no)}</button>`).join("")}<button class="btn s" data-a="lateok" data-z="${z.id}">${t(LTOK === z.id ? "lt_ok2" : "lt_ok")}</button></div></div>`;
+    })
+    .join("");
+}
 function subBar() {
   const s = subSt();
   if (!s || V === "sub") return "";
@@ -19099,6 +19153,78 @@ const cfgDoc = () => {
   return c;
 };
 const setSy = () => updSt();
+// Orders and payments that reached a bill too late: another device had closed or deleted it. b: the bill as last synced
+// (null when not known), m: the bill with what was added since. What the receipt has, or a payment that went to another
+// bill (deposit at check-in), is not missing. The rest is kept in S.late, on this device, until someone says it is
+// sorted out (lateCard).
+const recOf = (id) => S.rec.find((r) => !r.void && String(r.id) === String(id));
+function lateBill(b, m) {
+  const ky = (l) => l.e || [l.n, l.p, l.d || ""].join("|"),
+    qty = (l) => (l || []).reduce((a, z) => a.set(ky(z), (a.get(ky(z)) || 0) + z.q), new Map()),
+    pk = (p) => [p.ts || p.at || p.m + p.a, p.by || ""].join("|"),
+    rc = recOf(m.into || m.id),
+    was = qty(b && b.items),
+    got = qty(rc && rc.snap.ls),
+    had = new Set(
+      [...((b && b.pays) || []), ...S.tabs.concat(S.rec).flatMap((z) => (z === m ? [] : z.pays || []))].map(
+        pk,
+      ),
+    ),
+    seen = new Set(),
+    its = [];
+  (m.items || []).forEach((l) => {
+    const k = ky(l),
+      q = qty(m.items).get(k),
+      w = was.get(k) || 0,
+      g = got.get(k) || 0,
+      // more on the receipt than here: someone else added some too, ours are still missing
+      n = g > q ? (b && g > w ? q - w : 0) : q - Math.max(w, g);
+    if (!seen.has(k) && n > 0) its.push({ n: l.n, p: l.p, q: n });
+    seen.add(k);
+  });
+  const ps = (m.pays || []).filter((p) => !had.has(pk(p))).map((p) => ({ m: p.m, a: p.a }));
+  if (!its.length && !ps.length) return;
+  S.late = S.late || [];
+  if (S.late.some((z) => z.of === String(m.id) && cj([z.its, z.ps]) === cj([its, ps]))) return;
+  S.late.push({
+    id: rnd(),
+    of: String(m.id),
+    at: new Date().toISOString(),
+    label: m.label || "",
+    guest: m.guest || "",
+    ty: m.type,
+    no: rc ? rc.no : "",
+    its,
+    ps,
+  });
+}
+// after reading the server: a bill still open here although its receipt exists (it was sent again just as another
+// device closed it) goes away, and a bill closed on two devices is reported. nr: the receipts just received
+function lateSweep(nr) {
+  const n = S.tabs.length;
+  S.tabs
+    // the server lets the bar close bar bills only; the others are left to the next admin or staff device
+    .filter((x) => (!isBar() || x.type === "bar") && recOf(x.into || x.id))
+    .forEach((x) => {
+      const hx = S.cloud.h["tab|" + x.id];
+      lateBill(hx && cj(x) !== hx ? JSON.parse(hx) : null, x);
+      S.tabs = S.tabs.filter((z) => z !== x);
+    });
+  nr.forEach((r) => {
+    const l = r.void || !r.id ? [] : S.rec.filter((z) => !z.void && String(z.id) === String(r.id));
+    S.late = S.late || [];
+    if (l.length > 1 && !S.late.some((z) => z.two === String(r.id)))
+      S.late.push({
+        id: rnd(),
+        two: String(r.id),
+        at: new Date().toISOString(),
+        label: r.label || "",
+        guest: r.guest || "",
+        ty: r.type,
+      });
+  });
+  return n - S.tabs.length;
+}
 function wipe() {
   const l = S.cfg.lang;
   S = JSON.parse(DEF);
@@ -19262,6 +19388,7 @@ async function sync() {
       delete S.cloud.cgw;
       S.cloud.cgd = cgd;
     }
+    const nwr = [];
     for (let pg = 0; pg < 20; pg++) {
       const r = await sb
         .from("docs")
@@ -19305,6 +19432,7 @@ async function sync() {
           const i = S.tabs.findIndex((x) => String(x.id) === d.id);
           if (d.deleted) {
             if (i >= 0) {
+              if (h[k] && cj(S.tabs[i]) !== h[k]) lateBill(JSON.parse(h[k]), S.tabs[i]);
               S.tabs.splice(i, 1);
               ch++;
             }
@@ -19314,6 +19442,11 @@ async function sync() {
             if (i < 0) {
               if (h[k] === undefined) {
                 S.tabs.push(d.data);
+                h[k] = n;
+                ch++;
+              } else if (n !== h[k]) {
+                // closed here, while another device was adding to it
+                lateBill(JSON.parse(h[k]), d.data);
                 h[k] = n;
                 ch++;
               }
@@ -19432,6 +19565,7 @@ async function sync() {
           const i = S.rec.findIndex((x) => x.no === d.id);
           if (i < 0) {
             S.rec.push({ ...d.data, _s: 1 });
+            if (!first) nwr.push(d.data);
             ch++;
           } else if ((d.data.mt || "") > (S.rec[i].mt || "")) {
             S.rec[i] = { ...d.data, _s: 1 };
@@ -19460,6 +19594,7 @@ async function sync() {
       if (ca && !ca.error && ca.data && "paid_until" in ca.data) ch += subSet(ca.data);
     } catch (e) {}
     S.cloud.lp = lp;
+    if (!isAcc()) ch += lateSweep(nwr);
     if (ch) recSort();
     // a device's first sync: if another device already uses this till code, take a free one before any receipt is made
     if (
@@ -19932,7 +20067,7 @@ function R() {
     (!SES
       ? `<div style="display:flex;align-items:center;justify-content:center;gap:21px;margin:30px 0 14px"><svg viewBox="-1.5 -1.4 100 100" width="75" height="75" role="img" aria-label="Colony by BigAnt Solutions" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div style="display:flex;flex-direction:column;gap:6px;font-family:'Space Grotesk',system-ui,sans-serif"><div style="font-size:46px;line-height:.95;font-weight:700;letter-spacing:-.025em;color:var(--ac)">Colony</div><div style="font-size:10.5px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</div></div></div>`
       : "") +
-      (SES && V !== "wiz" ? subBar() : "") +
+      (SES && V !== "wiz" ? subBar() + lateCard() : "") +
       (!SES
         ? vLogin()
         : V === "tabs"
@@ -21308,6 +21443,12 @@ document.addEventListener("click", async (e) => {
     S.tabs = S.tabs.filter((y) => y !== x);
     V = x.type === "room" ? "res" : "tabs";
     toast(hb ? t("delhint") : "✓");
+  } else if (a === "lateok") {
+    // second tap: the message goes away for good
+    if (LTOK === b.dataset.z) {
+      S.late = (S.late || []).filter((z) => z.id !== LTOK);
+      LTOK = "";
+    } else LTOK = b.dataset.z;
   } else if (a === "cfmx") {
     CFM = null;
   } else if (a === "close" && !(b.dataset.ok && CFM && CFM.a === "close" && CFM.id === x.id)) {

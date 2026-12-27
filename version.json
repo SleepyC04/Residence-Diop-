@@ -1,7 +1,12 @@
 {
-  "v": 130,
-  "min": 130,
+  "v": 131,
+  "min": 131,
   "notes": [
+    {
+      "v": 131,
+      "fr": "Sur les reçus payés, le logo est deux fois plus petit, en haut à droite.",
+      "en": "On paid receipts, the logo is half the size, at the top right."
+    },
     {
       "v": 130,
       "fr": "Le logo de Résidence Diop est maintenant en haut de tous ses reçus, notes et factures, sans rien à régler.",

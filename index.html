@@ -947,6 +947,23 @@ html.cg #rc > .p {
   max-height: 24mm;
   margin: 0 auto 6px;
 }
+/* a receipt: the logo at half the size, on the right of the company's name */
+.rhd {
+  display: flex;
+  align-items: flex-start;
+  gap: 2mm;
+}
+.rhd > div {
+  flex: 1;
+  min-width: 0;
+}
+.rhd .rlogo {
+  order: 1;
+  flex: none;
+  max-width: 22.5mm;
+  max-height: 12mm;
+  margin: 0;
+}
 .sigr {
   margin: 10px 0 0 auto;
   width: 40mm;
@@ -1518,6 +1535,10 @@ select.pfx {
   #rc .rlogo {
     max-width: 70mm;
     max-height: 28mm;
+  }
+  #rc .rhd .rlogo {
+    max-width: 35mm;
+    max-height: 14mm;
   }
   #rc .sigr {
     width: 50mm;
@@ -8317,7 +8338,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 130;
+const APPV = 131;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -19386,6 +19407,9 @@ const logoOf = () => (S.cfg.logo && S.cfg.logo.u ? S.cfg.logo : logoIn());
 // what is printed: nothing when it is switched off in Settings
 const logoPr = () => (S.cfg.logoOn === 0 ? null : logoOf());
 const logoPdf = () => (logoPr() ? cfgPic(logoPr()) : null);
+// a receipt (a bill closed and paid, a deposit's receipt) has it small at the top right; an invoice to pay later, a note
+// not paid yet, a pro forma or a statement has it large in the middle
+const logoSm = (x) => !!x.dpr || !(x.pf || x.inv);
 const logoHtml = () => (logoPr() ? `<img class="rlogo" src="${logoPr().u}" alt="">` : "");
 // The stamp for the PDF: JPEG bytes and size, or null when none is set or it is switched off
 const sigPdf = () => {
@@ -19593,9 +19617,14 @@ function invPages(x, rd) {
   }
   const lg = logoPdf();
   if (lg) {
-    const k = Math.min(200 / lg.w, 80 / lg.h);
-    pic(lg, (W - lg.w * k) / 2, y + 12 - lg.h * k, lg.w * k, lg.h * k);
-    nl(lg.h * k + 8);
+    const sm = logoSm(x),
+      k = Math.min(200 / lg.w, 80 / lg.h) / (sm ? 2 : 1),
+      lw = lg.w * k,
+      lh = lg.h * k,
+      // the widest centred line of the company's name and address: too long, it goes under the logo
+      tw = Math.max(h.name.length * 9.6, (h.addr || "").length * 6);
+    pic(lg, sm ? R - lw : (W - lw) / 2, y + 12 - lh, lw, lh);
+    if (!sm || tw > R - M - 2 * lw - 12) nl(lh + 8);
   }
   T(h.name, 0, 1, 16, "c");
   nl(16);
@@ -23888,7 +23917,9 @@ function recHtml(x) {
     s = snapOf(x),
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB",
     d = new Date(x.ts);
-  let o = `<div class="c">${logoHtml()}<div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${recNight(x)}${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}${x.rlv ? "" : `<div>${x.dpc ? "" : t(x.type) + " "}${esc(rlab(x))}</div>`}${x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
+  const lg = logoHtml(),
+    hd = `<div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}`;
+  let o = `<div class="c${lg && logoSm(x) ? " rhd" : ""}">${lg}${lg && logoSm(x) ? `<div>${hd}</div>` : hd}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${recNight(x)}${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}${x.rlv ? "" : `<div>${x.dpc ? "" : t(x.type) + " "}${esc(rlab(x))}</div>`}${x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
   if (x.rlv)
     return (
       o.slice(0, o.lastIndexOf('<hr><table class="lt">')) +

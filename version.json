@@ -1,7 +1,12 @@
 {
-  "v": 133,
-  "min": 133,
+  "v": 134,
+  "min": 134,
   "notes": [
+    {
+      "v": 134,
+      "fr": "Le numéro Orange Money est maintenant juste sous le reste à payer, sur les notes et factures.",
+      "en": "The Orange Money number is now right under the balance due, on bills and invoices."
+    },
     {
       "v": 133,
       "fr": "Résidence Diop : le nom n’est plus répété sous le logo des reçus et factures. Orange Money : le code marchand reste, sans QR code.",

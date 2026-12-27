@@ -8288,7 +8288,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 127;
+const APPV = 128;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -20148,7 +20148,16 @@ function bkiSnap(s, who) {
     }),
   };
 }
-const snapOf = (x) => (x.bki ? bkiSnap(x.snap, x.guest) : x.snap);
+// Items had no date before the evening of 03/12/2026. On a monthly client's receipt, those take the day the bill was
+// opened (the end of its id is that time), for the date headings only: nothing is written to the receipt.
+function dayFill(x, s) {
+  if (x.type !== "acct" || !s.ls.some((l) => l.ix !== undefined && !l.d)) return s;
+  const o = parseInt(String(x.id || "").slice(-8), 36);
+  if (!(o > Date.parse("2026-11-01") && o < Date.parse("2026-12-04"))) return s;
+  const d = iso(new Date(o));
+  return { ...s, ls: s.ls.map((l) => (l.ix !== undefined && !l.d ? { ...l, d } : l)) };
+}
+const snapOf = (x) => (x.bki ? bkiSnap(x.snap, x.guest) : dayFill(x, x.snap));
 function vBki() {
   const l = bkiList(),
     on = bkiSel(),

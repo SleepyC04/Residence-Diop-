@@ -1,7 +1,12 @@
 {
-  "v": 127,
-  "min": 127,
+  "v": 128,
+  "min": 128,
   "notes": [
+    {
+      "v": 128,
+      "fr": "Factures des clients au mois : les premiers articles ont maintenant leur date, comme les autres.",
+      "en": "Monthly clients’ invoices: the first items now show their date, like the others."
+    },
     {
       "v": 127,
       "fr": "Rapports : les périodes (aujourd’hui, ce mois…) sont sur une seule ligne ; touchez la date en dessous pour en choisir une autre.",

@@ -939,6 +939,14 @@ html.cg #rc > .p {
   background: #fff;
   border-radius: 8px;
 }
+.rlogo {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 45mm;
+  max-height: 24mm;
+  margin: 0 auto 6px;
+}
 .sigr {
   margin: 10px 0 0 auto;
   width: 40mm;
@@ -1506,6 +1514,10 @@ select.pfx {
   }
   #rc .nif {
     font-size: 8.5pt;
+  }
+  #rc .rlogo {
+    max-width: 70mm;
+    max-height: 28mm;
   }
   #rc .sigr {
     width: 50mm;
@@ -4841,6 +4853,7 @@ let S = {
     dend: "03:00",
     lct: "14:00",
     lcp: 0,
+    logo: "",
     sig: "",
     sigOn: 1,
     sigPr: 1,
@@ -4989,6 +5002,12 @@ const L = {
     cur: "Devise",
     till: "Code caisse (1 à 3 lettres ou chiffres, ex. A)",
     foot: "Message en bas du reçu",
+    lgt: "Logo",
+    lgh: "En haut des reçus, notes, factures et pro formas de votre établissement, à l’écran, sur papier et en PDF. Choisissez une image du logo sur fond blanc.",
+    lgadd: "🖼 Ajouter le logo",
+    lgchg: "🖼 Changer le logo",
+    lgok: "Logo enregistré",
+    lgerr: "Image illisible, essayez avec une autre (JPG ou PNG)",
     sigt: "Cachet et signature",
     sigh: "Pour la copie client (PDF) envoyée par WhatsApp ou e-mail : photographiez le cachet et la signature du Directeur Général sur une feuille blanche, bien éclairée. Colony enlève le fond. Il peut aussi figurer sur les reçus et notes imprimés (bar compris).",
     sigadd: "📷 Ajouter la photo du cachet",
@@ -5090,6 +5109,12 @@ const L = {
     cur: "Currency",
     till: "Till code (1 to 3 letters or digits, e.g. A)",
     foot: "Receipt footer message",
+    lgt: "Logo",
+    lgh: "At the top of your business’s receipts, notes, invoices and pro formas, on screen, on paper and in PDF. Choose a picture of the logo on a white background.",
+    lgadd: "🖼 Add the logo",
+    lgchg: "🖼 Change the logo",
+    lgok: "Logo saved",
+    lgerr: "Could not read the picture, try another one (JPG or PNG)",
     sigt: "Stamp and signature",
     sigh: "For the client copy (PDF) sent by WhatsApp or email: take a photo of the stamp and the Managing Director's signature on white paper, in good light. Colony removes the background. It can also go on printed receipts and notes (the bar's too).",
     sigadd: "📷 Add a photo of the stamp",
@@ -8288,7 +8313,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 128;
+const APPV = 129;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -10066,6 +10091,21 @@ const YN = [
   [1, "yes"],
   [0, "no"],
 ];
+// Settings card: the logo at the top of receipts, notes and invoices
+let LGDEL = 0;
+const logoCard = () => {
+  const g = S.cfg.logo,
+    on = g && g.u;
+  return (
+    `<div class="card" data-g="print"><b>${t("lgt")}</b><p class="mut" style="margin:4px 0 0">${t("lgh")}</p>` +
+    (on ? `<div class="sigp"><img src="${g.u}" alt="${t("lgt")}"></div>` : "") +
+    `<label class="btn s" style="display:block;text-align:center">${t(on ? "lgchg" : "lgadd")}<input type="file" accept="image/*" id="logof" style="display:none"></label>` +
+    (on
+      ? `<button class="btn s" data-a="lgdel" style="color:var(--rd)">${t(LGDEL ? "sigdelc" : "sigdel")}</button>`
+      : "") +
+    `</div>`
+  );
+};
 // Settings card: the stamp and signature printed on the client copy (PDF)
 let SIGDEL = 0;
 const sigCard = () => {
@@ -10114,6 +10154,7 @@ function vSetL() {
     inp("till", "till").replace("<input ", '<input maxlength="3" autocapitalize="characters" ') +
     inp("foot", "foot") +
     `</div>` +
+    logoCard() +
     sigCard() +
     omCard() +
     `<div class="card" data-g="app"><b>${t("vstitle")}</b><p class="mut" style="margin:4px 0 0">${t("vshelp")}</p>` +
@@ -19260,14 +19301,78 @@ function sigMake(file) {
     im.src = u;
   });
 }
-// The stamp for the PDF: JPEG bytes and size, or null when none is set or it is switched off
-const sigPdf = () => {
-  const g = S.cfg.sig;
-  if (!g || !g.u || !S.cfg.sigOn) return null;
+// The logo from Settings: on white, cut to the drawing, at most 640 px (a JPEG synced like the other settings).
+// An almost white background (a logo saved as a JPEG) becomes plain white, so no grey box shows on paper.
+function logoMake(file) {
+  return new Promise((ok, ko) => {
+    const u = URL.createObjectURL(file),
+      im = new Image();
+    im.onerror = () => {
+      URL.revokeObjectURL(u);
+      ko(new Error("image"));
+    };
+    im.onload = () => {
+      URL.revokeObjectURL(u);
+      const cv = (w, h) => {
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const g = c.getContext("2d");
+          g.fillStyle = "#fff";
+          g.fillRect(0, 0, w, h);
+          return [c, g];
+        },
+        k = Math.min(1, 1600 / Math.max(im.width, im.height)),
+        W = Math.max(1, Math.round(im.width * k)),
+        H = Math.max(1, Math.round(im.height * k)),
+        [c, g] = cv(W, H);
+      g.drawImage(im, 0, 0, W, H);
+      const px = g.getImageData(0, 0, W, H),
+        d = px.data;
+      let x0 = W,
+        y0 = H,
+        x1 = -1,
+        y1 = -1;
+      for (let i = 0; i < W * H; i++) {
+        const j = 4 * i,
+          lo = Math.min(d[j], d[j + 1], d[j + 2]);
+        if (lo >= 240) d[j] = d[j + 1] = d[j + 2] = 255;
+        else if (lo < 200) {
+          const x = i % W,
+            y = (i - x) / W;
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+      if (x1 < 0) return ko(new Error("empty"));
+      g.putImageData(px, 0, 0);
+      x0 = Math.max(0, x0 - 3);
+      y0 = Math.max(0, y0 - 3);
+      const cw = Math.min(W, x1 + 4) - x0,
+        ch = Math.min(H, y1 + 4) - y0,
+        s = Math.min(1, 640 / Math.max(cw, ch)),
+        [o, og] = cv(Math.max(1, Math.round(cw * s)), Math.max(1, Math.round(ch * s)));
+      og.drawImage(c, x0, y0, cw, ch, 0, 0, o.width, o.height);
+      ok({ u: o.toDataURL("image/jpeg", 0.9), w: o.width, h: o.height });
+    };
+    im.src = u;
+  });
+}
+// A picture kept in Settings, for the PDF: JPEG bytes and size
+const cfgPic = (g) => {
   const bs = atob(g.u.split(",")[1] || ""),
     b = new Uint8Array(bs.length);
   for (let i = 0; i < bs.length; i++) b[i] = bs.charCodeAt(i);
   return { b, w: g.w, h: g.h };
+};
+const logoPdf = () => (S.cfg.logo && S.cfg.logo.u ? cfgPic(S.cfg.logo) : null);
+const logoHtml = () => (S.cfg.logo && S.cfg.logo.u ? `<img class="rlogo" src="${S.cfg.logo.u}" alt="">` : "");
+// The stamp for the PDF: JPEG bytes and size, or null when none is set or it is switched off
+const sigPdf = () => {
+  const g = S.cfg.sig;
+  return g && g.u && S.cfg.sigOn ? cfgPic(g) : null;
 };
 // Orange Money merchant code (Settings › "Paiement Orange Money"). The QR holds the same text as the plate Orange
 // Money gives the merchant, so the Orange Money app opens the payment to this code.
@@ -19451,7 +19556,15 @@ function invPages(x, rd) {
     nl(10);
   };
   const R = W - M,
-    USE = [];
+    USE = [],
+    // the pictures of this document: the bons first, then the logo and the stamp
+    pics = rd ? [...rd.imgs] : [],
+    pic = (im, xx, yy, dw, dh) => {
+      if (!pics.includes(im)) pics.push(im);
+      const k = pics.indexOf(im);
+      cur += `q ${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${xx.toFixed(1)} ${yy.toFixed(1)} cm /Im${k} Do Q\n`;
+      (USE[pages.length] = USE[pages.length] || []).push(k);
+    };
   if (rd) {
     T(t("bon_rdh").replace("{rd}", rd.tag), 0, 1, 12, "c");
     nl(20);
@@ -19459,6 +19572,12 @@ function invPages(x, rd) {
   if (x.void) {
     T(t("voidl"), 0, 1, 18, "c");
     nl(24);
+  }
+  const lg = logoPdf();
+  if (lg) {
+    const k = Math.min(200 / lg.w, 80 / lg.h);
+    pic(lg, (W - lg.w * k) / 2, y + 12 - lg.h * k, lg.w * k, lg.h * k);
+    nl(lg.h * k + 8);
   }
   T(h.name, 0, 1, 16, "c");
   nl(16);
@@ -19677,8 +19796,7 @@ function invPages(x, rd) {
       dw = (sg.w * sh) / sg.h;
     if (y - sh - 24 < M) np();
     T(t("siglab"), R - 75 - t("siglab").length * 2.4, 0, 8);
-    cur += `q ${dw.toFixed(1)} 0 0 ${sh.toFixed(1)} ${(R - 75 - dw / 2).toFixed(1)} ${(y - 6 - sh).toFixed(1)} cm /Im0 Do Q\n`;
-    (USE[pages.length] = USE[pages.length] || []).push(0);
+    pic(sg, R - 75 - dw / 2, y - 6 - sh, dw, sh);
     y -= sh + 14;
     if (om) y = Math.min(y, omb);
     nl(8);
@@ -19696,9 +19814,8 @@ function invPages(x, rd) {
       cap = (z, xx, yy) => {
         if (z) cur += `BT /F1 8 Tf ${xx.toFixed(1)} ${yy.toFixed(1)} Td (${pe(z)}) Tj ET\n`;
       },
-      draw = (im, k, xx, top, dw, dh) => {
-        cur += `q ${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${xx.toFixed(1)} ${(top - dh).toFixed(1)} cm /Im${k} Do Q\n`;
-        (USE[pages.length] = USE[pages.length] || []).push(k);
+      draw = (im, xx, top, dw, dh) => {
+        pic(im, xx, top - dh, dw, dh);
         cap(im.cap, xx, top - dh - 10);
       };
     nl(22);
@@ -19708,7 +19825,7 @@ function invPages(x, rd) {
       if (y - M < 240) np();
       const im = rd.imgs[0],
         sc = Math.min(CW / im.w, (y - M - 16) / im.h);
-      draw(im, 0, M, y + 6, im.w * sc, im.h * sc);
+      draw(im, M, y + 6, im.w * sc, im.h * sc);
     } else
       for (let k = 0; k < n; k += 2) {
         const row = rd.imgs.slice(k, k + 2).map((im) => {
@@ -19717,12 +19834,12 @@ function invPages(x, rd) {
           }),
           rh = Math.max(...row.map((q) => q.dh)) + 16;
         if (y + 6 - rh < M) np();
-        row.forEach((q, c) => draw(q.im, k + c, M + c * (CW + G), y + 6, q.dw, q.dh));
+        row.forEach((q, c) => draw(q.im, M + c * (CW + G), y + 6, q.dw, q.dh));
         y -= rh + 8;
       }
   }
   np();
-  return { pages, use: USE, imgs: rd ? rd.imgs : sg ? [sg] : [] };
+  return { pages, use: USE, imgs: pics };
 }
 function invAssemble(docs) {
   const W = 595,
@@ -23753,7 +23870,7 @@ function recHtml(x) {
     s = snapOf(x),
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB",
     d = new Date(x.ts);
-  let o = `<div class="c"><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${recNight(x)}${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}${x.rlv ? "" : `<div>${x.dpc ? "" : t(x.type) + " "}${esc(rlab(x))}</div>`}${x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
+  let o = `<div class="c">${logoHtml()}<div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${recNight(x)}${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}${x.rlv ? "" : `<div>${x.dpc ? "" : t(x.type) + " "}${esc(rlab(x))}</div>`}${x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
   if (x.rlv)
     return (
       o.slice(0, o.lastIndexOf('<hr><table class="lt">')) +
@@ -26237,6 +26354,11 @@ document.addEventListener("click", async (e) => {
       S.cfg.sig = "";
       SIGDEL = 0;
     } else SIGDEL = 1;
+  } else if (a === "lgdel") {
+    if (LGDEL) {
+      S.cfg.logo = "";
+      LGDEL = 0;
+    } else LGDEL = 1;
   } else if (a === "addr") S.rooms.push({ n: String(S.rooms.length + 1), r: S.cfg.roomRate });
   else if (a === "delr") S.rooms.splice(i, 1);
   else if (a === "bill" || a === "billpdf") {
@@ -26522,6 +26644,21 @@ document.addEventListener("change", (e) => {
       }
     } else SEL.rd = el.checked ? 1 : 0;
     R();
+    return;
+  }
+  if (el.id === "logof") {
+    if (el.files && el.files[0])
+      logoMake(el.files[0]).then(
+        (g) => {
+          S.cfg.logo = g;
+          LGDEL = 0;
+          save();
+          R();
+          toast("✓ " + t("lgok"));
+        },
+        () => toast("✗ " + t("lgerr")),
+      );
+    el.value = "";
     return;
   }
   if (el.id === "sigf") {

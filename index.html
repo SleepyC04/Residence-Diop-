@@ -8317,7 +8317,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 132;
+const APPV = 133;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -19385,6 +19385,9 @@ const logoIn = () => (S.cloud && S.cloud.co === RDCO ? RDLOGO : null);
 const logoOf = () => (S.cfg.logo && S.cfg.logo.u ? S.cfg.logo : logoIn());
 // what is printed: nothing when it is switched off in Settings
 const logoPr = () => (S.cfg.logoOn === 0 ? null : logoOf());
+// Résidence Diop's built-in logo carries the hotel's name: the name is not printed again under it. Any other logo keeps
+// the name, and so does a document printed without the logo
+const logoNm = () => !!logoPr() && logoPr() === logoIn();
 const logoPdf = () => (logoPr() ? cfgPic(logoPr()) : null);
 const logoHtml = () => (logoPr() ? `<img class="rlogo" src="${logoPr().u}" alt="">` : "");
 // The stamp for the PDF: JPEG bytes and size, or null when none is set or it is switched off
@@ -19597,8 +19600,10 @@ function invPages(x, rd) {
     pic(lg, (W - lg.w * k) / 2, y + 12 - lg.h * k, lg.w * k, lg.h * k);
     nl(lg.h * k + 8);
   }
-  T(h.name, 0, 1, 16, "c");
-  nl(16);
+  if (!logoNm()) {
+    T(h.name, 0, 1, 16, "c");
+    nl(16);
+  }
   T(h.addr, 0, 0, 10, "c");
   nl(13);
   if (h.nif || h.cle) {
@@ -23888,7 +23893,7 @@ function recHtml(x) {
     s = snapOf(x),
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB",
     d = new Date(x.ts);
-  let o = `<div class="c">${logoHtml()}<div style="font-size:16px;font-weight:700">${esc(h.name)}</div>${esc(h.addr)}${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${recNight(x)}${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}${x.rlv ? "" : `<div>${x.dpc ? "" : t(x.type) + " "}${esc(rlab(x))}</div>`}${x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
+  let o = `<div class="c">${logoHtml()}${logoNm() ? "" : `<div style="font-size:16px;font-weight:700">${esc(h.name)}</div>`}${esc(h.addr)}${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${recNight(x)}${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}${x.rlv ? "" : `<div>${x.dpc ? "" : t(x.type) + " "}${esc(rlab(x))}</div>`}${x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
   if (x.rlv)
     return (
       o.slice(0, o.lastIndexOf('<hr><table class="lt">')) +

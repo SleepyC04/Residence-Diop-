@@ -943,8 +943,8 @@ html.cg #rc > .p {
   display: block;
   width: auto;
   height: auto;
-  max-width: 45mm;
-  max-height: 24mm;
+  max-width: min(60mm, 100%);
+  max-height: 34mm;
   margin: 0 auto 6px;
 }
 .sigr {
@@ -1055,6 +1055,7 @@ html.cg #rc > .p {
 }
 .omp {
   max-width: 330px;
+  margin-top: 10px;
 }
 .rcx {
   width: 40px;
@@ -1516,8 +1517,8 @@ select.pfx {
     font-size: 8.5pt;
   }
   #rc .rlogo {
-    max-width: 70mm;
-    max-height: 28mm;
+    max-width: 100mm;
+    max-height: 40mm;
   }
   #rc .sigr {
     width: 50mm;
@@ -8321,7 +8322,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 134;
+const APPV = 135;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -19391,9 +19392,6 @@ const logoIn = () => (S.cloud && S.cloud.co === RDCO ? RDLOGO : null);
 const logoOf = () => (S.cfg.logo && S.cfg.logo.u ? S.cfg.logo : logoIn());
 // what is printed: nothing when it is switched off in Settings
 const logoPr = () => (S.cfg.logoOn === 0 ? null : logoOf());
-// Résidence Diop's built-in logo carries the hotel's name: the name is not printed again under it. Any other logo keeps
-// the name, and so does a document printed without the logo
-const logoNm = () => !!logoPr() && logoPr() === logoIn();
 const logoPdf = () => (logoPr() ? cfgPic(logoPr()) : null);
 const logoHtml = () => (logoPr() ? `<img class="rlogo" src="${logoPr().u}" alt="">` : "");
 // The stamp for the PDF: JPEG bytes and size, or null when none is set or it is switched off
@@ -19535,7 +19533,7 @@ const omSvg = (c) => {
     .join("")}"/></svg>`;
 };
 // the Orange Money number printed right under the amount left to pay (Ken, 27/12)
-const omLine = (o) => `<div class="row oml"><b>Orange Money</b><b>${o.c}</b></div>`;
+const omLine = (o) => `<div class="r"><b>Orange Money ${o.c}</b></div>`;
 // with the QR switched on in Settings: a card of its own at the bottom, with the QR, the code and the amount
 const omBox = (o) =>
   `<div class="omw"><div class="omh"><svg class="omb" aria-hidden="true"><rect width="100%" height="100%"/></svg><b>Orange Money</b><span>${t("omscan")}</span></div><div class="omr">${omSvg(o.c)}<div><small>${t("omcode")}</small><div class="omn${o.c.length > 7 ? " l" : ""}">${o.c}</div>${o.left ? `<small>${t("left")}</small><div class="oma">${f(o.left)}</div>` : ""}</div></div><div class="omd">${t("omdial")}<b>${esc(o.dial)}</b></div></div>`;
@@ -19605,16 +19603,14 @@ function invPages(x, rd) {
   }
   const lg = logoPdf();
   if (lg) {
-    const k = Math.min(200 / lg.w, 80 / lg.h);
+    const k = Math.min(280 / lg.w, 115 / lg.h);
     pic(lg, (W - lg.w * k) / 2, y + 12 - lg.h * k, lg.w * k, lg.h * k);
     nl(lg.h * k + 8);
   }
-  if (!logoNm()) {
-    T(h.name, 0, 1, 16, "c");
-    nl(16);
-  }
-  T(h.addr, 0, 0, 10, "c");
-  nl(13);
+  T(h.name, 0, 1, 16, "c");
+  nl(14);
+  T(h.addr, 0, 0, 8, "c");
+  nl(11);
   if (h.nif || h.cle) {
     T(nifTxt(h.nif, h.cle), 0, 0, 8, "c");
     nl(12);
@@ -19718,8 +19714,7 @@ function invPages(x, rd) {
     // client copy: the Orange Money number right under the amount
     const ol = rd || S.cfg.omQ ? null : omOf(x);
     if (ol) {
-      T("Orange Money", M, 1);
-      T(ol.c, R, 1, 10, "r");
+      T("Orange Money " + ol.c, R, 1, 10, "r");
       nl();
     }
   }
@@ -23909,7 +23904,7 @@ function recHtml(x) {
     s = snapOf(x),
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB",
     d = new Date(x.ts);
-  let o = `<div class="c">${logoHtml()}${logoNm() ? "" : `<div style="font-size:16px;font-weight:700">${esc(h.name)}</div>`}${esc(h.addr)}${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${recNight(x)}${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}${x.rlv ? "" : `<div>${x.dpc ? "" : t(x.type) + " "}${esc(rlab(x))}</div>`}${x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
+  let o = `<div class="c">${logoHtml()}<div style="font-size:16px;font-weight:700">${esc(h.name)}</div><div class="nif">${esc(h.addr)}</div>${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${recNight(x)}${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}${x.rlv ? "" : `<div>${x.dpc ? "" : t(x.type) + " "}${esc(rlab(x))}</div>`}${x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
   if (x.rlv)
     return (
       o.slice(0, o.lastIndexOf('<hr><table class="lt">')) +

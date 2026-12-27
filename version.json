@@ -1,7 +1,12 @@
 {
-  "v": 134,
-  "min": 134,
+  "v": 135,
+  "min": 135,
   "notes": [
+    {
+      "v": 135,
+      "fr": "Reçus et notes : logo plus grand, nom de l’établissement dessous, et « Orange Money » à côté de son numéro, sous le reste à payer.",
+      "en": "Receipts and bills: bigger logo, the business name under it, and “Orange Money” next to its number, under the balance due."
+    },
     {
       "v": 134,
       "fr": "Le numéro Orange Money est maintenant juste sous le reste à payer, sur les notes et factures.",

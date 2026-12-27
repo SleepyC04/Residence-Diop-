@@ -1013,6 +1013,18 @@ html.cg #rc > .p {
   gap: 2mm;
   padding: 1mm 3mm 1mm 1mm;
 }
+/* without the QR: the code on the left, the amount beside it */
+.omr.nq {
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px 5mm;
+  padding: 7px 12px 8px;
+}
+.omr.nq .oma {
+  font-size: 17px;
+  line-height: 1.45;
+}
 .omr svg {
   flex: none;
   width: 33mm;
@@ -1462,6 +1474,9 @@ select.pfx {
     flex-direction: column;
     text-align: center;
     padding: 1mm 1mm 2mm;
+  }
+  #rc .omr.nq {
+    align-items: center;
   }
   #rc .omd {
     text-align: center;
@@ -4834,6 +4849,7 @@ const CLOUD = {
     "sigOn",
     "sigPr",
     "omSh",
+    "omQ",
   ];
 let S = {
   cfg: {
@@ -4861,6 +4877,7 @@ let S = {
     sigPr: 1,
     omc: "",
     omSh: 1,
+    omQ: 0,
     till: "",
     foot: "Merci de votre visite !",
     lang: "fr",
@@ -5021,7 +5038,7 @@ const L = {
     sigPrS: "Sur les reçus et notes imprimés",
     sigok: "Cachet enregistré",
     omt: "Paiement Orange Money",
-    omh: "Le code marchand et son QR s’impriment sur les notes, factures et pro formas : le client scanne ou compose le code et paie directement. Colony ne voit pas le paiement : vérifiez le SMS d’Orange Money, puis enregistrez-le sur la note.",
+    omh: "Le code marchand s’imprime sur les notes, factures et pro formas : le client compose le code et paie directement. Colony ne voit pas le paiement : vérifiez le SMS d’Orange Money, puis enregistrez-le sur la note.",
     omcS: "Code marchand Orange Money",
     omShS: "Afficher le code",
     omSh1: "Quand il reste à payer",
@@ -5032,6 +5049,8 @@ const L = {
     omcode: "Code marchand",
     omscan: "Scannez et payez",
     omdial: "Ou composez sur votre téléphone",
+    omdial1: "Composez sur votre téléphone",
+    omQS: "QR code à scanner",
     omamt: "montant",
     omsec: "code secret",
     sigerr: "Photo illisible, réessayez sur fond blanc",
@@ -5129,7 +5148,7 @@ const L = {
     sigPrS: "On printed receipts and notes",
     sigok: "Stamp saved",
     omt: "Orange Money payment",
-    omh: "The merchant code and its QR are printed on notes, invoices and pro formas: the guest scans it or dials the code and pays directly. Colony does not see the payment: check the Orange Money SMS, then record it on the bill.",
+    omh: "The merchant code is printed on notes, invoices and pro formas: the guest dials the code and pays directly. Colony does not see the payment: check the Orange Money SMS, then record it on the bill.",
     omcS: "Orange Money merchant code",
     omShS: "Show the code",
     omSh1: "When something is left to pay",
@@ -5140,6 +5159,8 @@ const L = {
     omcode: "Merchant code",
     omscan: "Scan and pay",
     omdial: "Or dial on your phone",
+    omdial1: "Dial on your phone",
+    omQS: "QR code to scan",
     omamt: "amount",
     omsec: "PIN",
     sigerr: "Could not read the photo, try again on white paper",
@@ -10141,7 +10162,9 @@ const omCard = () => {
           [1, "omSh1"],
           [2, "omSh2"],
           [0, "omSh0"],
-        ]) + `<div class="omp">${omBox({ c, left: 0, dial: omDial(c, 0) })}</div>`
+        ]) +
+        sel("omQ", "omQS", [YN[1], YN[0]]) +
+        `<div class="omp">${omBox({ c, left: 0, dial: omDial(c, 0) })}</div>`
       : "") +
     `</div>`
   );
@@ -19528,9 +19551,11 @@ const omSvg = (c) => {
     .map(([a, y, w]) => `M${a + 4} ${y + 4}h${w}v1h-${w}z`)
     .join("")}"/></svg>`;
 };
-// the payment card: Orange Money band, QR, merchant code, amount left, code to dial
-const omBox = (o) =>
-  `<div class="omw"><div class="omh"><svg class="omb" aria-hidden="true"><rect width="100%" height="100%"/></svg><b>Orange Money</b><span>${t("omscan")}</span></div><div class="omr">${omSvg(o.c)}<div><small>${t("omcode")}</small><div class="omn${o.c.length > 7 ? " l" : ""}">${o.c}</div>${o.left ? `<small>${t("left")}</small><div class="oma">${f(o.left)}</div>` : ""}</div></div><div class="omd">${t("omdial")}<b>${esc(o.dial)}</b></div></div>`;
+// the payment card: Orange Money band, merchant code, amount left, code to dial; the QR only when switched on in Settings
+const omBox = (o) => {
+  const q = !!S.cfg.omQ;
+  return `<div class="omw"><div class="omh"><svg class="omb" aria-hidden="true"><rect width="100%" height="100%"/></svg><b>Orange Money</b>${q ? `<span>${t("omscan")}</span>` : ""}</div><div class="omr${q ? "" : " nq"}">${q ? omSvg(o.c) : ""}<div><small>${t("omcode")}</small><div class="omn${o.c.length > 7 ? " l" : ""}">${o.c}</div>${q ? "" : "</div><div>"}${o.left ? `<small>${t("left")}</small><div class="oma">${f(o.left)}</div>` : ""}</div></div><div class="omd">${t(q ? "omdial" : "omdial1")}<b>${esc(o.dial)}</b></div></div>`;
+};
 const omHtml = (x) => {
   const o = omOf(x);
   return o ? omBox(o) : "";
@@ -19763,10 +19788,13 @@ function invPages(x, rd) {
   // client copy: the Orange Money code on the left, beside the stamp
   let omb = 0;
   if (om) {
-    const q = omQr(om.c),
-      u = 88 / q.length,
+    const qr = !!S.cfg.omQ,
+      q = qr ? omQr(om.c) : [],
+      u = 88 / (q.length || 1),
       cw = 300,
-      ch = 158,
+      // without the QR the card is lower, with the amount beside the code
+      ch = qr ? 158 : 112,
+      ln = ch - 32,
       bh = 26,
       k = 9,
       z = k * 0.448,
@@ -19787,28 +19815,29 @@ function invPages(x, rd) {
       `1 0.475 0 RG 1.2 w ${n2(M)} ${n2(bot + k)} m ${arc}${n2(rt)} ${n2(bot + k)} l ` +
       `${n2(rt)} ${n2(bot + z)} ${n2(rt - z)} ${n2(bot)} ${n2(rt - k)} ${n2(bot)} c ${n2(M + k)} ${n2(bot)} l ` +
       `${n2(M + z)} ${n2(bot)} ${n2(M)} ${n2(bot + z)} ${n2(M)} ${n2(bot + k)} c h S\n`;
-    cur += `0.6 w [3 2] 0 d ${n2(M)} ${n2(top - 126)} m ${n2(rt)} ${n2(top - 126)} l S [] 0 d 0 G\n`;
+    cur += `0.6 w [3 2] 0 d ${n2(M)} ${n2(top - ln)} m ${n2(rt)} ${n2(top - ln)} l S [] 0 d 0 G\n`;
     omRuns(q).forEach(([a, r, w]) => {
       cur += `${n2(M + 10 + a * u)} ${n2(top - bh - 6 - (r + 1) * u)} ${n2(w * u)} ${n2(u)} re\n`;
     });
-    cur += "f\n";
-    const tx = M + 114;
+    if (qr) cur += "f\n";
+    const tx = qr ? M + 114 : M + 12,
+      lx = qr ? tx : M + 158;
     at(17.5);
     T("Orange Money", M + 12, 1, 13);
-    T(t("omscan"), rt - 12, 0, 9, "r");
-    at(46);
+    if (qr) T(t("omscan"), rt - 12, 0, 9, "r");
+    at(qr ? 46 : 42);
     T(t("omcode"), tx, 0, 8);
-    at(68);
+    at(qr ? 68 : 65);
     T(om.c, tx, 1, om.c.length > 7 ? 18 : 24);
     if (om.left) {
-      at(90);
-      T(t("left"), tx, 0, 8);
-      at(105);
-      T(f(om.left), tx, 1, 13);
+      at(qr ? 90 : 42);
+      T(t("left"), lx, 0, 8);
+      at(qr ? 105 : 65);
+      T(f(om.left), lx, 1, 13);
     }
-    at(137);
-    T(t("omdial"), M + 12, 0, 8);
-    at(150);
+    at(ln + 11);
+    T(t(qr ? "omdial" : "omdial1"), M + 12, 0, 8);
+    at(ln + 24);
     T(om.dial, M + 12, 1, 10);
     omb = bot - 14;
     y = y0;

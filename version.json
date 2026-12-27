@@ -1,7 +1,12 @@
 {
-  "v": 128,
-  "min": 128,
+  "v": 129,
+  "min": 129,
   "notes": [
+    {
+      "v": 129,
+      "fr": "Le logo de l’établissement peut figurer en haut des reçus et factures : un administrateur l’ajoute dans Réglages › Logo.",
+      "en": "Your business’s logo can go at the top of receipts and invoices: an admin adds it in Settings › Logo."
+    },
     {
       "v": 128,
       "fr": "Factures des clients au mois : les premiers articles ont maintenant leur date, comme les autres.",

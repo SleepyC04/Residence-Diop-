@@ -1056,14 +1056,6 @@ html.cg #rc > .p {
 .omp {
   max-width: 330px;
 }
-/* the number under the amount left to pay */
-.omt {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 10px;
-  font-size: 0.75em;
-}
 .rcx {
   width: 40px;
   height: 40px;
@@ -5031,7 +5023,7 @@ const L = {
     sigPrS: "Sur les reçus et notes imprimés",
     sigok: "Cachet enregistré",
     omt: "Paiement Orange Money",
-    omh: "Le code marchand s’imprime sur les notes, factures et pro formas : le client compose le code et paie directement. Colony ne voit pas le paiement : vérifiez le SMS d’Orange Money, puis enregistrez-le sur la note.",
+    omh: "Le code marchand s’imprime sur les notes, factures et pro formas : le client paie directement avec ce code. Colony ne voit pas le paiement : vérifiez le SMS d’Orange Money, puis enregistrez-le sur la note.",
     omcS: "Code marchand Orange Money",
     omShS: "Afficher le code",
     omSh1: "Quand il reste à payer",
@@ -5042,7 +5034,6 @@ const L = {
     omcode: "Code marchand",
     omscan: "Scannez et payez",
     omdial: "Ou composez sur votre téléphone",
-    omdial1: "Composez sur votre téléphone",
     omQS: "QR code à scanner",
     omamt: "montant",
     omsec: "code secret",
@@ -5141,7 +5132,7 @@ const L = {
     sigPrS: "On printed receipts and notes",
     sigok: "Stamp saved",
     omt: "Orange Money payment",
-    omh: "The merchant code is printed on notes, invoices and pro formas: the guest dials the code and pays directly. Colony does not see the payment: check the Orange Money SMS, then record it on the bill.",
+    omh: "The merchant code is printed on notes, invoices and pro formas: the guest pays directly with this code. Colony does not see the payment: check the Orange Money SMS, then record it on the bill.",
     omcS: "Orange Money merchant code",
     omShS: "Show the code",
     omSh1: "When something is left to pay",
@@ -5152,7 +5143,6 @@ const L = {
     omcode: "Merchant code",
     omscan: "Scan and pay",
     omdial: "Or dial on your phone",
-    omdial1: "Dial on your phone",
     omQS: "QR code to scan",
     omamt: "amount",
     omsec: "PIN",
@@ -19544,13 +19534,12 @@ const omSvg = (c) => {
     .map(([a, y, w]) => `M${a + 4} ${y + 4}h${w}v1h-${w}z`)
     .join("")}"/></svg>`;
 };
-// the Orange Money number in two lines, printed right under the amount left to pay (Ken, 27/12)
-const omLine = (o) =>
-  `<div class="row oml"><b>Orange Money</b><b>${o.c}</b></div><div class="omt">${t("omdial1")}<b>${esc(o.dial)}</b></div>`;
+// the Orange Money number printed right under the amount left to pay (Ken, 27/12)
+const omLine = (o) => `<div class="row oml"><b>Orange Money</b><b>${o.c}</b></div>`;
 // with the QR switched on in Settings: a card of its own at the bottom, with the QR, the code and the amount
 const omBox = (o) =>
   `<div class="omw"><div class="omh"><svg class="omb" aria-hidden="true"><rect width="100%" height="100%"/></svg><b>Orange Money</b><span>${t("omscan")}</span></div><div class="omr">${omSvg(o.c)}<div><small>${t("omcode")}</small><div class="omn${o.c.length > 7 ? " l" : ""}">${o.c}</div>${o.left ? `<small>${t("left")}</small><div class="oma">${f(o.left)}</div>` : ""}</div></div><div class="omd">${t("omdial")}<b>${esc(o.dial)}</b></div></div>`;
-// ln = 1: the lines under the amount; without: the card at the bottom. Only one of the two is ever printed.
+// ln = 1: the line under the amount; without: the card at the bottom. Only one of the two is ever printed.
 const omHtml = (x, ln) => {
   const o = omOf(x);
   return !o || !!ln === !!S.cfg.omQ ? "" : ln ? omLine(o) : omBox(o);
@@ -19731,9 +19720,6 @@ function invPages(x, rd) {
     if (ol) {
       T("Orange Money", M, 1);
       T(ol.c, R, 1, 10, "r");
-      nl();
-      T(t("omdial1"), M, 0, 8);
-      T(ol.dial, R, 1, 8, "r");
       nl();
     }
   }

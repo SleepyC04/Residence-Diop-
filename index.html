@@ -1057,21 +1057,12 @@ html.cg #rc > .p {
   max-width: 330px;
 }
 /* the number under the amount left to pay */
-.oml {
-  margin-top: 6px;
-  align-items: baseline;
-}
-.oml b + b {
-  font-size: 1.5em;
-  line-height: 1.2;
-  white-space: nowrap;
-}
 .omt {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 10px;
-  font-size: 0.8em;
+  font-size: 0.75em;
 }
 .rcx {
   width: 40px;
@@ -19738,9 +19729,8 @@ function invPages(x, rd) {
     // client copy: the Orange Money number right under the amount
     const ol = rd || S.cfg.omQ ? null : omOf(x);
     if (ol) {
-      nl(8);
       T("Orange Money", M, 1);
-      T(ol.c, R, 1, 15, "r");
+      T(ol.c, R, 1, 10, "r");
       nl();
       T(t("omdial1"), M, 0, 8);
       T(ol.dial, R, 1, 8, "r");

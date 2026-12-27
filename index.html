@@ -4830,6 +4830,7 @@ const CLOUD = {
     "cardFee",
     "veille",
     "lcp",
+    "logoOn",
     "sigOn",
     "sigPr",
     "omSh",
@@ -4854,6 +4855,7 @@ let S = {
     lct: "14:00",
     lcp: 0,
     logo: "",
+    logoOn: 1,
     sig: "",
     sigOn: 1,
     sigPr: 1,
@@ -5006,6 +5008,7 @@ const L = {
     lgh: "En haut des reçus, notes, factures et pro formas de votre établissement, à l’écran, sur papier et en PDF. Choisissez une image du logo sur fond blanc.",
     lgadd: "🖼 Ajouter le logo",
     lgchg: "🖼 Changer le logo",
+    lgOnS: "Afficher le logo sur les reçus et factures",
     lgok: "Logo enregistré",
     lgerr: "Image illisible, essayez avec une autre (JPG ou PNG)",
     sigt: "Cachet et signature",
@@ -5113,6 +5116,7 @@ const L = {
     lgh: "At the top of your business’s receipts, notes, invoices and pro formas, on screen, on paper and in PDF. Choose a picture of the logo on a white background.",
     lgadd: "🖼 Add the logo",
     lgchg: "🖼 Change the logo",
+    lgOnS: "Show the logo on receipts and invoices",
     lgok: "Logo saved",
     lgerr: "Could not read the picture, try another one (JPG or PNG)",
     sigt: "Stamp and signature",
@@ -10099,7 +10103,7 @@ const logoCard = () => {
     own = on && g !== logoIn();
   return (
     `<div class="card" data-g="print"><b>${t("lgt")}</b><p class="mut" style="margin:4px 0 0">${t("lgh")}</p>` +
-    (on ? `<div class="sigp"><img src="${g.u}" alt="${t("lgt")}"></div>` : "") +
+    (on ? `<div class="sigp"><img src="${g.u}" alt="${t("lgt")}"></div>` + sel("logoOn", "lgOnS", YN) : "") +
     `<label class="btn s" style="display:block;text-align:center">${t(on ? "lgchg" : "lgadd")}<input type="file" accept="image/*" id="logof" style="display:none"></label>` +
     (own
       ? `<button class="btn s" data-a="lgdel" style="color:var(--rd)">${t(LGDEL ? "sigdelc" : "sigdel")}</button>`
@@ -19377,10 +19381,12 @@ const RDCO = "d4157422-02f1-4d12-9756-fa93117543e7",
     h: 277,
   };
 const logoIn = () => (S.cloud && S.cloud.co === RDCO ? RDLOGO : null);
-// The logo to print: the one added in Settings, else the built-in one, else none
+// The company's logo: the one added in Settings, else the built-in one, else none
 const logoOf = () => (S.cfg.logo && S.cfg.logo.u ? S.cfg.logo : logoIn());
-const logoPdf = () => (logoOf() ? cfgPic(logoOf()) : null);
-const logoHtml = () => (logoOf() ? `<img class="rlogo" src="${logoOf().u}" alt="">` : "");
+// what is printed: nothing when it is switched off in Settings
+const logoPr = () => (S.cfg.logoOn === 0 ? null : logoOf());
+const logoPdf = () => (logoPr() ? cfgPic(logoPr()) : null);
+const logoHtml = () => (logoPr() ? `<img class="rlogo" src="${logoPr().u}" alt="">` : "");
 // The stamp for the PDF: JPEG bytes and size, or null when none is set or it is switched off
 const sigPdf = () => {
   const g = S.cfg.sig;
@@ -24810,7 +24816,7 @@ document.addEventListener("click", (e) => {
     R();
   } else if (a === "setg") {
     SETG = u.dataset.g;
-    document.querySelector("#app > .fch").remove();
+    document.querySelectorAll("#app > .pgh, #app > .fch").forEach((e) => e.remove());
     setTabs();
     scrollTo(0, 0);
   } else if (a === "pw") {

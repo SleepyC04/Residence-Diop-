@@ -6309,6 +6309,11 @@ Object.assign(L.fr, {
   cgslct: "Contrat",
   cgslcn: "Déclaré à la CNSS",
   cgslbase: "Salaire de base",
+  cgsldet: "Calcul du mois",
+  cgsldeth: "Mis à jour à l’enregistrement.",
+  cgslemp1: "En plus, payé par l’employeur",
+  cgslhs: "Heures sup.",
+  cgslrd: "Arrondi à 1 000",
   cgslav: "Avance et prêt à déduire",
   cgslavh:
     "Laissez vide pour déduire les avances du mois enregistrées dans Cigale : {a}. Sinon, tapez le total de l’état de salaire (avances + remboursement de prêt).",
@@ -6724,6 +6729,11 @@ Object.assign(L.en, {
   cgslct: "Contract",
   cgslcn: "Registered with CNSS",
   cgslbase: "Base salary",
+  cgsldet: "This month's calculation",
+  cgsldeth: "Updated when you save.",
+  cgslemp1: "On top, paid by the employer",
+  cgslhs: "Overtime",
+  cgslrd: "Rounded to 1 000",
   cgslav: "Advance and loan to deduct",
   cgslavh:
     "Leave empty to deduct this month’s advances recorded in Cigale: {a}. Otherwise type the total from the salary sheet (advances + loan repayment).",
@@ -8421,7 +8431,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 137;
+const APPV = 138;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -17305,6 +17315,35 @@ function cgPayAll(mo) {
       });
   return { L, T };
 }
+// how one person's pay is worked out, line by line like the salary sheet (what is saved, not what is being typed)
+function cgPayCard(p, mo) {
+  const r = cgPay(p, ((cgSal().mo || {})[mo] || {})[p.id] || {}, mo),
+    pc = String(cgSC().al).replace(".", S.cfg.lang === "fr" ? "," : "."),
+    row = (k, v, b) =>
+      `<div class="row"${b ? ' style="font-weight:700;border-top:1px solid var(--bd)"' : ""}><span>${k}</span><span style="white-space:nowrap">${nn(v)}</span></div>`,
+    opt = (k, v) => (v ? row(k, v) : "");
+  return (
+    `<div class="card" id="cgpc"><div class="ttl">${t("cgsldet")}</div><p class="mut" style="font-size:13px;margin:4px 0 0">${esc(p.n)} · ${esc(cgMoL(mo))} · ${t("cgsldeth")}</p>` +
+    row(t("cgslbase"), r.K) +
+    row(t("cgslal") + " " + pc + " %", r.al) +
+    opt(t("cgslhs"), r.hs) +
+    opt(t("cgslpr"), r.pr) +
+    row(t("cgslbr"), r.br, 1) +
+    row(t("cgslcs"), 0 - r.cs) +
+    row("RTS", 0 - r.rts) +
+    opt(t("cgslmed"), r.med) +
+    row(t("cgslnet"), r.net, 1) +
+    row(t("cgslav"), 0 - r.adv) +
+    opt(t("cgslrd"), r.pay - (r.net - r.adv)) +
+    row(t("cgslpay"), r.pay, 1) +
+    `<div class="ttl" style="margin-top:14px;font-size:16px">${t("cgslemp1")}</div>` +
+    row(t("cgslcp"), r.cp) +
+    row("VF", r.vf) +
+    row("TA", r.ta) +
+    row(t("cgslcost"), r.cost, 1) +
+    `</div>`
+  );
+}
 const cgNextMo = (mo) => {
   const d = new Date(mo + "-15T12:00:00");
   d.setMonth(d.getMonth() + 1);
@@ -17318,10 +17357,13 @@ function vCigSal() {
     ad = SES && SES.role === "admin";
   if (c.ed) {
     const f = c.ed,
+      sv = f.id && !f.off && (s.st || []).find((p) => p.id === f.id),
       inp = (k, lb, ph) =>
         `<div><label>${lb}</label><input data-sl="${k}" inputmode="numeric" placeholder="${ph || "0"}" value="${esc(f[k] || "")}" autocomplete="off"></div>`;
     return (
-      `<button class="btn s" data-a="cgslb">${t("back")}</button><div class="card"><div class="ttl">${t(f.id ? "cgsl1" : "cgslnew")}</div>` +
+      `<button class="btn s" data-a="cgslb">${t("back")}</button>` +
+      (sv ? `<div class="cgw"><div>${cgPayCard(sv, mo)}</div><div>` : "") +
+      `<div class="card"><div class="ttl">${t(f.id ? "cgsl1" : "cgslnew")}</div>` +
       `<label>${t("cgslnm")}</label><input data-sl="n" value="${esc(f.n || "")}" autocomplete="off"><label>${t("cgsljob")}</label><input data-sl="job" value="${esc(f.job || "")}" autocomplete="off">` +
       `<div class="two"><div><label>${t("cgslct")}</label><select data-sl="ct">${["CDI", "CDD", "STAGE"].map((z) => `<option${f.ct === z ? " selected" : ""}>${z}</option>`).join("")}</select></div>` +
       `<div><label>${t("cgslcn")}</label><select data-sl="cn"><option value="1"${f.cn !== "0" ? " selected" : ""}>${t("yes")}</option><option value="0"${f.cn === "0" ? " selected" : ""}>${t("no")}</option></select></div></div>` +
@@ -17338,7 +17380,8 @@ function vCigSal() {
       (f.id
         ? `<button class="btn s" data-a="cgsloff" style="margin-top:8px;color:var(--rd)">${t(f.off ? "cgslon" : "cgsloffb")}</button>`
         : "") +
-      `</div>`
+      `</div>` +
+      (sv ? `</div></div>` : "")
     );
   }
   if (c.rt) {

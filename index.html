@@ -6309,13 +6309,17 @@ Object.assign(L.fr, {
   cgslct: "Contrat",
   cgslcn: "Déclaré à la CNSS",
   cgslbase: "Salaire de base",
+  cgslav: "Avance et prêt à déduire",
+  cgslavh:
+    "Laissez vide pour déduire les avances du mois enregistrées dans Cigale : {a}. Sinon, tapez le total de l’état de salaire (avances + remboursement de prêt).",
+  cgslavc: "dans Cigale",
+  cgsldup:
+    "Déjà dans les prévus : {l}. Ajouter les salaires calculés les compterait deux fois. Touchez encore pour ajouter quand même.",
   cgslh30: "Heures sup. 30 %",
   cgslh60: "Heures sup. 60 %",
   cgslh100: "Heures sup. 100 %",
   cgslpr: "Primes du mois",
   cgslmed: "Remb. frais médicaux",
-  cgsladvh:
-    "Les avances sur salaire du mois (rubrique Avances sur salaire, payées à ce nom) sont déduites du net à payer.",
   cgsloffb: "Ne plus payer (départ)",
   cgslon: "Payer à nouveau",
   cgsloff: "Anciens employés",
@@ -6720,13 +6724,17 @@ Object.assign(L.en, {
   cgslct: "Contract",
   cgslcn: "Registered with CNSS",
   cgslbase: "Base salary",
+  cgslav: "Advance and loan to deduct",
+  cgslavh:
+    "Leave empty to deduct this month’s advances recorded in Cigale: {a}. Otherwise type the total from the salary sheet (advances + loan repayment).",
+  cgslavc: "in Cigale",
+  cgsldup:
+    "Already planned: {l}. Adding the calculated salaries would count them twice. Tap again to add anyway.",
   cgslh30: "Overtime 30%",
   cgslh60: "Overtime 60%",
   cgslh100: "Overtime 100%",
   cgslpr: "Bonuses this month",
   cgslmed: "Medical refund",
-  cgsladvh:
-    "Salary advances this month (heading Salary advances, paid to this name) are taken off the net pay.",
   cgsloffb: "Stop paying (left)",
   cgslon: "Pay again",
   cgsloff: "Former staff",
@@ -8413,7 +8421,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 136;
+const APPV = 137;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -17217,11 +17225,18 @@ const CGSB = [1000000, 3000000, 5000000, 10000000, 20000000];
 let CSL = null;
 const cgSal = () => (S.cig && S.cig.sal) || { cfg: {}, st: [], mo: {} },
   cgSC = () => Object.assign({}, CGSD, cgSal().cfg || {}),
+  // a name without accents nor word order: "Bah Hafiziou" on the salary sheet is "Hafiziou Bah" on an expense
   cgSk = (n) =>
     String(n || "")
-      .trim()
-      .toLowerCase();
-// salary advances paid to one person in a month (heading "avs"), taken off the net pay
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean)
+      .sort()
+      .join(" ");
+// salary advances paid to one person in a month (heading "avs"), taken off the net pay unless the total to deduct
+// was typed for the month (av: the salary sheet's figure, which also has loan repayments)
 function cgSalAdv(n, mo) {
   return cgR()
     .filter(
@@ -17249,13 +17264,33 @@ function cgPay(p, v, mo) {
   rts = Math.round(rts);
   const med = +v.med || 0,
     net = br - cs - rts + med,
-    adv = cgSalAdv(p.n, mo),
+    advc = cgSalAdv(p.n, mo),
+    adv = v.av === undefined ? advc : +v.av || 0,
     pay = Math.round(net / 1000) * 1000 - adv,
     cp = Math.round((cb * c.cp) / 100),
     vb = br - cb * 0.06,
     vf = Math.round((vb * c.vf) / 100),
     ta = Math.round((vb * c.ta) / 100);
-  return { K, al, hs, pr, br, cb, cs, rb, rts, med, net, adv, pay, cp, vf, ta, cost: br + cp + vf + ta };
+  return {
+    K,
+    al,
+    hs,
+    pr,
+    br,
+    cb,
+    cs,
+    rb,
+    rts,
+    med,
+    net,
+    adv,
+    advc,
+    pay,
+    cp,
+    vf,
+    ta,
+    cost: br + cp + vf + ta,
+  };
 }
 function cgPayAll(mo) {
   const s = cgSal(),
@@ -17296,8 +17331,8 @@ function vCigSal() {
         )
         .join("")}</select></div></div>` +
       `<div class="ttl" style="margin-top:14px;font-size:16px">${esc(cgMoL(mo))}</div>` +
-      `<div class="two">${inp("h30", t("cgslh30"))}${inp("h60", t("cgslh60"))}</div><div class="two">${inp("h100", t("cgslh100"))}${inp("pr", t("cgslpr"))}</div><div class="two">${inp("med", t("cgslmed"))}<div></div></div>` +
-      `<p class="mut" style="font-size:13px">${t("cgsladvh")}</p>` +
+      `<div class="two">${inp("h30", t("cgslh30"))}${inp("h60", t("cgslh60"))}</div><div class="two">${inp("h100", t("cgslh100"))}${inp("pr", t("cgslpr"))}</div><div class="two">${inp("med", t("cgslmed"))}${inp("av", t("cgslav"), nn(cgSalAdv(f.n, mo)))}</div>` +
+      `<p class="mut" style="font-size:13px">${t("cgslavh").replace("{a}", nn(cgSalAdv(f.n, mo)))}</p>` +
       errh() +
       `<button class="btn" data-a="cgsls">${t("save")}</button>` +
       (f.id
@@ -17336,7 +17371,7 @@ function vCigSal() {
     (L.length
       ? L.map(
           ([p, r]) =>
-            `<div class="row" ${ad ? `data-a="cgsle" data-i="${p.id}" style="cursor:pointer"` : ""}><span><b>${esc(p.n)}</b><br><span class="mut" style="font-size:13px">${esc([p.job, p.ct, t("cgslbr") + " " + nn(r.br)].filter(Boolean).join(" · "))}${r.adv ? " · " + t("cgsladv") + " " + nn(r.adv) : ""}</span></span><b style="white-space:nowrap">${nn(r.pay)}</b></div>`,
+            `<div class="row" ${ad ? `data-a="cgsle" data-i="${p.id}" style="cursor:pointer"` : ""}><span><b>${esc(p.n)}</b><br><span class="mut" style="font-size:13px">${esc([p.job, p.ct, t("cgslbr") + " " + nn(r.br)].filter(Boolean).join(" · "))}${r.adv || r.advc ? " · " + t("cgsladv") + " " + nn(r.adv) + (r.adv !== r.advc ? " (" + t("cgslavc") + " " + nn(r.advc) + ")" : "") : ""}</span></span><b style="white-space:nowrap">${nn(r.pay)}</b></div>`,
         ).join("")
       : `<p class="mut">${t("cgslnone")}</p>`) +
     `</div>` +
@@ -17420,6 +17455,7 @@ function cgSalClick(a, b) {
           h100: sv(v.h100),
           pr: sv(v.pr),
           med: sv(v.med),
+          av: v.av === undefined ? "" : String(v.av),
         }
       : { ct: "CDD", cn: "1", m: "bank" };
     ERR = "";
@@ -17458,6 +17494,7 @@ function cgSalClick(a, b) {
         const n = k[0] === "h" ? Math.max(0, +String(f[k] || "").replace(",", ".") || 0) : cgNum(f[k]);
         if (n) v[k] = n;
       });
+      if (String(f.av || "").trim()) v.av = cgNum(f.av);
       if (Object.keys(v).length) m[id] = v;
       else delete m[id];
     });
@@ -17526,6 +17563,16 @@ function cgSalClick(a, b) {
       nx = cgNextMo(mo),
       { L, T } = cgPayAll(mo);
     if (!L.length) return false;
+    // salaries or CNSS already planned by hand: say so before adding the same money again
+    const dup = cgPlans(mo)
+      .filter((e) => !e.sal && e.dir === "out" && e.cat === "pers" && !(e.dn || {})[mo])
+      .concat(cgPlans(nx).filter((e) => !e.sal && e.dir === "out" && e.cat === "cnss" && !(e.dn || {})[nx]));
+    if (dup.length && c.dup !== mo) {
+      c.dup = mo;
+      toast(t("cgsldup").replace("{l}", dup.map((e) => e.lb + " " + nn(e.amt)).join(", ")));
+      return true;
+    }
+    c.dup = "";
     const pm = {};
     L.forEach(([p, r]) => (pm[p.m || "bank"] = (pm[p.m || "bank"] || 0) + r.pay));
     const W = Object.keys(pm)

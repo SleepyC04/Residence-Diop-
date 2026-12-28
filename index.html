@@ -1185,6 +1185,75 @@ select.pfx {
   white-space: nowrap;
   padding-right: 0;
 }
+/* printed list of expenses (cgExpPrint): the box to tick is "[ ]" in the PDF, drawn here */
+#rc .xpl {
+  font-variant-numeric: tabular-nums;
+}
+#rc .xpl .r {
+  padding-left: 10px;
+}
+#rc .xpl td:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#rc .xpl .xpf {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#rc .xpl .xpd td {
+  font-weight: 700;
+  padding-top: 8px;
+  border-bottom: 1px solid #000;
+}
+#rc .xpl .xpd {
+  break-after: avoid;
+}
+#rc .xpb {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #000;
+  border-radius: 2px;
+  font-size: 0;
+  vertical-align: -3px;
+  line-height: 14px;
+  overflow: hidden;
+}
+/* phone and till slip: the expense on the whole width, its numbers under it */
+@media screen and (max-width: 599px), print and (max-width: 90mm) {
+  #rc .xpl thead {
+    display: none;
+  }
+  #rc .xpl tr:not(.xpd) {
+    display: grid;
+    grid-template-columns: auto 1fr auto 24px;
+    padding: 5px 0;
+    break-inside: avoid;
+  }
+  #rc .xpl tr:not(.xpd) td {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  #rc .xpl td:first-child {
+    grid-area: 1 / 1 / 2 / 4;
+  }
+  #rc .xpl td:nth-child(2) {
+    padding-left: 0;
+  }
+  #rc .xpl .xpf {
+    text-align: left;
+  }
+  #rc .xpl td:nth-child(4) {
+    font-weight: 700;
+  }
+  #rc .xpl td:nth-child(5) {
+    grid-area: 1 / 4 / 3 / 5;
+    align-self: center;
+  }
+  #rc .xpl td[data-h]::before {
+    content: attr(data-h) " ";
+  }
+}
 /* printed report: money received by section and payment type (repPay) */
 #rc .rpT {
   font-weight: 700;
@@ -6071,6 +6140,17 @@ Object.assign(L.fr, {
   cgracc: "Fichiers et impression",
   cgsetc: "Réglages des caisses",
   cgeqp: "Nom, rubrique, n° ou montant",
+  cgpeb: "Imprimer la liste",
+  cgpet: "Liste des dépenses",
+  cgpeq: "Recherche : {q} (toutes dates)",
+  cgpen: "{n} dépenses, dont {k} sans n° de reçu",
+  cgpe1: "Dépense",
+  cgpe2: "Réf. reçu",
+  cgpe3: "Reçu",
+  cgpes: "Dépenses de la liste",
+  cgpef: "Frais bancaires sur dépenses et transferts",
+  cgpea: "Frais de carte Visa (automatiques)",
+  cgpex: "Annulées (non comptées)",
   cgeqn: "Rien trouvé.",
   cgeqr: "{n} lignes, toutes dates · sorties {a}",
   cgmor: "TVA, frais bancaires, avance",
@@ -6082,6 +6162,17 @@ Object.assign(L.en, {
   cgracc: "Files and printing",
   cgsetc: "Set up the accounts",
   cgeqp: "Name, heading, number or amount",
+  cgpeb: "Print the list",
+  cgpet: "List of expenses",
+  cgpeq: "Search: {q} (all dates)",
+  cgpen: "{n} expenses, {k} with no receipt number",
+  cgpe1: "Expense",
+  cgpe2: "Receipt ref.",
+  cgpe3: "Receipt",
+  cgpes: "Expenses in the list",
+  cgpef: "Bank fees on expenses and transfers",
+  cgpea: "Visa card fees (automatic)",
+  cgpex: "Cancelled (not counted)",
   cgeqn: "Nothing found.",
   cgeqr: "{n} lines, all dates · money out {a}",
   cgmor: "VAT, bank fees, advance",
@@ -8322,7 +8413,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 135;
+const APPV = 136;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -8534,6 +8625,7 @@ const ACCA = [
   "cgxt",
   "cgxp",
   "cgpr",
+  "cgpe",
   "cgco",
   "cgspo",
   "cggx",
@@ -11397,34 +11489,38 @@ const cgHead = (k, h) =>
 // Expenses: by day, the latest first. The search looks in every date: name, heading, note, slip number, N° or amount
 let EQ = "",
   EN = 80;
+// what the page lists: the dates chosen, or the search over every date
+function cgExpL() {
+  const q = cgNrm(EQ),
+    dg = EQ.replace(/\D/g, "");
+  return q
+    ? cgR()
+        .filter((e) => {
+          const w = cgNrm(
+            [
+              e.payee,
+              e.ty === "in"
+                ? cgIN(e.cat)
+                : e.ty === "tr"
+                  ? t("cgtr1") + " " + cgmL(e.m) + " " + cgmL(e.m2)
+                  : cgN(e.cat),
+              e.note,
+              e.ref,
+              e.no,
+            ].join(" "),
+          );
+          return (
+            q.split(" ").every((z) => w.includes(z)) || (dg.length > 2 && String(+e.amt || 0).startsWith(dg))
+          );
+        })
+        .sort((a, b) => (a.d !== b.d ? (a.d < b.d ? 1 : -1) : (a.at || "") < (b.at || "") ? 1 : -1))
+    : cigList(CP.from, CP.to)
+        .concat(cgAuto(CP.from, CP.to))
+        .sort((a, b) => (a.d !== b.d ? (a.d < b.d ? 1 : -1) : 0));
+}
 function cgExpRows() {
   const q = cgNrm(EQ),
-    dg = EQ.replace(/\D/g, ""),
-    all = q
-      ? cgR()
-          .filter((e) => {
-            const w = cgNrm(
-              [
-                e.payee,
-                e.ty === "in"
-                  ? cgIN(e.cat)
-                  : e.ty === "tr"
-                    ? t("cgtr1") + " " + cgmL(e.m) + " " + cgmL(e.m2)
-                    : cgN(e.cat),
-                e.note,
-                e.ref,
-                e.no,
-              ].join(" "),
-            );
-            return (
-              q.split(" ").every((z) => w.includes(z)) ||
-              (dg.length > 2 && String(+e.amt || 0).startsWith(dg))
-            );
-          })
-          .sort((a, b) => (a.d !== b.d ? (a.d < b.d ? 1 : -1) : (a.at || "") < (b.at || "") ? 1 : -1))
-      : cigList(CP.from, CP.to)
-          .concat(cgAuto(CP.from, CP.to))
-          .sort((a, b) => (a.d !== b.d ? (a.d < b.d ? 1 : -1) : 0)),
+    all = cgExpL(),
     out = (e) => (e.x ? 0 : (e.ty === "in" || e.ty === "tr" ? 0 : +e.amt || 0) + (e.auto ? 0 : +e.fee || 0)),
     D = {};
   all.forEach((e) => (D[e.d] = (D[e.d] || 0) + out(e)));
@@ -11450,6 +11546,60 @@ function cgExpRows() {
       : "")
   );
 }
+// The same list on paper, the oldest day first, with a box to tick for each paper receipt found. Money in and
+// transfers are left out; bank fees have one line each at the end, so the total is the page's "Total money out"
+function cgExpPrint() {
+  const all = cgExpL().reverse(),
+    q = EQ.trim(),
+    sum = (l, k) => l.reduce((a, e) => a + (+e[k] || 0), 0),
+    L = all.filter((e) => !e.ty && !e.auto),
+    E = L.filter((e) => !e.x && +e.amt),
+    X = L.filter((e) => e.x),
+    fee = sum(
+      all.filter((e) => !e.x && !e.auto),
+      "fee",
+    ),
+    au = sum(
+      all.filter((e) => e.auto),
+      "amt",
+    ),
+    row = (e, box) =>
+      `<tr><td><b>${esc(e.payee || "—")}</b><br>${esc([cgN(e.cat), cgmL(e.m), e.note].filter(Boolean).join(" · "))}${+e.fee > 0 ? ` · + ${t("cgfee1")} ${nn(+e.fee)}` : ""}</td><td class="r" data-h="N°">${esc(e.no || "")}</td><td class="r xpf" data-h="${cgFr() ? "Réf." : "Ref."}">${esc(e.ref || "—")}</td><td class="r">${nn(+e.amt || 0)}</td><td class="r">${box ? '<i class="xpb">[ ]</i>' : ""}</td></tr>`,
+    line = (k, v) => `<div class="row"><span>${t(k)}</span><span>${nn(v)}</span></div>`,
+    days = (l, box) => {
+      let d = "";
+      return l
+        .map((e) => {
+          const h =
+            e.d === d
+              ? ""
+              : `<tr class="xpd"><td colspan="5">${esc(dlong(e.d))} ${e.d.slice(0, 4)}</td></tr>`;
+          d = e.d;
+          return h + row(e, box);
+        })
+        .join("");
+    },
+    tb = (l, box) =>
+      `<table class="xpl"><thead><tr><th>${t("cgpe1")}</th><th class="r">N°</th><th class="r">${t("cgpe2")}</th><th class="r">${t("cgamt")}</th><th class="r">${box ? t("cgpe3") : ""}</th></tr></thead><tbody>${days(l, box)}</tbody></table>`;
+  if (!L.length && !fee && !au) return toast(t("cgnone"));
+  showHtml(
+    `<div class="c"><b>${esc(S.cfg.name)}</b><br><b>${t("cgpet")}</b><br>${q ? esc(t("cgpeq").replace("{q}", () => q)) : dlabel(CP.from) + " → " + dlabel(CP.to)} · ${esc(S.cfg.cur)}<br>${t(
+      "cgpen",
+    )
+      .replace("{n}", E.length)
+      .replace("{k}", E.filter((e) => !e.ref).length)}</div><hr>` +
+      (E.length ? tb(E, 1) + "<hr>" : "") +
+      line("cgpes", sum(E, "amt")) +
+      (fee ? line("cgpef", fee) : "") +
+      (au ? line("cgpea", au) : "") +
+      `<div class="net"><span>${t("cgtotexp")}</span><span>${f(sum(E, "amt") + fee + au)}</span></div>` +
+      (X.length ? `<hr><b>${t("cgpex")}</b>${tb(X)}` : ""),
+    1,
+    null,
+    "",
+    (cgFr() ? "Depenses-" : "Expenses-") + (q ? iso(new Date()) : CP.from + "_" + CP.to),
+  );
+}
 function vCigExp() {
   const ad = SES && SES.role === "admin",
     out = cgOuts(CP.from, CP.to).reduce((a, e) => a + e.amt, 0);
@@ -11460,7 +11610,7 @@ function vCigExp() {
         ? `<div class="pga"><button class="btn s" data-a="cgin">${t("cginb")}</button><button class="btn s" data-a="cgt">${t("cgtrb")}</button><button class="btn" data-a="cgn">${t("cgnew")}</button></div>`
         : "",
     ) +
-    `<div class="cgw"><div>${cgPer()}<div class="card"><div class="row" style="padding:0;font-weight:700;font-size:17px"><span>${t("cgtotexp")}</span><span>${f(out)}</span></div></div></div>` +
+    `<div class="cgw"><div>${cgPer()}<div class="card"><div class="row" style="padding:0;font-weight:700;font-size:17px"><span>${t("cgtotexp")}</span><span>${f(out)}</span></div><button class="btn s" data-a="cgpe" style="margin-top:10px">🖨 ${t("cgpeb")}</button></div></div>` +
     `<div><div class="srch">${UI.find}<input id="cgeq" type="text" autocomplete="off" value="${esc(EQ)}" placeholder="${esc(t("cgeqp"))}" aria-label="${esc(t("cgeqp"))}"><button class="sclr" data-ui="clr" aria-label="${esc(t("q_clr"))}">✕</button></div><div id="cgel">${cgExpRows()}</div></div></div>`
   );
 }
@@ -17777,6 +17927,10 @@ function cigClick(a, b) {
   }
   if (a === "cgpr") {
     if (cigOn()) cgPrint();
+    return false;
+  }
+  if (a === "cgpe") {
+    if (cigOn()) cgExpPrint();
     return false;
   }
   if (a.startsWith("cgbd") || a.startsWith("cgbt")) return bdClick(a, b);

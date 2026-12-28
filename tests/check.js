@@ -254,7 +254,7 @@ async function closeDay(p, who) {
   ok(who, "the day picked in Réglages is the one closed", l.join() === "2027-01-15", l);
 }
 
-// Cigale, every day: counting the cash, an expense, the same one again, a locked month
+// Cigale, every day: counting the cash, an expense, the same one again, the printed list, a locked month
 async function cigale(p, who) {
   const tap = async (a, x) => {
       await p.click(`#app [data-a=${a}]${x || ""}`);
@@ -293,6 +293,16 @@ async function cigale(p, who) {
   await expense();
   ok(who, "Cigale, the same slip again is asked about", (await exps()) === 1, await exps());
   await tap("cgdq", "[data-v=x]");
+  await go(p, "cig");
+  await tap("cgpe");
+  const l = await p.evaluate(() => ({
+    n: document.querySelectorAll("#rb .xpb").length,
+    tot: document.querySelector("#rb .net span:last-child").textContent,
+    out: f(cgOuts(CP.from, CP.to).reduce((a, e) => a + e.amt, 0)),
+  }));
+  ok(who, "Cigale, the printed list of expenses has the page's total", l.n === 1 && l.tot === l.out, l);
+  await p.click("#rc .rcx");
+  await wait(p);
   await go(p, "cgrep");
   await tap("cglk", '[data-mo="2026-12"]');
   await tap("cglkg");

@@ -446,6 +446,174 @@ async function services(b, screen, role) {
   if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
 }
 
+// Shops with stock: products, a delivery by the carton, sales at both prices, credit, a cancelled receipt, a count
+async function shop(b, screen, role) {
+  const who = screen + ", shop " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await p.evaluate(() => {
+      Object.assign(S.cfg, { name: "Essai Boutique", btype: "shop", tvaDirect: 0, ttc: 1 });
+      S.menu = [];
+      S.cats = [];
+      S.rooms = [];
+      S.cloud.co = "essai";
+      S.clis = [{ id: "c1", n: "Salon Bah", wh: 1, at: "2027-01-01T08:00:00.000Z" }];
+      V = "tabs";
+      R();
+    });
+    const nav = () =>
+        p.evaluate(() =>
+          [...document.querySelectorAll("nav > button")]
+            .filter((e) => e.offsetParent)
+            .map((e) => e.dataset.v),
+        ),
+      q = (n) =>
+        p.evaluate((n) => ((KM = null), [kpS(S.prds.find((z) => z.n === n)).q, S.stks.length].join()), n);
+    ok(
+      who,
+      "stock in the menu",
+      (await nav()).includes("stk") && !(await nav()).includes("res"),
+      await nav(),
+    );
+    if (role === "admin") {
+      await p.locator("nav [data-v=stk]").click();
+      await wait(p);
+      await tap(p, "main [data-a=kpnew]");
+      for (const [k, v] of [
+        ["n", "Savon"],
+        ["c", "Soins"],
+        ["p", "15 000"],
+        ["p2", "12000"],
+        ["q0", "10"],
+        ["pc", "8000"],
+        ["min", "5"],
+      ])
+        await type(p, `[data-kpp=${k}]`, v);
+      await tap(p, "summary:has-text('Carton')");
+      await p.selectOption("[data-kpp=pkn]", "ctn");
+      await wait(p);
+      await type(p, "[data-kpp=pkq]", "24");
+      await tap(p, "[data-a=kpsv]:not([data-n])");
+      ok(who, "product saved with its opening stock", (await q("Savon")) === "10,1", await q("Savon"));
+      await tap(p, "main [data-a=kpin]");
+      await type(p, "[data-kpd=q]", "2");
+      await type(p, "[data-kpd=c]", "240000");
+      await type(p, "[data-kpd=fr]", "48000");
+      await tap(p, "[data-a=kpds]");
+      // 10 at 8 000 and 48 at 10 000 + 1 000 of transport
+      ok(
+        who,
+        "delivery of 2 cartons: 48 units, average cost with transport",
+        await p.evaluate(() => kpS(S.prds[0]).q === 58 && Math.round(kpS(S.prds[0]).a) === 10483),
+        await p.evaluate(() => kpS(S.prds[0])),
+      );
+    } else
+      await p.evaluate(() => {
+        S.prds = [
+          {
+            id: "p1",
+            n: "Savon",
+            c: "Soins",
+            u: "pce",
+            p: 15000,
+            p2: 12000,
+            min: 5,
+            pc: 8000,
+            pkn: "ctn",
+            pkq: 24,
+            at: "2027-01-01T08:00:00.000Z",
+          },
+        ];
+        S.stks = [
+          {
+            id: "s1",
+            ty: "cnt",
+            at: "2027-01-01T08:00:00.000Z",
+            by: "A",
+            ls: [{ pid: "p1", q: 58, c: 8000 }],
+          },
+        ];
+        save();
+        R();
+      });
+    await p.locator("nav [data-v=tabs]").click();
+    await wait(p);
+    await tap(p, "main [data-a=nb]");
+    await type(p, "#kpq", "sav");
+    await tap(p, "[data-a=kpadd]");
+    await tap(p, "[data-a=kpp]");
+    ok(who, "retail price", (await p.evaluate(() => due(tab()))) === 30000);
+    await type(p, "[data-kpl=p]", "14000");
+    await tap(p, "main [data-a=ap]");
+    let r = await p.evaluate(() => {
+      const k = kept();
+      return [k.tabs.length, k.rec.length, k.rec[0].snap.tot, k.rec[0].snap.ls[0].q, $("rc").style.display];
+    });
+    ok(who, "paid in full: receipt made at once, at the agreed price", r.join() === "0,1,28000,2,flex", r);
+    ok(who, "stock down after the sale", (await q("Savon")).startsWith("56,"), await q("Savon"));
+    await p.click("#rc .rcx");
+    await wait(p);
+    await tap(p, "main [data-a=nb]");
+    await tap(p, "[data-a=kpadd]");
+    ok(who, "no credit without a customer", (await p.locator("main [data-a=ivgo]").count()) === 0);
+    await p.selectOption("main [data-clp]", "c1");
+    await wait(p);
+    ok(who, "wholesale customer, wholesale price", (await p.evaluate(() => due(tab()))) === 12000);
+    await tap(p, "[data-a=kppk]");
+    await type(p, "#pa", "88000");
+    await tap(p, "main [data-a=ap]");
+    await tap(p, "main [data-a=ivgo]:not([data-ok])");
+    await tap(p, "main [data-a=ivgo][data-ok]");
+    r = await p.evaluate(() => [S.rec[0].inv, S.rec[0].snap.tot, invLeft(S.rec[0]), cliOwed(S.clis[0])]);
+    ok(who, "a carton sold on credit, part paid", r.join() === "1,288000,200000,200000", r);
+    ok(who, "goods sold on credit left the stock", (await q("Savon")).startsWith("32,"), await q("Savon"));
+    if (role === "admin") {
+      await tap(p, "#ipb");
+      await type(p, "#ipa", "50000");
+      await tap(p, "[data-a=ivsave]");
+      ok(who, "credit payment", (await p.evaluate(() => cliOwed(S.clis[0]))) === 150000);
+      const d = await p.evaluate(() => kpFig(wday(), wday()));
+      ok(who, "profit = sales less average cost", d.s === 316000 && Math.round(d.c) === 272552, d);
+      await tap(p, "#vdb");
+      await p.locator("main textarea, main input").last().fill("essai");
+      await p.evaluate(() => (ER.reason = "essai"));
+      await p.evaluate(() => document.querySelector("[data-a=vok]").click());
+      await wait(p);
+      ok(
+        who,
+        "a cancelled receipt puts the goods back",
+        (await q("Savon")).startsWith("56,"),
+        await q("Savon"),
+      );
+      await p.evaluate(() => ($("rc").style.display = "none"));
+      await p.locator("nav [data-v=stk]").click();
+      await wait(p);
+      await tap(p, "main [data-a=kpcnt]");
+      await type(p, "[data-kpd=n]", "50");
+      await tap(p, "[data-a=kpcs]");
+      ok(who, "the count sets the stock", (await q("Savon")).startsWith("50,"), await q("Savon"));
+      await go(p, "rep");
+      await go(p, "set");
+    } else {
+      await p.evaluate(() => ($("rc").style.display = "none"));
+      await p.locator("nav [data-v=stk]").click();
+      await wait(p);
+      await tap(p, "main [data-a=kpo]");
+      const tx = await p.evaluate(() => $("app").textContent);
+      ok(
+        who,
+        "seller sees the stock, not the buying price",
+        tx.includes("32") && !/Coût moyen|Valeur du stock|Modifier/.test(tx),
+        tx,
+      );
+    }
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
 async function run(b, screen, role) {
   const who = screen + ", " + role;
   let p;
@@ -476,6 +644,8 @@ async function run(b, screen, role) {
       .concat([
         [services, "phone", "admin"],
         [services, "tablet", "staff"],
+        [shop, "phone", "admin"],
+        [shop, "tablet", "staff"],
       ]);
   const next = async () => {
     for (let j; (j = jobs.shift());) await j[0](b, j[1], j[2]);

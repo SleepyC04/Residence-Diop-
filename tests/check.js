@@ -310,6 +310,131 @@ async function cigale(p, who) {
   ok(who, "Cigale, nothing is added to a locked month", (await exps()) === 1, await exps());
 }
 
+// A company in services and trade: a client, a quote, its invoice, a payment; nothing of a hotel on its screens
+async function services(b, screen, role) {
+  const who = screen + ", services, " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await p.evaluate(() => {
+      Object.assign(S.cfg, { name: "Essai Services", btype: "svc", tvaAcct: 1, ttc: 0 });
+      S.menu = JSON.parse(JSON.stringify(SVM));
+      S.cats = SVC.slice();
+      S.rooms = [];
+      S.cloud.co = "essai";
+      V = "tabs";
+      R();
+    });
+    const nav = await p.evaluate(() =>
+      [...document.querySelectorAll("nav > button")].filter((e) => e.offsetParent).map((e) => e.dataset.v),
+    );
+    ok(who, "clients in the menu, no bookings", nav.includes("cli") && !nav.includes("res"), nav);
+    await p.locator("nav [data-v=cli]").click();
+    await wait(p);
+    await tap(p, "main [data-a=svcn]");
+    await type(p, "[data-clf=n]", "Kaba BTP");
+    await type(p, "[data-clf=nif]", "123456789");
+    await type(p, "[data-clf=tel]", "620000000");
+    await tap(p, "[data-a=svcs]");
+    ok(
+      who,
+      "client saved",
+      (await p.evaluate(() => kept().clis.map((c) => [c.n, c.nif, c.tel].join()))).join() ===
+        "Kaba BTP,123456789,620000000",
+    );
+    await tap(p, "[data-a=svcq]");
+    await type(p, "[data-qf=ob]", "Pose de deux climatiseurs");
+    await type(p, "#svn", "Installation");
+    await type(p, "#svq", "2");
+    await type(p, "#svp", "500000");
+    await tap(p, "[data-a=svl]");
+    await tap(p, "[data-a=svqm] >> nth=2");
+    let q = await p.evaluate(() => kept().quos.map((z) => [z.label, !!z.ci, z.items.length, calc(z).tot]));
+    // (2 x 500 000 + 250 000) + 18 %
+    ok(who, "quote saved with its lines and VAT", q.join() === "Kaba BTP,true,2,1475000", q);
+    ok(who, "a quote is no sale and no debt", (await p.evaluate(() => cliOwed(S.clis[0]))) === 0);
+    await tap(p, "[data-a=svqp]");
+    const doc = await p.evaluate(() => $("rb").textContent);
+    ok(
+      who,
+      "the printed quote names the client, the tax number and the subject",
+      ["DEVIS", "Kaba BTP", "123456789", "climatiseurs", "1 475 000"].every((z) =>
+        doc.replace(/[\u00a0\u202f]/g, " ").includes(z),
+      ),
+      doc.slice(0, 300),
+    );
+    const pdf = await p.evaluate(async () => {
+      const u = new Uint8Array(await buildInvoicePdf(quoDoc(quo())).arrayBuffer());
+      return Array.from(u, (c) => String.fromCharCode(c)).join("");
+    });
+    ok(
+      who,
+      "its PDF has a place to sign and no hotel words",
+      /Bon pour accord/.test(pdf) && !/jour r/.test(pdf),
+    );
+    await p.click("#rc .rcx");
+    await wait(p);
+    await tap(p, "[data-a=svqi]");
+    ok(
+      who,
+      "the accepted quote opens the client's bill",
+      await p.evaluate(() => V === "tab" && tab().ci === S.clis[0].id && due(tab()) === 1475000),
+    );
+    if (role === "admin") {
+      await tap(p, "main [data-a=ivgo]:not([data-ok])");
+      await tap(p, "main [data-a=ivgo][data-ok]");
+      const r = await p.evaluate(() => {
+        const k = kept();
+        return [k.tabs.length, k.rec.length, k.rec[0].inv, k.rec[0].cl.nif, invLeft(S.rec[0])];
+      });
+      ok(who, "invoice made, still to pay", r.join() === "0,1,1,123456789,1475000", r);
+      ok(who, "the client owes the invoice", (await p.evaluate(() => cliOwed(S.clis[0]))) === 1475000);
+      await tap(p, "#ipb");
+      await type(p, "#ipa", "475000");
+      await tap(p, "[data-a=ivsave]");
+      ok(
+        who,
+        "part payment taken off what the client owes",
+        (await p.evaluate(() => cliOwed(S.clis[0]))) === 1000000,
+      );
+      await p.evaluate(() => ($("rc").style.display = "none"));
+      await go(p, "set");
+      ok(
+        who,
+        "no partner of another company",
+        !(await p.evaluate(() => /Fagan|Zenab/.test($("app").innerHTML))),
+      );
+      await p.evaluate(() => (SETG = "biz"));
+      await go(p, "set");
+      await tap(p, "main [data-a=pta]");
+      await type(p, "[data-ptn]", "Associé Un");
+      ok(
+        who,
+        "own partner saved with an account",
+        await p.evaluate(
+          () =>
+            kept().cfg.ptn[0].n === "Associé Un" && assocs()[0].acc === "462001" && METS().includes("assoc"),
+        ),
+      );
+    } else {
+      const tot = await p.evaluate(() => Math.round(due(tab())));
+      await type(p, "#pa", String(tot));
+      await tap(p, "[data-a=ap]");
+      await tap(p, "[data-a=close]:not([data-ok])");
+      await tap(p, "[data-a=close][data-ok]");
+      ok(
+        who,
+        "paid at once, closed, nothing owed",
+        await p.evaluate(() => kept().rec.length === 1 && cliOwed(S.clis[0]) === 0),
+      );
+    }
+    ok(who, "the quote says invoiced", (await p.evaluate(() => quoSt(S.quos[0]))) === "inv");
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
 async function run(b, screen, role) {
   const who = screen + ", " + role;
   let p;
@@ -335,9 +460,14 @@ async function run(b, screen, role) {
 (async () => {
   markers();
   const b = await chromium.launch(),
-    jobs = Object.keys(SCREENS).flatMap((s) => ["admin", "staff", "bar", "rooms"].map((r) => [s, r]));
+    jobs = Object.keys(SCREENS)
+      .flatMap((s) => ["admin", "staff", "bar", "rooms"].map((r) => [run, s, r]))
+      .concat([
+        [services, "phone", "admin"],
+        [services, "tablet", "staff"],
+      ]);
   const next = async () => {
-    for (let j; (j = jobs.shift());) await run(b, ...j);
+    for (let j; (j = jobs.shift());) await j[0](b, j[1], j[2]);
   };
   await Promise.all([next(), next(), next()]);
   await b.close();

@@ -636,6 +636,224 @@ async function run(b, screen, role) {
   if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
 }
 
+// a shop with Cigale: a delivery is entered once and is right in the stock, the tills and the accounts
+async function shopCig(b, screen, role) {
+  const who = screen + ", shop + Cigale " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await p.evaluate(() => {
+      Object.assign(S.cfg, { name: "Essai Boutique", btype: "shop", tvaDirect: 0, ttc: 1 });
+      S.menu = [];
+      S.cats = [];
+      S.rooms = [];
+      S.cloud.co = "essai";
+      S.clis = [{ id: "c1", n: "Salon Bah", tel: "620000000", at: "2027-01-01T08:00:00.000Z" }];
+      S.prds = [
+        {
+          id: "p1",
+          n: "Savon",
+          u: "pce",
+          p: 15000,
+          p2: 12000,
+          min: 5,
+          pc: 8000,
+          at: "2027-01-01T08:00:00.000Z",
+        },
+      ];
+      S.stks = [
+        { id: "s1", ty: "cnt", at: "2027-01-01T08:00:00.000Z", by: "A", ls: [{ pid: "p1", q: 10, c: 8000 }] },
+      ];
+      save();
+      R();
+    });
+    // the same figures everywhere: Reports, Cigale's result, the journals and the stock itself
+    const same = (what) =>
+      p
+        .evaluate(() => {
+          KM = null;
+          const a = "2027-01-01",
+            z = wday(),
+            n = (x) => Math.round(x),
+            js = cgJournals(a, z).flatMap((q) => q[1]),
+            co = cgOuts(a, z, 1).reduce((s, l) => s + l.amt, 0);
+          let db = 0,
+            cr = 0,
+            c6 = 0;
+          js.forEach((l) => {
+            db += l[8];
+            cr += l[9];
+            if (/^6/.test(String(l[4]))) c6 += l[8] - l[9];
+          });
+          return { db: n(db), cr: n(cr), c6: n(c6), co: n(co), n: js.length };
+        })
+        .then((r) =>
+          ok(
+            who,
+            what + ": journals balanced, same costs",
+            r.n && Math.abs(r.db - r.cr) < 2 && Math.abs(r.c6 - r.co) < 2,
+            r,
+          ),
+        );
+    if (role !== "admin") {
+      // the accountant and the viewer read everything and change nothing
+      for (const v of ["tabs", "stk", "rep", "cig", "cgexp", "cgmon", "cgrep", "cgbud"]) await go(p, v);
+      await go(p, "stk");
+      const n = await p.locator("main [data-a=kpin]:visible, main [data-a=kpnew]:visible").count();
+      ok(who, "no button to change the stock", n === 0, n);
+      const x = await p.evaluate(() => $("app").textContent);
+      ok(who, "stock value shown", x.replace(/\s/g, "").includes("80000"), x.slice(0, 300));
+      ok(who, "no error in the page", !p.errs.length, p.errs);
+      return;
+    }
+    const pos = () => p.evaluate(() => cigPos(wday(), wday()).cash.fin);
+    const c0 = await pos();
+    await p.locator("nav [data-v=stk]").click();
+    await wait(p);
+    await tap(p, "main [data-a=kpin]");
+    await type(p, "[data-kpd=sup]", "Grossiste Madina");
+    if (!(await p.locator("[data-kpd=q]").count())) await tap(p, "[data-a=kpda]");
+    await type(p, "[data-kpd=q]", "20");
+    await type(p, "[data-kpd=c]", "9000");
+    await type(p, "[data-kpd=fr]", "20000");
+    await tap(p, '[data-a=kpdp][data-w="part"]');
+    await type(p, "[data-kpd=pa]", "60000");
+    await tap(p, "[data-a=kpds]");
+    let r = await p.evaluate(() => {
+      const s = S.stks.find((z) => z.ty === "in");
+      return [s && s.cg, S.exps.filter((e) => e.stk === s.id).length, s && kpDue(s), kpS(S.prds[0]).q];
+    });
+    ok(who, "delivery part paid: invoice, payment and transport", r.join() === "1,3,120000,30", r);
+    ok(who, "cash down by what was paid", c0 - (await pos()) === 80000, [c0, await pos()]);
+    await same("after a delivery");
+    // the line made by the delivery is changed on the delivery only
+    const id = await p.evaluate(() => S.exps.find((e) => e.stk && e.ty !== "inv").id);
+    r = await p.evaluate((id) => {
+      cigClick("cgo", { dataset: { z: id } });
+      R();
+      return [
+        $("app").querySelectorAll("[data-a=kpdo]").length,
+        $("app").querySelectorAll("[data-a=cgs]").length,
+      ];
+    }, id);
+    ok(who, "a delivery's payment is locked in Cigale", r[0] > 0, r);
+    // pay the rest from the delivery
+    await p.evaluate(() => {
+      V = "stk";
+      KP.v = "dlv";
+      KP.sid = S.stks.find((z) => z.ty === "in").id;
+      R();
+    });
+    await type(p, "#kpya", "120 000");
+    await tap(p, "[data-a=kpsp]");
+    r = await p.evaluate(() => [
+      kpDue(S.stks.find((z) => z.ty === "in")),
+      cgSup().reduce((s, z) => s + z.bal, 0),
+    ]);
+    ok(who, "supplier paid in full", r.join() === "0,0", r);
+    await same("after paying the supplier");
+    // sold on credit, paid back later by the customer
+    await p.locator("nav [data-v=tabs]").click();
+    await wait(p);
+    await tap(p, "main [data-a=nb]");
+    await tap(p, "[data-a=kpadd]");
+    await tap(p, "[data-a=kpp]");
+    await p.selectOption("main [data-clp]", "c1");
+    await wait(p);
+    await tap(p, "main [data-a=ivgo]:not([data-ok])");
+    await tap(p, "main [data-a=ivgo][data-ok]");
+    const c1 = await pos();
+    await tap(p, "#ipb");
+    await type(p, "#ipa", "10000");
+    await tap(p, "[data-a=ivsave]");
+    ok(who, "a credit paid back is in the till", (await pos()) - c1 === 10000, [c1, await pos()]);
+    r = await p.evaluate(() => {
+      const a = wday(),
+        d = kpFig(a, a),
+        k = kept();
+      return [d.s, Math.round(d.c), k.crps.length, (k.rec[0].pays || []).filter((q) => q.cr).length];
+    });
+    // 10 at 8 000 and 20 at 9 000 + 1 000 of transport
+    ok(who, "sales and cost of the goods", r[0] === 30000 && r[1] === 18667 && r[2] === 1, r);
+    await same("after a sale on credit");
+    // the delivery is cancelled: everything it wrote goes with it, the payment made later too or it is said
+    await p.evaluate(() => {
+      $("rc").style.display = "none";
+      V = "stk";
+      KP.v = "dlv";
+      KP.sid = S.stks.find((z) => z.ty === "in").id;
+      R();
+    });
+    await tap(p, "[data-a=kpxin]");
+    await tap(p, ".btn[data-a=kpxin][style]");
+    r = await p.evaluate(() => {
+      const s = S.stks.find((z) => z.ty === "in");
+      KM = null;
+      return [!!s.x, S.exps.filter((e) => e.stk === s.id && !e.x).length, kpS(S.prds[0]).q];
+    });
+    ok(who, "a cancelled delivery takes its lines back", r.join() === "true,0,8", r);
+    await same("after cancelling the delivery");
+    // a product list pasted from Excel or a notebook
+    await p.evaluate(() => {
+      KP = KP0();
+      V = "stk";
+      R();
+    });
+    await p.locator("main [data-a=kpimp]").first().click();
+    await wait(p);
+    await p.fill(
+      "#kpi",
+      "Produit\tPrix détail\tPrix gros\tPrix achat\tQuantité\nCrème\t25 000\t22 000\t15 000\t4\nSavon\t1\t1\t1\t1",
+    );
+    await tap(p, "[data-a=kpir]");
+    await tap(p, "[data-a=kpig]");
+    r = await p.evaluate(() => {
+      const z = S.prds.find((q) => q.n === "Crème");
+      KM = null;
+      return z ? [S.prds.length, z.p, z.p2, kpS(z).q, Math.round(kpS(z).a)] : S.prds;
+    });
+    ok(who, "list pasted, known product left alone", r.join() === "2,25000,22000,4,15000", r);
+    await same("after the list");
+    // months of receipts are kept packed and read back whole
+    r = await p.evaluate(() => {
+      const x = S.rec[0],
+        s = JSON.stringify(x);
+      for (let i = 0; i < 300; i++) {
+        const d = new Date(Date.UTC(2026, 6, 1 + (i % 150), 10)),
+          z = JSON.parse(s);
+        Object.assign(z, {
+          no: iso(d).replace(/-/g, "") + "-ZZ-" + i,
+          id: "old" + i,
+          at: d.toISOString(),
+          ts: d.toISOString(),
+          _s: 1,
+        });
+        delete z.inv;
+        S.rec.push(z);
+        S.cloud.h["rec|" + z.no] = cj(z);
+      }
+      recSort();
+      save();
+      const parts = Object.keys(localStorage).filter((k) => k.startsWith(KEY + "-r-")).length;
+      return [S.rec.length, kept().rec.length, parts];
+    });
+    ok(who, "old receipts packed", r[0] === 301 && r[2] > 1, r);
+    await p.reload();
+    await p.clock.runFor(1000);
+    const n = await p.evaluate(() => S.rec.length);
+    ok(who, "every receipt back after opening again", n === 301, n);
+    for (const v of ["tabs", "stk", "rep", "set", "cig", "cgexp", "cgmon", "cgrep", "cgbud", "cgfut"]) {
+      await go(p, v);
+      const w = await p.evaluate(
+        () => ($("app").textContent.match(/chambre|nuitée|hôtel|touristique|petit.déj/i) || [""])[0],
+      );
+      ok(who, "no hotel word on " + v, !w, w);
+    }
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
 (async () => {
   markers();
   const b = await chromium.launch(),
@@ -646,6 +864,9 @@ async function run(b, screen, role) {
         [services, "tablet", "staff"],
         [shop, "phone", "admin"],
         [shop, "tablet", "staff"],
+        [shopCig, "phone", "admin"],
+        [shopCig, "tablet", "accountant"],
+        [shopCig, "phone", "viewer"],
       ]);
   const next = async () => {
     for (let j; (j = jobs.shift());) await j[0](b, j[1], j[2]);

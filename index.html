@@ -2889,6 +2889,27 @@ details.stay > summary .mut {
   text-align: right;
   white-space: nowrap;
 }
+@media (min-width: 600px) and (max-width: 1099px) {
+  .smr.s4:has(> :nth-child(4)) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 900px) and (max-width: 1099px) {
+  .smr.s4:has(> :nth-child(4)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.kpta {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--tx);
+  font: 15px/1.5 var(--ff);
+}
 .smr {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -3029,6 +3050,10 @@ main.v-rep .row > :last-child {
   }
   .smc:first-child {
     grid-column: 1 / -1;
+  }
+  /* four cards: two by two */
+  .smr.s4 .smc:first-child:nth-last-child(4) {
+    grid-column: auto;
   }
 }
 /* ---- Calme: icons in the bottom menu ---- */
@@ -5008,6 +5033,7 @@ const CLOUD = {
     "cardFee",
     "veille",
     "lcp",
+    "qt",
     "logoOn",
     "sigOn",
     "sigPr",
@@ -5069,6 +5095,7 @@ let S = {
   quos: [],
   prds: [],
   stks: [],
+  crps: [],
   exps: [],
   cig: {},
   ctr: { d: "", n: 0 },
@@ -5086,6 +5113,145 @@ try {
     S.cfg = Object.assign({}, d, o.cfg);
   }
 } catch (e) {}
+// A shop makes many small receipts, and the browser keeps about 5 MB. So in a shop the receipts older than 3 days that
+// the server already has are kept apart, ten days at a time and compressed (keys KEY-r-YYYYMMn, about ten times
+// smaller); KEY-r-ix says what each one holds. In memory nothing changes: S.rec has them all.
+// zip: LZW on the UTF-8 bytes, one character per code
+const zip = (s) => {
+    const b = unescape(encodeURIComponent(s)),
+      D = new Map(),
+      o = [];
+    let n = 256,
+      w = b.charCodeAt(0);
+    for (let i = 1; i < b.length; i++) {
+      const c = b.charCodeAt(i),
+        k = w * 256 + c,
+        z = D.get(k);
+      if (z !== undefined) w = z;
+      else {
+        o.push(String.fromCharCode(w + 32));
+        if (n < 55000) D.set(k, n++);
+        w = c;
+      }
+    }
+    o.push(String.fromCharCode(w + 32));
+    return o.join("");
+  },
+  unzip = (s) => {
+    const T = [];
+    for (let i = 0; i < 256; i++) T.push(String.fromCharCode(i));
+    let w = T[s.charCodeAt(0) - 32];
+    const o = [w];
+    for (let i = 1; i < s.length; i++) {
+      const c = s.charCodeAt(i) - 32,
+        e = c < T.length ? T[c] : w + w[0];
+      o.push(e);
+      if (T.length < 55000) T.push(w + e[0]);
+      w = e;
+    }
+    return decodeURIComponent(escape(o.join("")));
+  };
+const RCK = KEY + "-r-",
+  // {part: {sg: what it holds, nos: receipt numbers}}
+  RCM = {},
+  rcIx = () => {
+    try {
+      return JSON.parse(localStorage.getItem(RCK + "ix")) || {};
+    } catch (e) {
+      return {};
+    }
+  },
+  // changes as soon as a receipt of the part is added, taken out or changed
+  rcSg = (l) => {
+    let h = l.length;
+    l.forEach((r) => {
+      const s = r.no + (r.mt || "") + (r.pays || []).filter((p) => !p.cr).length;
+      for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
+    });
+    return l.length + "." + (h >>> 0).toString(36);
+  };
+function rcPut(b, l, ix) {
+  // payments on credits are records of their own (crApply), put back when read
+  const v =
+    rcSg(l) +
+    "|" +
+    zip(
+      JSON.stringify(
+        l.map((r) => ((r.pays || []).some((p) => p.cr) ? { ...r, pays: r.pays.filter((p) => !p.cr) } : r)),
+      ),
+    );
+  localStorage.setItem(RCK + b, v);
+  if (localStorage.getItem(RCK + b) !== v) throw new Error("rc");
+  ix[b] = rcSg(l);
+  localStorage.setItem(RCK + "ix", JSON.stringify(ix));
+  RCM[b] = { sg: ix[b], nos: new Set(l.map((r) => r.no)) };
+}
+// what goes in the main save, and what to do once it is written: a receipt always leaves one place after it is safe in
+// the other
+function rcSplit() {
+  const ix = rcIx(),
+    W = {},
+    keep = [],
+    then = [],
+    lim = new Date(Date.now() - 3 * 864e5).toISOString();
+  if (S.cfg.btype === "shop")
+    S.rec.forEach((r) => {
+      const z = r.at || r.ts || "";
+      if (!z || z > lim || (S.cloud.co && !r._s)) return void keep.push(r);
+      const b = z.slice(0, 4) + z.slice(5, 7) + Math.min(2, Math.floor((+z.slice(8, 10) - 1) / 10));
+      (W[b] = W[b] || []).push(r);
+    });
+  else if (!Object.keys(ix).length) return { rec: S.rec, then };
+  else keep.push(...S.rec);
+  Object.keys(W).forEach((b) => {
+    const l = W[b],
+      sg = rcSg(l),
+      had = RCM[b] && RCM[b].sg === ix[b] ? RCM[b].nos : null;
+    if (had && ix[b] === sg) return;
+    const nos = new Set(l.map((r) => r.no)),
+      lost = had && [...had].some((n) => !nos.has(n));
+    if (lost) {
+      keep.push(...l.filter((r) => !had.has(r.no)));
+      const st = l.filter((r) => had.has(r.no));
+      then.push(() => rcPut(b, st, ix));
+      return;
+    }
+    try {
+      rcPut(b, l, ix);
+    } catch (e) {
+      keep.push(...l);
+    }
+  });
+  Object.keys(ix)
+    .filter((b) => !W[b])
+    .forEach((b) =>
+      then.push(() => {
+        delete ix[b];
+        delete RCM[b];
+        localStorage.setItem(RCK + "ix", JSON.stringify(ix));
+        localStorage.removeItem(RCK + b);
+      }),
+    );
+  return { rec: keep, then };
+}
+// at the start: the parts are read back; the main save wins for a receipt that is in both
+(() => {
+  const ix = rcIx(),
+    here = new Set(S.rec.map((r) => r.no));
+  Object.keys(ix).forEach((b) => {
+    try {
+      const v = localStorage.getItem(RCK + b),
+        l = JSON.parse(unzip(v.slice(v.indexOf("|") + 1)));
+      l.forEach((r) => {
+        if (!here.has(r.no)) S.rec.push(r);
+      });
+      RCM[b] = { sg: ix[b], nos: new Set(l.map((r) => r.no)) };
+    } catch (e) {
+      // unreadable: everything is asked again from the server
+      S.cloud.lp = "";
+    }
+  });
+})();
 let KM = null,
   ST,
   LSF = false,
@@ -5097,10 +5263,13 @@ function fetchT(u, o) {
 }
 function store() {
   KM = null;
+  crApply();
   S.cloud.sv = new Date().toISOString();
   try {
-    localStorage.setItem(KEY, JSON.stringify(S));
+    const z = rcSplit();
+    localStorage.setItem(KEY, JSON.stringify(z.rec === S.rec ? S : { ...S, rec: z.rec }));
     LSF = false;
+    z.then.forEach((g) => g());
   } catch (e) {
     LSF = true;
   }
@@ -9058,6 +9227,10 @@ const ACCA = [
   "kpb",
   "kpcat",
   "kplow",
+  "kpdo",
+  "kpall",
+  "kpor",
+  "kpsup",
   "svco",
   "svb",
   "svqo",
@@ -10145,30 +10318,33 @@ const ivDueCard = (r) =>
 // Record a payment on an invoice paid later (admin): method, amount, the day the money came in
 function vIvPay() {
   const r = IVP && S.rec.find((z) => z.no === IVP.no);
-  if (!r || invLeft(r) <= 0) {
+  if (!r || (invLeft(r) <= 0 && !crOf(r).length)) {
     V = "rec";
     return vRec();
   }
   const left = invLeft(r),
-    paid = r.snap.tot - left,
+    ad = SES.role === "admin",
+    paid = (r.pays || []).reduce((a, p) => a + p.a, 0),
     td = iso(new Date());
   return (
     `<button class="btn s" data-a="ivx">${t("back")}</button><div class="sd"><div class="card"><b>${t("inv")} N° ${r.no}</b> ${invSt(r)}<div style="margin-top:6px">${esc(rlab(r))}${r.guest ? " · " + esc(r.guest) : ""}</div>${r.dl ? `<div class="mut">${t("iv_dl")} : ${dshort(r.dl)}</div>` : ""}<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("net")}</span><span>${f(r.snap.tot)}</span></div>` +
     r.pays
       .map(
         (p) =>
-          `<div class="row mut"><span>${esc(payNm(p))} · ${dshort(payDay(p, r.ts))}</span><span>${nn(p.a)}</span></div>`,
+          `<div class="row mut"><span>${esc(payNm(p))} · ${dshort(payDay(p, r.ts))}${p.cr ? " · " + esc(p.by) : ""}</span><span>${nn(p.a)}${p.cr && ad ? ` <button class="lgb" data-a="kpcrx" data-id="${esc(p.cr)}"${KP.cx === p.cr ? "" : ` aria-label="${t("kp_crx")}"`}>${KP.cx === p.cr ? t("kp_crxc") : "×"}</button>` : ""}</span></div>`,
       )
       .join("") +
     (paid ? `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div>` : "") +
     `<div class="row tot big"><span>${t("iv_rest")}</span><span>${f(left)}</span></div></div>` +
-    (IVP.due
-      ? ivDueCard(r)
-      : `<div class="card"><b>${t("iv_pay")}</b><div class="two"><select id="ipm">${metOpts(IVM())}</select><input id="ipa" type="number" inputmode="numeric" value="${left}"></div>` +
-        `<div id="ipasw" style="display:none;margin-top:8px"><label style="margin-top:0">${t("assocwho")}</label><select id="ipas"><option value="">${t("assocpick")}</option>${assocs()
-          .map((z) => `<option value="${z.k}">${esc(z.n)} · ${z.acc}</option>`)
-          .join("")}</select></div>` +
-        `<label>${t("iv_payd")}</label><input type="date" id="ipd" value="${wday() < iso(new Date(r.ts)) ? td : wday()}" max="${td}" min="${iso(new Date(r.ts))}"><div class="mut" style="font-size:12px;margin-top:6px">${t("iv_nocard")}</div>${IVP.err ? `<p style="color:var(--rd)">${esc(IVP.err)}</p>` : ""}<button class="btn" data-a="ivsave">${t("iv_save")}</button></div>`) +
+    (left <= 0
+      ? ""
+      : IVP.due
+        ? ivDueCard(r)
+        : `<div class="card"><b>${t("iv_pay")}</b><div class="two"><select id="ipm">${metOpts(IVM())}</select><input id="ipa" type="number" inputmode="numeric" value="${left}"></div>` +
+          `<div id="ipasw" style="display:none;margin-top:8px"><label style="margin-top:0">${t("assocwho")}</label><select id="ipas"><option value="">${t("assocpick")}</option>${assocs()
+            .map((z) => `<option value="${z.k}">${esc(z.n)} · ${z.acc}</option>`)
+            .join("")}</select></div>` +
+          `<label>${t("iv_payd")}</label><input type="date" id="ipd"${ad ? "" : " disabled"} value="${wday() < iso(new Date(r.ts)) ? td : wday()}" max="${td}" min="${iso(new Date(r.ts))}"><div class="mut" style="font-size:12px;margin-top:6px">${t("iv_nocard")}</div>${IVP.err ? `<p style="color:var(--rd)">${esc(IVP.err)}</p>` : ""}<button class="btn" data-a="ivsave">${t("iv_save")}</button></div>`) +
     `</div>`
   );
 }
@@ -10798,6 +10974,16 @@ function vSetL() {
     (isHotel() ? inp("tour", "tourS", 1) + inp("roomRate", "rr", 1) : "") +
     inp("cardFee", "cardfeeS", 1) +
     `<p class="mut">${t("chk")}</p></div>` +
+    (isShop()
+      ? `<div class="card" data-g="biz"><b>${t("kp_qt_t")}</b><p class="mut" style="margin:4px 0 0">${t("kp_qt_h")}</p>${sel(
+          "qt",
+          "kp_qt_l",
+          [
+            [0, "no"],
+            [1, "yes"],
+          ],
+        )}</div>`
+      : "") +
     (isHotel()
       ? `<div class="card" data-g="tax"><b>${t("hrs")}</b><p class="mut" style="margin:4px 0 0">${t("hrsh")}</p><label>${t("cohS")}</label><input data-c="coh" type="time" value="${esc(coT())}"><div class="two"><div><label>${t("lctS")}</label><input data-c="lct" type="time" value="${esc(hhmm(S.cfg.lct) || "14:00")}"></div><div><label>${t("lcpS")}</label><input data-c="lcp" type="number" inputmode="decimal" min="0" value="${esc(S.cfg.lcp || 0)}"></div></div></div>`
       : "") +
@@ -10936,7 +11122,8 @@ function showHtml(h, w, x, wk, nm) {
   $("dlb").style.display = x || wk === "menu" ? "none" : "";
   $("edb").style.display = ad && !x.dpc ? "" : "none";
   $("vdb").style.display = ad ? "" : "none";
-  $("ipb").style.display = ad && invLeft(x) > 0 ? "" : "none";
+  $("ipb").style.display =
+    (ad || (kpSell() && x && x.inv)) && (invLeft(x) > 0 || (ad && crOf(x).length)) ? "" : "none";
   $("idb").style.display = ad && invLeft(x) > 0 ? "" : "none";
   $("rc").style.display = "flex";
   BONDEL = "";
@@ -11601,6 +11788,8 @@ const cgC = (k) => CGC.find((c) => c[0] === k),
   cgFr = () => S.cfg.lang === "fr",
   cgN = (k) => {
     const c = cgC(k);
+    // change in the goods kept in stock, worked out by section 29 (a shop only)
+    if (k === "vstk") return t("cg_vstk");
     return c ? (cgFr() ? c[2] : c[3]) : String(k || "");
   },
   cgH = (k) => {
@@ -11881,6 +12070,11 @@ function cgOuts(from, to, acc) {
     if (+e.fee > 0) L.push({ d: e.d, cat: "bnk", amt: +e.fee, m: e.m, fee: 1, e });
   });
   cgAuto(from, to).forEach((e) => L.push({ d: e.d, cat: "bnk", amt: e.amt, m: e.m, auto: 1 }));
+  // a shop: goods received whose payment was not entered yet, and the change in the stock
+  if (acc && isShop()) {
+    kpOwn(from, to).forEach((z) => L.push({ d: z.d, cat: "marc", amt: z.v, m: "", lb: z.lb }));
+    kpAcc(from, to).forEach((z) => L.push({ d: z.d, cat: "vstk", amt: -z.v, m: "", lb: z.lb }));
+  }
   return L;
 }
 function cigPos(from, to) {
@@ -11971,11 +12165,13 @@ const cgCatL = (L, k) =>
     .sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0))
     .map((q) => {
       const e = q.e,
-        nm = q.auto
-          ? "Visa"
-          : (e.payee || (e.ty === "tr" ? t("cgtr1") : "—")) +
-            (q.fee ? " · " + t("cgfee1") : "") +
-            (q.bk ? " · " + t("cgbk") : ""),
+        nm = q.lb
+          ? q.lb
+          : q.auto
+            ? "Visa"
+            : (e.payee || (e.ty === "tr" ? t("cgtr1") : "—")) +
+              (q.fee ? " · " + t("cgfee1") : "") +
+              (q.bk ? " · " + t("cgbk") : ""),
         sub = [
           dshort(q.d),
           q.m ? cgmL(q.m) : "",
@@ -11987,7 +12183,7 @@ const cgCatL = (L, k) =>
     .join("");
 const cgCatR = (L, k, v) => {
   const on = CATO === (k || "-");
-  return `<div class="row" style="cursor:pointer" data-a="cgco" data-k="${esc(k || "-")}" role="button" aria-expanded="${on}"><span><span class="mut">${on ? "▾" : "▸"}</span> ${esc(cgC(k) ? cgN(k) : k || "—")}</span><span>${nn(v)}</span></div>${on ? cgCatL(L, k) : ""}`;
+  return `<div class="row" style="cursor:pointer" data-a="cgco" data-k="${esc(k || "-")}" role="button" aria-expanded="${on}"><span><span class="mut">${on ? "▾" : "▸"}</span> ${esc(cgN(k) || "—")}</span><span>${cgSgn(v)}</span></div>${on ? cgCatL(L, k) : ""}`;
 };
 function cgCatCard(L) {
   const E = L,
@@ -13110,6 +13306,10 @@ function cgSales(from, to) {
         w.ttc -= b;
         return;
       }
+      if (l.pid) {
+        w.goods += b;
+        return;
+      }
       const c = cgMcat(l.n);
       if (r.type === "room" && c === null && !l.e && !l.by && l.ix === undefined) w.room += b;
       else if (c !== null && g.includes(c)) w.goods += b;
@@ -13145,8 +13345,8 @@ function cgSig(from, to) {
   const conso = grp("cons")
       .filter((k) => k !== "marc")
       .concat(grp("serv")),
-    unk = Object.keys(by).filter((k) => !cgC(k));
-  const mc = s.goods - (by.marc || 0),
+    unk = Object.keys(by).filter((k) => !cgC(k) && k !== "vstk");
+  const mc = s.goods - (by.marc || 0) - (by.vstk || 0),
     prod = s.room + s.other + s.fee,
     ca = s.goods + prod,
     cs = sum(conso),
@@ -13172,6 +13372,7 @@ function cgSigRows(G) {
   L(t("cgca"), G.ca, "h");
   L(t("cgvm"), G.s.goods);
   L(t("cgam"), -(G.by.marc || 0));
+  if (G.by.vstk) L(cgN("vstk"), -G.by.vstk);
   L(t("cgmc"), G.mc, "t");
   if (!isSvc() || G.s.room) L(t("cgvroom"), G.s.room);
   L(t("cgvoth"), G.s.other);
@@ -13649,6 +13850,22 @@ function cgJournals(from, to) {
         ]);
       });
     });
+  // a shop's stock: goods received and not yet entered as paid or owed, then what the stock gained or lost
+  if (isShop()) {
+    kpOwn(from, to).forEach((z) =>
+      add("AC", z.d, z.ref, [
+        [CGA.marc, z.lb, z.v, 0],
+        ["445000", z.lb, z.tv, 0],
+        ["408100", z.lb, 0, z.v + z.tv, z.sup],
+      ]),
+    );
+    kpAcc(from, to).forEach((z) =>
+      add("ST", z.d, z.ref, [
+        ["311000", z.lb, Math.max(0, z.v), Math.max(0, -z.v)],
+        ["603100", z.lb, Math.max(0, -z.v), Math.max(0, z.v)],
+      ]),
+    );
+  }
   // money out, transfers, other money in
   cgR()
     .filter((e) => !e.x && inr(e.d))
@@ -13716,7 +13933,7 @@ function cgJournals(from, to) {
       if (v) tre(m, d, "", t("cgecs") + " · " + (z.by || ""), Math.abs(v), "471000", "", v > 0);
     });
   });
-  const ord = ["VE", "AC"].concat(CGM.map((m) => CGJ[m]));
+  const ord = ["VE", "AC", "ST"].concat(CGM.map((m) => CGJ[m]));
   Object.keys(J).forEach((j) =>
     J[j].sort((a, b) => {
       const x = a[0].split("/").reverse().join(""),
@@ -13769,7 +13986,9 @@ function cgJName(j) {
           ? cgFr()
             ? "Achats"
             : "Purchases"
-          : "")
+          : j === "ST"
+            ? "Stock"
+            : "")
   );
 }
 function cgJSheets() {
@@ -13952,6 +14171,9 @@ function vCigForm() {
     lk = !!ex && !ex.x && cgLkd(ex.d),
     ro = !ad || !!(ex && ex.x) || lk,
     dis = ro ? " disabled" : "",
+    // written by a delivery of the Stock page: what it says is changed there
+    stk = !!ex && !!ex.stk,
+    dsk = ro || stk ? " disabled" : "",
     tr = c.ty === "tr",
     inv = c.ty === "inv",
     inn = c.ty === "in",
@@ -13962,8 +14184,8 @@ function vCigForm() {
       .map((m) => `<option value="${m}"${m === v ? " selected" : ""}>${esc(cgmLN(m))}</option>`)
       .join("")}</select>`;
   const fee = `<label>${t("cgfee")} (${esc(S.cfg.cur)})</label><input data-cg="fee" inputmode="numeric" placeholder="0" value="${esc(c.fee || "")}" autocomplete="off"${dis}><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgfeeh")}</p>`;
-  const tvf = `<label>${t("cgtvain")} (${esc(S.cfg.cur)})</label><input data-cg="tva" inputmode="numeric" placeholder="0" value="${esc(c.tva || "")}" autocomplete="off"${dis}><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgtvah")}</p>`;
-  const cats = `<select data-cg="cat"${dis}><option value="">${t("cgpick")}</option>${CGG.map(
+  const tvf = `<label>${t("cgtvain")} (${esc(S.cfg.cur)})</label><input data-cg="tva" inputmode="numeric" placeholder="0" value="${esc(c.tva || "")}" autocomplete="off"${dsk}><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgtvah")}</p>`;
+  const cats = `<select data-cg="cat"${dsk}><option value="">${t("cgpick")}</option>${CGG.map(
     ([g]) =>
       `<optgroup label="${esc(cgG(g))}">${CGC.filter(
         (z) => z[1] === g && z[0] !== "tvad" && (!cgHid(z[0]) || z[0] === c.cat),
@@ -13982,7 +14204,10 @@ function vCigForm() {
     (lk
       ? `<p style="font-weight:700;margin:6px 0">🔒 ${esc(t("cglk").replace("{m}", cgMoL(ex.d.slice(0, 7))))}<br><span class="mut" style="font-weight:400">${t("cglko")}</span></p>`
       : "") +
-    `<div class="sd"><div><div class="two" style="align-items:start"><div><label>${t("cgdate")}</label><input type="date" data-cg="d" value="${esc(c.d)}" max="${td}"${dis}></div><div><label>${t("cgamt")} (${esc(S.cfg.cur)})</label><input data-cg="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dis}><div class="mut" id="amtx" style="font-size:13px;min-height:18px">${ro ? "" : cgFull(c.amt)}</div></div></div>`;
+    (stk && !ex.x
+      ? `<div class="bdok" style="margin:6px 0"><b>${t("kp_cgl")}</b><button class="btn s" data-a="kpdo" data-id="${esc(ex.stk)}">${t("kp_cgo2")}</button></div>`
+      : "") +
+    `<div class="sd"><div><div class="two" style="align-items:start"><div><label>${t("cgdate")}</label><input type="date" data-cg="d" value="${esc(c.d)}" max="${td}"${dsk}></div><div><label>${t("cgamt")} (${esc(S.cfg.cur)})</label><input data-cg="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dsk}><div class="mut" id="amtx" style="font-size:13px;min-height:18px">${ro ? "" : cgFull(c.amt)}</div></div></div>`;
   if (tr)
     o +=
       `<div class="two"><div><label>${t("cgfrom")}</label>${mo("m", c.m)}</div><div><label>${t("cgto")}</label>${mo("m2", c.m2)}</div></div><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgtrhelp")}</p></div><div>` +
@@ -13991,11 +14216,11 @@ function vCigForm() {
     o += `<label>${t("cgcat")}</label><select data-cg="cat"${dis}><option value="">${t("cgpick")}</option>${CGI.map((z) => `<option value="${z[0]}"${z[0] === c.cat ? " selected" : ""}>${esc(cgIN(z[0]))}</option>`).join("")}</select><label>${t("cginfrom")}</label><input data-cg="payee" value="${esc(c.payee)}" autocomplete="off"${dis}></div><div><label>${t("cgplacc")}</label>${mo("m", c.m)}<label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cginh")}</p>`;
   else if (inv)
     o +=
-      `<label>${t("cgcat")}</label>${cats}<label>${t("cgsup")}</label><input data-cg="payee" value="${esc(c.payee)}" autocomplete="off" autocorrect="off"${dis}><div id="cgsug" class="cgsg">${ro ? "" : cgSug(c.payee)}</div></div><div><div class="two"><div><label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}></div><div><label>${t("cgech")}</label><input type="date" data-cg="ech" value="${esc(c.ech || "")}"${dis}></div></div><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cginvh")}</p>` +
+      `<label>${t("cgcat")}</label>${cats}<label>${t("cgsup")}</label><input data-cg="payee" value="${esc(c.payee)}" autocomplete="off" autocorrect="off"${dsk}><div id="cgsug" class="cgsg">${ro || stk ? "" : cgSug(c.payee)}</div></div><div><div class="two"><div><label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}></div><div><label>${t("cgech")}</label><input type="date" data-cg="ech" value="${esc(c.ech || "")}"${dis}></div></div><p class="mut" style="font-size:13px;margin:6px 0 0">${t("cginvh")}</p>` +
       tvf;
   else
     o +=
-      `<label>${t("cgpayee")}</label><input data-cg="payee" value="${esc(c.payee)}" autocomplete="off" autocorrect="off"${dis}><div id="cgsug" class="cgsg">${ro ? "" : cgSug(c.payee)}</div><label>${t("cgcat")}</label>${cats}<p class="mut" id="cghint" style="font-size:13px;margin:6px 0 0;min-height:1em">${esc(cgH(c.cat))}</p><label>${t("cgmeth")}</label>${mo("m", c.m)}</div><div><label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}><details class="cgmor"${c.adv === "1" || +cgNum(c.tva) || +cgNum(c.fee) || ERR === "cgtvaq" ? " open" : opn("cgmor", roomy())}><summary>${t("cgmor")}</summary><label>${t("cgadvq")}</label><select data-cg="adv"${dis}><option value="0"${c.adv === "1" ? "" : " selected"}>${t("no")}</option><option value="1"${c.adv === "1" ? " selected" : ""}>${t("yes")}</option></select>` +
+      `<label>${t("cgpayee")}</label><input data-cg="payee" value="${esc(c.payee)}" autocomplete="off" autocorrect="off"${dsk}><div id="cgsug" class="cgsg">${ro || stk ? "" : cgSug(c.payee)}</div><label>${t("cgcat")}</label>${cats}<p class="mut" id="cghint" style="font-size:13px;margin:6px 0 0;min-height:1em">${esc(cgH(c.cat))}</p><label>${t("cgmeth")}</label>${mo("m", c.m)}</div><div><label>${t("cgref")}</label><input data-cg="ref" value="${esc(c.ref)}" autocomplete="off"${dis}><details class="cgmor"${c.adv === "1" || +cgNum(c.tva) || +cgNum(c.fee) || ERR === "cgtvaq" ? " open" : opn("cgmor", roomy())}><summary>${t("cgmor")}</summary><label>${t("cgadvq")}</label><select data-cg="adv"${dis}><option value="0"${c.adv === "1" ? "" : " selected"}>${t("no")}</option><option value="1"${c.adv === "1" ? " selected" : ""}>${t("yes")}</option></select>` +
       tvf +
       fee +
       `</details>`;
@@ -14019,7 +14244,7 @@ function vCigForm() {
               .join(", ")}</div>`,
         )
         .join("") +
-      (ad && !ex.x && !lk
+      (ad && !ex.x && !lk && !stk
         ? c.cx
           ? `<label>${t("cgwhy")}</label><input data-cg="why" value="${esc(c.why || "")}" autocomplete="off"><div class="two"><button class="btn s" data-a="cgxn">${t("awcancel")}</button><button class="btn" data-a="cgx" style="background:var(--rd)">${t("cgxok")}</button></div>`
           : `<button class="btn s" data-a="cgx" style="color:var(--rd)">${t(tr ? "cgxtr" : "cgxexp")}</button>`
@@ -14476,6 +14701,10 @@ function cgSpRen(k, name) {
     e.payee = to;
     c++;
   });
+  if (c)
+    S.stks.forEach((s) => {
+      if (s.sup && cgSpK(s.sup) === k) s.sup = to;
+    });
   SPO = cgSpK(to);
   return c;
 }
@@ -14552,6 +14781,44 @@ const cgInvS = (r) =>
       : " · " + t("iv_dl") + " " + dshort(r.dl)
     : "");
 // everything still expected this month, as signed amounts on an account
+// What is owed to suppliers, as money going out in a month. This month: everything. In a shop, where the due date is
+// asked with each delivery, an invoice due later counts in its own month, the oldest invoices being paid first.
+function cgSupIn(mo) {
+  const now = cgMo(),
+    L = [];
+  cgSup().forEach((z) => {
+    if (z.bal <= 0) return;
+    const by = {};
+    if (!isShop()) by[now] = { a: z.bal };
+    else {
+      let paid = z.paid;
+      z.list
+        .filter((e) => e.ty === "inv")
+        .sort((a, b) => (a.d + (a.at || "") < b.d + (b.at || "") ? -1 : 1))
+        .forEach((e) => {
+          const left = Math.max(0, (+e.amt || 0) - paid),
+            m = (e.ech || "").slice(0, 7) > now ? e.ech.slice(0, 7) : now;
+          paid = Math.max(0, paid - (+e.amt || 0));
+          if (!left) return;
+          const w = (by[m] = by[m] || { a: 0 });
+          w.a += left;
+          if (e.ech && m === e.ech.slice(0, 7) && (!w.day || +e.ech.slice(8) < w.day))
+            w.day = +e.ech.slice(8);
+        });
+    }
+    if (by[mo])
+      L.push({
+        g: "out",
+        m: "bank",
+        a: -by[mo].a,
+        ...(by[mo].day ? { day: by[mo].day } : {}),
+        lb: t("cgsupow") + " · " + z.n,
+        src: "sup",
+        c: ((z.list || []).find((e) => e.cat) || {}).cat || (isShop() ? "marc" : "ingr"),
+      });
+  });
+  return L;
+}
 function cgAhead() {
   const mo = cgMo(),
     A = [];
@@ -14606,17 +14873,7 @@ function cgAhead() {
       src: "tax",
       c: "txs",
     });
-  cgSup().forEach((z) => {
-    if (z.bal > 0)
-      A.push({
-        g: "out",
-        m: "bank",
-        a: -z.bal,
-        lb: t("cgsupow") + " · " + z.n,
-        src: "sup",
-        c: ((z.list || []).find((e) => e.cat) || {}).cat || "ingr",
-      });
-  });
+  A.push(...cgSupIn(mo));
   return A;
 }
 // Coming months (v96): month by month for this month and the next 11, what is planned to go out and come in.
@@ -14665,6 +14922,7 @@ function cgFut(n) {
         a: p.dir === "out" ? -(+p.amt || 0) : +p.amt || 0,
       }));
       L.push(...cgInvIn(mo));
+      if (isShop()) L.push(...cgSupIn(mo));
       // salaries and charges: the latest month worked out, moved to this month, where nothing was worked out yet
       last.forEach((e) => {
         const gap = cgMoN(e.mo || sm) - cgMoN(sm),
@@ -18309,6 +18567,9 @@ function cigSave() {
     ERR = "cglkq";
     return false;
   }
+  if (ex && ex.stk && ["d", "cat", "payee"].some((k) => String(ex[k] || "") !== String(c[k] || "").trim()))
+    return false;
+  if (ex && ex.stk && (+ex.amt !== amt || (+ex.tva || 0) !== tva)) return false;
   const v = tr
     ? { ty: "tr", d: c.d, amt, m: c.m, m2: c.m2, note: String(c.note || "").trim() }
     : {
@@ -18737,7 +18998,7 @@ function cigClick(a, b) {
   }
   if (a === "cgx") {
     const e = CE && (S.exps || []).find((z) => z.id === CE.id);
-    if (!e || e.x) return false;
+    if (!e || e.x || e.stk) return false;
     if (cgLkd(e.d)) {
       ERR = "cglkq";
       return true;
@@ -19193,7 +19454,7 @@ function vEdit() {
     return `<button class="btn s" data-a="ecan">${t("back")}</button><div class="card"><b>${t("voidl")} · ${x.no}</b><p class="mut">${t("voidwarn")}</p><label>${t("reason")}</label><input data-ef="reason" value="${esc(ER.reason)}"><button class="btn" style="background:var(--rd)" data-a="vok">${t("voidconf")}</button>${errh()}</div><button class="btn s" data-a="ecan">${t("back")}</button>`;
   const w = ER.w,
     c = ecalc(w),
-    left = c.tot - w.pays.reduce((a, p) => a + p.a, 0);
+    left = c.tot - w.pays.concat(w.crs).reduce((a, p) => a + p.a, 0);
   return (
     `<button class="btn s" data-a="ecan">${t("back")}</button><div class="card"><b>${t("edit")} · ${x.no}</b><div class="sd"><div><label>${t("lbl")}</label><input data-ef="label" value="${esc(w.label)}"></div><div><label>${t("guest")}</label><input data-ef="guest" value="${esc(w.guest)}"></div></div></div><div class="sd"><div class="card">` +
     c.ls
@@ -19210,6 +19471,12 @@ function vEdit() {
             MET.filter((m) => momoF(m) || m === p.m),
             p.m,
           )}</select><input data-epa="${i}" type="number" inputmode="numeric" value="${p.a}"><button data-a="erp" data-i="${i}">×</button></div>`,
+      )
+      .join("") +
+    w.crs
+      .map(
+        (p) =>
+          `<div class="row mut"><span>${esc(payNm(p))} · ${dshort(payDay(p))}</span><span>${nn(p.a)}</span></div>`,
       )
       .join("") +
     `<button class="btn s" data-a="eap">${t("addpay")}</button><div class="row tot"><span>${t("left")}</span><span>${f(left)}</span></div></div><div class="card"><label>${t("reason")}</label><input data-ef="reason" value="${esc(ER.reason)}"><button class="btn" data-a="esv">${t("save")}</button>${errh()}</div></div></div><button class="btn s" data-a="ecan">${t("back")}</button>`
@@ -24183,6 +24450,7 @@ async function sync() {
       if (ca && !ca.error && ca.data && "paid_until" in ca.data) ch += subSet(ca.data);
     } catch (e) {}
     S.cloud.lp = lp;
+    crApply();
     if (!isAcc()) ch += lateSweep(nwr);
     if (ch) recSort();
     // a device's first sync: if another device already uses this till code, take a free one before any receipt is made
@@ -24373,6 +24641,9 @@ async function sync() {
             u.ok = 0;
             S.cfg.till = newTill();
             u.x.no = nextNo(new Date(u.x.ts));
+            S.crps.forEach((c) => {
+              if (c.no === u.row.id && c.rid === String(u.x.id)) c.no = u.x.no;
+            });
             S.rec.push({ ...sv.data, _s: 1 });
             ch++;
           }
@@ -24585,7 +24856,14 @@ function R() {
   const ad = SES && SES.role === "admin",
     bar = isBar(),
     acc = isAcc();
-  if ((V === "set" || V === "edit" || V === "ivpay" || V === "bki" || (V === "sub" && !subRO())) && !ad)
+  if (
+    (V === "set" ||
+      V === "edit" ||
+      (V === "ivpay" && !isShop()) ||
+      V === "bki" ||
+      (V === "sub" && !subRO())) &&
+    !ad
+  )
     V = "tabs";
   if (V === "rep" && !ad && !bar && !acc) V = "tabs";
   if (V === "dep" && (!dpCan() || !dpX())) V = "tabs";
@@ -25073,6 +25351,8 @@ const SVK = [
     // products and stock movements of a shop (section 29)
     ["prd", "prds"],
     ["stk", "stks"],
+    // payments on what was sold on credit, one record each (crApply)
+    ["crp", "crps"],
   ],
   // the example price list, instead of the restaurant's dishes
   SVM = [
@@ -25116,12 +25396,19 @@ const cliPick = (x) =>
     )}${x.ci && !cliL().some((c) => c.id === x.ci) ? `<option value="${esc(x.ci)}" selected>${esc(x.label)}</option>` : ""}<option value="+">${t("cl_new")}</option></select>`;
 // a line written by hand on a bill or quote; a name of the price list fills in its price
 const svLine = (x) =>
-  `<div class="card" id="svl"><b>${t("sv_l")}</b><label for="svn">${t("sv_ln")}</label><input id="svn" list="svnl" autocomplete="off"><datalist id="svnl">${S.menu
+  `<div class="card" id="svl"><b>${t("sv_l")}</b><label for="svn">${t("sv_ln")}</label><input id="svn" list="svnl" autocomplete="off"><datalist id="svnl">${svList()
     .filter((m) => m.a !== 0)
     .map((m) => `<option value="${esc(m.n)}">`)
     .join(
       "",
     )}</datalist><div class="two"><div><label for="svq">${t("qty")}</label><input id="svq" inputmode="decimal" value="1" autocomplete="off"></div><div><label for="svp">${t("sv_lp")}${tvaOn(x) ? " (" + t(S.cfg.ttc ? "ttc1" : "ttc0") + ")" : ""}</label><input id="svp" inputmode="numeric" autocomplete="off"></div></div>${tvaOn(x) ? `<label for="svt">${t("tva")}</label><select id="svt"><option value="1">${t("tvaon")}</option><option value="0">${t("tvaoff")}</option></select>` : ""}<button class="btn s" data-a="svl">${t("sv_la")}</button></div>`;
+// the names offered when typing a line: the price list, or on a shop's quote its products
+const svList = () => {
+  const x = V === "quo" ? quo() : null;
+  return isShop() && x
+    ? kpL().map((p) => ({ n: kpNm(p), p: kpPr(p, (cliOf(x.ci) || {}).wh), t: 1, pid: p.id }))
+    : S.menu;
+};
 const svNum = (v) => {
   const n = parseFloat(
     String(v || "")
@@ -25339,7 +25626,7 @@ function vCld() {
     tap = !isAcc() || isVw();
   return (
     `<div class="pgh tbh"><button class="lgb bkb" data-a="svb" aria-label="${t("back")}">‹</button><div class="pgt"><h1>${esc(c.n)}</h1><div class="mut">${t(c.x ? "cl_off" : "cl_1")}</div></div></div>` +
-    `<div class="tw"><div class="tl"><div class="card"><div class="mut">${t("left")}</div><div class="smv">${f(ow)}</div>${cliCan() ? `<div class="two" style="margin-top:8px">${isShop() ? "<span></span>" : `<button class="btn" data-a="svcq">${t("qt_add")}</button>`}<button class="btn s" data-a="svct">${t("na")}</button></div>` : ""}</div>` +
+    `<div class="tw"><div class="tl"><div class="card"><div class="mut">${t("left")}</div><div class="smv">${f(ow)}</div>${cliCan() ? `<div class="two" style="margin-top:8px">${noQt() ? "<span></span>" : `<button class="btn" data-a="svcq">${t("qt_add")}</button>`}<button class="btn s" data-a="svct">${t("na")}</button></div>` : ""}${isShop() && cliCan() && ow > 0 ? kpWaB(c, ow) : ""}</div>` +
     `<div class="card">${kv.length ? kv.map(([l, v]) => `<div class="row"><span class="mut">${t(l)}</span><span style="text-align:right;overflow-wrap:anywhere">${esc(v)}</span></div>`).join("") : `<p class="mut" style="margin:0">${t("cl_nod")}</p>`}${cliCan() ? `<div class="two"><button class="btn s" data-a="svce">${t("edit")}</button><button class="btn s" data-a="svcx">${t(c.x ? "cl_back" : "cl_hide")}</button></div>` : ""}</div></div><div class="tr">` +
     sec("sec_acct", tb, (x) =>
       tap
@@ -25352,7 +25639,7 @@ function vCld() {
       (r) =>
         `<button class="rli" data-a="ivo" data-no="${esc(r.no)}"><span><b>${esc(r.no)}</b> ${r.void ? `<span style="color:var(--rd)">${t("voidl")}</span>` : invSt(r)}<br><span class="mut">${dlabel(recIso(r))}${invLeft(r) ? " · " + t("left").toLowerCase() + " " + f(invLeft(r)) : ""}</span></span><b class="rr">${f(r.snap.tot)}</b></button>`,
     ) +
-    (isShop() ? "" : sec("qt_sec", qs, quoRow)) +
+    (noQt() ? "" : sec("qt_sec", qs, quoRow)) +
     `</div></div>`
   );
 }
@@ -25495,7 +25782,9 @@ function svClick(a, b) {
       toast("⛔ " + t("dayclosed"));
       return;
     }
-    svPut(x, { n, p, t: $("svt") ? +$("svt").value : 1, q: k });
+    // a product of the shop on a quote: its goods leave the stock once it is sold
+    const pd = V === "quo" && svList().find((z) => z.pid && nmKey(z.n) === nmKey(n));
+    svPut(x, { n, p, t: $("svt") ? +$("svt").value : 1, q: k, ...(pd ? { pid: pd.pid, lp: pd.p } : {}) });
     toast("✓ " + n);
   } else if (a === "svqm") {
     const m = S.menu[+b.dataset.i];
@@ -25553,7 +25842,7 @@ function svPut(x, l) {
 function svChange(el, d) {
   const q = V === "quo" ? quo() : null;
   if (el.id === "svn") {
-    const m = S.menu.find((z) => z.a !== 0 && nmKey(z.n) === nmKey(el.value));
+    const m = svList().find((z) => z.a !== 0 && nmKey(z.n) === nmKey(el.value));
     if (m && !$("svp").value) $("svp").value = m.p;
     if (m && $("svt")) $("svt").value = m.t ? "1" : "0";
     return true;
@@ -25606,9 +25895,15 @@ function svChange(el, d) {
 //                   there are this many left or fewer), pkn/pkq (bought by the carton or sack: its name, how many
 //                   units), bc barcode (optional), ex 1 = expiry dates asked at each delivery, pc last buying price
 //   "stk" (S.stks)  one per movement, never changed after, x: 1 = cancelled:
-//                   in  a delivery: d, sup, ref, fr (transport), ls [{pid, q, c, ex}], q in units, c per unit
+//                   in  a delivery: d, sup, ref, fr (transport), tv (VAT to recover, in the goods), ls [{pid, q, c,
+//                       ex}], q in units, c per unit; cg: 1 = its payment is in Cigale (kpLink), "x" = the owner
+//                       entered it there by hand
 //                   cnt a count: ls [{pid, q, c}], the quantity really there (c: buying price, first count only)
 //                   out goods lost: ls [{pid, q}], why
+//   "crp" (S.crps)  one per payment on something sold on credit, written by whoever takes the money: no and rid (the
+//                   receipt and its bill id), m, a, ts, by, wd/vd/as like any payment, x {at, by} = cancelled by an
+//                   admin. crApply puts them in the receipt's pays (cr = the record), so everything else sees a normal
+//                   payment; a receipt itself is only changed by admins
 // Sales write no movement: the lines of a receipt carry pid, and the stock is worked out from the receipts, so a sale
 // made offline or cancelled later is always right. Goods leave when the receipt is made (r.at) and come back when it
 // is cancelled. The value of the stock and the cost of what is sold use the average buying price.
@@ -25738,6 +26033,80 @@ Object.assign(L.fr, {
   kp_unit: "Prix par {u}",
   kp_ppk: "Prix par {u}",
   kp_eq: "{a} {u} à {p}",
+  cg_vstk: "Variation du stock de marchandises",
+  kp_cgl:
+    "Écrit par une réception de marchandises. La date, le montant et le fournisseur se changent dans Stock.",
+  kp_cgo2: "Voir la réception",
+  kp_py: "Comment est-ce payé ?",
+  kp_pynow: "Payé",
+  kp_pypart: "En partie",
+  kp_pylater: "Plus tard",
+  kp_pym: "Payé avec",
+  kp_pya: "Montant payé maintenant",
+  kp_pye: "Le reste à payer avant le (facultatif)",
+  kp_pyf: "Frais payés avec",
+  kp_pyh: "S’enregistre tout seul dans Cigale : l’argent sorti, et ce que vous devez au fournisseur.",
+  kp_tv: "Dont TVA à récupérer (facultatif)",
+  kp_supq: "Écrivez le fournisseur : il reste de l’argent à lui payer.",
+  kp_paq: "Le montant payé doit être plus petit que le total des marchandises.",
+  kp_tvq: "La TVA est plus grande que les marchandises.",
+  kp_lkq: "Ce mois est terminé dans Cigale : choisissez une autre date, ou rouvrez le mois dans Cigale.",
+  kp_lkx: "Ce mois est terminé dans Cigale : rouvrez-le d’abord pour annuler cette réception.",
+  kp_plq: "Est-ce ce paiement prévu ?",
+  kp_ply: "Oui, c’est lui",
+  kp_pln: "Non, c’est autre chose",
+  kp_mis: "Réceptions sans paiement noté",
+  kp_mish: "Dites comment ces marchandises ont été payées, pour que Cigale soit juste.",
+  kp_misb: "Déjà noté dans Cigale",
+  kp_misq: "Vous avez déjà entré cette dépense vous-même dans Cigale ?",
+  kp_bill: "Marchandises de {n}",
+  kp_frn: "Transport et frais · {n}",
+  kp_owe: "Dû aux fournisseurs",
+  kp_sowe: "Reste à payer pour cette réception",
+  kp_sall: "Dû à {n} en tout",
+  kp_spay: "Payer {n}",
+  kp_spb: "Enregistrer le paiement",
+  kp_paidok: "Payée",
+  kp_pd: "Paiements",
+  kp_all2: "Toutes les réceptions",
+  kp_few2: "Les dernières seulement",
+  kp_xh: "Les marchandises sortent du stock, et ce que cette réception avait écrit dans Cigale est annulé.",
+  kp_xh2: "Les paiements faits après restent : ils comptent comme une avance au fournisseur.",
+  kp_cgs: "Coût des marchandises vendues",
+  kp_unp: "Marchandises reçues, paiement à noter",
+  kp_crx: "Annuler ce paiement",
+  kp_crxc: "Confirmer",
+  kp_crxd: "Paiement annulé",
+  kp_ovr: "Payé en trop",
+  kp_ovrh: "Ce crédit a reçu plus que son montant, peut-être noté deux fois. Touchez pour vérifier.",
+  kp_enc: "Encaissé aujourd’hui",
+  kp_pft: "Bénéfice du jour",
+  kp_wa: "Rappeler sur WhatsApp",
+  kp_wam: "Bonjour {c}, c’est {n}. Il reste {a} à payer sur vos achats.{d} Merci !",
+  kp_wad: " Date prévue : {d}.",
+  kp_imp: "Ajouter une liste",
+  kp_imph:
+    "Copiez votre tableau (Excel, Google Sheets) et collez-le ici, ou écrivez un produit par ligne, avec des points-virgules : nom ; prix de détail ; prix de gros ; prix d’achat ; quantité ; catégorie. Seuls le nom et le prix de détail sont nécessaires.",
+  kp_impx: "Savon noir ; 15000 ; 11500 ; 7500 ; 120 ; Soins",
+  kp_impr: "Lire la liste",
+  kp_impg: "Ajouter {n} produits",
+  kp_impd: "{n} produits ajoutés",
+  kp_imp0: "Rien à ajouter. Vérifiez que chaque ligne a un nom et un prix.",
+  kp_imps: "existe déjà, laissé",
+  kp_impp: "prix manquant, laissé",
+  kp_ord: "Liste de commande",
+  kp_ordh:
+    "Ce qui est bas ou finira bientôt, avec de quoi tenir {n} jours, selon vos ventes des 30 derniers jours.",
+  kp_ord0: "Rien à commander pour l’instant.",
+  kp_dl: "encore {n} j environ",
+  kp_ord1: "Commander",
+  kp_ordw: "Envoyer par WhatsApp",
+  kp_ordi: "Marchandises arrivées",
+  kp_ordn: "Autres produits",
+  kp_ordt: "Bonjour, je voudrais commander :",
+  kp_qt_t: "Devis",
+  kp_qt_h: "Pour un grossiste : faire un devis avec les produits du stock, puis le transformer en vente.",
+  kp_qt_l: "Faire des devis",
 });
 Object.assign(L.en, {
   stk: "Stock",
@@ -25862,6 +26231,78 @@ Object.assign(L.en, {
   kp_unit: "Price per {u}",
   kp_ppk: "Price per {u}",
   kp_eq: "{a} {u} at {p}",
+  cg_vstk: "Change in goods in stock",
+  kp_cgl: "Written by a delivery of goods. Its date, amount and supplier are changed under Stock.",
+  kp_cgo2: "See the delivery",
+  kp_py: "How is it paid?",
+  kp_pynow: "Paid",
+  kp_pypart: "In part",
+  kp_pylater: "Later",
+  kp_pym: "Paid with",
+  kp_pya: "Amount paid now",
+  kp_pye: "Rest to pay by (optional)",
+  kp_pyf: "Costs paid with",
+  kp_pyh: "Goes into Cigale by itself: the money out, and what you owe the supplier.",
+  kp_tv: "Of which VAT to recover (optional)",
+  kp_supq: "Enter the supplier: there is still money to pay them.",
+  kp_paq: "The amount paid must be less than the total of the goods.",
+  kp_tvq: "The VAT is more than the goods.",
+  kp_lkq: "This month is finished in Cigale: choose another date, or reopen the month in Cigale.",
+  kp_lkx: "This month is finished in Cigale: reopen it first to cancel this delivery.",
+  kp_plq: "Is it this planned payment?",
+  kp_ply: "Yes, that one",
+  kp_pln: "No, something else",
+  kp_mis: "Deliveries with no payment noted",
+  kp_mish: "Say how these goods were paid, so that Cigale is right.",
+  kp_misb: "Already noted in Cigale",
+  kp_misq: "Did you already enter this expense yourself in Cigale?",
+  kp_bill: "Goods from {n}",
+  kp_frn: "Transport and costs · {n}",
+  kp_owe: "Owed to suppliers",
+  kp_sowe: "Still to pay for this delivery",
+  kp_sall: "Owed to {n} in all",
+  kp_spay: "Pay {n}",
+  kp_spb: "Save the payment",
+  kp_paidok: "Paid",
+  kp_pd: "Payments",
+  kp_all2: "All deliveries",
+  kp_few2: "Latest only",
+  kp_xh: "The goods leave the stock, and what this delivery wrote in Cigale is cancelled.",
+  kp_xh2: "Payments made afterwards stay: they count as an advance to the supplier.",
+  kp_cgs: "Cost of goods sold",
+  kp_unp: "Goods received, payment to note",
+  kp_crx: "Cancel this payment",
+  kp_crxc: "Confirm",
+  kp_crxd: "Payment cancelled",
+  kp_ovr: "Paid too much",
+  kp_ovrh: "This credit received more than its amount, perhaps noted twice. Tap to check.",
+  kp_enc: "Taken today",
+  kp_pft: "Profit today",
+  kp_wa: "Remind on WhatsApp",
+  kp_wam: "Hello {c}, this is {n}. There is {a} left to pay on your purchases.{d} Thank you!",
+  kp_wad: " Expected by {d}.",
+  kp_imp: "Add a list",
+  kp_imph:
+    "Copy your table (Excel, Google Sheets) and paste it here, or write one product per line, with semicolons: name; retail price; wholesale price; buying price; quantity; category. Only the name and the retail price are needed.",
+  kp_impx: "Black soap; 15000; 11500; 7500; 120; Care",
+  kp_impr: "Read the list",
+  kp_impg: "Add {n} products",
+  kp_impd: "{n} products added",
+  kp_imp0: "Nothing to add. Check that each line has a name and a price.",
+  kp_imps: "already there, left out",
+  kp_impp: "no price, left out",
+  kp_ord: "Order list",
+  kp_ordh: "What is low or will run out soon, with enough for {n} days, from your sales of the last 30 days.",
+  kp_ord0: "Nothing to order for now.",
+  kp_dl: "about {n} days left",
+  kp_ord1: "Order",
+  kp_ordw: "Send on WhatsApp",
+  kp_ordi: "Goods arrived",
+  kp_ordn: "Other products",
+  kp_ordt: "Hello, I would like to order:",
+  kp_qt_t: "Quotes",
+  kp_qt_h: "For a wholesaler: make a quote with products from the stock, then turn it into a sale.",
+  kp_qt_l: "Make quotes",
 });
 // a shop's own words, looked up before those of services (LSV)
 const LSH = {
@@ -25902,6 +26343,8 @@ const LSH = {
       closed: "Reçus",
       sm_tob: "Ventes en cours",
       cl_nif: "NIF (facultatif)",
+      cgsignote:
+        "Ventes : reçus terminés sur la période, hors TVA. Le coût des marchandises vendues = achats reçus moins ce qui est resté en stock, au coût moyen avec le transport ; pertes et écarts d’inventaire compris. Dépenses : factures fournisseurs à leur date, paiements à leur date sauf la part qui règle une facture déjà saisie. Amortissements et impôt sur le résultat : à voir avec votre comptable.",
     },
     en: {
       nb: "+ Sale",
@@ -25947,6 +26390,8 @@ const LSH = {
       closed: "Receipts",
       sm_tob: "Sales in progress",
       cl_nif: "Tax number (optional)",
+      cgsignote:
+        "Sales: receipts finished in the period, excluding VAT. Cost of goods sold = goods received less what stayed in stock, at average cost with transport; losses and count differences included. Expenses: supplier invoices on their date, payments on their date except the part that settles an invoice already entered. Depreciation and income tax: to see with your accountant.",
     },
   },
   KPU = ["pce", "kg", "l", "m"],
@@ -25956,7 +26401,10 @@ const LSH = {
 let KP = KP0(),
   // the product panel of the sale screen: words typed, category
   KS = { q: "", c: "" };
-const kpSee = () => isShop() && !!SES && !isBar() && !isRm(),
+const noQt = () => isShop() && !+S.cfg.qt,
+  // may sell: owner and seller
+  kpSell = () => kpSee() && !isAcc(),
+  kpSee = () => isShop() && !!SES && !isBar() && !isRm(),
   kpAd = () => kpSee() && SES.role === "admin",
   // buying prices, stock value and margin: not for staff
   kpMon = () => kpSee() && SES.role !== "staff",
@@ -25981,82 +26429,107 @@ const kpSee = () => isShop() && !!SES && !isBar() && !isRm(),
   kpNm = (p) => p.n + ((p.u || "pce") === "pce" ? "" : " (" + kpU(p) + ")");
 
 // ---- the stock, worked out from every movement and receipt, once per drawing ----
-// {id: {q, a average cost, mv [{t, k, q, v, ...}], lots}} and what each receipt's goods cost
+// {P: {id: {q, a average cost, mv [{t, k, q, v, ...}], ex}}, cost: what each receipt's goods cost, acc, op}
+// Each movement changes the value of the stock (quantity x average cost) by w. acc keeps it by day and piece, rounded,
+// for the profit on Reports and for Cigale's accounts, so both always give the same profit. op: the first quantities
+// typed, which are neither bought nor a gain.
+const kpGoods = (s) => s.ls.reduce((a, l) => a + l.q * l.c, 0),
+  // what a delivery cost, without the VAT to recover
+  kpPur = (s) => Math.round(kpGoods(s) - (s.tv || 0) + (s.fr || 0));
 function kpCalc() {
   if (KM) return KM;
   const E = {},
     P = {},
     cost = {},
     un = new Set(),
+    A = {},
+    op = [],
+    put = (d, k, z, w) => {
+      const y = [d, k, z.no || z.id].join("|");
+      A[y] = A[y] || { d, k, z, v: 0 };
+      A[y].v += w;
+    },
     ev = (id, e) => (E[id] = E[id] || []).push(e);
   S.stks.forEach((s) => {
     if (s.x) return;
     // a delivery entered after its day counts from noon of that day
     const at =
         s.ty === "in" && s.d && s.d < iso(new Date(s.at)) ? new Date(s.d + "T12:00:00").toISOString() : s.at,
-      go = s.ty === "in" ? s.ls.reduce((a, l) => a + l.q * l.c, 0) : 0;
+      go = s.ty === "in" ? kpGoods(s) : 0,
+      d = (s.ty === "in" && s.d) || iso(new Date(s.at));
     s.ls.forEach((l) =>
       ev(l.pid, {
         t: at,
+        d,
         k: s.ty,
         q: l.q,
-        // the unit cost with its share of the transport
-        c: s.ty === "in" ? l.c * (1 + (go ? (s.fr || 0) / go : 0)) : l.c || 0,
+        // the unit cost with its share of the transport, without the VAT to recover
+        c: s.ty === "in" ? l.c * (go ? (go - (s.tv || 0) + (s.fr || 0)) / go : 1) : l.c || 0,
         s,
         l,
       }),
     );
   });
   S.rec.forEach((r) => {
-    const g = {};
+    let g = null;
     ((r.snap && r.snap.ls) || []).forEach((l) => {
-      if (l.pid) g[l.pid] = (g[l.pid] || 0) + l.q;
+      if (l.pid) (g = g || {})[l.pid] = (g[l.pid] || 0) + l.q;
     });
-    const vd = r.void && (r.hist || []).find((h) => h.act === "void");
+    if (!g) return;
+    const vd = r.void && (r.hist || []).find((h) => h.act === "void"),
+      t0 = r.at || r.ts,
+      d = iso(new Date(r.ts));
     Object.keys(g).forEach((id) => {
-      ev(id, { t: r.at || r.ts, k: "sale", q: g[id], r });
-      if (r.void) ev(id, { t: (vd && vd.ts) || r.mt || r.at || r.ts, k: "void", q: g[id], r });
+      ev(id, { t: t0, d, k: "sale", q: g[id], r });
+      if (r.void) {
+        const t1 = (vd && vd.ts) || r.mt || t0;
+        ev(id, { t: t1, d: iso(new Date(t1)), k: "void", q: g[id], r });
+      }
     });
   });
   S.prds.forEach((p) => {
+    const L2 = (E[p.id] || []).sort((x, y) => (x.t < y.t ? -1 : x.t > y.t ? 1 : 0)),
+      out = {},
+      mv = [];
     let q = 0,
-      a = 0,
-      seen = 0;
-    const mv = [],
-      add = (n, c) => {
-        a = q > 0 ? (q * a + n * c) / (q + n) : c || a;
-        q = kpQ(q + n);
-      };
-    (E[p.id] || [])
-      .sort((x, y) => (x.t < y.t ? -1 : x.t > y.t ? 1 : 0))
-      .forEach((e) => {
-        let d = e.q,
-          v = 0;
-        if (e.k === "in") {
-          add(e.q, e.c);
-          v = e.q * e.c;
-        } else if (e.k === "void") {
-          add(e.q, a);
-          v = e.q * a;
-        } else if (e.k === "cnt") {
-          if (e.c && !seen) a = e.c;
-          d = kpQ(e.q - q);
-          v = seen ? d * a : 0;
-          q = e.q;
-        } else {
-          const c = a || p.pc || 0;
-          d = -e.q;
-          v = -e.q * c;
-          q = kpQ(q - e.q);
-          if (e.k === "sale" && !e.r.void) {
+      // sold before any price was known: the first one entered
+      a = (L2.find((e) => e.c > 0) || {}).c || p.pc || 0,
+      base = 0;
+    const add = (n, c) => {
+      a = q > 0 ? (q * a + n * c) / (q + n) : c || a;
+      q = kpQ(q + n);
+    };
+    L2.forEach((e) => {
+      const v0 = q * a,
+        o = e.k === "cnt" && !base;
+      let dq = e.q;
+      if (e.k === "in") add(e.q, e.c);
+      // back at the cost they left with
+      else if (e.k === "void") add(e.q, out[e.r.no] === undefined ? a : out[e.r.no]);
+      else if (e.k === "cnt") {
+        dq = kpQ(e.q - q);
+        if (e.c && !a) a = e.c;
+        q = e.q;
+      } else {
+        dq = -e.q;
+        q = kpQ(q - e.q);
+        if (e.k === "sale") {
+          if (e.r.void) out[e.r.no] = a;
+          else {
             const z = (cost[e.r.no] = cost[e.r.no] || {});
-            z[p.id] = e.q * c;
-            if (!c) un.add(p.id);
+            z[p.id] = e.q * a;
+            if (!a) un.add(p.id);
           }
         }
-        mv.push({ ...e, d, v, z: q, op: e.k === "cnt" && !seen ? 1 : 0 });
-        seen = 1;
-      });
+      }
+      const w = q * a - v0;
+      if (o) op.push({ d: e.d, v: w });
+      // a cancelled sale and its return cancel each other, except when the average cost has moved on an empty stock
+      else if (e.k === "void") put(e.d, "void", e.r, w - e.q * out[e.r.no]);
+      else if (!(e.k === "sale" && e.r.void)) put(e.d, e.k, e.s || e.r, w);
+      mv.push({ ...e, d: dq, v: w, z: q, op: o ? 1 : 0 });
+      if (e.k === "in" || e.k === "cnt") base = 1;
+    });
     // which deliveries are still on the shelf, when the oldest goods are sold first: the last ones received
     const lots = [];
     if (p.ex) {
@@ -26078,7 +26551,104 @@ function kpCalc() {
           .sort()[0] || "",
     };
   });
-  return (KM = { P, cost, un });
+  const acc = Object.values(A)
+    .map((z) => ({ ...z, v: Math.round(z.v) }))
+    .filter((z) => z.v)
+    .sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : 0));
+  return (KM = { P, cost, un, acc, op });
+}
+// The stock for Cigale's accounts between two days: v = what it gained (+) or lost (-), with a label; sales one line a
+// day. Its sum is the change in the value of the stock, first quantities typed (kpOpen) left out.
+function kpAcc(from, to) {
+  const o = [],
+    by = {};
+  kpCalc().acc.forEach((z) => {
+    if (z.d < from || z.d > to) return;
+    if (z.k === "sale") {
+      if (!by[z.d]) o.push((by[z.d] = { d: z.d, k: "sale", v: 0, ref: "", lb: t("kp_cgs") }));
+      by[z.d].v += z.v;
+    } else
+      o.push({
+        d: z.d,
+        k: z.k,
+        v: z.v,
+        ref: z.z.no || z.z.ref || "",
+        lb:
+          t("kp_m_" + z.k) +
+          (z.k === "out"
+            ? " · " + t("kp_w" + z.z.why)
+            : z.z.sup || z.z.label
+              ? " · " + (z.z.sup || z.z.label)
+              : ""),
+      });
+  });
+  return o;
+}
+// The value of the stock when Cigale starts, for its opening balances: {d, v}. First quantities typed later are in it,
+// because no entry of the stock journal shows them.
+function kpOpen() {
+  const d = (S.cig || {}).start || "",
+    K = kpCalc();
+  return {
+    d,
+    v:
+      K.acc.reduce((a, z) => a + (d && z.d < d ? z.v : 0), 0) + Math.round(K.op.reduce((a, z) => a + z.v, 0)),
+  };
+}
+// deliveries whose payment is not in Cigale yet
+const kpMis = () => S.stks.filter((s) => s.ty === "in" && !s.x && !s.cg),
+  // their cost, until it is entered
+  kpOwn = (from, to) =>
+    kpMis()
+      .filter((s) => s.d >= from && s.d <= to)
+      .map((s) => ({
+        d: s.d,
+        v: kpPur(s),
+        tv: s.tv || 0,
+        ref: s.ref || "",
+        sup: s.sup || "",
+        lb: t("kp_unp") + (s.sup ? " · " + s.sup : ""),
+      })),
+  // the ones to ask the owner about
+  kpAsk = () => (kpAd() && cigOn() ? kpMis().filter((s) => s.d >= ((S.cig || {}).start || "9")) : []);
+
+// ---- payments on credits ----
+const crOf = (r) => ((r && r.pays) || []).filter((p) => p.cr);
+function crApply() {
+  if (!isShop() || !(S.crps || []).length) return;
+  const no = {},
+    id = {},
+    by = new Map();
+  S.rec.forEach((r) => {
+    no[r.no] = r;
+    if (!r.void) id[String(r.id)] = r;
+  });
+  S.crps.forEach((c) => {
+    const n = no[c.no],
+      r = n && (!c.rid || String(n.id) === c.rid) ? n : id[c.rid];
+    if (!r) return;
+    if (!by.has(r)) by.set(r, []);
+    if (!c.x) by.get(r).push(c);
+  });
+  by.forEach((l, r) => {
+    const n = l
+      .sort((a, b) => (a.ts + a.id < b.ts + b.id ? -1 : 1))
+      .map(({ id: cr, no: _n, rid: _r, x: _x, ...p }) => ({ ...p, iv: 1, cr }));
+    if (cj(crOf(r)) === cj(n)) return;
+    r.pays = (r.pays || []).filter((p) => !p.cr).concat(n);
+    if (r.void) return;
+    if (invLeft(r) > 0) delete r.pd;
+    else
+      r.pd = r.pays
+        .map((p) => payDay(p, r.ts))
+        .sort()
+        .pop();
+  });
+}
+function crAdd(r, p) {
+  const { iv, ...q } = p;
+  S.crps.push({ id: "r" + rnd(), no: r.no, rid: String(r.id), ...q });
+  crApply();
 }
 const kpS = (p) => kpCalc().P[p.id] || { q: 0, a: p.pc || 0, mv: [], ex: "" },
   // what is in sales not finished yet
@@ -26106,7 +26676,24 @@ const kpS = (p) => kpCalc().P[p.id] || { q: 0, a: p.pc || 0, mv: [], ex: "" },
     ].join(" "),
   kpInV = (s) => Math.round(s.ls.reduce((a, l) => a + l.q * l.c, 0) + (s.fr || 0)),
   kpBuy = (a, b) =>
-    S.stks.filter((s) => s.ty === "in" && !s.x && s.d >= a && s.d <= b).reduce((z, s) => z + kpInV(s), 0),
+    S.stks.filter((s) => s.ty === "in" && !s.x && s.d >= a && s.d <= b).reduce((z, s) => z + kpPur(s), 0),
+  // units sold in the last 30 days, per day (since the first movement when it is newer)
+  kpSpd = (p) => {
+    const mv = kpS(p).mv,
+      lo = new Date(Date.now() - 30 * 864e5).toISOString(),
+      n = mv.reduce((a, e) => a + (e.k === "sale" && !e.r.void && e.t >= lo ? e.q : 0), 0),
+      dy = mv.length ? (Date.now() - Date.parse(mv[0].t > lo ? mv[0].t : lo)) / 864e5 : 0;
+    return n / Math.max(7, dy);
+  },
+  // the supplier of its last delivery
+  kpSup = (p) =>
+    (
+      (
+        kpS(p)
+          .mv.filter((e) => e.k === "in" && e.s.sup)
+          .pop() || {}
+      ).s || {}
+    ).sup || "",
   kpHit = (p, q) => {
     const k = nmKey(q);
     return !k || nmKey([p.n, p.c, p.bc].join(" ")).includes(k);
@@ -26134,15 +26721,45 @@ function vShHome() {
     op = S.tabs.filter((x) => x.type !== "dpo" && x.items.length),
     iv = invOpen(),
     low = kpL().filter(kpLow),
-    ro = isAcc();
+    ro = isAcc(),
+    ovr = S.rec.filter((r) => r.inv && !r.void && r.pays.reduce((a, p) => a + p.a, 0) > r.snap.tot),
+    // the money taken today, by method: sales, deposits on sales in progress and credits paid back
+    en = {},
+    pf = kpMon() ? kpFig(td, td) : null;
+  S.rec
+    .filter((r) => !r.void)
+    .concat(S.tabs)
+    .forEach((x) =>
+      (x.pays || []).forEach((p) => {
+        if (payDay(p, x.at || x.ts) === td) en[p.m] = (en[p.m] || 0) + p.a;
+      }),
+    );
   return (
-    `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(td))}</div><h1>${t("tabs")}</h1></div>${ro ? "" : `<div class="pga"><button class="btn" data-a="nb">${t("nb")}</button></div>`}</div>` +
+    `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(td))}</div><h1>${t("tabs")}</h1></div>${ro ? "" : `<div class="pga">${noQt() ? "" : `<button class="btn s" data-a="svqnew">${t("qt_new")}</button>`}<button class="btn" data-a="nb">${t("nb")}</button></div>`}</div>` +
     nightBar() +
-    `<div class="smr">` +
+    `<div class="smr s4">` +
     kpSc(t("kp_tdy") + " (" + rs.length + ")", nn(rs.reduce((a, r) => a + r.snap.tot, 0)), esc(S.cfg.cur)) +
+    (pf ? kpSc(t("kp_pft"), nn(pf.s - pf.c + pf.l), esc(S.cfg.cur)) : "") +
     kpSc(t("kp_cre"), nn(iv.reduce((a, r) => a + invLeft(r), 0)), esc(S.cfg.cur), ' data-a="ivl"') +
     kpSc(t("kp_low"), low.length, "", ' data-a="kplow"') +
     `</div>` +
+    (Object.keys(en).length
+      ? `<div class="card"><div class="row" style="padding:0"><b>${t("kp_enc")}</b><b>${f(Object.values(en).reduce((a, v) => a + v, 0))}</b></div>${MET.filter(
+          (m) => en[m],
+        )
+          .map(
+            (m) =>
+              `<div class="row mut" style="padding:2px 0"><span>${t(m)}</span><span>${nn(en[m])}</span></div>`,
+          )
+          .join("")}</div>`
+      : "") +
+    ovr
+      .map(
+        (r) =>
+          `<button class="rli" data-a="ivo" data-no="${esc(r.no)}"><span><b style="color:var(--rd)">${t("kp_ovr")} · ${esc(r.label)}</b><span class="mut">${t("kp_ovrh")}</span></span><b class="rr">${f(r.pays.reduce((a, p) => a + p.a, 0) - r.snap.tot)}</b></button>`,
+      )
+      .join("") +
+    kpAskH() +
     (S.prds.length || ro
       ? ""
       : `<div class="card"><p style="margin:0">${t("kp_empty")}</p>${kpAd() ? `<button class="btn s" data-a="kpnew">${t("kp_new")}</button>` : ""}</div>`) +
@@ -26160,6 +26777,7 @@ function vShHome() {
           .join("")}</div>`
       : "") +
     kpCre() +
+    (noQt() ? "" : quoSec()) +
     (rs.length
       ? `<div class="sech"><h2>${t("kp_tdy")}</h2><span class="mut">${rs.length}</span></div><div class="rlist">${rs
           .slice()
@@ -26308,26 +26926,33 @@ function vStk() {
   if (KP.v === "form" && kpAd()) return vKpForm();
   if (KP.v === "in" && kpAd()) return vKpIn();
   if (KP.v === "cnt" && kpAd()) return vKpCnt();
+  if (KP.v === "imp" && kpAd()) return vKpImp();
+  if (KP.v === "ord") return vKpOrd();
+  if (KP.v === "dlv" && kpMon() && S.stks.some((s) => s.id === KP.sid))
+    return vKpDlv(S.stks.find((s) => s.id === KP.sid));
   if (KP.v === "prd" && kpOf(KP.id)) return vKpPrd(kpOf(KP.id));
   const all = kpL(),
     td = wday(),
     ad = kpAd(),
-    ins = S.stks
-      .filter((s) => s.ty === "in" && !s.x)
-      .sort((a, b) => (a.d + a.at < b.d + b.at ? 1 : -1))
-      .slice(0, 5);
+    dls = S.stks.filter((s) => s.ty === "in" && !s.x).sort((a, b) => (a.d + a.at < b.d + b.at ? 1 : -1)),
+    ins = dls.slice(0, KP.all ? 300 : 5),
+    owe = kpMon() && cigOn() ? cgSup().reduce((a, z) => a + Math.max(0, z.bal), 0) : 0;
   return (
     `<div class="pgh"><div class="pgt"><h1>${t("stk")}</h1></div>${ad ? `<div class="pga"><button class="btn s" data-a="kpnew">${t("kp_new")}</button><button class="btn s" data-a="kpcnt">${t("kp_cnt")}</button><button class="btn" data-a="kpin">${t("kp_in")}</button></div>` : ""}</div>` +
-    `<div class="smr">` +
+    `<div class="smr s4">` +
     (kpMon()
       ? kpSc(
           t("kp_val"),
           nn(all.reduce((a, p) => a + Math.max(0, kpS(p).q) * kpS(p).a, 0)),
           esc(S.cfg.cur) + " " + t("kp_valh"),
-        ) + kpSc(t("kp_buy"), nn(kpBuy(td.slice(0, 8) + "01", td)), esc(S.cfg.cur))
+        ) +
+        kpSc(t("kp_buy"), nn(kpBuy(td.slice(0, 8) + "01", td)), esc(S.cfg.cur)) +
+        (owe ? kpSc(t("kp_owe"), nn(owe), esc(S.cfg.cur), ' data-a="kpsup"') : "")
       : kpSc(t("kp_ty"), all.length)) +
     kpSc(t("kp_low"), all.filter(kpLow).length, "", ` data-a="kplow" aria-pressed="${!!KP.low}"`) +
     `</div>` +
+    kpAskH() +
+    `<div class="two" style="margin-top:12px"><button class="btn s" data-a="kpor">${t("kp_ord")}</button>${ad ? `<button class="btn s" data-a="kpimp">${t("kp_imp")}</button>` : "<span></span>"}</div>` +
     `<div style="margin-top:12px">${kpSrch("kpf", KP.q)}</div>${kpChips("k", KP.c)}` +
     (KP.low ? `<div class="fch"><button class="on" data-a="kplow">${t("kp_low")} ✕</button></div>` : "") +
     `<div id="kpr">${kpRows()}</div>` +
@@ -26335,14 +26960,16 @@ function vStk() {
       ? `<div class="sech"><h2>${t("kp_ins_t")}</h2></div><div class="rlist">${ins
           .map(
             (s) =>
-              `<div class="rli"><span><b>${esc(s.sup || t("kp_m_in"))}</b><span class="mut">${dshort(s.d)} · ${esc(
+              `<button class="rli" data-a="kpdo" data-id="${esc(s.id)}"><span><b>${esc(s.sup || t("kp_m_in"))}</b> ${kpDlB(s)}<span class="mut">${dshort(s.d)} · ${esc(
                 s.ls
                   .map((l) => (kpOf(l.pid) || {}).n || "?")
                   .join(", ")
                   .slice(0, 70),
-              )}</span>${ad ? `<button class="lgb" data-a="kpxin" data-id="${esc(s.id)}" style="font-size:13px">${t(KP.xi === s.id ? "kp_xc" : "kp_x")}</button>` : ""}</span><b class="rr">${f(kpInV(s))}</b></div>`,
+              )}</span></span><b class="rr">${f(kpInV(s))}</b></button>`,
           )
-          .join("")}</div>`
+          .join(
+            "",
+          )}</div>${dls.length > 5 ? `<button class="lgb" data-a="kpall">${t(KP.all ? "kp_few2" : "kp_all2")} (${dls.length})</button>` : ""}`
       : "")
   );
 }
@@ -26440,7 +27067,15 @@ function vKpIn() {
   const w = KP.w,
     go = w.ls.reduce((a, l) => a + kpLn(l).v, 0),
     fr = svNum(w.fr),
-    sups = [...new Set(S.stks.map((s) => s.sup).filter(Boolean))];
+    sups = [
+      ...new Map(
+        S.stks
+          .map((s) => s.sup)
+          .concat(cigOn() ? cgSup().map((z) => z.n) : [])
+          .filter(Boolean)
+          .map((n) => [cgSpK(n), n]),
+      ).values(),
+    ];
   return (
     kpHd(t("kp_del")) +
     `<div class="tw"><div class="tl"><div class="card"><div class="two"><div><label>${t("cgdate")}</label><input type="date" data-kpd="d" value="${esc(w.d)}" max="${wday()}"></div><div><label>${t("kp_sup")}</label><input data-kpd="sup" value="${esc(w.sup)}" list="kpsl" autocomplete="off"><datalist id="kpsl">${sups.map((z) => `<option value="${esc(z)}">`).join("")}</datalist></div></div><label>${t("kp_ref")}</label><input data-kpd="ref" value="${esc(w.ref)}" autocomplete="off"></div>` +
@@ -26466,8 +27101,317 @@ function vKpIn() {
           .join("")
       : `<p class="mut" style="margin:0 0 8px">${t("kp_none")}</p>`) +
     `<label>${t("kp_fr")}</label><input data-kpd="fr" inputmode="numeric" value="${esc(w.fr)}" autocomplete="off"><p class="mut" style="font-size:13px;margin:4px 0 8px">${t("kp_frh")}</p>` +
-    `<div class="row"><span>${t("kp_lt")}</span><span>${f(go)}</span></div><div class="row tot big"><span>${t("tot")}</span><span>${f(go + fr)}</span></div><button class="btn" data-a="kpds"${w.ls.length ? "" : " disabled"}>${t("kp_go")}</button></div></div></div>`
+    `<div class="row"><span>${t("kp_lt")}</span><span>${f(go)}</span></div><div class="row tot big"><span>${t("tot")}</span><span>${f(go + fr)}</span></div></div>${cigOn() ? kpPayH(w, go, fr) : ""}<div class="card">${errh()}${w.ask ? kpPlH(w) : `<button class="btn" data-a="kpds"${w.ls.length ? "" : " disabled"}>${t("kp_go")}</button>`}</div></div></div>`
   );
+}
+// how a delivery is paid (Cigale on): all now, a part, or later; w = what is typed
+function kpPayH(w, go, fr) {
+  const pm = w.pm || "now",
+    till = (k) =>
+      `<select data-kpd="${k}">${cgTills()
+        .map(
+          (m) => `<option value="${m}"${m === (w[k] || "cash") ? " selected" : ""}>${esc(cgmLN(m))}</option>`,
+        )
+        .join("")}</select>`;
+  return (
+    `<div class="card"><b>${t("kp_py")}</b><div class="fch" style="margin:8px 0 4px">${["now", "part", "later"].map((k) => `<button data-a="kpdp" data-w="${k}"${pm === k ? ' class="on"' : ""}>${t("kp_py" + k)}</button>`).join("")}</div>` +
+    (pm === "part"
+      ? `<div class="two"><div><label>${t("kp_pya")}</label><input data-kpd="pa" inputmode="numeric" value="${esc(w.pa || "")}" autocomplete="off"></div><div><label>${t("kp_pym")}</label>${till("m")}</div></div>`
+      : pm === "now"
+        ? `<label>${t("kp_pym")}</label>${till("m")}`
+        : "") +
+    (pm === "now"
+      ? ""
+      : `<label>${t("kp_pye")}</label><input type="date" data-kpd="ech" value="${esc(w.ech || "")}" min="${esc(w.d)}">`) +
+    (fr ? `<label>${t("kp_pyf")}</label>${till("frm")}` : "") +
+    (+S.cfg.tvaDirect
+      ? `<label>${t("kp_tv")}</label><input data-kpd="tv" inputmode="numeric" value="${esc(w.tv || "")}" autocomplete="off">`
+      : "") +
+    `<p class="mut" style="font-size:13px;margin:10px 0 0">${t("kp_pyh")}</p></div>`
+  );
+}
+// the payment looks like one planned in Cigale: is it that one?
+const kpPlH = (w) =>
+  `<div class="bdok"><b>${t("kp_plq")}</b>${w.ask
+    .map(({ id, mo }) => {
+      const p = S.exps.find((z) => z.id === id);
+      return p
+        ? `<div class="row" style="border-top:1px solid var(--bd)"><span>${esc(p.lb || cgN(p.cat))}<br><span class="mut" style="font-size:13px">${esc(cgMoL(mo))}</span></span><b>${nn(+p.amt)}</b></div><button class="btn" data-a="kppl" data-id="${esc(id)}" data-w="${mo}">${t("kp_ply")}</button>`
+        : "";
+    })
+    .join("")}<button class="btn s" data-a="kppl">${t("kp_pln")}</button></div>`;
+// what is typed about the payment, checked: {er} or {pay, m, frm, ech, tv, planned item}
+function kpPayV(w, go, sup) {
+  const pm = w.pm || "now",
+    tv = Math.round(svNum(w.tv)),
+    pay = pm === "now" ? go : pm === "part" ? Math.round(svNum(w.pa)) : 0;
+  if (cgLkd(w.d)) return { er: "kp_lkq" };
+  if (pm !== "now" && !sup) return { er: "kp_supq" };
+  if (pm === "part" && !(pay > 0 && pay < go)) return { er: "kp_paq" };
+  if (tv >= go) return { er: "kp_tvq" };
+  if (pay && !w.npl && !w.pl) {
+    const L = cgPlCand({ cat: "marc", amt: pay, payee: sup, d: w.d });
+    if (L.length) return { ask: L };
+  }
+  return { pay, m: w.m || "cash", frm: w.frm || "cash", ech: pm === "now" ? "" : w.ech || "", tv, pl: w.pl };
+}
+// A delivery in Cigale. With a supplier: its invoice, and the payment made now, so that this money never settles an
+// older debt. Without: a plain expense. Transport and other costs: an expense of their own, under goods too, because
+// they are in the cost of the stock. Same ids on every device; all carry stk (the delivery).
+function kpLink(s, v) {
+  const go = Math.round(kpGoods(s)),
+    at = new Date().toISOString(),
+    nt = t("kp_bill").replace("{n}", s.sup || t("kp_m_in")),
+    put = (k, o) =>
+      S.exps.unshift({
+        id: "k" + s.id + k,
+        d: s.d,
+        cat: "marc",
+        payee: s.sup || "",
+        ref: s.ref || "",
+        note: "",
+        ...o,
+        stk: s.id,
+        by: SES.name,
+        at,
+      });
+  S.exps = S.exps || [];
+  s.tv = v.tv || 0;
+  if (s.sup) {
+    put("i", { ty: "inv", amt: go, ech: v.ech, ...(v.tv ? { tva: v.tv } : {}) });
+    if (v.pay) put("p", { amt: v.pay, m: v.m });
+  } else put("p", { amt: go, m: v.m, note: nt, ...(v.tv ? { tva: v.tv } : {}) });
+  if (s.fr)
+    put("t", { amt: s.fr, m: v.frm, payee: "", note: t("kp_frn").replace("{n}", s.sup || dshort(s.d)) });
+  const p = v.pl && S.exps.find((z) => z.id === v.pl.id);
+  if (p) p.dn = { ...(p.dn || {}), [v.pl.mo]: "k" + s.id + "p" };
+  s.cg = 1;
+}
+// what is still owed on a delivery: payments to its supplier settle the oldest invoices first
+function kpDue(s) {
+  const z = cigOn() && s.sup && cgSup().find((q) => cgSpK(q.n) === cgSpK(s.sup));
+  if (!z) return 0;
+  let paid = z.paid,
+    left = 0;
+  z.list
+    .filter((e) => e.ty === "inv")
+    .sort((a, b) => (a.d + a.at < b.d + b.at ? -1 : 1))
+    .forEach((e) => {
+      const r = Math.max(0, e.amt - paid);
+      paid = Math.max(0, paid - e.amt);
+      if (e.id === "k" + s.id + "i") left = r;
+    });
+  return left;
+}
+const kpDlB = (s) =>
+    !cigOn() || !kpMon()
+      ? ""
+      : kpAsk().includes(s)
+        ? `<span class="bdg lo">?</span>`
+        : s.cg === 1 && kpDue(s)
+          ? `<span class="bdg d">${t("nb_rest")} ${nn(kpDue(s))}</span>`
+          : s.cg === 1
+            ? `<span class="bdg p">${t("kp_paidok")}</span>`
+            : "",
+  // deliveries still to be paid or noted, asked on the sales page and on Stock
+  kpAskH = () => {
+    const l = kpAsk();
+    return l.length
+      ? `<div class="card" style="border:2px solid var(--ac)"><b>${t("kp_mis")} (${l.length})</b><p class="mut" style="margin:4px 0 8px;font-size:14px">${t("kp_mish")}</p>${l
+          .slice(0, 5)
+          .map(
+            (s) =>
+              `<button class="rli" data-a="kpdo" data-id="${esc(s.id)}"><span><b>${esc(s.sup || t("kp_m_in"))}</b><span class="mut">${dshort(s.d)}</span></span><b class="rr">${f(kpInV(s))}</b></button>`,
+          )
+          .join("")}</div>`
+      : "";
+  };
+// one delivery: what came, what it cost, how it was paid
+function vKpDlv(s) {
+  const go = kpGoods(s),
+    w = KP.w || {},
+    ad = kpAd(),
+    on = cigOn(),
+    left = kpDue(s),
+    z = on && s.sup && cgSup().find((q) => cgSpK(q.n) === cgSpK(s.sup)),
+    ps = on ? (S.exps || []).filter((e) => e.stk === s.id && !e.x && e.ty !== "inv") : [],
+    iv = on && (S.exps || []).find((e) => e.id === "k" + s.id + "i" && !e.x);
+  return (
+    kpHd(s.sup || t("kp_m_in"), dlabel(s.d) + (s.ref ? " · " + esc(s.ref) : ""), kpDlB(s)) +
+    `<div class="tw"><div class="tl"><div class="card">${s.ls
+      .map((l) => {
+        const p = kpOf(l.pid) || { n: "?" };
+        return `<div class="row"><span>${esc(p.n)}<br><span class="mut" style="font-size:13px">${kpQt(p, l.q)} × ${nn(l.c)}${l.ex ? " · " + t("kp_exd").toLowerCase() + " " + dshort(l.ex) : ""}</span></span><span style="white-space:nowrap">${nn(l.q * l.c)}</span></div>`;
+      })
+      .join(
+        "",
+      )}<div class="row" style="border-top:1px solid var(--bd)"><span>${t("kp_lt")}</span><span>${f(go)}</span></div>${s.fr ? `<div class="row"><span>${t("kp_fr")}</span><span style="white-space:nowrap">${f(s.fr)}</span></div>` : ""}<div class="row tot big"><span>${t("tot")}</span><span>${f(kpInV(s))}</span></div><div class="mut" style="font-size:13px">${t("cgby")} ${esc(s.by || "—")} · ${shDT(s.at)}</div></div>` +
+    (ad
+      ? KP.xi === s.id
+        ? `<div class="card"><b>${t("kp_x")}</b><p style="margin:4px 0 0">${t("kp_xh")}${s.sup && s.cg === 1 ? " " + t("kp_xh2") : ""}</p><div class="two"><button class="btn s" data-a="kpxn">${t("awcancel")}</button><button class="btn" style="background:var(--rd)" data-a="kpxin" data-id="${esc(s.id)}">${t("kp_x")}</button></div></div>`
+        : `<button class="btn s" data-a="kpxin" data-id="${esc(s.id)}">${t("kp_x")}</button>`
+      : "") +
+    `</div><div class="tr">` +
+    (!on
+      ? ""
+      : kpAsk().includes(s)
+        ? kpPayH(w, go, s.fr || 0) +
+          `<div class="card">${errh()}${w.ask ? kpPlH(w) : `<button class="btn" data-a="kpds2">${t("save")}</button>`}<p class="mut" style="font-size:14px;margin:14px 0 0">${t("kp_misq")}</p><button class="btn s" data-a="kpdy">${t("kp_misb")}</button></div>`
+        : (ps.length
+            ? `<div class="card"><b>${t("kp_pd")}</b>${ps
+                .map(
+                  (e) =>
+                    `<button class="row lgb" style="width:100%;color:var(--tx);text-align:left;border:0;border-top:1px solid var(--bd);border-radius:0;background:none;padding:10px 0;font-weight:400" data-a="cgo" data-z="${esc(e.id)}"><span>${esc(e.note || cgmL(e.m))}<br><span class="mut" style="font-size:13px">${dshort(e.d)} · ${esc(cgmL(e.m))}</span></span><span>${nn(e.amt)} ›</span></button>`,
+                )
+                .join("")}</div>`
+            : "") +
+          (z
+            ? `<div class="card"><div class="row"><span>${t("kp_sowe")}</span><b${left ? ' style="color:var(--rd)"' : ""}>${f(left)}</b></div>${iv && iv.ech && left ? `<div class="row mut"><span>${t("cgech")}</span><span>${dlabel(iv.ech)}</span></div>` : ""}${z.bal > left ? `<div class="row mut"><span>${esc(t("kp_sall").replace("{n}", s.sup))}</span><span>${f(z.bal)}</span></div>` : ""}${
+                ad && z.bal > 0
+                  ? `<div style="margin-top:12px"><b>${esc(t("kp_spay").replace("{n}", s.sup))}</b></div><div class="two"><div><label for="kpya">${t("cgamt")}</label><input id="kpya" inputmode="numeric" value="${nn(left || z.bal)}" autocomplete="off"></div><div><label for="kpym">${t("kp_pym")}</label><select id="kpym">${cgTills()
+                      .map((m) => `<option value="${m}">${esc(cgmLN(m))}</option>`)
+                      .join(
+                        "",
+                      )}</select></div></div>${errh()}<button class="btn" data-a="kpsp">${t("kp_spb")}</button>`
+                  : ""
+              }</div>`
+            : "")) +
+    `</div></div>`
+  );
+}
+// ---- what to order, from the sales of the last 30 days ----
+const KPDY = 14;
+function kpOrdL() {
+  return kpL()
+    .map((p) => {
+      const q = Math.max(0, kpS(p).q),
+        v = kpSpd(p),
+        dl = v ? Math.floor(q / v) : null,
+        n = Math.max(v * KPDY, (p.min || 0) * 2, 1) - q,
+        k = p.pkn && p.pkq > 1 ? p.pkq : 1;
+      return { p, q, dl, n: Math.max(k, Math.ceil(n / k - 1e-9) * k), sup: kpSup(p) };
+    })
+    .filter((z) => kpLow(z.p) || (z.dl !== null && z.dl < 7));
+}
+const kpOrdQ = (z) =>
+  z.p.pkn && z.p.pkq > 1
+    ? kpN(z.n / z.p.pkq) + " " + kpK(z.p, z.n / z.p.pkq)
+    : kpN(z.n) + " " + kpU(z.p, z.n);
+function vKpOrd() {
+  const by = {};
+  kpOrdL().forEach((z) => (by[z.sup] = by[z.sup] || []).push(z));
+  const ks = Object.keys(by).sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b)));
+  return (
+    kpHd(t("kp_ord")) +
+    `<p class="mut">${t(ks.length ? "kp_ordh" : "kp_ord0").replace("{n}", KPDY)}</p><div class="sd">` +
+    ks
+      .map((k) => {
+        const tx =
+          t("kp_ordt") +
+          "\n" +
+          by[k].map((z) => "- " + z.p.n + " : " + kpOrdQ(z)).join("\n") +
+          "\n" +
+          S.cfg.name;
+        return `<div class="card"><b>${esc(k || t("kp_ordn"))}</b>${by[k]
+          .map(
+            (z) =>
+              `<div class="row" style="border-top:1px solid var(--bd)"><span><b>${esc(z.p.n)}</b><br><span class="mut" style="font-size:13px">${t("kp_rs")} ${kpN(z.q)} ${kpU(z.p, z.q)}${z.dl ? " · " + t("kp_dl").replace("{n}", z.dl) : ""}</span></span><b style="text-align:right">${kpOrdQ(z)}</b></div>`,
+          )
+          .join(
+            "",
+          )}<a class="btn s" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(tx)}">${t("kp_ordw")}</a>${kpAd() ? `<button class="btn s" data-a="kpoi" data-w="${esc(k)}">${t("kp_ordi")}</button>` : ""}</div>`;
+      })
+      .join("") +
+    `</div>`
+  );
+}
+// ---- a list of products pasted from a table or typed ----
+function kpImpL(tx) {
+  const L2 = String(tx || "")
+      .split(/\r?\n/)
+      .filter((l) => l.trim()),
+    sp = L2.some((l) => l.includes("\t")) ? "\t" : L2.some((l) => l.includes(";")) ? ";" : ",",
+    R2 = L2.map((l) => l.split(sp).map((z) => z.trim().replace(/^"(.*)"$/, "$1"))),
+    H = {
+      n: /^(nom|name|produit|product|article|item|designation|libelle)/,
+      p2: /gros|wholesale/,
+      pc: /achat|buying|cost|cout/,
+      p: /detail|retail|vente|selling|^prix|^price/,
+      q: /quantite|quantity|qte|qty|stock/,
+      c: /categorie|category|rayon|famille/,
+      bc: /code|barre|barcode/,
+    };
+  let ix = { n: 0, p: 1, p2: 2, pc: 3, q: 4, c: 5 };
+  const h = (R2[0] || []).map(nmKey),
+    num = (v) =>
+      svNum(
+        String(v || "")
+          .replace(/[^\d.,]/g, "")
+          .replace(/[.,](?=\d{3}(\D|$))/g, ""),
+      );
+  // a first line of headings says which column is which
+  if (h.length > 1 && !h.slice(1).some((z) => /^\d/.test(z)) && h.some((z) => H.n.test(z))) {
+    ix = {};
+    h.forEach((z, i) => {
+      const k = Object.keys(H).find((q) => ix[q] === undefined && H[q].test(z));
+      if (k) ix[k] = i;
+    });
+    R2.shift();
+  }
+  const seen = new Set(kpL().map((p) => nmKey(p.n)));
+  return R2.map((r) => {
+    const g = (k) => (ix[k] === undefined ? "" : r[ix[k]] || ""),
+      z = {
+        n: g("n"),
+        c: g("c"),
+        p: Math.round(num(g("p"))),
+        p2: Math.round(num(g("p2"))),
+        pc: num(g("pc")),
+        q: svNum(g("q").replace(/[^\d.,]/g, "")),
+        bc: g("bc"),
+      },
+      k = nmKey(z.n);
+    z.st = !k || !z.p ? "p" : seen.has(k) ? "s" : "";
+    if (!z.st) seen.add(k);
+    return z;
+  }).filter((z) => z.n || z.p);
+}
+function vKpImp() {
+  const w = KP.w,
+    l = w.l || [],
+    n = l.filter((z) => !z.st).length;
+  return (
+    kpHd(t("kp_imp")) +
+    `<div class="tw"><div class="tl"><div class="card"><label for="kpi" style="margin-top:0">${t("kp_imph")}</label><textarea id="kpi" rows="9" class="kpta" placeholder="${esc(t("kp_impx"))}">${esc(w.tx || "")}</textarea><button class="btn s" data-a="kpir">${t("kp_impr")}</button></div></div><div class="tr">${
+      w.l
+        ? `<div class="card">${l
+            .slice(0, 400)
+            .map(
+              (z) =>
+                `<div class="row" style="border-top:1px solid var(--bd)${z.st ? ";opacity:.6" : ""}"><span><b>${esc(z.n || "?")}</b><br><span class="mut" style="font-size:13px">${z.st ? t("kp_imp" + z.st) : [z.c && esc(z.c), z.q ? kpN(z.q) + " " + t("kp_left") : "", z.pc ? t("kp_pc").toLowerCase() + " " + nn(z.pc) : ""].filter(Boolean).join(" · ")}</span></span><span style="text-align:right">${nn(z.p)}${z.p2 ? `<br><span class="mut" style="font-size:13px">${t("kp_ws").toLowerCase()} ${nn(z.p2)}</span>` : ""}</span></div>`,
+            )
+            .join(
+              "",
+            )}${n ? `<button class="btn" data-a="kpig">${t("kp_impg").replace("{n}", n)}</button>` : `<p class="mut">${t("kp_imp0")}</p>`}</div>`
+        : ""
+    }</div></div>`
+  );
+}
+// a polite reminder to a customer who owes, written in WhatsApp and sent by hand
+function kpWaB(c, ow) {
+  const n = String(c.tel || "").replace(/[^\d+]/g, ""),
+    no = n.startsWith("+") ? n.slice(1) : n.startsWith("00") ? n.slice(2) : n.length === 9 ? "224" + n : n,
+    dl = cliRecs(c)
+      .filter((r) => invLeft(r) > 0 && r.dl)
+      .map((r) => r.dl)
+      .sort()[0];
+  if (!no) return "";
+  const tx = t("kp_wam")
+    .replace("{c}", c.ct || c.n)
+    .replace("{n}", S.cfg.name)
+    .replace("{a}", f(ow))
+    .replace("{d}", dl ? t("kp_wad").replace("{d}", dlabel(dl)) : "");
+  return `<a class="btn s" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${no}?text=${encodeURIComponent(tx)}">${t("kp_wa")}</a>`;
 }
 // the products that match what is typed, to add to the delivery
 function kpPick() {
@@ -26513,6 +27457,7 @@ const kpZ = (v) => svNum(v);
 
 // ---- what the goods sold brought in, on Reports ----
 function kpFig(a, b) {
+  // c: cost of what was sold; l: losses, count differences, and costs corrected by a later delivery
   const K = kpCalc(),
     by = {},
     d = { s: 0, c: 0, l: 0, buy: kpBuy(a, b), top: [], un: [] };
@@ -26528,15 +27473,15 @@ function kpFig(a, b) {
     });
     Object.entries(K.cost[r.no] || {}).forEach(([id, c]) => {
       if (by[id]) by[id].c += c;
-      d.c += c;
     });
   });
-  S.prds.forEach((p) =>
-    kpS(p).mv.forEach((e) => {
-      const k = iso(new Date(e.t));
-      if ((e.k === "out" || e.k === "cnt") && k >= a && k <= b) d.l += e.v;
-    }),
-  );
+  K.acc.forEach((z) => {
+    if (z.d < a || z.d > b) return;
+    if (z.k === "sale") d.c -= z.v;
+    else d.l += z.v;
+  });
+  // what the deliveries brought is not a gain: only the difference with what was paid
+  d.l -= d.buy;
   d.un = Object.keys(by)
     .filter((id) => K.un.has(id))
     .map((id) => (kpOf(id) || {}).n)
@@ -26584,7 +27529,7 @@ function kpClick(a, b) {
   const x = V === "tab" ? tab() : null,
     i = +b.dataset.i,
     top = () => window.scrollTo(0, 0),
-    see = ["kpo", "kpb", "kpcat", "kplow"];
+    see = ["kpo", "kpb", "kpcat", "kplow", "kpdo", "kpall", "kpor", "kpsup"];
   if (!kpSee() || (isAcc() && !see.includes(a))) return;
   // the sale
   if (["kpadd", "kpm", "kpp", "kppk", "kpx", "kpwh", "kpend"].includes(a)) {
@@ -26628,7 +27573,128 @@ function kpClick(a, b) {
   } else if (a === "kpb") {
     KP = KP.id && KP.v !== "prd" ? { ...KP, v: "prd", w: null } : { ...KP, v: "", id: "", w: null };
     top();
+  } else if (a === "kpor") {
+    KP = { ...KP0(), v: "ord" };
+    top();
+  } else if (a === "kpdo") {
+    if (!kpMon() || !S.stks.some((s) => s.id === b.dataset.id)) return;
+    CE = null;
+    KP = { ...KP0(), v: "dlv", sid: b.dataset.id };
+    KP.w = { d: S.stks.find((s) => s.id === KP.sid).d };
+    V = "stk";
+    top();
+  } else if (a === "kpall") KP.all = KP.all ? 0 : 1;
+  else if (a === "kpsup") {
+    if (!kpMon() || !cigOn()) return;
+    V = "cgmon";
+    top();
   } else if (!kpAd()) return;
+  else if (a === "kpcrx") {
+    // a payment on a credit entered by mistake
+    const c = S.crps.find((z) => z.id === b.dataset.id);
+    if (!c || c.x) return;
+    if (KP.cx !== c.id) KP.cx = c.id;
+    else {
+      if (isClosed(payDay(c))) {
+        toast("⛔ " + t("dayclosed"));
+        return;
+      }
+      c.x = { at: new Date().toISOString(), by: SES.name };
+      KP.cx = "";
+      toast("✓ " + t("kp_crxd"));
+    }
+  } else if (a === "kpimp") {
+    KP = { ...KP0(), v: "imp", w: {} };
+    top();
+  } else if (a === "kpir") {
+    const tx = $("kpi").value;
+    KP.w = { tx, l: kpImpL(tx) };
+  } else if (a === "kpig") {
+    const at = new Date().toISOString(),
+      l = kpImpL(KP.w.tx).filter((z) => !z.st),
+      ls = [];
+    l.forEach((z) => {
+      const p = {
+        id: "p" + rnd(),
+        at,
+        by: SES.name,
+        n: z.n,
+        c: z.c,
+        u: "pce",
+        p: z.p,
+        p2: z.p2,
+        min: 0,
+        pkn: "",
+        pkq: 0,
+        bc: z.bc,
+        ex: 0,
+        pc: z.pc,
+      };
+      S.prds.push(p);
+      if (z.q) ls.push({ pid: p.id, q: z.q, c: z.pc });
+    });
+    if (ls.length) kpStk({ ty: "cnt", ls });
+    toast("✓ " + t("kp_impd").replace("{n}", l.length));
+    KP = KP0();
+    top();
+  } else if (a === "kpoi") {
+    // the goods ordered have arrived: a delivery with these products and quantities
+    const l = kpOrdL().filter((z) => z.sup === b.dataset.w);
+    KP = { ...KP0(), v: "in", w: { d: wday(), sup: b.dataset.w, ref: "", fr: "", ls: [] } };
+    l.forEach((z) => {
+      kpDl(z.p);
+      const q = KP.w.ls[KP.w.ls.length - 1];
+      q.q = kpN(q.pk ? z.n / z.p.pkq : z.n);
+    });
+    top();
+  } else if (a === "kpdp") {
+    KP.w.pm = b.dataset.w;
+    KP.w.ask = null;
+  } else if (a === "kppl") {
+    KP.w.ask = null;
+    if (b.dataset.id) KP.w.pl = { id: b.dataset.id, mo: b.dataset.w };
+    else KP.w.npl = 1;
+  } else if (a === "kpds2" || a === "kpdy") {
+    const s = S.stks.find((z) => z.id === KP.sid);
+    if (!s || s.cg) return;
+    if (a === "kpdy") s.cg = "x";
+    else {
+      const v = kpPayV({ ...KP.w, d: s.d }, Math.round(kpGoods(s)), s.sup);
+      if (v.er) {
+        ERR = v.er;
+        return true;
+      }
+      if (v.ask) {
+        KP.w.ask = v.ask;
+        return true;
+      }
+      kpLink(s, v);
+    }
+    toast("✓ " + t("saved"));
+    top();
+  } else if (a === "kpsp") {
+    // money given to the supplier later
+    const s = S.stks.find((z) => z.id === KP.sid),
+      am = cgRead($("kpya").value),
+      z = cgSup().find((q) => cgSpK(q.n) === cgSpK(s.sup));
+    if (!am || am < 0 || !z || am > z.bal) ERR = "cgamtq";
+    else if (cgLkd(iso(new Date()))) ERR = "cglkq";
+    if (ERR) return true;
+    S.exps.unshift({
+      id: "e" + rnd(),
+      d: iso(new Date()),
+      amt: am,
+      cat: "marc",
+      m: $("kpym").value,
+      payee: z.n,
+      ref: s.ref || "",
+      note: "",
+      by: SES.name,
+      at: new Date().toISOString(),
+    });
+    toast("✓ " + z.n + " · " + f(am));
+    top();
+  } else if (a === "kpxn") KP.xi = "";
   else if (a === "kpnew") {
     KP = { ...KP0(), v: "form", w: { u: "pce", c: KP.c } };
     V = "stk";
@@ -26693,6 +27759,25 @@ function kpClick(a, b) {
       toast("✗ " + t("kp_miss").replace("{n}", bad.p.n));
       return;
     }
+    let v = null;
+    if (cigOn()) {
+      // the supplier as already written in Cigale or on another delivery
+      const n = w.sup.trim(),
+        z = S.stks
+          .map((q) => q.sup)
+          .concat(cgSup().map((q) => q.n))
+          .find((q) => q && cgSpK(q) === cgSpK(n));
+      w.sup = z || n;
+      v = kpPayV(w, Math.round(w.ls.reduce((q, l) => q + kpLn(l).v, 0)), w.sup);
+      if (v.er) {
+        ERR = v.er;
+        return true;
+      }
+      if (v.ask) {
+        w.ask = v.ask;
+        return true;
+      }
+    }
     const s = kpStk({
       ty: "in",
       d: w.d,
@@ -26707,18 +27792,33 @@ function kpClick(a, b) {
     s.ls.forEach((l) => {
       kpOf(l.pid).pc = Math.round(l.c);
     });
+    if (v) kpLink(s, v);
     toast("✓ " + t("kp_ins") + " · " + f(kpInV(s)));
     KP = KP0();
     top();
   } else if (a === "kpxin") {
     if (KP.xi !== b.dataset.id) KP.xi = b.dataset.id;
     else {
-      const s = S.stks.find((z) => z.id === KP.xi);
+      const s = S.stks.find((z) => z.id === KP.xi),
+        l = (S.exps || []).filter((e) => e.stk === s.id && !e.x);
+      if (cigOn() && (cgLkd(s.d) || l.some((e) => cgLkd(e.d)))) {
+        toast("✗ " + t("kp_lkx"));
+        return;
+      }
+      l.forEach((e) => {
+        e.x = { by: SES.name, at: new Date().toISOString(), why: t("kp_xd") };
+        // the planned item it had paid is to pay again
+        S.exps.forEach((p) => {
+          if (p.ty === "pl" && p.dn && Object.values(p.dn).includes(e.id))
+            p.dn = Object.fromEntries(Object.entries(p.dn).filter((z) => z[1] !== e.id));
+        });
+      });
       s.x = 1;
       s.xb = SES.name;
       s.mt = new Date().toISOString();
-      KP.xi = "";
+      KP = KP0();
       toast("✓ " + t("kp_xd"));
+      top();
     }
   } else if (a === "kpcnt") {
     KP = { ...KP0(), v: "cnt", w: { q: {} } };
@@ -26745,7 +27845,7 @@ function kpDl(p) {
 }
 // What is typed or chosen here. true when it was one of this section's fields
 function kpChange(el, d) {
-  if (["kpq", "kpf", "kpa", "kplq", "kplw"].includes(el.id)) return true;
+  if (["kpq", "kpf", "kpa", "kplq", "kplw", "kpya", "kpym", "kpi"].includes(el.id)) return true;
   if (d.kpl !== undefined) {
     const x = tab(),
       l = x && x.items[+d.i],
@@ -26769,8 +27869,11 @@ function kpChange(el, d) {
       const v = el.value.trim();
       w.q[d.id] = v && !/^\d[\d\s.,]*$/.test(v) ? "" : v;
     } else if (d.i !== undefined) w.ls[+d.i][d.kpd] = el.value;
-    else if (d.kpd !== "d" || (/^\d{4}-\d{2}-\d{2}$/.test(el.value) && el.value <= wday()))
+    else if (d.kpd !== "d" || (/^\d{4}-\d{2}-\d{2}$/.test(el.value) && el.value <= wday())) {
       w[d.kpd] = el.value;
+      w.ask = w.pl = null;
+      w.npl = 0;
+    }
     R();
     return true;
   }
@@ -26807,6 +27910,10 @@ document.addEventListener("keydown", (e) => {
   R();
   if ($(id)) $(id).focus();
 });
+
+// at the start: the receipts kept apart (rcSplit) are back in order, with the payments on credits
+crApply();
+if (Object.keys(RCM).length) recSort();
 
 // ============================================================================
 // 27. Search, account menu, light or dark, charts (v111); stands here so that it exists at the first drawing
@@ -26889,7 +27996,7 @@ function fndRows(q) {
       ? []
       : [
           isHotel() ? r(UI.plus, 'data-a="bnew"', t("fn_book")) : "",
-          cliCan() && !isShop() ? r(UI.plus, 'data-a="svqnew"', t("qt_new")) : "",
+          cliCan() && !noQt() ? r(UI.plus, 'data-a="svqnew"', t("qt_new")) : "",
           cliCan() ? r(UI.plus, 'data-a="svcn"', t("cl_nw")) : "",
           r(UI.plus, 'data-a="nb"', t("fn_bar")),
           isShop() ? "" : r(UI.plus, 'data-a="na"', t("fn_acct")),
@@ -27697,8 +28804,7 @@ document.addEventListener("click", async (e) => {
       "blt",
       "bondel",
       ...(isShop() ? [] : ["ivgo"]),
-      "ivpay",
-      "ivsave",
+      ...(isShop() ? [] : ["ivpay", "ivsave"]),
       "pta",
       "ptx",
     ].includes(a) &&
@@ -28030,7 +29136,7 @@ document.addEventListener("click", async (e) => {
     toast("✓ " + t("iv_dl") + " " + dshort(dd));
     return;
   } else if (a === "ivpay" || a === "ivdue") {
-    if (!CURR || invLeft(CURR) <= 0) return;
+    if (!CURR || (invLeft(CURR) <= 0 && !crOf(CURR).length)) return;
     IVP = { no: CURR.no, err: "", due: a === "ivdue" ? 1 : 0 };
     $("rc").style.display = "none";
     V = "ivpay";
@@ -28041,6 +29147,7 @@ document.addEventListener("click", async (e) => {
       am = Math.round(+$("ipa").value || 0),
       dd = $("ipd").value,
       td = iso(new Date()),
+      ad = SES.role === "admin",
       as = m === "assoc" ? assocs().find((z) => z.k === ($("ipas") || {}).value) : null;
     if (!IVM().includes(m) || !(am > 0)) return;
     if (am > invLeft(r)) {
@@ -28052,7 +29159,8 @@ document.addEventListener("click", async (e) => {
       toast(t("assocpick"));
       return;
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dd) || dd > td || dd < iso(new Date(r.ts))) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dd) || dd > td || dd < iso(new Date(r.ts)) || (!ad && dd < wday()))
+      return;
     if (isClosed(dd)) {
       toast("⛔ " + t("dayclosed"));
       return;
@@ -28062,10 +29170,13 @@ document.addEventListener("click", async (e) => {
       py = { m, a: am, ts, by: SES.name, iv: 1 };
     if (as) py.as = as.k;
     if (PVD.includes(m) && dd < td) py.vd = dd;
-    r.pays.push(py);
-    if (!invLeft(r)) r.pd = dd;
-    r.mt = nw.toISOString();
-    delete r._s;
+    if (isShop()) crAdd(r, py);
+    else {
+      r.pays.push(py);
+      if (!invLeft(r)) r.pd = dd;
+      r.mt = nw.toISOString();
+      delete r._s;
+    }
     IVP = null;
     V = "rec";
     save();
@@ -28142,6 +29253,9 @@ document.addEventListener("click", async (e) => {
       reason: "",
       w: JSON.parse(JSON.stringify({ label: x0.label, guest: x0.guest, pays: x0.pays, snap: x0.snap })),
     };
+    // payments on a credit are corrected on their own page
+    ER.w.crs = ER.w.pays.filter((p) => p.cr);
+    ER.w.pays = ER.w.pays.filter((p) => !p.cr);
     ER.w.snap.ls.forEach((l) => {
       if (l.ub === undefined) l.ub = l.q ? l.base / l.q : 0;
     });
@@ -28182,7 +29296,9 @@ document.addEventListener("click", async (e) => {
     if (!ER.reason.trim()) ERR = "reasonreq";
     else if (!c.ls.some((l) => l.q > 0)) ERR = "nolines";
     else if (
-      x0.inv ? w.pays.reduce((z, p) => z + p.a, 0) > c.tot : w.pays.reduce((z, p) => z + p.a, 0) !== c.tot
+      x0.inv
+        ? w.pays.concat(w.crs).reduce((z, p) => z + p.a, 0) > c.tot
+        : w.pays.reduce((z, p) => z + p.a, 0) !== c.tot
     )
       ERR = x0.inv ? "iv_over" : "paymm";
     else {
@@ -28197,7 +29313,7 @@ document.addEventListener("click", async (e) => {
       ]);
       x0.label = w.label;
       x0.guest = w.guest;
-      x0.pays = w.pays.filter((p) => p.a > 0);
+      x0.pays = w.pays.filter((p) => p.a > 0).concat(w.crs);
       x0.snap = { ...x0.snap, ls: c.ls.filter((l) => l.q > 0), ht: c.ht, tva: c.tva, tot: c.tot };
       fixStayAfterEdit(x0);
       if (x0.inv) {

@@ -7863,6 +7863,20 @@ Object.assign(L.en, {
   mvuntil: "until",
 });
 Object.assign(L.fr, {
+  pc_btn: "Une personne en plus ou en moins",
+  pc_base: "Pers. dans le prix",
+  pc_from: "Dès le",
+  pc_n: "Personnes dans la chambre",
+  pc_w1: "À partir d’une nuit",
+  pc_w2: "Tout le séjour (erreur de saisie)",
+  pc_d: "Première nuit",
+  pc_room: "Le prix de la chambre ne change pas.",
+  pc_same: "Rien ne change sur la note.",
+  pc_all: "{n} pers. pour tout le séjour. Le prix par nuit reste {p}, taxe touristique comprise.",
+  pc_all0: "{n} pers. pour tout le séjour.",
+  pc_del: "Retirer",
+  pc_bk:
+    "Séjour en cours : si quelqu’un arrive ou part, changez le nombre de personnes sur la note de la chambre.",
   crbtn: "↪ Changer de chambre",
   crwhen: "Changement",
   crtoday: "À partir d’aujourd’hui",
@@ -7874,6 +7888,19 @@ Object.assign(L.fr, {
   crdone: "Client déplacé : {r}",
 });
 Object.assign(L.en, {
+  pc_btn: "One guest more or less",
+  pc_base: "Guests in the price",
+  pc_from: "From",
+  pc_n: "Guests in the room",
+  pc_w1: "From a given night",
+  pc_w2: "The whole stay (typing mistake)",
+  pc_d: "First night",
+  pc_room: "The room’s price does not change.",
+  pc_same: "Nothing changes on the bill.",
+  pc_all: "{n} pers. for the whole stay. The price per night stays {p}, tourist tax included.",
+  pc_all0: "{n} pers. for the whole stay.",
+  pc_del: "Remove",
+  pc_bk: "Stay in progress: if someone joins or leaves, change the number of guests on the room’s bill.",
   crbtn: "↪ Change room",
   crwhen: "Change",
   crtoday: "From today",
@@ -8475,7 +8502,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 141;
+const APPV = 142;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -8881,6 +8908,10 @@ const rlab = (r) =>
 const roomP = (x) => (x.notva && x.ttc ? Math.max(0, x.ttc - (x.persons || 1) * S.cfg.tour) : x.rate);
 const exTxt = (N, p) =>
   `${nn(N)} + ${nn(p * S.cfg.tour)} ${t("tour").toLowerCase()} (${p} pers.) = ${nn(N + p * S.cfg.tour)} · ${t("tva_no")}`;
+// The number of guests can change during a stay (someone joins the room or leaves it): x.persons is the number the price
+// was agreed for, x.pch the changes after that, [{ d: first night, n: guests from that night on }], oldest first. Only
+// the tourist tax follows them, night by night; the room's price does not move, so one more guest costs the tax more.
+const perOn = (x, d) => (x.pch || []).reduce((n, z) => (z.d <= d ? z.n : n), x.persons);
 function ownLines(y) {
   const c = S.cfg,
     a = [],
@@ -8889,7 +8920,7 @@ function ownLines(y) {
   } else if (y.nm) {
     stayNights(y).forEach((d) => {
       a.push({ n: rl(y.label), q: 1, p: roomP(y), t: 1, rm: 1, d });
-      a.push({ n: pre + t("tour"), q: y.persons, p: c.tour, t: 0, tour: 1, d });
+      a.push({ n: pre + t("tour"), q: perOn(y, d), p: c.tour, t: 0, tour: 1, d });
     });
   } else {
     a.push({ n: rl(y.label), q: y.nights, p: roomP(y), t: 1, rm: 1 });
@@ -8919,7 +8950,7 @@ function lines(x) {
     if (x.nm) {
       stayNights(x).forEach((d) => {
         a.push({ n: rl(x.label), q: 1, p: roomP(x), t: 1, rm: 1, d });
-        a.push({ n: pre + t("tour"), q: x.persons, p: c.tour, t: 0, tour: 1, d });
+        a.push({ n: pre + t("tour"), q: perOn(x, d), p: c.tour, t: 0, tour: 1, d });
       });
     } else {
       a.push({ n: rl(x.label), q: x.nights, p: roomP(x), t: 1, rm: 1 });
@@ -9256,7 +9287,7 @@ function joinCard(x) {
       .map((y) =>
         y.mv
           ? `<div class="row"><span>${esc(rl(y.label))} <span class="mut">${dlabel(y.ar)} → ${dlabel(y.out)}</span></span></div>`
-          : `<div class="row"><span>${esc(rl(y.label))} <span class="mut">${esc(y.guest)}</span></span><button class="lgb" data-a="unjoin" data-id="${y.id}">${t("unjoin")}</button></div>`,
+          : `<div class="row"><span>${esc(rl(y.label))} <span class="mut">${esc(y.guest)}</span></span><button class="lgb" data-a="unjoin" data-id="${y.id}">${t("unjoin")}</button></div>${perUI(y)}`,
       )
       .join("") +
     (JP
@@ -9496,7 +9527,7 @@ function staySum(x, pr) {
   return (
     pr
       ? [
-          x.persons + " pers.",
+          [x.persons, ...(x.nm && !x.xo ? x.pch || [] : []).map((z) => z.n)].join(" → ") + " pers.",
           x.xo ? "" : nn(p) + (x.ttc && !x.notva ? " " + t("ttcw") + " " : " ") + t("pernight"),
         ]
       : [x.ar ? dshort(x.ar) + (x.out ? " → " + dshort(x.out) : "") : "", ntsL(nts)]
@@ -9542,7 +9573,7 @@ function vTab() {
         : "") +
       (x.xo
         ? `<div style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(136,136,136,.18);font-weight:600">${t("xonote")}</div><label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}">`
-        : `<label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}"><div class="two"><div><label>${t("pers")}</label><input data-f="persons" type="number" inputmode="numeric" value="${x.persons}"></div><div><label>${t("nights")}</label>${x.nm ? `<div style="padding:11px 0;font-weight:700">${stayNights(x).length}</div>` : `<input data-f="nights" type="number" inputmode="numeric" value="${x.nights}">`}</div></div><label>${t("arr")}</label><input data-f="ar" type="date" value="${x.ar || iso(new Date())}">${x.nm ? `<label>${t("outd")}</label><input data-f="out" type="date" value="${x.out || ""}"><button class="btn s" data-a="cout">${x.out && x.out <= iso(new Date()) ? t("reopen") : t("cout")}</button><p class="mut" style="margin:4px 0">${t("couthint")}</p>${awBlock(x)}` : x.ar ? `<button class="btn s" data-a="conv">${t("conv")}</button>` : ""}<label>${t("pricesec")}</label><div class="pbox">${x.notva ? `<b>${nn(x.ttc || x.rate)} ${t("pernight")} · ${t("tva_no")}</b><div class="mut" style="font-size:13px;margin-top:4px">${exTxt(roomP(x), x.persons)}</div>` : `<b>${x.ttc ? nn(x.ttc) + " TTC" : nn(x.rate) + " HT"} ${t("pernight")}</b><div class="mut" style="font-size:13px;margin-top:4px">${calcTxt(x.rate, x.persons)}</div>`}<button class="btn s" data-a="tabprice" style="margin-top:10px">${t("editprice")}</button></div>`);
+        : `<label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}"><div class="two"><div><label>${t(x.pch ? "pc_base" : "pers")}</label><input data-f="persons" type="number" inputmode="numeric" value="${x.persons}"></div><div><label>${t("nights")}</label>${x.nm ? `<div style="padding:11px 0;font-weight:700">${stayNights(x).length}</div>` : `<input data-f="nights" type="number" inputmode="numeric" value="${x.nights}">`}</div></div>${perUI(x)}<label>${t("arr")}</label><input data-f="ar" type="date" value="${x.ar || iso(new Date())}">${x.nm ? `<label>${t("outd")}</label><input data-f="out" type="date" value="${x.out || ""}"><button class="btn s" data-a="cout">${x.out && x.out <= iso(new Date()) ? t("reopen") : t("cout")}</button><p class="mut" style="margin:4px 0">${t("couthint")}</p>${awBlock(x)}` : x.ar ? `<button class="btn s" data-a="conv">${t("conv")}</button>` : ""}<label>${t("pricesec")}</label><div class="pbox">${x.notva ? `<b>${nn(x.ttc || x.rate)} ${t("pernight")} · ${t("tva_no")}</b><div class="mut" style="font-size:13px;margin-top:4px">${exTxt(roomP(x), x.persons)}</div>` : `<b>${x.ttc ? nn(x.ttc) + " TTC" : nn(x.rate) + " HT"} ${t("pernight")}</b><div class="mut" style="font-size:13px;margin-top:4px">${calcTxt(x.rate, x.persons)}</div>`}${(x.nm ? x.pch || [] : []).map((z) => `<div class="mut" style="font-size:13px;margin-top:4px">${t("pc_from")} ${dshort(z.d)} : ${x.notva ? exTxt(roomP(x), z.n) : calcTxt(x.rate, z.n)}</div>`).join("")}<button class="btn s" data-a="tabprice" style="margin-top:10px">${t("editprice")}</button></div>`);
   h +=
     (JP || S.tabs.some((y) => y.into === x.id) ? "" : joinCard(x)) +
     `</details>` +
@@ -19509,6 +19540,7 @@ function mvApply(x, i, rm) {
     pays: x.pays,
     mvf: { room: String(x.label), d: a.from },
   };
+  if (x.pch) z.pch = x.pch.slice();
   if (x.pbk) z.pbk = 1;
   if (x.fee) z.fee = x.fee;
   x.items = x.items.filter((l) => !its.includes(l));
@@ -19630,6 +19662,7 @@ function crApply(x, rm, w) {
     pays: x.pays,
     mvf: { room: String(x.label), d: f },
   };
+  if (x.pch) z.pch = x.pch.slice();
   if (later.length) z.away = later;
   if (x.pbk) z.pbk = 1;
   if (x.fee) z.fee = x.fee;
@@ -19655,6 +19688,108 @@ function crApply(x, rm, w) {
   });
   S.tabs.push(z);
   return { id };
+}
+// Someone joins a guest in the room, or leaves it: the number of guests from a given night on (perOn), or for the whole
+// stay when it was entered wrongly. PCH: the form open on one room of the bill, { id, n, w: "from" | "all", d }.
+let PCH = null;
+const perCan = (x) => x.type === "room" && !!x.nm && !x.xo && !x.mv && !isBar() && !isAcc(),
+  perNights = (x) => stayNights(x).sort(),
+  // tonight, or the last night of a stay that ends today
+  perDef = (x) => {
+    const l = perNights(x),
+      td = iso(new Date());
+    return l.filter((d) => d <= td).pop() || l[0] || td;
+  },
+  // only the nights: what the change adds to the bill or takes off it
+  perTot = (x) => calc({ ...x, id: "~", into: 0, items: [], fee: 0 }).tot;
+function perSet(x, h) {
+  if (h.w === "all") {
+    x.persons = h.n;
+    if (x.ttc) x.rate = netFromTtc(x.ttc, h.n);
+    delete x.pch;
+    return;
+  }
+  const l = (x.pch || []).filter((z) => z.d !== h.d).concat({ d: h.d, n: h.n });
+  perKeep(x, l);
+}
+// keeps the changes in order, without those that change nothing
+function perKeep(x, l) {
+  let n = x.persons;
+  x.pch = l
+    .sort((a, b) => (a.d < b.d ? -1 : 1))
+    .filter((z) => {
+      const k = z.n !== n;
+      n = z.n;
+      return k;
+    });
+  if (!x.pch.length) delete x.pch;
+}
+function perTxt(x) {
+  const z = { ...x };
+  perSet(z, PCH);
+  const k = perTot(z) - perTot(x),
+    a = (k > 0 ? "+ " : "− ") + f(Math.abs(k)),
+    ns = perNights(x).filter((d) => d >= PCH.d && perOn(z, d) !== perOn(x, d)).length;
+  if (PCH.w === "all")
+    return (
+      (x.ttc ? t("pc_all").replace("{p}", f(x.ttc)) : t("pc_all0")).replace("{n}", PCH.n) +
+      (k ? ` <b>${a}</b>` : "")
+    );
+  return k ? `<b>${a}</b> · ${t("tour").toLowerCase()}, ${ntsL(ns)}. ${t("pc_room")}` : t("pc_same");
+}
+function perUI(x) {
+  if (!perCan(x)) return "";
+  const l = (x.pch || [])
+    .map(
+      (z, i) =>
+        `<div class="row" style="align-items:center"><span><b>${z.n} pers.</b> ${t("pc_from").toLowerCase()} ${dshort(z.d)}</span><button class="lgb" data-a="pcdel" data-id="${x.id}" data-i="${i}" aria-label="${t("pc_del")}">×</button></div>`,
+    )
+    .join("");
+  if (!PCH || PCH.id !== x.id)
+    return `${l}<button class="lgb" style="margin-top:8px" data-a="pcopen" data-id="${x.id}">👥 ${t("pc_btn")}</button>`;
+  const ns = perNights(x);
+  return (
+    `${l}<div style="margin-top:10px;padding:12px;border:1px solid var(--bd);border-radius:12px"><label style="margin-top:0">${t("pc_n")}</label>` +
+    `<div style="display:flex;align-items:center;gap:14px"><button class="btn s" style="width:52px;margin:0" data-a="pcstep" data-i="-1" aria-label="−"${PCH.n < 2 ? " disabled" : ""}>−</button><b style="font-size:22px;min-width:24px;text-align:center">${PCH.n}</b><button class="btn s" style="width:52px;margin:0" data-a="pcstep" data-i="1" aria-label="+">+</button></div>` +
+    `<label>${t("crwhen")}</label><select data-pcw="1"><option value="from"${PCH.w === "from" ? " selected" : ""}>${t("pc_w1")}</option><option value="all"${PCH.w === "all" ? " selected" : ""}>${t("pc_w2")}</option></select>` +
+    (PCH.w === "from"
+      ? `<label>${t("pc_d")}</label><input type="date" data-pcd="1" value="${PCH.d}" min="${ns[0]}" max="${ns[ns.length - 1]}">`
+      : "") +
+    `<p class="mut" id="pct" style="font-size:14px;margin:10px 0">${perTxt(x)}</p>` +
+    `<div class="two"><button class="btn s" data-a="pcx">${t("awcancel")}</button><button class="btn" data-a="pcok">${t("save")}</button></div></div>`
+  );
+}
+// the changes of a booking's stay, from its open bill or else its last receipt: for what is worked out again from the
+// booking (the next bill of a stay made longer, pro forma, client invoice)
+function bkPch(B) {
+  const y = bkBillOf(B);
+  if (y) return y.pch ? { pch: y.pch.slice() } : {};
+  const l = S.rec
+    .filter((r) => !r.void && r.type === "room" && !r.xo)
+    .flatMap((r) => [r, ...(r.also || [])])
+    .filter(
+      (r) =>
+        String(r.label) === String(B.room) &&
+        r.ar &&
+        r.out &&
+        r.ar < B.to &&
+        r.out > B.from &&
+        nmKey(r.guest) === nmKey(B.name),
+    )
+    .sort((a, b) => (a.ar < b.ar ? -1 : 1));
+  const r = l.pop();
+  return r && r.pch ? { pch: r.pch.slice() } : {};
+}
+// on the booking page: the changes made on the bill, or where to make one once the stay has begun
+function bkPchH(B) {
+  if (!B.id || !B.from) return "";
+  const l = bkPch(B).pch,
+    h = l
+      ? "👥 " + l.map((z) => `${z.n} pers. ${t("pc_from").toLowerCase()} ${dshort(z.d)}`).join(" · ")
+      : !isRm() && !isVw() && B.from < iso(new Date()) && bkBillOf(B)
+        ? t("pc_bk")
+        : "";
+  return h ? `<div class="mut" style="margin-top:6px;font-size:13px">${h}</div>` : "";
 }
 function awBlock(x) {
   if (isAcc()) return "";
@@ -20542,6 +20677,7 @@ function bkBill(B, ar, out) {
     items: [],
     pays: [],
     ...bkTva(B),
+    ...bkPch(B),
   };
 }
 // Invoice from bookings (long-term clients, companies): one numbered invoice "À payer" for several bookings of the
@@ -22117,6 +22253,7 @@ function openAccount(room, B) {
     items: [],
     pays: [],
     ...bkTva(B),
+    ...bkPch(B),
   });
   return true;
 }
@@ -22296,6 +22433,7 @@ function vBookRo(B) {
     row(t("outd"), dlabel(B.to)) +
     row(t("nights"), String(n)) +
     row(t("pers"), String(B.persons || 1)) +
+    bkPchH(B) +
     row(t("status"), t({ inv: "st_inv", paid: "st_paid" }[bkSt(B)] || "st_red")) +
     (B.ttc
       ? row(t("vwpn"), nn(B.ttc) + " " + t("ttcw")) + row(t("vwtot"), nn(B.ttc * n) + " " + S.cfg.cur)
@@ -22325,7 +22463,7 @@ function vBook() {
       ? Math.round((new Date(B.to + "T12:00:00") - new Date(B.from + "T12:00:00")) / 864e5)
       : 0;
   const h =
-    `<button class="btn s" data-a="bback">${t("back")}</button><div class="card">${!B.id && B.tid === undefined ? bkSw(0) : ""}<div class="ttl">${ro ? "🔒 " + t("resv") : t(B.id ? "editbook" : "newbook")}</div><div class="sd"><div><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}" autocomplete="off"><div class="two dts"><div><label>${t("bkin")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("bkout")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${ntsL(nn2)}</div><label>${t("ttcn")}</label><div class="two"><select data-bk="tariff"><option value="">${t("tarifpick")}</option>${S.tariffs.map((z) => `<option value="${z.t}"${B.ttc === z.t ? " selected" : ""}>${esc(z.n)} · ${nn(z.t)}</option>`).join("")}</select><input data-bk="ttc" type="number" inputmode="numeric" placeholder="${t("ttcph")}" value="${B.ttc || ""}"></div><label>${t("pers")}</label><input data-bk="persons" type="number" inputmode="numeric" value="${B.persons || 1}">${S.cfg.tvaRoom ? (SES && SES.role === "admin" ? `<label>${t("tvamode")}</label><select data-bk="notva"><option value="0"${B.notva ? "" : " selected"}>${t("tva_yes")}</option><option value="1"${B.notva ? " selected" : ""}>${t("tva_no")}</option></select>${B.notva ? `<input data-bk="tvaref" value="${esc(B.tvaref || "")}" placeholder="${t("tvarefp")}" style="margin-top:6px">` : ""}` : B.notva ? `<div class="mut" style="margin-top:8px">${esc(tvaExTxt(B))}</div>` : "") : ""}<div class="mut" id="bkcalc" style="margin-top:8px;font-size:13px">${bkCalc(B)}</div></div><div>${
+    `<button class="btn s" data-a="bback">${t("back")}</button><div class="card">${!B.id && B.tid === undefined ? bkSw(0) : ""}<div class="ttl">${ro ? "🔒 " + t("resv") : t(B.id ? "editbook" : "newbook")}</div><div class="sd"><div><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}" autocomplete="off"><div class="two dts"><div><label>${t("bkin")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("bkout")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${ntsL(nn2)}</div><label>${t("ttcn")}</label><div class="two"><select data-bk="tariff"><option value="">${t("tarifpick")}</option>${S.tariffs.map((z) => `<option value="${z.t}"${B.ttc === z.t ? " selected" : ""}>${esc(z.n)} · ${nn(z.t)}</option>`).join("")}</select><input data-bk="ttc" type="number" inputmode="numeric" placeholder="${t("ttcph")}" value="${B.ttc || ""}"></div><label>${t("pers")}</label><input data-bk="persons" type="number" inputmode="numeric" value="${B.persons || 1}">${bkPchH(B)}${S.cfg.tvaRoom ? (SES && SES.role === "admin" ? `<label>${t("tvamode")}</label><select data-bk="notva"><option value="0"${B.notva ? "" : " selected"}>${t("tva_yes")}</option><option value="1"${B.notva ? " selected" : ""}>${t("tva_no")}</option></select>${B.notva ? `<input data-bk="tvaref" value="${esc(B.tvaref || "")}" placeholder="${t("tvarefp")}" style="margin-top:6px">` : ""}` : B.notva ? `<div class="mut" style="margin-top:8px">${esc(tvaExTxt(B))}</div>` : "") : ""}<div class="mut" id="bkcalc" style="margin-top:8px;font-size:13px">${bkCalc(B)}</div></div><div>${
       rmo
         ? ""
         : `<label>${t("status")}</label><div class="seg">${[
@@ -22382,7 +22520,7 @@ function stayGuard(x, mut, q) {
         .filter((l) => l.d && l.ix === undefined && isClosed(l.d))
         .map((l) => l.d + ":" + l.q + ":" + l.p)
         .join("|"),
-    sv = { ar: x.ar, out: x.out, persons: x.persons, rate: x.rate, ttc: x.ttc, away: x.away },
+    sv = { ar: x.ar, out: x.out, persons: x.persons, rate: x.rate, ttc: x.ttc, away: x.away, pch: x.pch },
     k0 = key();
   mut();
   if (key() !== k0) {
@@ -24594,7 +24732,13 @@ function closeTab(x, iv, dl) {
     if (y.nm && !y.out) y.out = od;
   });
   if (js.length)
-    x.also = js.map((y) => ({ label: y.label, guest: y.guest, ar: y.ar, out: y.nm ? y.out || "" : dep(y) }));
+    x.also = js.map((y) => ({
+      label: y.label,
+      guest: y.guest,
+      ar: y.ar,
+      out: y.nm ? y.out || "" : dep(y),
+      ...(y.pch ? { pch: y.pch } : {}),
+    }));
   x.snap = calc(x);
   x.no = nextNo(dd);
   x.ts = dd.toISOString();
@@ -25627,6 +25771,7 @@ document.addEventListener("click", async (e) => {
     AWF = false;
     MVI = -1;
     CRI = false;
+    PCH = null;
     ERR = "";
     ADT = "";
     CUR = isNaN(+b.dataset.id) ? b.dataset.id : +b.dataset.id;
@@ -26239,6 +26384,32 @@ document.addEventListener("click", async (e) => {
       window.open("https://wa.me/?text=" + encodeURIComponent(m), "_blank");
       return;
     }
+  } else if (a === "pcopen") {
+    const y = S.tabs.find((z) => String(z.id) === b.dataset.id);
+    if (!y || !perCan(y)) return;
+    PCH = { id: y.id, n: perOn(y, perDef(y)), w: "from", d: perDef(y) };
+  } else if (a === "pcstep") {
+    if (PCH) PCH.n = Math.max(1, PCH.n + i);
+  } else if (a === "pcx") {
+    PCH = null;
+  } else if (a === "pcok" || a === "pcdel") {
+    const y = S.tabs.find((z) => String(z.id) === String(a === "pcok" ? PCH && PCH.id : b.dataset.id));
+    if (!y || !perCan(y)) return;
+    if (a === "pcok" && PCH.w === "from" && !perNights(y).includes(PCH.d)) {
+      toast("⛔ " + t("baddate"));
+      return;
+    }
+    const done = stayGuard(y, () =>
+      a === "pcok"
+        ? perSet(y, PCH)
+        : perKeep(
+            y,
+            (y.pch || []).filter((_, j) => j !== i),
+          ),
+    );
+    if (!done) return;
+    PCH = null;
+    toast("✓ " + rl(y.label));
   } else if (a === "cr") {
     CRI = true;
     CRR = "";
@@ -26666,7 +26837,7 @@ document.addEventListener("click", async (e) => {
         items: [],
         pays: [],
         ...bkTva(B),
-        ...(bp.all ? { xo: 1 } : {}),
+        ...(bp.all ? { xo: 1 } : bkPch(B)),
       });
       CUR = id;
       // rooms booked together: their bills open with this one, all on one bill
@@ -27459,6 +27630,18 @@ document.addEventListener("change", (e) => {
     CRR = el.value;
     return;
   }
+  if (d.pcw !== undefined || d.pcd !== undefined) {
+    const y = PCH && S.tabs.find((z) => z.id === PCH.id);
+    if (!y) return;
+    if (d.pcw !== undefined) {
+      PCH.w = el.value;
+      R();
+    } else {
+      PCH.d = el.value;
+      $("pct").innerHTML = perTxt(y);
+    }
+    return;
+  }
   if (d.crw !== undefined) {
     CRW = el.value;
     R();
@@ -27626,6 +27809,12 @@ document.addEventListener("change", (e) => {
   if (d.f && x) {
     const nv = ["persons", "nights", "rate", "ttc"].includes(d.f) ? Math.max(0, +el.value || 0) : el.value,
       old = x.guest;
+    // the stay has begun: from which night?
+    if (d.f === "persons" && perCan(x) && x.ar < iso(new Date()) && nv !== x.persons) {
+      PCH = { id: x.id, n: nv || 1, w: "from", d: perDef(x) };
+      R();
+      return;
+    }
     const ap = () => {
       x[d.f] = nv;
       if (d.f === "ttc" || (d.f === "persons" && x.ttc)) x.rate = netFromTtc(x.ttc, x.persons);

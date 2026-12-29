@@ -1,7 +1,12 @@
 {
-  "v": 141,
-  "min": 141,
+  "v": 142,
+  "min": 142,
   "notes": [
+    {
+      "v": 142,
+      "fr": "Une personne rejoint ou quitte une chambre pendant le séjour : sur la note, « Une personne en plus ou en moins » ajuste la taxe touristique à partir de la nuit choisie.",
+      "en": "A guest joins or leaves a room during the stay: on the bill, “One guest more or less” adjusts the tourist tax from the night you choose."
+    },
     {
       "v": 140,
       "fr": "Nouvel accès « Superviseur bar » (Réglages › Utilisateurs) : le bar, plus le droit de retirer un article saisi par erreur sur une note ouverte. Chaque retrait est noté.",

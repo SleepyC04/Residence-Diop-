@@ -202,7 +202,7 @@ async function payClose(p, who, what) {
   await wait(p);
 }
 
-async function table(p, who) {
+async function table(p, who, role) {
   await go(p, "tabs");
   await tap(p, "main [data-a=nb]");
   await type(p, "main [data-f=label]", "Table 9");
@@ -213,6 +213,17 @@ async function table(p, who) {
     return z && [z.label, z.items.length, calc(z).tot];
   });
   ok(who, "new note with two items saved", !!x && x[0] === "Table 9" && x[1] === 2 && x[2] >= 100000, x);
+  // Bar supervisor: an item hit twice is taken off and written down; the barman has no button for it
+  if (role === "bar") ok(who, "no button to take an item off", !(await p.locator("main [data-a=m]").count()));
+  if (role === "barsup") {
+    await tap(p, 'main [data-a=add][data-i="1"]');
+    await tap(p, 'main .row:has-text("Eau") [data-a=m]');
+    const r = await p.evaluate(() => {
+      const z = kept().tabs.find((q) => q.id === CUR);
+      return [z.items.find((l) => l.n === "Eau").q, (z.rmv || []).map((q) => q.by + q.l.q + q.l.n).join()];
+    });
+    ok(who, "an item hit twice taken off and written down", r.join("|") === "1|Awa1Eau", r);
+  }
   await payClose(p, who, "table");
 }
 
@@ -321,8 +332,8 @@ async function run(b, screen, role) {
         await go(p, v);
         await wait(p);
       }
-    if (role !== "bar") await bookings(p, who, role);
-    if (role !== "rooms") await table(p, who);
+    if (role !== "bar" && role !== "barsup") await bookings(p, who, role);
+    if (role !== "rooms") await table(p, who, role);
     if (role === "admin" || role === "staff") await room(p, who);
     if (role === "admin") await closeDay(p, who);
     if (role === "admin") await cigale(p, who);
@@ -335,7 +346,9 @@ async function run(b, screen, role) {
 (async () => {
   markers();
   const b = await chromium.launch(),
-    jobs = Object.keys(SCREENS).flatMap((s) => ["admin", "staff", "bar", "rooms"].map((r) => [s, r]));
+    jobs = Object.keys(SCREENS).flatMap((s) =>
+      ["admin", "staff", "bar", "barsup", "rooms"].map((r) => [s, r]),
+    );
   const next = async () => {
     for (let j; (j = jobs.shift());) await run(b, ...j);
   };

@@ -1,7 +1,12 @@
 {
-  "v": 139,
-  "min": 139,
+  "v": 140,
+  "min": 140,
   "notes": [
+    {
+      "v": 140,
+      "fr": "Nouvel accès « Superviseur bar » (Réglages › Utilisateurs) : le bar, plus le droit de retirer un article saisi par erreur sur une note ouverte. Chaque retrait est noté.",
+      "en": "New “Bar supervisor” access (Settings › Users): the bar, plus taking an item entered by mistake off an open bill. Every removal is recorded."
+    },
     {
       "v": 135,
       "fr": "Reçus et notes : logo plus grand, nom de l’établissement dessous, et « Orange Money » à côté de son numéro, sous le reste à payer.",

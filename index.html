@@ -6707,7 +6707,7 @@ Object.assign(L.fr, {
   cgrdset: "Enregistrer",
   cgrddue: "À régler",
   cgrdon: "Clôture le 25 {m}",
-  cgrdlate: "À clôturer (le 25 est passé)",
+  cgrdlate: "À clôturer (le 25 {m} est passé)",
   cgrdopen: "Voir la note",
   cgrdgo: "Clôturer sur le compte associé de :",
   cgrdok: "Confirmer : {a} sur le compte de {n}, et clôturer",
@@ -7122,7 +7122,7 @@ Object.assign(L.en, {
   cgrdset: "Save",
   cgrddue: "To settle",
   cgrdon: "Closes on 25 {m}",
-  cgrdlate: "To close (the 25th has passed)",
+  cgrdlate: "To close (25 {m} has passed)",
   cgrdopen: "Open the note",
   cgrdgo: "Close against the partner account of:",
   cgrdok: "Confirm: {a} on {n}'s account, and close",
@@ -8431,7 +8431,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 138;
+const APPV = 139;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -16674,7 +16674,21 @@ const rdLast = () =>
       (r.pays || []).some((p) => p.m === "assoc") &&
       (r.id === (S.cig || {}).rdf || /^rd\b/i.test(String(r.label || "").trim())),
   ) || null;
-function cgRdCard(mo) {
+// the month whose 25th the RD note is closed on next. A close from the 18th on is for the 25th of its own month (a
+// week early at most), one before the 18th is the month before's, done late. A note whose first order came after a 25th
+// waits for the next one.
+function rdDue(x, lr) {
+  const fd = (x.items || [])
+      .map((i) => i.d)
+      .filter(Boolean)
+      .sort()[0],
+    td = fd || iso(new Date()),
+    a = cgMoAdd(td.slice(0, 7), +td.slice(8, 10) > 25 ? 1 : 0),
+    ld = lr ? iso(new Date(lr.ts)) : "",
+    b = ld ? cgMoAdd(ld.slice(0, 7), +ld.slice(8, 10) >= 18 ? 1 : 0) : "";
+  return a > b ? a : b;
+}
+function cgRdCard() {
   const ad = SES && SES.role === "admin",
     x = rdTab(),
     accts = S.tabs.filter((z) => z.type === "acct" && !z.into);
@@ -16694,8 +16708,12 @@ function cgRdCard(mo) {
     );
   }
   const d = Math.round(due(x)),
-    late = +iso(new Date()).slice(8, 10) >= 25;
-  o += `<div class="row" style="border-top:1px solid var(--bd)"><span>${esc(x.label)}<br><span class="mut" style="font-size:13px">${late && d > 0 ? `<b style="color:var(--rd)">${t("cgrdlate")}</b>` : t("cgrdon").replace("{m}", cgMoL(mo))}</span></span><b>${nn(d)}</b></div>`;
+    td = iso(new Date()),
+    late = d > 0 && td > rdDue(x, lr) + "-25",
+    // nothing left to settle on a 25th already over: the next one
+    nx = cgMoAdd(td.slice(0, 7), +td.slice(8, 10) > 25 ? 1 : 0),
+    dm = !late && rdDue(x, lr) < nx ? nx : rdDue(x, lr);
+  o += `<div class="row" style="border-top:1px solid var(--bd)"><span>${esc(x.label)}<br><span class="mut" style="font-size:13px">${late ? `<b style="color:var(--rd)">${t("cgrdlate").replace("{m}", cgMoL(dm))}</b>` : t("cgrdon").replace("{m}", cgMoL(dm))}</span></span><b>${nn(d)}</b></div>`;
   o += `<button class="btn s" data-a="open" data-id="${esc(x.id)}" style="margin-top:8px">${t("cgrdopen")}</button>`;
   if (ad && d > 0 && lines(x).length)
     o += ASSOCS.find((z) => z.k === RDK)
@@ -16817,7 +16835,7 @@ function vCigMonth() {
   }
   return (
     cgHead("cgtmon") +
-    `<div class="cgw"><div>${ad ? `<div class="two"><button class="btn" data-a="cgpn">${t("cgplnew")}</button><button class="btn s" data-a="cgsal">${t("cgsal")}</button></div>` : ""}<button class="btn s" data-a="cgfut">📅 ${t("cgfut")}</button>${sum}${grp("in", "cgexpin")}${grp("out", "cgexpout")}${grp("tr", "cgexptr")}</div><div>${cgRdCard(mo)}${svc}${avc}${spc}</div></div>`
+    `<div class="cgw"><div>${ad ? `<div class="two"><button class="btn" data-a="cgpn">${t("cgplnew")}</button><button class="btn s" data-a="cgsal">${t("cgsal")}</button></div>` : ""}<button class="btn s" data-a="cgfut">📅 ${t("cgfut")}</button>${sum}${grp("in", "cgexpin")}${grp("out", "cgexpout")}${grp("tr", "cgexptr")}</div><div>${cgRdCard()}${svc}${avc}${spc}</div></div>`
   );
 }
 // all accounts together today, then what is left after each month (z.left; transfers between accounts change

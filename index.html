@@ -9195,7 +9195,7 @@ function vTabs() {
         arr = S.books.filter((b) => b.from === td && !arrived(b));
       h += sc(t("sm_occ"), occ, t("sm_of") + " " + S.rooms.length) + sc(t("sm_arr"), arr.length);
     }
-    o += `<div class="smr">${h}</div>` + dayCard();
+    o += `<div class="smr">${h}</div>` + dayCard() + grBuyH();
   }
   for (const ty of ["bar", "acct"]) {
     const l2 = S.tabs.filter((x) => x.type === ty);
@@ -11896,6 +11896,7 @@ function vCigDay() {
     `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(d))}</div><h1>${t("cgtday")}</h1></div>${ad ? `<div class="pga"><button class="btn s" data-a="cgt">${t("cgtrb")}</button><button class="btn" data-a="cgn">${t("cgnew")}</button></div>` : ""}</div>` +
     (cgGuideOn() ? cgGuide() : "") +
     `<div class="smr">${tc}</div>` +
+    grAskH() +
     `<div class="cgw"><div>${nav}${cgCntCard(d)}${sum}</div><div>${cgDayChart(d)}<div class="card"><b>${t("cgmvts")} (${L.length})</b>${L.length ? L.map(row).join("") : `<p class="mut" style="margin:6px 0 0">${t("cgnomv")}</p>`}</div></div></div>` +
     (cgGuideOn() ? "" : `<button class="btn s" data-a="cggo" style="margin-top:4px">${t("cggb")}</button>`)
   );
@@ -13671,6 +13672,7 @@ function vCigForm() {
         : "") +
       `</div>`;
   }
+  if (ex) o += grOfEx(ex);
   return o;
 }
 // ---------- Cigale checks: cash counts, bank checks kept, finished months locked, lines entered twice ----------
@@ -18041,7 +18043,9 @@ function cigSave() {
     }
   } else {
     const id = "e" + rnd();
-    S.exps.unshift(Object.assign({ id }, v, { by: SES.name, at: new Date().toISOString() }));
+    S.exps.unshift(
+      Object.assign({ id }, v, c.gm ? { gm: c.gm } : {}, { by: SES.name, at: new Date().toISOString() }),
+    );
     if (pl) {
       pl.dn = Object.assign({}, pl.dn || {}, { [c.mo]: id });
     }
@@ -18353,9 +18357,16 @@ function cigClick(a, b) {
   if (a === "cgs" || a === "cgaq" || a === "cgrq" || a === "cgdq" || a === "cgiq") {
     if (!CE) return false;
     if (a === "cgdq") {
+      const dq = CE.dq || [];
       CE.dq = null;
       if (b.dataset.v === "e") return true;
       if (b.dataset.v === "x") {
+        // a delivery of the Grenier whose money was already there: joined to it
+        const e = CE.gm && dq.length === 1 && S.exps.find((z) => z.id === dq[0].id);
+        if (e) {
+          grJoin(e, CE.gm[0]);
+          save();
+        }
         CE = null;
         V = CGBK || "cig";
         window.scrollTo(0, 0);
@@ -24269,6 +24280,7 @@ function R() {
   if (isSt() && !inGr()) V = "gr";
   if (inGr() && !grSee() && !isSt()) V = bar || !acc || isVw() ? "tabs" : "rep";
   if ((GRTY[V] && !grCan()) || (V === "gri" && (!GI || (GI.id ? !grIt(GI.id) : !grCan())))) V = "gr";
+  if (V === "grd" && (!GD || !grCgS() || !grMv(GD.id))) V = "grh";
   if (isRm() && V === "tabs") V = "res";
   if (lock) V = "sub";
   // signed in but in no business yet ("create or join a business"): Back, top left, returns to the sign-in page
@@ -24279,7 +24291,7 @@ function R() {
   document.documentElement.classList.toggle("cg", gm);
   const gs = inGr() && !!SES;
   document.documentElement.classList.toggle("gs", gs);
-  if (gs && V !== "gri") LASTR = V;
+  if (gs && V !== "gri" && V !== "grd") LASTR = V;
   if (SES && V !== "wiz") {
     if (gm) {
       if (["cgday", "cgmon", "cig", "cgcash", "cgbud", "cgrep"].includes(V)) LASTG = V;
@@ -24325,7 +24337,9 @@ function R() {
         (V === "cgfut" && b.dataset.v === "cgbud") ||
         (V === "cgpl" && b.dataset.v === (CGBK === "cgbud" || CGBK === "cgfut" ? "cgbud" : "cgmon")) ||
         (V === "cgsal" && b.dataset.v === "cgmon") ||
-        (V === "gri" && b.dataset.v === "gr"),
+        (V === "gri" && b.dataset.v === "gr") ||
+        (V === "grd" && b.dataset.v === "grh") ||
+        (V === "cgf" && CGBK === "grd" && b.dataset.v === "cig"),
     );
   });
   const tr0 = trKeep();
@@ -24344,7 +24358,9 @@ function R() {
               ? vGrH()
               : V === "gri"
                 ? vGrI()
-                : vGrMv()
+                : V === "grd"
+                  ? vGrD()
+                  : vGrMv()
           : V === "tabs"
             ? vTabs()
             : V === "tab"
@@ -24687,7 +24703,11 @@ async function exportCsv(list, nm) {
 // Sales write nothing: grCalc() reads them from the open bills and the receipts, from the moment a dish is linked (at)
 // until it is not any more (to). A cancelled receipt gives the goods back. A count sets the quantity: what was sold,
 // received or taken before it no longer matters.
-// No price and no money here: nothing of it counts in Reports or in Cigale.
+// No price and no money in these records: nothing of it counts in Reports or in Cigale.
+// Joined to Cigale (both add-ons on, S.cfg.grcg not 0): the money of a delivery is one normal Cigale record (expense or
+// supplier's invoice) that carries gm: [deliveries]; gl: {"<delivery>:<item>": amount} says what each item cost. The
+// link never changes an amount. A delivery with no answer yet is asked to the admin (grAsk); cg: "x" on it = nothing
+// to write. Prices so stay out of the store's records: only those who see Cigale have them.
 Object.assign(L.fr, {
   gr: "Grenier",
   gr_role: "Magasin (Grenier)",
@@ -24775,6 +24795,34 @@ Object.assign(L.fr, {
   gr_prt: "Liste du stock",
   gr_prc: "Compté",
   gr_sv1: "Enregistré",
+  gr_ck: "Achats à noter dans Cigale",
+  gr_ckh: "Ces entrées sont dans le stock. Dites comment elles ont été payées, une seule fois.",
+  gr_cl: "Relié à Cigale",
+  gr_clh:
+    "Oui : chaque entrée vous demande comment elle a été payée, et la réponse va dans Cigale. Non : le Grenier compte seulement les quantités. Les montants déjà dans Cigale ne changent pas.",
+  gr_pay: "Payé : noter la dépense",
+  gr_lat: "Facture à payer plus tard",
+  gr_no1: "Rien à noter",
+  gr_no1h: "Par exemple un cadeau, ou un achat noté ailleurs.",
+  gr_no2: "Rien à noter dans Cigale pour cette entrée.",
+  gr_no3: "Finalement, il y a un paiement",
+  gr_al: "Déjà dans Cigale ? Touchez la ligne",
+  gr_is: "Dans Cigale",
+  gr_un: "Ce n’est pas la bonne dépense",
+  gr_lin: "Relié à la dépense",
+  gr_todo: "Cigale : à noter",
+  gr_cgq: "Payé comment ?",
+  gr_px: "Prix par article (facultatif)",
+  gr_pxh: "Mettez le montant de chaque article pour suivre les prix d’achat.",
+  gr_pxt: "Noté : {a} sur {b}",
+  gr_pxl: "Dernier prix d’achat",
+  gr_pxb: "avant",
+  gr_xcg:
+    "Cette entrée est annulée, mais la dépense reste dans Cigale. Annulez-la aussi si rien n’a été payé.",
+  gr_put: "Mettre dans le Grenier",
+  gr_puth: "Pour ajouter au stock ce que cette dépense a acheté.",
+  gr_for: "Pour la dépense",
+  gr_nc: "Grenier : {n} article(s) à racheter",
 });
 Object.assign(L.en, {
   gr: "Grenier",
@@ -24862,8 +24910,35 @@ Object.assign(L.en, {
   gr_prt: "Stock list",
   gr_prc: "Counted",
   gr_sv1: "Saved",
+  gr_ck: "Purchases to write in Cigale",
+  gr_ckh: "These deliveries are in the stock. Say how they were paid, just once.",
+  gr_cl: "Joined to Cigale",
+  gr_clh:
+    "Yes: each delivery asks you how it was paid, and the answer goes in Cigale. No: the Grenier counts quantities only. Amounts already in Cigale do not change.",
+  gr_pay: "Paid: write the expense",
+  gr_lat: "Invoice to pay later",
+  gr_no1: "Nothing to write",
+  gr_no1h: "For example a gift, or a purchase written somewhere else.",
+  gr_no2: "Nothing to write in Cigale for this delivery.",
+  gr_no3: "There is a payment after all",
+  gr_al: "Already in Cigale? Tap the line",
+  gr_is: "In Cigale",
+  gr_un: "This is not the right expense",
+  gr_lin: "Joined to the expense",
+  gr_todo: "Cigale: to write",
+  gr_cgq: "How was it paid?",
+  gr_px: "Price of each item (optional)",
+  gr_pxh: "Put the amount of each item to follow buying prices.",
+  gr_pxt: "Entered: {a} of {b}",
+  gr_pxl: "Last buying price",
+  gr_pxb: "before",
+  gr_xcg: "This delivery is cancelled, but the expense stays in Cigale. Cancel it too if nothing was paid.",
+  gr_put: "Put in the Grenier",
+  gr_puth: "To add to the stock what this expense bought.",
+  gr_for: "For the expense",
+  gr_nc: "Grenier: {n} item(s) to buy",
 });
-const GRV = ["gr", "grin", "grout", "grcnt", "grh", "gri"],
+const GRV = ["gr", "grin", "grout", "grcnt", "grh", "gri", "grd"],
   inGr = () => GRV.includes(V),
   grOn = () => ((S.cloud && S.cloud.add) || []).includes("grenier"),
   // role "store": the Grenier and nothing else
@@ -24894,6 +24969,7 @@ let GMS = {},
   GX = "",
   GN = 14,
   GRC = null,
+  GD = null,
   LASTR = "gr";
 const grId = () => rnd().slice(0, 14),
   // 2,5 or 2.5 or 1 500; null when it can't be read
@@ -25058,6 +25134,185 @@ document.addEventListener("input", (e) => {
   GQ = e.target.value;
   grFilt();
 });
+// ---- joined to Cigale ----
+const GRF = ["ingr", "marc"],
+  grCg = () => grOn() && cigOn() && S.cfg.grcg !== 0,
+  // sees the money of the deliveries; writes it
+  grCgS = () => grCg() && grSee() && cgRole(),
+  grCgW = () => grCgS() && grAdm(),
+  grMv = (id) => (S.grm || []).find((m) => m.id === id),
+  grExs = (id) => (S.exps || []).filter((e) => !e.x && (e.gm || []).includes(id)),
+  // deliveries without an answer yet, the latest first
+  grAsk = () => {
+    if (!grCgW()) return [];
+    const st = (S.cig || {}).start || "9",
+      done = new Set((S.exps || []).filter((e) => !e.x).flatMap((e) => e.gm || []));
+    return grMvs()
+      .filter((m) => m.ty === "in" && !m.cg && !done.has(m.id) && grDay(m.at) >= st)
+      .sort((a, b) => (a.at < b.at ? 1 : -1));
+  },
+  grLsT = (m) => {
+    const l = m.ls.slice(0, 5).map((z) => {
+      const i = grIt(z.i) || { n: "?", u: "" };
+      return i.n + " " + grQ(z.q, i.u);
+    });
+    return l.join(", ") + (m.ls.length > 5 ? "…" : "");
+  },
+  grAskH = () => {
+    const l = grAsk();
+    return l.length
+      ? `<div class="card" style="border:2px solid var(--ac)"><b>${t("gr_ck")} (${l.length})</b><p class="mut" style="margin:4px 0 8px;font-size:14px">${t("gr_ckh")}</p>${l
+          .slice(0, 5)
+          .map(
+            (m) =>
+              `<button class="rli" data-a="grd" data-z="${esc(m.id)}"><span><b>${esc(m.who || t("gr_in"))}</b><span class="mut">${dshort(grDay(m.at))} · ${esc(grLsT(m))}</span></span><span class="rr">›</span></button>`,
+          )
+          .join("")}</div>`
+      : "";
+  },
+  // on Colony's first page: what must be bought
+  grBuyH = () => {
+    const n = grSee() ? grItems().filter(grState).length : 0;
+    return n
+      ? `<button class="card row" data-a="grgs" style="width:100%;text-align:left;color:var(--tx);font:inherit"><b>${t("gr_nc").replace("{n}", n)}</b><span>›</span></button>`
+      : "";
+  };
+// the record that says what a delivery cost: its invoice first, else its expense
+const grMain = (id) => {
+    const l = grExs(id);
+    return l.find((e) => e.ty === "inv") || l[0];
+  },
+  // what one line of a delivery cost; known by itself when the expense paid that line only
+  grCost = (m, l) => {
+    const e = grMain(m.id);
+    if (!e) return 0;
+    if (m.ls.length === 1 && e.gm.length === 1) return +e.amt || 0;
+    return +(e.gl || {})[m.id + ":" + l.i] || 0;
+  },
+  grPxT = (m) =>
+    t("gr_pxt")
+      .replace("{a}", nn(m.ls.reduce((a, l) => a + grCost(m, l), 0)))
+      .replace("{b}", f(+grMain(m.id).amt)),
+  // the last two buying prices of an item, per unit
+  grPrices = (i) =>
+    grMvs()
+      .filter((m) => m.ty === "in")
+      .sort((a, b) => (a.at < b.at ? 1 : -1))
+      .flatMap((m) =>
+        m.ls.filter((l) => l.i === i && l.q).map((l) => ({ m, p: Math.round(grCost(m, l) / l.q) })),
+      )
+      .filter((z) => z.p)
+      .slice(0, 2),
+  grPxH = (z) => {
+    const l = grCgS() ? grPrices(z.id) : [];
+    return l.length
+      ? `<div class="row"><span>${t("gr_pxl")}<br><span class="mut" style="font-size:13px">${esc([dlabel(grDay(l[0].m.at)), l[0].m.who].filter(Boolean).join(" · "))}</span></span><span style="text-align:right"><b>${f(l[0].p)}</b> / ${esc(grUn(z.u))}${l[1] && l[1].p !== l[0].p ? `<br><span class="mut" style="font-size:13px">${t("gr_pxb")} ${nn(l[1].p)}</span>` : ""}</span></div>`
+      : "";
+  };
+function grJoin(e, id) {
+  e.gm = (e.gm || []).filter((q) => q !== id).concat(id);
+}
+// Cigale's records that may be this delivery: food and goods for resale (or the same supplier), 10 days around it
+function grCands(m) {
+  const d = Date.parse(grDay(m.at) + "T12:00:00"),
+    k = cgSpK(m.who),
+    sc = (e) =>
+      (k && cgSpK(e.payee) === k ? 0 : 20) +
+      ((e.gm || []).length ? 5 : 0) +
+      Math.abs(Date.parse(e.d + "T12:00:00") - d) / 864e5;
+  return (S.exps || [])
+    .filter(
+      (e) =>
+        !e.x &&
+        (!e.ty || e.ty === "inv") &&
+        +e.amt &&
+        Math.abs(Date.parse(e.d + "T12:00:00") - d) <= 10 * 864e5 &&
+        (GRF.includes(e.cat) || (k && cgSpK(e.payee) === k)),
+    )
+    .sort((a, b) => sc(a) - sc(b))
+    .slice(0, 5);
+}
+const grExR = (e, a) =>
+  `<button class="rli" data-a="${a}" data-z="${esc(e.id)}"><span><b>${esc(e.payee || cgN(e.cat))}</b><span class="mut">${esc([dshort(e.d), e.ty === "inv" ? t("cginv1") : cgmL(e.m), e.note].filter(Boolean).join(" · "))}</span></span><b class="rr">${nn(+e.amt)} ›</b></button>`;
+// one delivery and its money
+function vGrD() {
+  const m = grMv(GD.id),
+    w = grCgW(),
+    ex = grExs(m.id),
+    mn = grMain(m.id),
+    ca = w && !ex.length && !m.cg && !m.x ? grCands(m) : [],
+    px = w && mn && !m.x && !(m.ls.length === 1 && mn.gm.length === 1);
+  return `<div class="pgh tbh"><button class="lgb bkb" data-a="grdb" aria-label="${esc(t("back"))}">‹</button><div class="pgt"><div class="mut">${esc(dlong(grDay(m.at)))} ${hmT(m.at)}</div><h1>${esc(m.who || t("gr_in"))}</h1></div></div><div class="two2"><div><div class="card"><b>${t("gr_in")}</b>${m.ls
+    .map((l) => {
+      const z = grIt(l.i) || { n: "?", u: "" },
+        c = grCost(m, l);
+      return `<div class="row"><span>${esc(z.n)}${c && l.q ? `<br><span class="mut" style="font-size:13px">${f(Math.round(c / l.q))} / ${esc(grUn(z.u))}</span>` : ""}</span><span style="text-align:right">+ ${grQ(l.q, z.u)}</span></div>`;
+    })
+    .join(
+      "",
+    )}<div class="mut" style="font-size:13px;margin-top:6px">${esc([m.by, m.nt].filter(Boolean).join(" · "))}${m.x ? ` · <b>${t("gr_xd")}</b>` : ""}</div></div></div><div>${m.x && ex.length ? `<div class="bdok"><p style="margin:0">${t("gr_xcg")}</p></div>` : ""}${
+    ex.length
+      ? `<div class="card"><b>${t("gr_is")}</b><div style="margin-top:8px">${ex.map((e) => grExR(e, "cgo")).join("")}</div>${w ? `<button class="lgb" data-a="grun" style="margin-top:10px">${t("gr_un")}</button>` : ""}</div>`
+      : m.x
+        ? ""
+        : m.cg
+          ? `<div class="card"><p class="mut" style="margin:0">${t("gr_no2")}</p>${w ? `<button class="btn s" data-a="grny">${t("gr_no3")}</button>` : ""}</div>`
+          : w
+            ? `<div class="card"><b>${t("gr_cgq")}</b><button class="btn" data-a="grpy">${t("gr_pay")}</button><button class="btn s" data-a="grpl">${t("gr_lat")}</button>${ca.length ? `<p style="margin:16px 0 8px"><b>${t("gr_al")}</b></p>${ca.map((e) => grExR(e, "grlk")).join("")}` : ""}<button class="btn s" data-a="grnx" style="margin-top:16px">${t("gr_no1")}</button><p class="mut" style="font-size:13px;margin:6px 0 0">${t("gr_no1h")}</p></div>`
+            : ""
+  }${
+    px
+      ? `<div class="card"><b>${t("gr_px")}</b><p class="mut" style="font-size:14px;margin:4px 0 8px">${t("gr_pxh")}</p>${m.ls
+          .map(
+            (l) =>
+              `<label>${esc((grIt(l.i) || { n: "?" }).n)}</label><input data-gr="c:${l.i}" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="${grCost(m, l) ? nn(grCost(m, l)) : ""}">`,
+          )
+          .join("")}<p class="mut" id="grpxt" style="margin:8px 0 0">${grPxT(m)}</p></div>`
+      : ""
+  }</div></div>`;
+}
+// Cigale's own form, filled in: its questions (already entered? planned?) and its locked months apply as usual
+function grToCig(inv) {
+  const m = grMv(GD.id),
+    can = m.ls.every((l) => ["btl", "can"].includes((grIt(l.i) || {}).u));
+  CE = {
+    id: "",
+    ty: inv ? "inv" : "",
+    d: grDay(m.at),
+    amt: "",
+    cat: "",
+    m: "cash",
+    m2: "bank",
+    payee: m.who || "",
+    ref: "",
+    note: grLsT(m),
+    fee: "",
+    tva: "",
+    ech: "",
+    cx: 0,
+    why: "",
+    gm: [m.id],
+  };
+  if (!inv) cgCatDef();
+  if (!CE.cat) CE.cat = can ? "marc" : "ingr";
+  CGBK = "grd";
+  ERR = "";
+  V = "cgf";
+}
+// on an expense in Cigale: what it brought into the store
+function grOfEx(e) {
+  if (!grCgS() || e.x || (e.ty && e.ty !== "inv")) return "";
+  const l = (e.gm || []).map(grMv).filter(Boolean);
+  if (!l.length && !(grCgW() && GRF.includes(e.cat))) return "";
+  return `<div class="card"><b>${t("gr")}</b>${l
+    .map(
+      (m) =>
+        `<button class="rli" data-a="grd" data-z="${esc(m.id)}"><span><b>${esc(dlabel(grDay(m.at)))}${m.x ? " · " + t("gr_xd") : ""}</b><span class="mut">${esc(grLsT(m))}</span></span><span class="rr">›</span></button>`,
+    )
+    .join(
+      "",
+    )}${l.length ? "" : `<p class="mut" style="font-size:14px;margin:4px 0 0">${t("gr_puth")}</p><button class="btn s" data-a="grput" data-z="${esc(e.id)}">${t("gr_put")}</button>`}</div>`;
+}
 const grSec = (h, sub, rows) =>
   rows
     ? `<div class="grs"><div class="sech"><h2>${h}</h2><span class="mut">${sub}</span></div><div class="rlist">${rows}</div></div>`
@@ -25080,18 +25335,31 @@ function vGr() {
         ? `<div class="pga">${l.length ? `<button class="btn s" data-a="grgo" data-v="grin">${t("gr_in")}</button><button class="btn s" data-a="grgo" data-v="grout">${t("gr_out")}</button>` : ""}<button class="btn${l.length ? " s" : ""}" data-a="grnew">${t("gr_new")}</button></div>`
         : "",
     ) +
+    grAskH() +
     (l.length
       ? grFind() +
         `<p class="mut" id="grno" hidden>${t("gr_nof")}</p>` +
         grSec(t("gr_buy"), lo.length, lo.map(row).join("")) +
         grSec(t("gr_ok"), ok.length, ok.map(row).join("")) +
         `<button class="btn s" data-a="grpr" style="margin-top:18px">${t("gr_pr")}</button>`
-      : `<div class="card"><p class="mut">${t("gr_none")}</p></div>`)
+      : `<div class="card"><p class="mut">${t("gr_none")}</p></div>`) +
+    (grAdm() && cigOn() && cgRole()
+      ? `<div class="card" style="margin-top:18px"><b>${t("gr_cl")}</b><p class="mut" style="font-size:14px;margin:4px 0 8px">${t("gr_clh")}</p><div class="fch">${[1, 0].map((k) => `<button data-a="grcg" data-v="${k}"${+grCg() === k ? ' class="on"' : ""}>${t(k ? "yes" : "no")}</button>`).join("")}</div></div>`
+      : "")
   );
 }
 // ---- in, out, count: one quantity box per item ----
 const grF0 = (ty) =>
-  (GMS[ty] = GMS[ty] || { q: {}, u: {}, who: "", wy: ty === "out" ? "kit" : "", nt: "", ok: "", er: "" });
+  (GMS[ty] = GMS[ty] || {
+    q: {},
+    u: {},
+    who: "",
+    wy: ty === "out" ? "kit" : "",
+    nt: "",
+    ex: "",
+    ok: "",
+    er: "",
+  });
 function vGrMv() {
   const ty = GRTY[V],
     F = grF0(ty),
@@ -25112,9 +25380,19 @@ function vGrMv() {
         grMvs()
           .filter((m) => m.ty === ty && m.who)
           .sort((a, b) => (a.at < b.at ? 1 : -1))
-          .map((m) => m.who),
+          .map((m) => m.who)
+          // the same names as in Cigale, for those who see it
+          .concat(
+            ty === "in" && grCgS()
+              ? (S.exps || [])
+                  .filter((e) => !e.x && GRF.includes(e.cat) && e.payee)
+                  .sort((a, b) => (a.d < b.d ? 1 : -1))
+                  .map((e) => e.payee)
+              : [],
+          ),
       ),
     ].slice(0, 6);
+  const fx = ty === "in" && F.ex && grCgW() && (S.exps || []).find((e) => e.id === F.ex && !e.x);
   if (!l.length)
     return (
       grHead("gr_" + ty) +
@@ -25129,6 +25407,9 @@ function vGrMv() {
     `<p class="mut" style="margin:-8px 0 12px">${t("gr_" + ty + "h")}</p>` +
     (ty === "out"
       ? `<div class="fch">${GRW.map((w) => `<button data-a="grwy" data-v="${w}"${F.wy === w ? ' class="on"' : ""}>${t("gr_w_" + w)}</button>`).join("")}</div>`
+      : "") +
+    (fx
+      ? `<div class="card row"><span>${t("gr_for")} : <b>${esc(fx.payee || cgN(fx.cat))}</b> · ${nn(+fx.amt)}</span><button class="lgb" data-a="grfd" aria-label="×">×</button></div>`
       : "") +
     (who ? `<div class="card">${who}</div>` : "") +
     grFind() +
@@ -25184,6 +25465,13 @@ function grSave() {
   delete GMS[ty];
   GQ = "";
   V = ty === "cnt" ? "grh" : "gr";
+  if (ty === "in" && grCgW()) {
+    // the owner's own delivery: its money next, on the same page
+    const e = F.ex && (S.exps || []).find((q) => q.id === F.ex && !q.x);
+    if (e) grJoin(e, m.id);
+    GD = { id: m.id, bk: "gr" };
+    V = "grd";
+  }
   save();
   toast("✓ " + t("gr_sv1"));
   window.scrollTo(0, 0);
@@ -25195,13 +25483,18 @@ const grLn = (l, m) => {
     d = m.ty === "cnt" ? grR(l.q - (l.w || 0)) : 0;
   return `<div class="row"><span>${esc(z.n)}${m.ty === "cnt" ? `<span class="mut" style="display:block;font-size:13px">${t("gr_exp").replace("{w}", grQ(l.w || 0, z.u))}</span>` : ""}</span><span style="text-align:right">${m.ty === "in" ? "+ " : m.ty === "out" ? "− " : ""}${grQ(l.q, z.u)}${m.ty === "cnt" ? `<span style="display:block;font-size:13px;color:var(--${d < 0 ? "rd" : "mut"})">${d ? t(d < 0 ? "gr_mis" : "gr_mor").replace("{q}", grQ(Math.abs(d), z.u)) : t("gr_eqo")}</span>` : ""}</span></div>`;
 };
+const grCgB = (m) => {
+  const e = grExs(m.id);
+  if (!e.length && (m.x || m.cg || !grAsk().includes(m))) return "";
+  return `<button class="lgb" data-a="grd" data-z="${m.id}" style="margin:8px 14px 0 0">${e.length ? "Cigale ✓ " + nn(+grMain(m.id).amt) : t("gr_todo")} ›</button>`;
+};
 function grCard(m, i) {
   return `<div class="card grm${m.x ? " x" : ""}"><div class="ntt"><b>${t("gr_" + m.ty)}${m.wy ? " · " + t("gr_w_" + m.wy) : ""}${m.who ? " · " + esc(m.who) : ""}</b><span class="mut">${hmT(m.at)}</span></div><div class="mut" style="font-size:13px;margin-bottom:6px">${esc(m.by || "")}${m.nt ? " · " + esc(m.nt) : ""}${m.x ? ` · <b>${t("gr_xd")}</b> (${esc(m.x.by || "")})` : ""}</div>${m.ls
     .filter((l) => !i || l.i === i)
     .map((l) => grLn(l, m))
     .join(
       "",
-    )}${grAdm() && !m.x ? `<button class="lgb" data-a="grx" data-z="${m.id}" style="margin-top:8px">${t(GX === m.id ? "gr_xq" : "gr_x")}</button>` : ""}</div>`;
+    )}${m.ty === "in" && grCgS() ? grCgB(m) : ""}${grAdm() && !m.x ? `<button class="lgb" data-a="grx" data-z="${m.id}" style="margin-top:8px">${t(GX === m.id ? "gr_xq" : "gr_x")}</button>` : ""}</div>`;
 }
 // i: one item only
 function grHist(i, max) {
@@ -25311,7 +25604,7 @@ function vGrI() {
   return (
     `<div class="pgh tbh"><button class="lgb bkb" data-a="grbk" aria-label="${esc(t("back"))}">‹</button><div class="pgt"><h1>${esc(z ? z.n : t("gr_newt"))}</h1></div></div>` +
     (z
-      ? `<div class="two2"><div><div class="card"><div class="row tot big"><span>${t("gr_ok")}</span><span>${grQ(grLeft(z.id), z.u)}</span></div>${s ? `<span class="bdg ${s === "lowb" ? "d" : "r"}">${t("gr_" + s)}</span> ` : ""}<span class="mut">${c && c.c ? t("gr_lastc") + " : " + dlabel(iso(new Date(c.c))) + " " + hmT(c.c) : t("gr_nevc")}</span>${
+      ? `<div class="two2"><div><div class="card"><div class="row tot big"><span>${t("gr_ok")}</span><span>${grQ(grLeft(z.id), z.u)}</span></div>${s ? `<span class="bdg ${s === "lowb" ? "d" : "r"}">${t("gr_" + s)}</span> ` : ""}<span class="mut">${c && c.c ? t("gr_lastc") + " : " + dlabel(iso(new Date(c.c))) + " " + hmT(c.c) : t("gr_nevc")}</span>${grPxH(z)}${
           grAdm()
             ? ""
             : grLks(z)
@@ -25392,6 +25685,16 @@ function grType(k, v) {
     if (k === "un" || k === "pkn") R();
     return;
   }
+  if (V === "grd") {
+    const e = GD && grCgW() && k.startsWith("c:") && grMain(GD.id),
+      n = Math.round(cgNum(v));
+    if (!e) return;
+    e.gl = { ...(e.gl || {}), [GD.id + ":" + k.slice(2)]: n > 0 ? n : 0 };
+    save();
+    // not drawn again: the next box may already have the finger on it
+    if ($("grpxt")) $("grpxt").textContent = grPxT(grMv(GD.id));
+    return;
+  }
   if (!GRTY[V]) return;
   const F = grF0(GRTY[V]),
     [a, id] = k.split(":");
@@ -25440,7 +25743,67 @@ function grClick(a, b) {
     grPrint();
     return false;
   }
+  if (a === "grgs") {
+    V = "gr";
+    window.scrollTo(0, 0);
+    return true;
+  }
+  if (a === "grdb") {
+    V = (GD && GD.bk) || "gr";
+    GD = null;
+    return true;
+  }
+  if (a === "grd") {
+    if (!grCgS() || !grMv(z)) return false;
+    GD = { id: z, bk: V === "cgf" ? "grh" : V === "grd" ? GD.bk : V };
+    CE = null;
+    V = "grd";
+    window.scrollTo(0, 0);
+    return true;
+  }
   if (!grCan()) return false;
+  if (["grpy", "grpl", "grlk", "grun", "grnx", "grny"].includes(a)) {
+    const m = GD && grMv(GD.id),
+      e = a === "grlk" && (S.exps || []).find((q) => q.id === z && !q.x);
+    if (!grCgW() || !m) return false;
+    if (a === "grpy" || a === "grpl") {
+      grToCig(a === "grpl");
+      window.scrollTo(0, 0);
+      return true;
+    }
+    if (e) {
+      grJoin(e, m.id);
+      toast("✓ " + t("gr_lin"));
+    }
+    if (a === "grun")
+      grExs(m.id).forEach((q) => {
+        q.gm = q.gm.filter((k) => k !== m.id);
+        if (q.gl) q.gl = Object.fromEntries(Object.entries(q.gl).filter((k) => !k[0].startsWith(m.id + ":")));
+      });
+    if (a === "grnx") m.cg = "x";
+    if (a === "grny") delete m.cg;
+    save();
+    return true;
+  }
+  if (a === "grcg") {
+    if (!grAdm()) return false;
+    S.cfg.grcg = +v;
+    save();
+    return true;
+  }
+  if (a === "grput") {
+    const e = grCgW() && (S.exps || []).find((q) => q.id === z && !q.x);
+    if (!e) return false;
+    Object.assign(grF0("in"), { ex: e.id, who: e.payee || "" });
+    CE = null;
+    V = "grin";
+    window.scrollTo(0, 0);
+    return true;
+  }
+  if (a === "grfd") {
+    grF0("in").ex = "";
+    return true;
+  }
   if (a === "grgo") {
     if (!GRTY[v]) return false;
     V = v;

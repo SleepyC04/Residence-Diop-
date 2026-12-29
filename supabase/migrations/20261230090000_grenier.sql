@@ -59,14 +59,14 @@ begin
     end if;
     if public.my_role(new.company_id) is distinct from 'admin' then
       select name into me from public.members where company_id = new.company_id and user_id = auth.uid();
-      if (new.data->>'by') is distinct from me or new.data ? 'x' or new.data ? 'lk' then
+      if (new.data->>'by') is distinct from me or new.data ? 'x' or new.data ? 'lk' or new.data ? 'cg' then
         raise exception 'grenier: a line must be new and in your own name' using errcode = '42501';
       end if;
     end if;
     return new;
   end if;
-  -- a movement is never changed, only cancelled, once
-  if new.kind = 'grm' and ((new.data - 'x') is distinct from (old.data - 'x')
+  -- a movement is never changed, only cancelled, once ('cg' is the admin's "nothing to write in Cigale")
+  if new.kind = 'grm' and ((new.data - 'x' - 'cg') is distinct from (old.data - 'x' - 'cg')
       or (old.data ? 'x' and (new.data->'x') is distinct from (old.data->'x'))) then
     raise exception 'grenier: a movement cannot be changed' using errcode = '42501';
   end if;

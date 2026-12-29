@@ -1,5 +1,5 @@
 -- Colony v140: "Superviseur bar" (role barsup)
--- NOT APPLIED YET: to apply only with the owner's OK, just before v140 goes online.
+-- Applied on 2026-12-29, just before v140 went online.
 --
 --   barsup  everything the bar may do (same guards), and may also take an item off a bill that is still open.
 --           Every item taken off must be written on the bill ("rmv"); the server then copies it to the deletions

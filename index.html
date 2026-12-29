@@ -23550,7 +23550,9 @@ function pend() {
   });
   SVK.forEach(([k, l]) =>
     S[l].forEach((z) => {
-      if (h[k + "|" + z.id] !== cj(z)) n++;
+      if (h[k + "|" + z.id] !== cj(kcPub(k, z))) n++;
+      const c = SES && SES.role === "admin" && KCK.includes(k) ? kcOf(k, z) : null;
+      if (c && h["kpc|" + c.id] !== cj(c)) n++;
     }),
   );
   Object.keys(h).forEach((k) => {
@@ -24062,6 +24064,88 @@ function wipe() {
   S.cfg.lang = l;
 }
 // Cigale (expenses, wages, cash position) is only for admins and the accountant; the server refuses it to everyone else
+// ---- what the goods cost is kept from the seller by the server (shops) ----
+// A product or a movement (prd, stk) is one object on the device of someone who may see what it cost. It goes to the
+// server in two records: itself without any buying price (kcPub), read by every member, and kind "kpc" (kcOf), which
+// the server gives only to admins, the accountant and the viewer. id = "<kind>:<id>". The server refuses a prd or a
+// stk that still has a buying price in it. Add any new field that tells a cost to both functions and to the migration.
+const KCK = ["prd", "stk"],
+  kcPub = (kind, z) => {
+    if (kind === "prd") {
+      const { pc, ...o } = z;
+      return o;
+    }
+    if (kind !== "stk") return z;
+    const { fr, tv, ...o } = z;
+    return { ...o, ls: (z.ls || []).map(({ c, ...l }) => l) };
+  },
+  // null when this device has no cost for it: nothing is sent, so an empty cost never replaces a real one
+  kcOf = (kind, z) => {
+    const o = { id: kind + ":" + z.id };
+    if (kind === "prd") {
+      if (z.pc === undefined) return null;
+      o.pc = z.pc;
+    } else {
+      if (z.fr === undefined && z.tv === undefined && !(z.ls || []).some((l) => l.c !== undefined))
+        return null;
+      if (z.fr !== undefined) o.fr = z.fr;
+      if (z.tv !== undefined) o.tv = z.tv;
+      o.c = (z.ls || []).map((l) => (l.c === undefined ? null : l.c));
+    }
+    return o;
+  },
+  kcJoin = (z, k) => {
+    if (!k) return z;
+    ["pc", "fr", "tv"].forEach((f) => {
+      if (k[f] !== undefined) z[f] = k[f];
+    });
+    (k.c || []).forEach((c, i) => {
+      if (c !== null && z.ls && z.ls[i]) z.ls[i].c = c;
+    });
+    return z;
+  },
+  kcFind = (id) => {
+    const [kind, ...q] = id.split(":"),
+      l = KCK.includes(kind) && S[SVK.find((z) => z[0] === kind)[1]];
+    return { kind, z: l && l.find((x) => x.id === q.join(":")) };
+  };
+// a cost from the server: put on its product or movement, or kept until that one arrives (S.cloud.kc)
+function kcApply(d, h) {
+  const k = "kpc|" + d.id,
+    n = cj(d.data),
+    { kind, z } = kcFind(d.id);
+  if (!z) {
+    (S.cloud.kc = S.cloud.kc || {})[d.id] = d.data;
+    return 0;
+  }
+  const me = kcOf(kind, z),
+    ch = !me || cj(me) !== n;
+  // a cost changed here and not sent yet is kept
+  if (h[k] === undefined || !me || cj(me) === h[k]) kcJoin(z, d.data);
+  h[k] = n;
+  return ch ? 1 : 0;
+}
+// someone who may not see them signs in on this device: the costs already sent leave it
+function kcDrop() {
+  const h = S.cloud.h || {};
+  let n = 0;
+  KCK.forEach((kind) =>
+    S[SVK.find((z) => z[0] === kind)[1]].forEach((z, i, l) => {
+      const c = kcOf(kind, z);
+      if (!c || h["kpc|" + c.id] !== cj(c)) return;
+      l[i] = kcPub(kind, z);
+      delete h["kpc|" + c.id];
+      n++;
+    }),
+  );
+  if (S.cloud.kc) {
+    delete S.cloud.kc;
+    n++;
+  }
+  if (!n) return;
+  KM = null;
+  S.cloud.cgw = 1;
+}
 const cgRole = () => !!SES && (SES.role === "admin" || SES.role === "accountant" || SES.role === "viewer");
 // one Cigale record from the server ("exp" or "cig"); a local change not yet sent is kept
 function cgApply(d, h) {
@@ -24111,6 +24195,7 @@ function cgApply(d, h) {
 // Someone without Cigale access signs in on a shared device: remove the Cigale records an admin left on it,
 // except changes not sent yet (they go up when an admin signs in again). cgw: fetch them again for the next admin.
 function cgDrop() {
+  kcDrop();
   const h = S.cloud.h || {},
     ex = S.exps || [],
     keep = ex.filter((z) => h["exp|" + z.id] !== cj(z)),
@@ -24223,12 +24308,12 @@ async function sync() {
           .from("docs")
           .select("kind,id,data,deleted,updated_at")
           .eq("company_id", co)
-          .in("kind", ["exp", "cig"])
+          .in("kind", ["exp", "cig", "kpc"])
           .order("updated_at")
           .range(from, from + 999);
         if (r.error) throw r.error;
         r.data.forEach((d) => {
-          if (d.data) ch += cgApply(d, h);
+          if (d.data) ch += d.kind === "kpc" ? kcApply(d, h) : cgApply(d, h);
         });
         if (r.data.length < 1000) break;
       }
@@ -24355,10 +24440,22 @@ async function sync() {
         } else if (SVK.some((z) => z[0] === d.kind) && d.data) {
           const l = S[SVK.find((z) => z[0] === d.kind)[1]],
             i = l.findIndex((x) => x.id === d.id),
-            n = cj(d.data);
-          if (i < 0) l.push(d.data);
-          else if (h[k] === undefined || cj(l[i]) === h[k]) l[i] = d.data;
-          else if (n !== h[k]) l[i] = merge3(JSON.parse(h[k]), l[i], d.data);
+            n = cj(d.data),
+            kc = d.kind + ":" + d.id;
+          if (i < 0) {
+            l.push(d.data);
+            // its cost came first
+            if (S.cloud.kc && S.cloud.kc[kc]) {
+              const c = S.cloud.kc[kc];
+              delete S.cloud.kc[kc];
+              kcApply({ id: kc, data: c }, h);
+            }
+          } else {
+            const me = kcPub(d.kind, l[i]),
+              c = KCK.includes(d.kind) ? kcOf(d.kind, l[i]) : null;
+            if (h[k] === undefined || cj(me) === h[k]) l[i] = kcJoin(d.data, c);
+            else if (n !== h[k]) l[i] = kcJoin(merge3(JSON.parse(h[k]), me, d.data), c);
+          }
           if (n !== h[k]) ch++;
           h[k] = n;
         } else if (d.kind === "blk") {
@@ -24400,6 +24497,8 @@ async function sync() {
             }
             h[k] = n;
           }
+        } else if (d.kind === "kpc" && d.data) {
+          ch += kcApply(d, h);
         } else if ((d.kind === "exp" || d.kind === "cig") && d.data) {
           ch += cgApply(d, h);
         } else if (d.kind === "shift" && d.data) {
@@ -24572,7 +24671,13 @@ async function sync() {
         const l = S[SVK.find((z) => z[0] === kind)[1]],
           i = l.findIndex((x) => x.id === id);
         if (sv && i >= 0) {
-          l[i] = sv;
+          h[u.k] = cj(sv);
+          l[i] = kcJoin(sv, KCK.includes(kind) ? kcOf(kind, l[i]) : null);
+        }
+      } else if (kind === "kpc") {
+        const { z } = kcFind(id);
+        if (sv && z) {
+          kcJoin(z, sv);
           h[u.k] = cj(sv);
         }
       } else if (kind === "blk") {
@@ -24721,9 +24826,18 @@ async function sync() {
       const uv = [];
       SVK.forEach(([kind, l]) =>
         S[l].forEach((z) => {
-          const j = cj(z),
+          const d = kcPub(kind, z),
+            j = cj(d),
             k = kind + "|" + z.id;
-          if (h[k] !== j) uv.push({ row: { company_id: co, kind, id: z.id, data: z, deleted: false }, k, j });
+          if (h[k] !== j) uv.push({ row: { company_id: co, kind, id: z.id, data: d, deleted: false }, k, j });
+          const c = ad && KCK.includes(kind) ? kcOf(kind, z) : null,
+            jc = c && cj(c);
+          if (c && h["kpc|" + c.id] !== jc)
+            uv.push({
+              row: { company_id: co, kind: "kpc", id: c.id, data: c, deleted: false },
+              k: "kpc|" + c.id,
+              j: jc,
+            });
         }),
       );
       for (const u of await push(uv)) await refuse(u);
@@ -26433,7 +26547,7 @@ const noQt = () => isShop() && !+S.cfg.qt,
 // Each movement changes the value of the stock (quantity x average cost) by w. acc keeps it by day and piece, rounded,
 // for the profit on Reports and for Cigale's accounts, so both always give the same profit. op: the first quantities
 // typed, which are neither bought nor a gain.
-const kpGoods = (s) => s.ls.reduce((a, l) => a + l.q * l.c, 0),
+const kpGoods = (s) => s.ls.reduce((a, l) => a + l.q * (l.c || 0), 0),
   // what a delivery cost, without the VAT to recover
   kpPur = (s) => Math.round(kpGoods(s) - (s.tv || 0) + (s.fr || 0));
 function kpCalc() {
@@ -26464,7 +26578,7 @@ function kpCalc() {
         k: s.ty,
         q: l.q,
         // the unit cost with its share of the transport, without the VAT to recover
-        c: s.ty === "in" ? l.c * (go ? (go - (s.tv || 0) + (s.fr || 0)) / go : 1) : l.c || 0,
+        c: s.ty === "in" ? (l.c || 0) * (go ? (go - (s.tv || 0) + (s.fr || 0)) / go : 1) : l.c || 0,
         s,
         l,
       }),
@@ -26674,7 +26788,7 @@ const kpS = (p) => kpCalc().P[p.id] || { q: 0, a: p.pc || 0, mv: [], ex: "" },
         ? `<span class="bdg ${kpExp(p) > 1 ? "d" : "lo"}">${t(kpExp(p) > 1 ? "kp_exo" : "kp_exs")}</span>`
         : "",
     ].join(" "),
-  kpInV = (s) => Math.round(s.ls.reduce((a, l) => a + l.q * l.c, 0) + (s.fr || 0)),
+  kpInV = (s) => Math.round(kpGoods(s) + (s.fr || 0)),
   kpBuy = (a, b) =>
     S.stks.filter((s) => s.ty === "in" && !s.x && s.d >= a && s.d <= b).reduce((z, s) => z + kpPur(s), 0),
   // units sold in the last 30 days, per day (since the first movement when it is newer)

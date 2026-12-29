@@ -45,6 +45,7 @@ try {
   --ff: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --brc: #0a7a4b;
   --brg: #b45309;
+  --brs: #1d5f8a;
   --ssbg: rgba(246, 245, 241, 0.5);
   --bg: #f6f5f1;
   --card: #fff;
@@ -63,6 +64,7 @@ try {
 :root[data-theme="dark"] {
   --brc: #3fbf86;
   --brg: #f2a93b;
+  --brs: #7bbce8;
   --ssbg: rgba(22, 22, 21, 0.58);
   --bg: #161615;
   --card: #222221;
@@ -552,8 +554,16 @@ html.cg {
   --ac: var(--brg);
   --acx: #fff;
 }
-html.cg #brandf {
+html.cg #brandf,
+html.gs #brandf {
   --ac: var(--brc);
+}
+html.gs {
+  --ac: var(--brs);
+}
+html.gs[data-theme="dark"] {
+  --ac: var(--brs);
+  --acx: #06202f;
 }
 /* Cigale on a phone: when a label runs onto two lines, the field beside it stays level */
 html.cg main .two > div {
@@ -712,6 +722,9 @@ html.cg[data-theme="dark"] {
 }
 #apps .apb[data-app="cigale"] {
   color: var(--brg);
+}
+#apps .apb[data-app="grenier"] {
+  color: var(--brs);
 }
 #apps .apb.on {
   background: var(--ac);
@@ -903,6 +916,7 @@ html.cg[data-theme="dark"] {
 #rc > .p {
   --brc: #0a7a4b;
   --brg: #b45309;
+  --brs: #1d5f8a;
   --bg: #f6f5f1;
   --card: #fff;
   --tx: #1d1d1b;
@@ -4213,6 +4227,123 @@ html.pb #tst {
 main.v-res .pgt {
   flex-basis: 170px;
 }
+/* ---- Grenier (section 30) ---- */
+@media (min-width: 600px) and (max-width: 759px) and (min-height: 440px) {
+  #apps:has([data-app="grenier"]):has([data-app="cigale"]) .apb {
+    padding: 7px 9px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  header:has([data-app="grenier"]) #syp span {
+    display: none;
+  }
+}
+.rli[hidden],
+.grs[hidden] {
+  display: none;
+}
+.rlist > .rli:first-child {
+  border-top: 0;
+}
+.rli .bdg.r {
+  margin-left: 4px;
+}
+.bdg.r {
+  color: #8c1d18;
+  background: #fbe9e7;
+}
+:root[data-theme="dark"] .bdg.r {
+  color: #ffb4ab;
+  background: #43201d;
+}
+.grq {
+  font:
+    700 20px "Space Grotesk",
+    system-ui,
+    sans-serif;
+}
+.grq.neg {
+  color: var(--rd);
+}
+.gru {
+  color: var(--mut);
+  font-size: 14px;
+}
+.grl.on {
+  background: color-mix(in srgb, var(--ac) 9%, var(--card));
+}
+.gri2 {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gri2 input {
+  width: 84px;
+  min-height: 46px;
+  text-align: right;
+  font-weight: 700;
+}
+.gri2 input.bad {
+  border-color: var(--rd);
+}
+.gri2 > .gru,
+.gri2 select {
+  width: 118px;
+}
+.gri2 select {
+  min-height: 46px;
+}
+.grsv {
+  position: sticky;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  background: var(--bg);
+  padding: 4px 0;
+}
+@media (min-width: 1100px), (min-width: 760px) and (max-width: 1099px) and (min-height: 440px) and (max-height: 700px) {
+  html.nv .grsv {
+    bottom: 8px;
+  }
+}
+.grm.x .row,
+.grm.x .ntt b {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+.grm .row:last-of-type {
+  border-bottom: 0;
+}
+@media (min-width: 900px) {
+  .two2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+    align-items: start;
+  }
+}
+@media (max-width: 599px) {
+  #apps:has([data-app="grenier"]):has([data-app="cigale"]) .apb {
+    padding-left: 6px;
+    padding-right: 6px;
+    gap: 5px;
+    font-size: 13px;
+  }
+}
+#rc .grp {
+  width: 100%;
+  border-collapse: collapse;
+}
+#rc .grp th,
+#rc .grp td {
+  text-align: left;
+  padding: 5px 2px;
+  border-bottom: 1px solid #999;
+  vertical-align: top;
+}
+#rc .grp .r {
+  text-align: right;
+}
 .sclr {
   position: absolute;
   right: 2px;
@@ -4526,6 +4657,9 @@ main.v-login {
   html.cg.nv nav::before {
     content: "Cigale";
   }
+  html.gs.nv nav::before {
+    content: "Grenier";
+  }
   html.nv header,
   html.nv #stl {
     padding-left: 28px !important;
@@ -4823,7 +4957,7 @@ main.v-login {
 <div id="stl" data-a="syncnow" class="mut" style="padding:6px 16px;font-size:12px;border-bottom:1px solid var(--bd);cursor:pointer"></div>
 <main id="app"></main>
 <div id="brandf" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 16px 28px;font-family:'Space Grotesk',system-ui,sans-serif"><svg viewBox="-1.5 -1.4 100 100" width="20" height="20" aria-hidden="true" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><span style="font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ac)">Colony</span><span id="brandby" style="font-size:9px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</span></div>
-<nav><button data-v="tabs"></button><button data-v="res"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button><button data-v="cgday" data-l="cgtday" data-g="1"></button><button data-v="cgmon" data-l="cgtmon" data-g="1"></button><button data-v="cig" data-l="cgtexp" data-g="1"></button><button data-v="cgcash" data-l="cgtcash" data-g="1"></button><button data-v="cgbud" data-l="bd_t" data-g="1"></button><button data-v="cgrep" data-l="cgtrep" data-g="1"></button></nav>
+<nav><button data-v="tabs"></button><button data-v="res"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button><button data-v="cgday" data-l="cgtday" data-g="1"></button><button data-v="cgmon" data-l="cgtmon" data-g="1"></button><button data-v="cig" data-l="cgtexp" data-g="1"></button><button data-v="cgcash" data-l="cgtcash" data-g="1"></button><button data-v="cgbud" data-l="bd_t" data-g="1"></button><button data-v="cgrep" data-l="cgtrep" data-g="1"></button><button data-v="gr" data-l="gr_t" data-g="2"></button><button data-v="grin" data-l="gr_in" data-g="2"></button><button data-v="grout" data-l="gr_out" data-g="2"></button><button data-v="grcnt" data-l="gr_cnt" data-g="2"></button><button data-v="grh" data-l="gr_h" data-g="2"></button></nav>
 <div id="mn" hidden></div>
 <div id="fnd" hidden></div>
 <div id="tst" role="status" aria-live="polite"></div>
@@ -4840,7 +4974,7 @@ main.v-login {
 //   8 Wizard and Settings · 9 Menu · 10 Report figures · 11 Cigale · 12 Reports and till close · 13 Correcting a receipt
 //   14 Dates and bill lines · 15 Resting screen · 16 Rooms: stays and moves · 17 Invoice PDF · 18 Bookings and blocks
 //   19 Exports · 20 Sync status, team · 21 Sync · 22 Drawing the screen · 23 Closing a bill · 24 Taps · 25 Fields · 26 Messages
-//   27 Search, account menu, charts (placed before 24)
+//   27 Search, account menu, charts (placed before 24) · 30 Grenier, the food store (placed before 27)
 // ============================================================================
 // 1. Setup: server connection, data saved on this device
 // ============================================================================
@@ -4959,6 +5093,8 @@ let S = {
   shifts: [],
   exps: [],
   cig: {},
+  gri: [],
+  grm: [],
   ctr: { d: "", n: 0 },
   seq: 0,
   users: [],
@@ -5006,6 +5142,7 @@ function stChk() {
   if (LSQ) store();
 }
 function save() {
+  GRC = null;
   cgNoFix();
   store();
   if (sb && S.cloud.co) {
@@ -8711,6 +8848,7 @@ const lvOf = (u) => {
   if (m && m.role === "bar") return "bar";
   if (m && m.role === "barsup") return "sup";
   if (m && m.role === "rooms") return "rooms";
+  if (m && m.role === "store") return "store";
   if (m && m.role === "accountant") return "acc";
   if (m && m.role === "admin") return "full";
   return (S.cfg.barIds || []).includes(u) ? "bar" : (S.cfg.accIds || []).includes(u) ? "acc" : "full";
@@ -10805,15 +10943,22 @@ const NAVI = {
   cgcash: nvIco('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2"/>'),
   cgbud: nvIco('<path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5M3 21h18"/>'),
   cgrep: nvIco('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+  gr: nvIco('<path d="M3 10l9-6 9 6v10H3z"/><path d="M8 20v-7h8v7M8 16.5h8"/>'),
+  grin: nvIco('<path d="M12 3v11M7 9l5 5 5-5"/><path d="M4 17v4h16v-4"/>'),
+  grout: nvIco('<path d="M12 14V3M7 8l5-5 5 5"/><path d="M4 17v4h16v-4"/>'),
+  grcnt: nvIco('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 13l2 2 4-4"/>'),
+  grh: nvIco('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
 };
 const antIco = (sz) => ANTI.replace('width="18" height="18"', `width="${sz}" height="${sz}"`);
+const grIco = (sz) => NAVI.gr.replace(/width="22" height="22"/, `width="${sz}" height="${sz}"`);
 const cigIco = (sz) =>
   `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true" style="flex:none"><g fill="currentColor"><ellipse cx="22.5" cy="38" rx="8" ry="21" transform="rotate(16 22.5 38)" opacity=".45"/><ellipse cx="41.5" cy="38" rx="8" ry="21" transform="rotate(-16 41.5 38)" opacity=".45"/><ellipse cx="32" cy="33" rx="7" ry="17"/><ellipse cx="32" cy="15" rx="10" ry="6"/><circle cx="22.5" cy="13.5" r="3.4"/><circle cx="41.5" cy="13.5" r="3.4"/></g></svg>`;
 const LOCK = `<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M5 7V5a3 3 0 0 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v5A1.5 1.5 0 0 1 11.5 15h-7A1.5 1.5 0 0 1 3 13.5v-5A1.5 1.5 0 0 1 4.5 7zm1.5 0h3V5a1.5 1.5 0 0 0-3 0z"/></svg>`;
 function appsHtml() {
   const g = inCig(),
+    gs = inGr(),
     on = cigOn();
-  return `<button class="apb${g ? "" : " on"}" data-a="cgapp" data-app="colony" aria-pressed="${!g}">${ANTI}Colony</button><button class="apb${g ? " on" : ""}" data-a="cgapp" data-app="cigale" aria-pressed="${g}">${cigIco(18)}Cigale${on ? "" : `<span class="lk">${LOCK}</span>`}</button>`;
+  return `<button class="apb${g || gs ? "" : " on"}" data-a="cgapp" data-app="colony" aria-pressed="${!g && !gs}">${ANTI}Colony</button>${grSee() ? `<button class="apb${gs ? " on" : ""}" data-a="cgapp" data-app="grenier" aria-pressed="${gs}">${grIco(18)}${t("gr")}</button>` : ""}${!cigSee() ? "" : `<button class="apb${g ? " on" : ""}" data-a="cgapp" data-app="cigale" aria-pressed="${g}">${cigIco(18)}Cigale${on ? "" : `<span class="lk">${LOCK}</span>`}</button>`}`;
 }
 const cgStat = () =>
   cigOn() ? ["modon", "var(--brc)"] : CIG_REL ? ["modopt", "var(--mut)"] : ["modsoon", "var(--brg)"];
@@ -10821,7 +10966,7 @@ function modCard() {
   const st = cgStat(),
     on = cigOn();
   return (
-    `<div class="card" data-g="biz"><b>${t("mods")}</b><div class="mdl" style="margin-top:8px"><span class="ic" style="background:var(--brc)">${ANTI.replace('width="18" height="18"', 'width="24" height="24"')}</span><span class="tx"><b>Colony</b><br><span class="mut" style="font-size:14px">${t("modcol")}</span></span><span class="chip" style="color:var(--brc)">${t("modinc")}</span></div><div class="mdl"><span class="ic" style="background:var(--brg)">${cigIco(26)}</span><span class="tx"><b>Cigale</b><br><span class="mut" style="font-size:14px">${t("modcig")}</span></span><span class="chip" style="color:${st[1]}">${t(st[0])}</span></div>` +
+    `<div class="card" data-g="biz"><b>${t("mods")}</b><div class="mdl" style="margin-top:8px"><span class="ic" style="background:var(--brc)">${ANTI.replace('width="18" height="18"', 'width="24" height="24"')}</span><span class="tx"><b>Colony</b><br><span class="mut" style="font-size:14px">${t("modcol")}</span></span><span class="chip" style="color:var(--brc)">${t("modinc")}</span></div><div class="mdl"><span class="ic" style="background:var(--brg)">${cigIco(26)}</span><span class="tx"><b>Cigale</b><br><span class="mut" style="font-size:14px">${t("modcig")}</span></span><span class="chip" style="color:${st[1]}">${t(st[0])}</span></div>${grOn() ? `<div class="mdl"><span class="ic" style="background:var(--brs)">${grIco(24)}</span><span class="tx"><b>${t("gr")}</b><br><span class="mut" style="font-size:14px">${t("gr_mod")}</span></span><span class="chip" style="color:var(--brs)">${t("modon")}</span></div>` : ""}` +
     (on
       ? `<button class="btn s" data-a="cgapp" data-app="cigale">${t("modopen")}</button>`
       : `<p class="mut" style="font-size:13px;margin:8px 0 0">${t(CIG_REL ? "modask" : "modsoonl")}</p>`) +
@@ -17989,7 +18134,14 @@ function cigClick(a, b) {
   }
   if (a === "cgapp") {
     const g = b.dataset.app === "cigale";
-    if (g === inCig()) return true;
+    if (b.dataset.app === "grenier") {
+      if (!grSee() || inGr()) return false;
+      V = LASTR;
+      ERR = "";
+      window.scrollTo(0, 0);
+      return true;
+    }
+    if (g === inCig() && !inGr()) return true;
     V = g ? (cigOn() ? LASTG || "cgday" : "cig") : LASTC || (isAcc() && !isVw() ? "rep" : "tabs");
     CE = null;
     CO = null;
@@ -21053,7 +21205,7 @@ const blkIn = (rm, f, tt) =>
 // v95: the list starts again every day at 06:00 (CLNH), whatever happened the day before: a tick counts only
 // for the cleaning day it was made in (from 06:00 to 05:59 the next morning).
 const CLNH = "06:00";
-const clnCan = () => !!SES && !isBar() && !isAcc() && isHotel();
+const clnCan = () => !!SES && !isBar() && !isAcc() && !isSt() && isHotel();
 const clnDay = (v) => {
   const d = new Date(v),
     ds = iso(d);
@@ -21600,7 +21752,7 @@ function grpCard(B) {
 // booking is cancelled, dpEnd writes a receipt with what is given back and what is kept (dpc: 1).
 // DP = the page: { bk: booking id, id: deposit id when the booking is gone, back, del, cf, rm }
 let DP = null;
-const dpCan = () => !!SES && !isBar() && !isAcc() && !isRm(),
+const dpCan = () => !!SES && !isBar() && !isAcc() && !isRm() && !isSt(),
   dpBks = (B) => {
     const g = B && B.id ? bkGrp((S.books.find((b) => b.id === B.id) || B).grp) : [];
     return g.length ? g : B ? [B] : [];
@@ -22923,10 +23075,10 @@ function vMembers() {
     `<div class="card"><b>${t("users")}</b>${CODE ? `<p>${t("code")} : <b>${esc(CODE)}</b></p>` : ""}` +
     MEM.map(
       (m) =>
-        `<div class="row"><span>${esc(m.name)}<br><span class="mut">${t(m.role === "bar" || m.role === "accountant" || m.role === "rooms" || m.role === "viewer" || m.role === "barsup" ? "staff" : m.role)}${m.role !== "admin" && lvOf(m.user_id) === "bar" ? " · " + t("baronly") : ""}${lvOf(m.user_id) === "sup" ? " · " + t("barsup") : ""}${lvOf(m.user_id) === "rooms" ? " · " + t("rmonly") : ""}${m.role !== "admin" && lvOf(m.user_id) === "acc" ? " · " + t("accountant") : ""}${lvOf(m.user_id) === "view" ? " · " + t("vwonly") : ""}</span></span>${m.user_id === SES.uid ? "" : `<span>${m.role !== "admin" ? `<select data-lv="${m.user_id}" style="width:auto;padding:4px 6px;font-size:13px"><option value="full"${lvOf(m.user_id) === "full" ? " selected" : ""}>${t("barfull")}</option><option value="bar"${lvOf(m.user_id) === "bar" ? " selected" : ""}>${t("baronly")}</option><option value="sup"${lvOf(m.user_id) === "sup" ? " selected" : ""}>${t("barsup")}</option><option value="rooms"${lvOf(m.user_id) === "rooms" ? " selected" : ""}>${t("rmonly")}</option><option value="acc"${lvOf(m.user_id) === "acc" ? " selected" : ""}>${t("accountant")}</option><option value="view"${lvOf(m.user_id) === "view" ? " selected" : ""}>${t("vwonly")}</option></select> ` : ""}<button class="lgb" data-a="mr" data-u="${m.user_id}" data-r="${m.role === "admin" ? "staff" : "admin"}">→ ${t(m.role === "admin" ? "staff" : "admin")}</button> <button class="lgb" data-a="mx" data-u="${m.user_id}">×</button></span>`}</div>`,
+        `<div class="row"><span>${esc(m.name)}<br><span class="mut">${t(m.role === "bar" || m.role === "accountant" || m.role === "rooms" || m.role === "viewer" || m.role === "barsup" || m.role === "store" ? "staff" : m.role)}${m.role !== "admin" && lvOf(m.user_id) === "bar" ? " · " + t("baronly") : ""}${lvOf(m.user_id) === "sup" ? " · " + t("barsup") : ""}${lvOf(m.user_id) === "rooms" ? " · " + t("rmonly") : ""}${lvOf(m.user_id) === "store" ? " · " + t("gr_role") : ""}${m.role !== "admin" && lvOf(m.user_id) === "acc" ? " · " + t("accountant") : ""}${lvOf(m.user_id) === "view" ? " · " + t("vwonly") : ""}</span></span>${m.user_id === SES.uid ? "" : `<span>${m.role !== "admin" ? `<select data-lv="${m.user_id}" style="width:auto;padding:4px 6px;font-size:13px"><option value="full"${lvOf(m.user_id) === "full" ? " selected" : ""}>${t("barfull")}</option><option value="bar"${lvOf(m.user_id) === "bar" ? " selected" : ""}>${t("baronly")}</option><option value="sup"${lvOf(m.user_id) === "sup" ? " selected" : ""}>${t("barsup")}</option><option value="rooms"${lvOf(m.user_id) === "rooms" ? " selected" : ""}>${t("rmonly")}</option><option value="acc"${lvOf(m.user_id) === "acc" ? " selected" : ""}>${t("accountant")}</option><option value="view"${lvOf(m.user_id) === "view" ? " selected" : ""}>${t("vwonly")}</option>${grOn() || lvOf(m.user_id) === "store" ? `<option value="store"${lvOf(m.user_id) === "store" ? " selected" : ""}>${t("gr_role")}</option>` : ""}</select> ` : ""}<button class="lgb" data-a="mr" data-u="${m.user_id}" data-r="${m.role === "admin" ? "staff" : "admin"}">→ ${t(m.role === "admin" ? "staff" : "admin")}</button> <button class="lgb" data-a="mx" data-u="${m.user_id}">×</button></span>`}</div>`,
     ).join("") +
     errh() +
-    `<p class="mut">${t("barhelp")}</p><p class="mut">${t("suphelp")}</p><p class="mut">${t("rmhelp")}</p><p class="mut">${t("acchelp")}</p><p class="mut">${t("cinfo")}</p></div>`
+    `<p class="mut">${t("barhelp")}</p><p class="mut">${t("suphelp")}</p><p class="mut">${t("rmhelp")}</p>${grOn() ? `<p class="mut">${t("gr_rolh")}</p>` : ""}<p class="mut">${t("acchelp")}</p><p class="mut">${t("cinfo")}</p></div>`
   );
 }
 function trashCard() {
@@ -23435,6 +23587,24 @@ async function sync() {
       delete S.cloud.cgw;
       S.cloud.cgd = cgd;
     }
+    // the Grenier's records, all of them once: a version without it read past them without keeping them
+    if (grOn() && !S.cloud.grf) {
+      for (let pg = 0, from = 0; pg < 20; pg++, from += 1000) {
+        const r = await sb
+          .from("docs")
+          .select("kind,id,data,deleted,updated_at")
+          .eq("company_id", co)
+          .in("kind", ["gri", "grm"])
+          .order("updated_at")
+          .range(from, from + 999);
+        if (r.error) throw r.error;
+        r.data.forEach((d) => {
+          if (d.data) ch += grApply(d, h);
+        });
+        if (r.data.length < 1000) break;
+      }
+      S.cloud.grf = 1;
+    }
     const nwr = [];
     for (let pg = 0; pg < 20; pg++) {
       const r = await sb
@@ -23593,6 +23763,8 @@ async function sync() {
           }
         } else if ((d.kind === "exp" || d.kind === "cig") && d.data) {
           ch += cgApply(d, h);
+        } else if ((d.kind === "gri" || d.kind === "grm") && d.data) {
+          ch += grApply(d, h);
         } else if (d.kind === "shift" && d.data) {
           S.shifts = S.shifts || [];
           const i = S.shifts.findIndex((z) => z.id === d.id);
@@ -23777,6 +23949,12 @@ async function sync() {
           S.exps[i] = sv;
           h[u.k] = cj(sv);
         }
+      } else if (kind === "gri" || kind === "grm") {
+        const i = S[kind].findIndex((z) => z.id === id);
+        if (sv && i >= 0) {
+          S[kind][i] = sv;
+          h[u.k] = cj(sv);
+        }
       } else if (kind === "cig") {
         if (sv) {
           S.cig = sv;
@@ -23951,6 +24129,21 @@ async function sync() {
         if (u.ok) h[u.k] = u.j;
       });
     }
+    if (grCan()) {
+      const ug = [];
+      ["gri", "grm"].forEach((kind) =>
+        (S[kind] || []).forEach((z) => {
+          const j = cj(z),
+            k = kind + "|" + z.id;
+          if (h[k] !== j) ug.push({ row: { company_id: co, kind, id: z.id, data: z, deleted: false }, k, j });
+        }),
+      );
+      // only an admin changes a record that exists; the others only add
+      for (const u of await push(ug, ad ? OC : { ...OC, ignoreDuplicates: true })) await refuse(u);
+      ug.forEach((u) => {
+        if (u.ok) h[u.k] = u.j;
+      });
+    }
     const us = [];
     (S.shifts || []).forEach((z) => {
       const j = cj(z),
@@ -23993,6 +24186,7 @@ async function sync() {
 const cgNb = (h) =>
   inCig() && SES ? h.replace(/>[^<]+</g, (x) => x.replace(/(\d) (?=\d{3}(?!\d))/g, "$1\u00a0")) : h;
 function R() {
+  GRC = null;
   document.title = "Colony";
   if (V !== "res") RESK = "";
   // receipts list: which receipts have a bon (asked again at most once a minute, so bons added on another device show)
@@ -24010,6 +24204,7 @@ function R() {
     !isBar() &&
     !isAcc() &&
     !isRm() &&
+    !isSt() &&
     reconcileOut() + reconcilePrices() + (!sb || (SES && SES.role === "admin") ? reconcileRec() : 0)
   )
     store();
@@ -24026,6 +24221,7 @@ function R() {
   if (V === "dep" && (!dpCan() || !dpX())) V = "tabs";
   if (
     acc &&
+    !inGr() &&
     !(isVw() && ["tabs", "tab", "res", "book"].includes(V)) &&
     ![
       "rec",
@@ -24069,6 +24265,11 @@ function R() {
     if (V === "tab" && !tab()) V = "tabs";
   }
   if (isRm() && !["res", "book"].includes(V)) V = "res";
+  // the Grenier: who sees it, who writes in it; the storekeeper sees nothing else
+  if (isSt() && !inGr()) V = "gr";
+  if (inGr() && !grSee() && !isSt()) V = bar || !acc || isVw() ? "tabs" : "rep";
+  if ((GRTY[V] && !grCan()) || (V === "gri" && (!GI || (GI.id ? !grIt(GI.id) : !grCan())))) V = "gr";
+  if (isRm() && V === "tabs") V = "res";
   if (lock) V = "sub";
   // signed in but in no business yet ("create or join a business"): Back, top left, returns to the sign-in page
   $("bko").textContent = t("back");
@@ -24076,6 +24277,9 @@ function R() {
   document.querySelector("nav").style.display = SES && V !== "wiz" && !lock ? "" : "none";
   const gm = inCig() && !!SES;
   document.documentElement.classList.toggle("cg", gm);
+  const gs = inGr() && !!SES;
+  document.documentElement.classList.toggle("gs", gs);
+  if (gs && V !== "gri") LASTR = V;
   if (SES && V !== "wiz") {
     if (gm) {
       if (["cgday", "cgmon", "cig", "cgcash", "cgbud", "cgrep"].includes(V)) LASTG = V;
@@ -24085,7 +24289,7 @@ function R() {
   {
     const ap = $("apps");
     if (ap) {
-      const sh = !!SES && cigSee() && V !== "wiz" && !lock;
+      const sh = !!SES && (cigSee() || (grSee() && !isSt())) && V !== "wiz" && !lock;
       ap.style.display = sh ? "" : "none";
       if (sh) ap.innerHTML = appsHtml();
     }
@@ -24093,15 +24297,17 @@ function R() {
   document.querySelectorAll("nav > button[data-v]").forEach((b) => {
     b.innerHTML = `${NAVI[b.dataset.v] || ""}<span>${t(b.dataset.l || b.dataset.v)}</span>`;
     b.style.display =
-      !!b.dataset.g !== gm ||
+      (b.dataset.g || "") !== (gm ? "1" : gs ? "2" : "") ||
+      (gs && (!grOn() || (!!GRTY[b.dataset.v] && !grCan()))) ||
       (gm && !cigOn()) ||
       (b.dataset.v === "set" && !ad) ||
       (b.dataset.v === "rep" && !ad && !bar && !acc) ||
+      (isSt() && !gs) ||
       (acc && !isVw() && (b.dataset.v === "tabs" || b.dataset.v === "res")) ||
       (bar && (b.dataset.v === "res" || b.dataset.v === "rec")) ||
       (isRm() && b.dataset.v !== "res") ||
       (b.dataset.v === "res" && !isHotel()) ||
-      (!!b.dataset.g && !cgRole())
+      (b.dataset.g === "1" && !cgRole())
         ? "none"
         : "";
     b.classList.toggle(
@@ -24118,7 +24324,8 @@ function R() {
         ((V === "cgop" || V === "cgacc" || V === "cgjr") && b.dataset.v === "cgcash") ||
         (V === "cgfut" && b.dataset.v === "cgbud") ||
         (V === "cgpl" && b.dataset.v === (CGBK === "cgbud" || CGBK === "cgfut" ? "cgbud" : "cgmon")) ||
-        (V === "cgsal" && b.dataset.v === "cgmon"),
+        (V === "cgsal" && b.dataset.v === "cgmon") ||
+        (V === "gri" && b.dataset.v === "gr"),
     );
   });
   const tr0 = trKeep();
@@ -24130,66 +24337,74 @@ function R() {
       (SES && V !== "wiz" ? subBar() + lateCard() : "") +
       (!SES
         ? vLogin()
-        : V === "tabs"
-          ? vTabs()
-          : V === "tab"
-            ? vTab()
-            : V === "rec"
-              ? vRec()
-              : V === "edit"
-                ? vEdit()
-                : V === "ivpay"
-                  ? vIvPay()
-                  : V === "dep"
-                    ? vDep()
-                    : V === "bki"
-                      ? vBki()
-                      : V === "res"
-                        ? vRes()
-                        : V === "book"
-                          ? vBook()
-                          : V === "blk"
-                            ? vBlk()
-                            : V === "rep"
-                              ? vRep()
-                              : V === "shift"
-                                ? vShift()
-                                : V === "wiz"
-                                  ? vWiz()
-                                  : V === "cig"
-                                    ? vCig()
-                                    : V === "cgcash"
-                                      ? vCigCash()
-                                      : V === "cgrep"
-                                        ? vCigRep()
-                                        : V === "cgf"
-                                          ? vCigForm()
-                                          : V === "cgop"
-                                            ? vCigOpen()
-                                            : V === "cgday"
-                                              ? vCigDay()
-                                              : V === "cgmon"
-                                                ? vCigMonth()
-                                                : V === "cgfut"
-                                                  ? vCigFut()
-                                                  : V === "cgbud"
-                                                    ? vCigBud()
-                                                    : V === "cgpl"
-                                                      ? vCigPlan()
-                                                      : V === "cgacc"
-                                                        ? vCigAcc()
-                                                        : V === "cgsal"
-                                                          ? vCigSal()
-                                                          : V === "cgjr"
-                                                            ? vCigJr()
-                                                            : V === "sub"
-                                                              ? vSub()
-                                                              : vSet()),
+        : inGr()
+          ? V === "gr"
+            ? vGr()
+            : V === "grh"
+              ? vGrH()
+              : V === "gri"
+                ? vGrI()
+                : vGrMv()
+          : V === "tabs"
+            ? vTabs()
+            : V === "tab"
+              ? vTab()
+              : V === "rec"
+                ? vRec()
+                : V === "edit"
+                  ? vEdit()
+                  : V === "ivpay"
+                    ? vIvPay()
+                    : V === "dep"
+                      ? vDep()
+                      : V === "bki"
+                        ? vBki()
+                        : V === "res"
+                          ? vRes()
+                          : V === "book"
+                            ? vBook()
+                            : V === "blk"
+                              ? vBlk()
+                              : V === "rep"
+                                ? vRep()
+                                : V === "shift"
+                                  ? vShift()
+                                  : V === "wiz"
+                                    ? vWiz()
+                                    : V === "cig"
+                                      ? vCig()
+                                      : V === "cgcash"
+                                        ? vCigCash()
+                                        : V === "cgrep"
+                                          ? vCigRep()
+                                          : V === "cgf"
+                                            ? vCigForm()
+                                            : V === "cgop"
+                                              ? vCigOpen()
+                                              : V === "cgday"
+                                                ? vCigDay()
+                                                : V === "cgmon"
+                                                  ? vCigMonth()
+                                                  : V === "cgfut"
+                                                    ? vCigFut()
+                                                    : V === "cgbud"
+                                                      ? vCigBud()
+                                                      : V === "cgpl"
+                                                        ? vCigPlan()
+                                                        : V === "cgacc"
+                                                          ? vCigAcc()
+                                                          : V === "cgsal"
+                                                            ? vCigSal()
+                                                            : V === "cgjr"
+                                                              ? vCigJr()
+                                                              : V === "sub"
+                                                                ? vSub()
+                                                                : vSet()),
   );
   // Lecture seule: no button that would change something (tiles stay: a tap on them does nothing)
   if (isVw())
     document.querySelectorAll("#app button[data-a]:not(.ntl):not(.it)").forEach((e) => {
-      if (!VWA.includes(e.dataset.a)) e.style.display = "none";
+      if (!VWA.includes(e.dataset.a) && !e.dataset.a.startsWith("gr")) e.style.display = "none";
     });
 
   if (FL) {
@@ -24203,6 +24418,7 @@ function R() {
   payBack();
   updFee();
   uiAfter();
+  if (inGr()) grFilt();
   trBack(tr0);
 }
 function show(x) {
@@ -24462,6 +24678,842 @@ async function exportCsv(list, nm) {
 }
 
 // ============================================================================
+// 30. Grenier: the food store (add-on, switched on per company); stands before 27, it must exist at the first drawing
+// ============================================================================
+// Items (kind "gri", S.gri): {id, n, u (unit), low (warn at), pk: {n, q} (bought by the bag: 1 bag = q units),
+//   lk: [{ms: [dish names, the last one is today's], q (units per dish sold), at, to}]}. Never deleted (x: 1).
+// Movements (kind "grm", S.grm): {id, ty: "in" | "out" | "cnt", at, by, who, wy, nt, ls: [{i, q, w}]}, always in units,
+//   never changed; an admin may cancel one (x: {at, by}). In a count, w is what Colony expected.
+// Sales write nothing: grCalc() reads them from the open bills and the receipts, from the moment a dish is linked (at)
+// until it is not any more (to). A cancelled receipt gives the goods back. A count sets the quantity: what was sold,
+// received or taken before it no longer matters.
+// No price and no money here: nothing of it counts in Reports or in Cigale.
+Object.assign(L.fr, {
+  gr: "Grenier",
+  gr_role: "Magasin (Grenier)",
+  gr_rolh:
+    "« Magasin (Grenier) » : cette personne voit seulement le Grenier. Elle note ce qui entre, ce qui sort et les comptages, et peut ajouter un article. Seul un administrateur modifie un article ou annule une ligne.",
+  gr_mod: "Le stock de nourriture : ce qui entre, ce qui sort, ce qui reste",
+  gr_off: "Le Grenier n’est pas encore activé pour votre entreprise. Demandez à l’administrateur.",
+  gr_t: "Stock",
+  gr_in: "Entrée",
+  gr_out: "Sortie",
+  gr_cnt: "Comptage",
+  gr_h: "Historique",
+  gr_new: "+ Article",
+  gr_newt: "Nouvel article",
+  gr_edt: "Modifier l’article",
+  gr_none: "Aucun article pour le moment. Ajoutez le premier : riz, huile, poulet, eau…",
+  gr_q: "Chercher un article",
+  gr_nof: "Aucun article ne correspond.",
+  gr_buy: "À racheter",
+  gr_ok: "En stock",
+  gr_all: "articles",
+  gr_neg: "À compter",
+  gr_zero: "Fini",
+  gr_lowb: "Bientôt fini",
+  gr_auto: "Sort tout seul avec les ventes",
+  gr_autoh:
+    "Ces articles sortent tout seuls quand on les vend. Notez-les ici seulement s’ils sont perdus, offerts ou pris sans vente.",
+  gr_n: "Nom",
+  gr_u: "Unité",
+  gr_low: "Me prévenir quand il reste",
+  gr_pk: "Acheté en gros",
+  gr_pkh: "Par exemple : 1 sac = 25 kg. On peut alors noter « 2 sacs ».",
+  gr_pkn: "Emballage",
+  gr_pkq: "Contenu",
+  gr_no: "Non",
+  gr_q0: "En stock aujourd’hui",
+  gr_lk: "Sortie automatique",
+  gr_lkh:
+    "À chaque vente de ces plats ou boissons, Colony retire la quantité. Cela marche bien pour ce qui se compte : une bouteille, un demi-poulet. Pour le riz, l’huile ou les légumes, notez plutôt les sorties de la cuisine.",
+  gr_lkm: "Plat ou boisson",
+  gr_lkq: "Quantité par vente",
+  gr_lka: "Ajouter",
+  gr_lkc: "Choisir…",
+  gr_lk1: "par vente",
+  gr_del: "Retirer du Grenier",
+  gr_delq: "Toucher encore pour retirer",
+  gr_who: "Qui l’a pris ?",
+  gr_sup: "Fournisseur",
+  gr_wy: "Pour",
+  gr_w_kit: "Cuisine",
+  gr_w_bar: "Bar",
+  gr_w_brk: "Petit déjeuner",
+  gr_w_lost: "Perdu ou abîmé",
+  gr_w_oth: "Autre",
+  gr_nt: "Remarque",
+  gr_inh: "Mettez la quantité reçue à côté de chaque article, puis enregistrez.",
+  gr_outh: "Mettez la quantité prise à côté de chaque article, puis enregistrez.",
+  gr_cnth: "Comptez, puis mettez ce que vous voyez. Laissez vide ce que vous n’avez pas compté.",
+  gr_sv: "Enregistrer",
+  gr_svn: "Enregistrer {n} article(s)",
+  gr_e0: "Mettez au moins une quantité.",
+  gr_eq: "Quantité pas claire :",
+  gr_ew: "Dites qui l’a pris.",
+  gr_en: "Donnez un nom à l’article.",
+  gr_ed: "Cet article existe déjà.",
+  gr_ep: "Dites combien contient un emballage.",
+  gr_over:
+    "Il en reste moins que ça dans Colony : {l}. Vérifiez, puis touchez encore Enregistrer si c’est juste.",
+  gr_left: "reste",
+  gr_sold: "Ventes",
+  gr_soldh: "retiré tout seul",
+  gr_exp: "Colony : {w}",
+  gr_mis: "manque {q}",
+  gr_mor: "{q} en plus",
+  gr_eqo: "juste",
+  gr_x: "Annuler cette ligne",
+  gr_xq: "Toucher encore pour annuler",
+  gr_xd: "Annulé",
+  gr_hnone: "Rien pour le moment.",
+  gr_more: "Voir les jours d’avant",
+  gr_lastc: "Dernier comptage",
+  gr_nevc: "Jamais compté",
+  gr_mv: "Derniers mouvements",
+  gr_pr: "🖨 Imprimer la liste",
+  gr_prt: "Liste du stock",
+  gr_prc: "Compté",
+  gr_sv1: "Enregistré",
+});
+Object.assign(L.en, {
+  gr: "Grenier",
+  gr_role: "Storekeeper (Grenier)",
+  gr_rolh:
+    "“Storekeeper (Grenier)”: this person sees the Grenier only. They write down what comes in, what goes out and the counts, and may add an item. Only an admin changes an item or cancels a line.",
+  gr_mod: "The food store: what comes in, what goes out, what is left",
+  gr_off: "The Grenier is not switched on for your business yet. Ask your admin.",
+  gr_t: "Stock",
+  gr_in: "In",
+  gr_out: "Out",
+  gr_cnt: "Count",
+  gr_h: "History",
+  gr_new: "+ Item",
+  gr_newt: "New item",
+  gr_edt: "Change the item",
+  gr_none: "No items yet. Add the first one: rice, oil, chicken, water…",
+  gr_q: "Find an item",
+  gr_nof: "No item matches.",
+  gr_buy: "To buy",
+  gr_ok: "In stock",
+  gr_all: "items",
+  gr_neg: "Count it",
+  gr_zero: "None left",
+  gr_lowb: "Running low",
+  gr_auto: "Goes out by itself with sales",
+  gr_autoh:
+    "These items go out by themselves when they are sold. Write them here only if they are lost, given away or taken without a sale.",
+  gr_n: "Name",
+  gr_u: "Unit",
+  gr_low: "Warn me when this is left",
+  gr_pk: "Bought in bulk",
+  gr_pkh: "For example: 1 bag = 25 kg. You can then write “2 bags”.",
+  gr_pkn: "Pack",
+  gr_pkq: "Contains",
+  gr_no: "No",
+  gr_q0: "In stock today",
+  gr_lk: "Goes out by itself",
+  gr_lkh:
+    "Each time one of these dishes or drinks is sold, Colony takes the quantity out. This works well for things you can count: a bottle, half a chicken. For rice, oil or vegetables, write down what the kitchen takes instead.",
+  gr_lkm: "Dish or drink",
+  gr_lkq: "Quantity per sale",
+  gr_lka: "Add",
+  gr_lkc: "Choose…",
+  gr_lk1: "per sale",
+  gr_del: "Remove from the Grenier",
+  gr_delq: "Tap again to remove",
+  gr_who: "Who took it?",
+  gr_sup: "Supplier",
+  gr_wy: "For",
+  gr_w_kit: "Kitchen",
+  gr_w_bar: "Bar",
+  gr_w_brk: "Breakfast",
+  gr_w_lost: "Lost or spoiled",
+  gr_w_oth: "Other",
+  gr_nt: "Note",
+  gr_inh: "Put the quantity received next to each item, then save.",
+  gr_outh: "Put the quantity taken next to each item, then save.",
+  gr_cnth: "Count, then put what you see. Leave empty what you did not count.",
+  gr_sv: "Save",
+  gr_svn: "Save {n} item(s)",
+  gr_e0: "Put at least one quantity.",
+  gr_eq: "Quantity not clear:",
+  gr_ew: "Say who took it.",
+  gr_en: "Give the item a name.",
+  gr_ed: "This item already exists.",
+  gr_ep: "Say how much one pack contains.",
+  gr_over: "Colony has less than that left: {l}. Check, then tap Save again if it is right.",
+  gr_left: "left",
+  gr_sold: "Sales",
+  gr_soldh: "taken out by itself",
+  gr_exp: "Colony: {w}",
+  gr_mis: "{q} missing",
+  gr_mor: "{q} more",
+  gr_eqo: "correct",
+  gr_x: "Cancel this line",
+  gr_xq: "Tap again to cancel",
+  gr_xd: "Cancelled",
+  gr_hnone: "Nothing yet.",
+  gr_more: "Show earlier days",
+  gr_lastc: "Last count",
+  gr_nevc: "Never counted",
+  gr_mv: "Latest movements",
+  gr_pr: "🖨 Print the list",
+  gr_prt: "Stock list",
+  gr_prc: "Counted",
+  gr_sv1: "Saved",
+});
+const GRV = ["gr", "grin", "grout", "grcnt", "grh", "gri"],
+  inGr = () => GRV.includes(V),
+  grOn = () => ((S.cloud && S.cloud.add) || []).includes("grenier"),
+  // role "store": the Grenier and nothing else
+  isSt = () => !!SES && SES.role === "store" && !subRO(),
+  STA = ["cl", "pr", "dl", "wa", "out", "lang", "syncnow", "sub", "subchk"],
+  grSee = () => !!SES && grOn() && !isBar() && !isRm(),
+  // who writes: admin, staff and the storekeeper; the accountant and "Lecture seule" only look
+  grCan = () => grSee() && !isAcc(),
+  grAdm = () => grCan() && SES.role === "admin",
+  GRTY = { grin: "in", grout: "out", grcnt: "cnt" },
+  GRW = ["kit", "bar", "brk", "lost", "oth"],
+  GRU = [
+    ["kg", "kg", "kg"],
+    ["l", "litre", "litre"],
+    ["pce", "pièce", "piece"],
+    ["btl", "bouteille", "bottle"],
+    ["can", "canette", "can"],
+    ["bte", "boîte", "tin"],
+    ["pqt", "paquet", "packet"],
+    ["plt", "plateau", "tray"],
+    ["ctn", "carton", "box"],
+    ["sac", "sac", "bag"],
+    ["bdn", "bidon", "jerrycan"],
+  ];
+let GMS = {},
+  GI = null,
+  GQ = "",
+  GX = "",
+  GN = 14,
+  GRC = null,
+  LASTR = "gr";
+const grId = () => rnd().slice(0, 14),
+  // 2,5 or 2.5 or 1 500; null when it can't be read
+  grNum = (v) => {
+    const s = String(v == null ? "" : v)
+      .replace(/[\s\u00a0\u202f]/g, "")
+      .replace(",", ".");
+    return /^\d{1,7}(\.\d{1,3})?$/.test(s) ? +s : null;
+  },
+  grR = (n) => Math.round(n * 1000) / 1000,
+  grF = (n) =>
+    (grR(n) || 0).toLocaleString("fr-FR", { maximumFractionDigits: 3 }).replace(/[\u202f\u00a0]/g, "\u00a0"),
+  // kg and l stay as they are, a word takes its s
+  grUn = (u, n) => {
+    const z = GRU.find((q) => q[0] === u),
+      w = z ? z[S.cfg.lang === "fr" ? 1 : 2] : u || "";
+    if (w.length < 3 || Math.abs(n === undefined ? 1 : n) < (S.cfg.lang === "fr" ? 2 : 1.001)) return w;
+    return w.endsWith("eau") ? w + "x" : /(x|ch)$/.test(w) ? w + "es" : w + "s";
+  },
+  grQ = (n, u) => grF(n) + "\u00a0" + grUn(u, n),
+  grIt = (id) => (S.gri || []).find((z) => z.id === id),
+  grKey = (s) =>
+    String(s || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/œ/g, "oe")
+      .trim(),
+  grItems = () =>
+    (S.gri || [])
+      .filter((z) => !z.x)
+      .sort((a, b) => grKey(a.n).localeCompare(grKey(b.n), "fr", { numeric: true })),
+  grLks = (z) => (z.lk || []).filter((l) => !l.to),
+  grNm = (l) => l.ms[l.ms.length - 1],
+  grMvs = () => (S.grm || []).filter((m) => !m.x);
+// the working day a moment belongs to (ends at dayEnd, like the bar)
+function grDay(at) {
+  const d = new Date(at),
+    ds = iso(d);
+  return p2(d.getHours()) + ":" + p2(d.getMinutes()) < dayEnd() ? prevDay(ds) : ds;
+}
+// when a sale took the goods: when it was entered, but a sale entered later for a day already over counts at the end
+// of that day (e: entered at, d: day of the sale)
+function grAt(e, d) {
+  if (!d) return e;
+  const z = new Date(nextDay(d) + "T" + dayEnd() + ":00").toISOString();
+  return e > z ? z : e;
+}
+// every sale of a linked dish: {at, i (item), q (units)}
+function grSales() {
+  const nm = new Map();
+  let min = "";
+  (S.gri || []).forEach((z) =>
+    (z.lk || []).forEach((l) => {
+      if (!min || l.at < min) min = l.at;
+      l.ms.forEach((n) =>
+        nm.set(n, (nm.get(n) || []).concat({ i: z.id, q: +l.q || 0, at: l.at, to: l.to || "" })),
+      );
+    }),
+  );
+  const out = [];
+  if (!nm.size) return out;
+  const line = (l, e0) => {
+    if (l.rm || l.tour || l.fee || l.db || l.lco || !l.q) return;
+    // on a receipt, an order of a joined room carries the room's name in front
+    let k = nm.get(l.n);
+    for (let n = l.n, j; !k && (j = n.indexOf(" · ")) >= 0;) k = nm.get((n = n.slice(j + 3)));
+    if (!k) return;
+    const at = grAt(l.e || e0, l.d);
+    k.forEach((z) => {
+      if (at > z.at && (!z.to || at <= z.to)) out.push({ at, i: z.i, q: z.q * l.q });
+    });
+  };
+  S.tabs.forEach((x) =>
+    (x.items || []).forEach((l) => line(l, l.e || (l.d || iso(new Date())) + "T12:00:00.000Z")),
+  );
+  S.rec.forEach((r) => {
+    if (r.void || !r.snap || (r.mt || r.at || r.ts) < min) return;
+    (r.snap.ls || []).forEach((l) => line(l, r.at || r.ts));
+  });
+  return out;
+}
+// what is left of every item: {id: {q, c (last count's time)}}; kept until the next drawing or change
+function grCalc() {
+  if (GRC) return GRC;
+  const o = {},
+    of = (i) => (o[i] = o[i] || { q: 0, c: "" }),
+    mv = grMvs(),
+    sl = grSales();
+  mv.forEach((m) => {
+    if (m.ty === "cnt")
+      m.ls.forEach((l) => {
+        const z = of(l.i);
+        if (m.at > z.c) {
+          z.c = m.at;
+          z.q = l.q;
+        }
+      });
+  });
+  mv.forEach((m) => {
+    if (m.ty !== "cnt")
+      m.ls.forEach((l) => {
+        const z = of(l.i);
+        if (m.at > z.c) z.q += m.ty === "in" ? l.q : -l.q;
+      });
+  });
+  sl.forEach((s) => {
+    const z = of(s.i);
+    if (s.at > z.c) z.q -= s.q;
+  });
+  Object.values(o).forEach((z) => (z.q = grR(z.q)));
+  return (GRC = { o, sl });
+}
+const grLeft = (id) => (grCalc().o[id] || { q: 0 }).q;
+// An order line made before the last count (or before the dish was linked) must not grow after it: one more is a new
+// line, so that it counts as sold after the count. l: the line, d: the day of the new sale.
+function grOld(l, d) {
+  if (!grOn()) return false;
+  let cut = "";
+  const o = grCalc().o;
+  (S.gri || []).forEach((z) =>
+    grLks(z).forEach((k) => {
+      if (!k.ms.includes(l.n)) return;
+      [k.at, (o[z.id] || {}).c || ""].forEach((c) => c > cut && (cut = c));
+    }),
+  );
+  return !!cut && grAt(l.e || "", l.d) <= cut && grAt(new Date().toISOString(), d) > cut;
+}
+// a dish renamed in the menu keeps its link
+function grRen(a, b) {
+  if (!a || !b || a === b || S.menu.some((m) => m.n === a)) return;
+  (S.gri || []).forEach((z) =>
+    grLks(z).forEach((l) => {
+      if (grNm(l) === a) l.ms = l.ms.filter((n) => n !== b).concat(b);
+    }),
+  );
+  GRC = null;
+}
+const grState = (z) => {
+  const q = grLeft(z.id);
+  return q < 0 ? "neg" : q === 0 ? "zero" : z.low && q <= z.low ? "lowb" : "";
+};
+const grHead = (k, h) =>
+    `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(wday()))}</div><h1>${t(k)}</h1></div>${h || ""}</div>`,
+  grFind = () =>
+    `<div class="srch" style="margin:0 0 12px">${UI.find}<input id="grq" type="text" autocomplete="off" value="${esc(GQ)}" placeholder="${esc(t("gr_q"))}" aria-label="${esc(t("gr_q"))}"><button class="sclr" data-a="grqx" aria-label="${esc(t("q_clr"))}">✕</button></div>`;
+// the search hides rows on the spot, what is typed in the boxes stays
+function grFilt() {
+  const q = grKey(GQ);
+  let n = 0;
+  document.querySelectorAll("#app [data-grn]").forEach((e) => {
+    e.hidden = !!q && !e.dataset.grn.includes(q);
+    if (!e.hidden) n++;
+  });
+  document.querySelectorAll("#app .grs").forEach((e) => {
+    e.hidden = !e.querySelector("[data-grn]:not([hidden])");
+  });
+  if ($("grno")) $("grno").hidden = n > 0;
+}
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "grq") return;
+  GQ = e.target.value;
+  grFilt();
+});
+const grSec = (h, sub, rows) =>
+  rows
+    ? `<div class="grs"><div class="sech"><h2>${h}</h2><span class="mut">${sub}</span></div><div class="rlist">${rows}</div></div>`
+    : "";
+// ---- the stock ----
+function vGr() {
+  if (!grOn()) return `<div class="card"><p>${t("gr_off")}</p></div>`;
+  const l = grItems(),
+    can = grCan(),
+    row = (z) => {
+      const s = grState(z);
+      return `<button class="rli" data-a="gri" data-z="${z.id}" data-grn="${esc(grKey(z.n))}"><span><b>${esc(z.n)}</b>${s ? ` <span class="bdg ${s === "lowb" ? "d" : "r"}">${t("gr_" + s)}</span>` : ""}${grLks(z).length ? `<span class="mut">↻ ${t("gr_auto")}</span>` : ""}</span><span class="rr"><b class="grq${s && s !== "lowb" ? " neg" : ""}">${grF(grLeft(z.id))}</b> <span class="gru">${esc(grUn(z.u, grLeft(z.id)))}</span></span></button>`;
+    },
+    lo = l.filter(grState),
+    ok = l.filter((z) => !grState(z));
+  return (
+    grHead(
+      "gr_t",
+      can
+        ? `<div class="pga">${l.length ? `<button class="btn s" data-a="grgo" data-v="grin">${t("gr_in")}</button><button class="btn s" data-a="grgo" data-v="grout">${t("gr_out")}</button>` : ""}<button class="btn${l.length ? " s" : ""}" data-a="grnew">${t("gr_new")}</button></div>`
+        : "",
+    ) +
+    (l.length
+      ? grFind() +
+        `<p class="mut" id="grno" hidden>${t("gr_nof")}</p>` +
+        grSec(t("gr_buy"), lo.length, lo.map(row).join("")) +
+        grSec(t("gr_ok"), ok.length, ok.map(row).join("")) +
+        `<button class="btn s" data-a="grpr" style="margin-top:18px">${t("gr_pr")}</button>`
+      : `<div class="card"><p class="mut">${t("gr_none")}</p></div>`)
+  );
+}
+// ---- in, out, count: one quantity box per item ----
+const grF0 = (ty) =>
+  (GMS[ty] = GMS[ty] || { q: {}, u: {}, who: "", wy: ty === "out" ? "kit" : "", nt: "", ok: "", er: "" });
+function vGrMv() {
+  const ty = GRTY[V],
+    F = grF0(ty),
+    l = grItems(),
+    row = (z) => {
+      const v = F.q[z.id] || "",
+        u = z.pk
+          ? `<select data-gr="u:${z.id}" aria-label="${esc(t("gr_u"))}"><option value="">${esc(grUn(z.u))}</option><option value="p"${F.u[z.id] ? " selected" : ""}>${esc(grUn(z.pk.n))} (${grQ(z.pk.q, z.u)})</option></select>`
+          : `<span class="gru">${esc(grUn(z.u))}</span>`;
+      return `<div class="rli grl${v ? " on" : ""}" data-grn="${esc(grKey(z.n))}"><span><b>${esc(z.n)}</b>${ty === "cnt" ? "" : `<span class="mut">${t("gr_left")} ${grQ(grLeft(z.id), z.u)}</span>`}</span><span class="gri2"><input data-gr="q:${z.id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(v)}" placeholder="0" aria-label="${esc(z.n)}"${v && grNum(v) === null ? ' class="bad"' : ""}>${u}</span></div>`;
+    },
+    au = ty === "out" ? l.filter((z) => grLks(z).length) : [],
+    hd = l.filter((z) => !au.includes(z)),
+    n = l.filter((z) => String(F.q[z.id] || "").trim()).length,
+    // names typed before, to tap instead of typing
+    seen = [
+      ...new Set(
+        grMvs()
+          .filter((m) => m.ty === ty && m.who)
+          .sort((a, b) => (a.at < b.at ? 1 : -1))
+          .map((m) => m.who),
+      ),
+    ].slice(0, 6);
+  if (!l.length)
+    return (
+      grHead("gr_" + ty) +
+      `<div class="card"><p class="mut">${t("gr_none")}</p><button class="btn" data-a="grnew">${t("gr_new")}</button></div>`
+    );
+  const who =
+    ty === "cnt"
+      ? ""
+      : `<label>${t(ty === "in" ? "gr_sup" : "gr_who")}</label><input data-gr="who" type="text" autocomplete="off" value="${esc(F.who)}">${seen.length ? `<div class="cgsg">${seen.map((w) => `<button class="btn s" data-a="grwho" data-v="${esc(w)}">${esc(w)}</button>`).join("")}</div>` : ""}`;
+  return (
+    grHead("gr_" + ty) +
+    `<p class="mut" style="margin:-8px 0 12px">${t("gr_" + ty + "h")}</p>` +
+    (ty === "out"
+      ? `<div class="fch">${GRW.map((w) => `<button data-a="grwy" data-v="${w}"${F.wy === w ? ' class="on"' : ""}>${t("gr_w_" + w)}</button>`).join("")}</div>`
+      : "") +
+    (who ? `<div class="card">${who}</div>` : "") +
+    grFind() +
+    `<p class="mut" id="grno" hidden>${t("gr_nof")}</p>` +
+    (hd.length ? `<div class="rlist grs">${hd.map(row).join("")}</div>` : "") +
+    (au.length
+      ? `<div class="grs"><div class="sech"><h2>${t("gr_auto")}</h2></div><p class="mut" style="margin:-4px 0 8px;font-size:14px">${t("gr_autoh")}</p><div class="rlist">${au.map(row).join("")}</div></div>`
+      : "") +
+    `<div class="card"><label>${t("gr_nt")}</label><input data-gr="nt" type="text" autocomplete="off" value="${esc(F.nt)}"></div>` +
+    `<div class="grsv">${F.er ? `<div class="err">${esc(F.er)}</div>` : ""}<button class="btn" data-a="grsv" id="grsb">${grSvL(n)}</button></div>`
+  );
+}
+const grSvL = (n) => (n ? t("gr_svn").replace("{n}", n) : t("gr_sv"));
+function grSave() {
+  const ty = GRTY[V],
+    F = grF0(ty),
+    ls = [],
+    fail = (m) => {
+      F.er = m;
+      R();
+      window.scrollTo(0, document.body.scrollHeight);
+      return false;
+    };
+  for (const z of grItems()) {
+    const v = String(F.q[z.id] || "").trim();
+    if (!v) continue;
+    const n = grNum(v);
+    if (n === null) return fail(t("gr_eq") + " " + z.n + " « " + v + " »");
+    if (!n && ty !== "cnt") continue;
+    ls.push({ i: z.id, q: grR(F.u[z.id] && z.pk ? n * z.pk.q : n) });
+  }
+  if (!ls.length) return fail(t("gr_e0"));
+  if (ty === "out" && !F.who.trim()) return fail(t("gr_ew"));
+  GRC = null;
+  if (ty === "out") {
+    const o = ls.filter((l) => l.q > grLeft(l.i)),
+      k = cj(o);
+    if (o.length && F.ok !== k) {
+      F.ok = k;
+      return fail(
+        t("gr_over").replace("{l}", () =>
+          o.map((l) => grIt(l.i).n + " " + grQ(grLeft(l.i), grIt(l.i).u)).join(", "),
+        ),
+      );
+    }
+  }
+  if (ty === "cnt") ls.forEach((l) => (l.w = grLeft(l.i)));
+  const m = { id: grId(), ty, at: new Date().toISOString(), by: SES.name, ls };
+  if (ty !== "cnt" && F.who.trim()) m.who = F.who.trim();
+  if (ty === "out") m.wy = F.wy;
+  if (F.nt.trim()) m.nt = F.nt.trim();
+  S.grm.push(m);
+  delete GMS[ty];
+  GQ = "";
+  V = ty === "cnt" ? "grh" : "gr";
+  save();
+  toast("✓ " + t("gr_sv1"));
+  window.scrollTo(0, 0);
+  return true;
+}
+// ---- history: by day, with what the sales took out ----
+const grLn = (l, m) => {
+  const z = grIt(l.i) || { n: "?", u: "" },
+    d = m.ty === "cnt" ? grR(l.q - (l.w || 0)) : 0;
+  return `<div class="row"><span>${esc(z.n)}${m.ty === "cnt" ? `<span class="mut" style="display:block;font-size:13px">${t("gr_exp").replace("{w}", grQ(l.w || 0, z.u))}</span>` : ""}</span><span style="text-align:right">${m.ty === "in" ? "+ " : m.ty === "out" ? "− " : ""}${grQ(l.q, z.u)}${m.ty === "cnt" ? `<span style="display:block;font-size:13px;color:var(--${d < 0 ? "rd" : "mut"})">${d ? t(d < 0 ? "gr_mis" : "gr_mor").replace("{q}", grQ(Math.abs(d), z.u)) : t("gr_eqo")}</span>` : ""}</span></div>`;
+};
+function grCard(m, i) {
+  return `<div class="card grm${m.x ? " x" : ""}"><div class="ntt"><b>${t("gr_" + m.ty)}${m.wy ? " · " + t("gr_w_" + m.wy) : ""}${m.who ? " · " + esc(m.who) : ""}</b><span class="mut">${hmT(m.at)}</span></div><div class="mut" style="font-size:13px;margin-bottom:6px">${esc(m.by || "")}${m.nt ? " · " + esc(m.nt) : ""}${m.x ? ` · <b>${t("gr_xd")}</b> (${esc(m.x.by || "")})` : ""}</div>${m.ls
+    .filter((l) => !i || l.i === i)
+    .map((l) => grLn(l, m))
+    .join(
+      "",
+    )}${grAdm() && !m.x ? `<button class="lgb" data-a="grx" data-z="${m.id}" style="margin-top:8px">${t(GX === m.id ? "gr_xq" : "gr_x")}</button>` : ""}</div>`;
+}
+// i: one item only
+function grHist(i, max) {
+  const D = {},
+    of = (d) => (D[d] = D[d] || { m: [], s: {} });
+  (S.grm || []).forEach((m) => {
+    if (!i || m.ls.some((l) => l.i === i)) of(grDay(m.at)).m.push(m);
+  });
+  grCalc().sl.forEach((s) => {
+    if (i && s.i !== i) return;
+    const o = of(grDay(new Date(Date.parse(s.at) - 1))).s;
+    o[s.i] = (o[s.i] || 0) + s.q;
+  });
+  const ds = Object.keys(D).sort().reverse();
+  if (!ds.length) return `<p class="mut">${t("gr_hnone")}</p>`;
+  return (
+    ds
+      .slice(0, max)
+      .map((d) => {
+        const s = Object.keys(D[d].s).filter((k) => grIt(k));
+        return (
+          `<div class="rday"><span>${esc(dlong(d))}</span></div>` +
+          (s.length
+            ? `<div class="card grm"><div class="ntt"><b>↻ ${t("gr_sold")}</b><span class="mut">${t("gr_soldh")}</span></div>${s
+                .sort((a, b) => grKey(grIt(a).n).localeCompare(grKey(grIt(b).n)))
+                .map((k) => grLn({ i: k, q: D[d].s[k] }, { ty: "out" }))
+                .join("")}</div>`
+            : "") +
+          D[d].m
+            .sort((a, b) => (a.at < b.at ? 1 : -1))
+            .map((m) => grCard(m, i))
+            .join("")
+        );
+      })
+      .join("") + (ds.length > max ? `<button class="btn s" data-a="grmore">${t("gr_more")}</button>` : "")
+  );
+}
+const vGrH = () => grHead("gr_h") + grHist("", GN);
+// ---- one item ----
+function grOpen(id) {
+  const z = grIt(id);
+  GN = 14;
+  GI = z
+    ? {
+        id,
+        n: z.n,
+        u: z.u,
+        low: z.low ? grF(z.low) : "",
+        pkn: z.pk ? z.pk.n : "",
+        pkq: z.pk ? grF(z.pk.q) : "",
+        lk: grLks(z).map((l) => ({ ...l, ms: [...l.ms] })),
+      }
+    : { id: "", n: "", u: "kg", low: "", pkn: "", pkq: "", q0: "", lk: [] };
+  Object.assign(GI, { lkm: "", lkq: "1", er: "", x: 0, bk: V === "gri" ? "gr" : V });
+  V = "gri";
+}
+function grForm(z) {
+  const G = GI,
+    un = (v, no) =>
+      (no ? `<option value="">${t("gr_no")}</option>` : "") +
+      GRU.map(
+        (u) => `<option value="${u[0]}"${u[0] === v ? " selected" : ""}>${esc(grUn(u[0]))}</option>`,
+      ).join(""),
+    inp = (k, dec) =>
+      `<input data-gr="${k}" type="text" autocomplete="off"${dec ? ' inputmode="decimal"' : ""} value="${esc(G[k] || "")}">`,
+    cats = [...new Set(S.menu.map((m) => m.c || ""))];
+  return (
+    `<div class="card"><b>${t(z ? "gr_edt" : "gr_newt")}</b><label>${t("gr_n")}</label>${inp("n")}` +
+    `<div class="two"><div><label>${t("gr_u")}</label><select data-gr="un">${un(G.u)}</select></div><div><label>${t("gr_low")} (${esc(grUn(G.u, 2))})</label>${inp("low", 1)}</div></div>` +
+    `<div class="two"><div><label>${t("gr_pk")}</label><select data-gr="pkn">${un(G.pkn, 1)}</select></div>${G.pkn ? `<div><label>1 ${esc(grUn(G.pkn))} = … ${esc(grUn(G.u, 2))}</label>${inp("pkq", 1)}</div>` : ""}</div><p class="mut" style="font-size:13px;margin:6px 0 0">${t("gr_pkh")}</p>` +
+    (z ? "" : `<label>${t("gr_q0")} (${esc(grUn(G.u, 2))})</label>${inp("q0", 1)}`) +
+    `</div>` +
+    (grAdm()
+      ? `<div class="card"><b>↻ ${t("gr_lk")}</b><p class="mut" style="font-size:14px;margin:6px 0 8px">${t("gr_lkh")}</p>` +
+        G.lk
+          .map(
+            (l, i) =>
+              `<div class="row"><span>${esc(grNm(l))}</span><span>${grQ(l.q, G.u)} ${t("gr_lk1")} <button class="lgb" data-a="grlx" data-i="${i}" aria-label="×">×</button></span></div>`,
+          )
+          .join("") +
+        `<div class="two"><div><label>${t("gr_lkm")}</label><select data-gr="lkm"><option value="">${t("gr_lkc")}</option>${cats
+          .map(
+            (c) =>
+              `<optgroup label="${esc(c || t("other"))}">${S.menu
+                .filter((m) => (m.c || "") === c && !G.lk.some((l) => grNm(l) === m.n))
+                .map(
+                  (m) =>
+                    `<option value="${esc(m.n)}"${G.lkm === m.n ? " selected" : ""}>${esc(m.n)}</option>`,
+                )
+                .join("")}</optgroup>`,
+          )
+          .join(
+            "",
+          )}</select></div><div><label>${t("gr_lkq")} (${esc(grUn(G.u, 2))})</label>${inp("lkq", 1)}</div></div><button class="btn s" data-a="grla">${t("gr_lka")}</button></div>`
+      : "") +
+    (G.er ? `<div class="err">${esc(G.er)}</div>` : "") +
+    `<button class="btn" data-a="gris">${t("gr_sv")}</button>` +
+    (z
+      ? `<button class="btn s" data-a="grid" style="color:var(--rd)">${t(G.x ? "gr_delq" : "gr_del")}</button>`
+      : "")
+  );
+}
+function vGrI() {
+  const z = grIt(GI.id),
+    c = z && grCalc().o[z.id],
+    s = z && grState(z);
+  return (
+    `<div class="pgh tbh"><button class="lgb bkb" data-a="grbk" aria-label="${esc(t("back"))}">‹</button><div class="pgt"><h1>${esc(z ? z.n : t("gr_newt"))}</h1></div></div>` +
+    (z
+      ? `<div class="two2"><div><div class="card"><div class="row tot big"><span>${t("gr_ok")}</span><span>${grQ(grLeft(z.id), z.u)}</span></div>${s ? `<span class="bdg ${s === "lowb" ? "d" : "r"}">${t("gr_" + s)}</span> ` : ""}<span class="mut">${c && c.c ? t("gr_lastc") + " : " + dlabel(iso(new Date(c.c))) + " " + hmT(c.c) : t("gr_nevc")}</span>${
+          grAdm()
+            ? ""
+            : grLks(z)
+                .map((l) => `<div class="mut">↻ ${esc(grNm(l))} : ${grQ(l.q, z.u)} ${t("gr_lk1")}</div>`)
+                .join("")
+        }</div>${grAdm() ? grForm(z) : ""}</div><div><div class="sech"><h2>${t("gr_mv")}</h2></div>${grHist(z.id, GN)}</div></div>`
+      : grCan()
+        ? grForm()
+        : "")
+  );
+}
+function grKeep() {
+  const G = GI,
+    z = grIt(G.id),
+    fail = (m) => {
+      G.er = m;
+      return true;
+    },
+    now = new Date().toISOString(),
+    n = G.n.trim(),
+    nu = (v) => (String(v || "").trim() ? grNum(v) : 0);
+  if (z ? !grAdm() : !grCan()) return false;
+  if (!n) return fail(t("gr_en"));
+  if (grItems().some((q) => q.id !== G.id && grKey(q.n) === grKey(n))) return fail(t("gr_ed"));
+  for (const k of ["low", "pkq", "q0"])
+    if (nu(G[k]) === null && (k !== "pkq" || G.pkn)) return fail(t("gr_eq") + " « " + G[k] + " »");
+  if (G.pkn && !nu(G.pkq)) return fail(t("gr_ep"));
+  if (G.lkm && !grLkAdd()) return true;
+  const o = z || { id: grId(), at: now, by: SES.name };
+  Object.assign(o, { n, u: G.u, low: nu(G.low) });
+  if (G.pkn) o.pk = { n: G.pkn, q: nu(G.pkq) };
+  else delete o.pk;
+  if (grAdm()) {
+    // a link taken away stops counting now, a new one starts now; what was sold before stays as it was
+    const lk = (o.lk || []).map((l) =>
+      l.to || G.lk.some((k) => k.at === l.at && grNm(k) === grNm(l)) ? l : { ...l, to: now },
+    );
+    G.lk.forEach((k) => k.at || lk.push({ ms: k.ms, q: k.q, at: now }));
+    if (lk.length) o.lk = lk;
+  }
+  if (z) o.md = { at: now, by: SES.name };
+  else {
+    S.gri.push(o);
+    if (String(G.q0 || "").trim())
+      S.grm.push({
+        id: grId(),
+        ty: "cnt",
+        at: now,
+        by: SES.name,
+        ls: [{ i: o.id, q: nu(G.q0), w: nu(G.q0) }],
+      });
+  }
+  GRC = null;
+  V = G.bk || "gr";
+  GI = null;
+  save();
+  toast("✓ " + t("gr_sv1"));
+  return true;
+}
+function grLkAdd() {
+  const G = GI,
+    q = grNum(G.lkq);
+  if (!G.lkm) return false;
+  if (!q) {
+    G.er = t("gr_eq") + " « " + G.lkq + " »";
+    return false;
+  }
+  G.lk.push({ ms: [G.lkm], q });
+  Object.assign(G, { lkm: "", lkq: "1", er: "" });
+  return true;
+}
+// what is typed or chosen (data-gr)
+function grType(k, v) {
+  if (!grCan()) return;
+  if (V === "gri" && GI) {
+    GI[k === "un" ? "u" : k] = v;
+    GI.er = "";
+    if (k === "un" || k === "pkn") R();
+    return;
+  }
+  if (!GRTY[V]) return;
+  const F = grF0(GRTY[V]),
+    [a, id] = k.split(":");
+  F.er = F.ok = "";
+  if (!id) F[a] = v;
+  else {
+    if (a === "u") F.u[id] = v;
+    else if (v.trim()) F.q[id] = v;
+    else delete F.q[id];
+    const e = document.querySelector(`#app [data-gr="q:${id}"]`);
+    if (e) {
+      e.classList.toggle("bad", !!e.value.trim() && grNum(e.value) === null);
+      e.closest(".rli").classList.toggle("on", !!e.value.trim());
+    }
+  }
+  if ($("grsb")) $("grsb").textContent = grSvL(Object.keys(F.q).length);
+}
+// true: draw again
+function grClick(a, b) {
+  const v = b.dataset.v,
+    z = b.dataset.z;
+  if (!grSee()) return false;
+  if (a !== "grx") GX = "";
+  if (a !== "grid" && GI) GI.x = 0;
+  if (a === "gri") {
+    grOpen(z);
+    window.scrollTo(0, 0);
+    return true;
+  }
+  if (a === "grbk") {
+    V = (GI && GI.bk) || "gr";
+    GI = null;
+    return true;
+  }
+  if (a === "grqx") {
+    GQ = "";
+    $("grq").value = "";
+    grFilt();
+    return false;
+  }
+  if (a === "grmore") {
+    GN += 30;
+    return true;
+  }
+  if (a === "grpr") {
+    grPrint();
+    return false;
+  }
+  if (!grCan()) return false;
+  if (a === "grgo") {
+    if (!GRTY[v]) return false;
+    V = v;
+    GQ = "";
+    window.scrollTo(0, 0);
+  } else if (a === "grnew") {
+    grOpen("");
+    window.scrollTo(0, 0);
+  } else if (a === "grwy" && GRW.includes(v)) grF0("out").wy = v;
+  else if (a === "grwho") grF0(GRTY[V]).who = v;
+  else if (a === "grsv") {
+    grSave();
+  } else if (a === "gris") grKeep();
+  else if (a === "grla" && grAdm()) grLkAdd();
+  else if (a === "grlx" && grAdm()) GI.lk.splice(+b.dataset.i, 1);
+  else if (a === "grid" && grAdm()) {
+    const o = grIt(GI.id);
+    if (!GI.x) GI.x = 1;
+    else if (o) {
+      o.x = 1;
+      o.md = { at: new Date().toISOString(), by: SES.name };
+      GI = null;
+      V = "gr";
+      save();
+    }
+  } else if (a === "grx" && grAdm()) {
+    const m = (S.grm || []).find((q) => q.id === z);
+    if (!m || m.x) return false;
+    if (GX !== z) GX = z;
+    else {
+      GX = "";
+      m.x = { at: new Date().toISOString(), by: SES.name };
+      save();
+    }
+  }
+  return true;
+}
+// the list on paper, with an empty column to write what is counted on the shelf
+function grPrint() {
+  const l = grItems();
+  if (!l.length) return;
+  showHtml(
+    `<div class="c"><b>${esc(S.cfg.name)}</b><br><b>${t("gr_prt")}</b><br>${esc(dlong(wday()))} ${hmT(new Date())}</div><hr><table class="grp"><thead><tr><th>${t("gr_n")}</th><th class="r">${t("gr_ok")}</th><th class="r">${t("gr_prc")}</th></tr></thead><tbody>${l
+      .map((z) => {
+        const s = grState(z);
+        return `<tr><td><b>${esc(z.n)}</b>${s ? `<br>${t("gr_" + s)}` : ""}</td><td class="r">${grQ(grLeft(z.id), z.u)}</td><td class="r">…………</td></tr>`;
+      })
+      .join("")}</tbody></table>`,
+    1,
+    null,
+    "",
+    "Grenier-" + iso(new Date()),
+  );
+}
+// one record from the server; what this device changed and has not sent yet is kept
+function grApply(d, h) {
+  const l = (S[d.kind] = S[d.kind] || []),
+    k = d.kind + "|" + d.id,
+    n = cj(d.data),
+    i = l.findIndex((z) => z.id === d.id);
+  let c = 1;
+  if (i < 0) l.push(d.data);
+  else if (h[k] === undefined || cj(l[i]) === h[k]) {
+    c = n !== cj(l[i]) ? 1 : 0;
+    l[i] = d.data;
+  } else if (n !== h[k]) l[i] = merge3(JSON.parse(h[k]), l[i], d.data);
+  else c = 0;
+  h[k] = n;
+  if (c) GRC = null;
+  return c;
+}
+
+// ============================================================================
 // 27. Search, account menu, light or dark, charts (v111); stands here so that it exists at the first drawing
 // ============================================================================
 // Buttons of this section carry data-ui (they change nothing in the data); the app's own actions stay data-a (24).
@@ -24486,7 +25538,7 @@ function thSet(v) {
   window.thApply();
 }
 // who may search: not the bar nor "Gestion des chambres" (they only see their own page), nor a locked company
-const canFind = () => !!SES && !isBar() && !isRm() && !subRO() && V !== "wiz";
+const canFind = () => !!SES && !isBar() && !isRm() && !isSt() && !subRO() && V !== "wiz";
 
 // ---- account menu (top right): light or dark, language, sync, help, sign out ----
 function mnOpen() {
@@ -25260,6 +26312,11 @@ document.addEventListener("click", async (e) => {
     i = +b.dataset.i,
     x = tab();
   if (CFM && a !== "close" && a !== "del" && a !== "cfmx" && a !== "ivgo" && a !== "bkigo") CFM = null;
+  if (a.startsWith("gr")) {
+    if (grClick(a, b)) R();
+    return;
+  }
+  if (isSt() && !STA.includes(a)) return;
   if (isVw()) {
     if (!VWA.includes(a)) return;
     if (a === "bc" && (b.dataset.m || (!b.dataset.b && b.dataset.t === undefined && !b.dataset.n))) return;
@@ -25411,7 +26468,9 @@ document.addEventListener("click", async (e) => {
     const m = S.menu[i],
       dt = ADT || wday(),
       sf = shiftFrom(),
-      ex = x.items.find((l) => l.n === m.n && l.p === m.p && l.t === m.t && l.d === dt && (!l.e || l.e > sf));
+      ex = x.items.find(
+        (l) => l.n === m.n && l.p === m.p && l.t === m.t && l.d === dt && (!l.e || l.e > sf) && !grOld(l, dt),
+      );
     ex
       ? ex.q++
       : x.items.push({
@@ -25429,8 +26488,15 @@ document.addEventListener("click", async (e) => {
       toast("⛔ " + t("dayclosed"));
       return;
     }
-    x.items[i].q++;
-    toast("✓ " + x.items[i].n + " × " + x.items[i].q);
+    const l0 = x.items[i];
+    let l1 = l0;
+    // the store was counted since this line was made: one more is a new line (grOld)
+    if (grOld(l0, l0.d)) {
+      l1 = x.items.find((l) => l !== l0 && l.n === l0.n && l.p === l0.p && l.d === l0.d && !grOld(l, l.d));
+      if (!l1) x.items.push((l1 = { ...l0, q: 0, e: new Date().toISOString(), by: SES ? SES.name : "" }));
+    }
+    l1.q++;
+    toast("✓ " + l1.n + " × " + l1.q);
   } else if (a === "m") {
     const l0 = x.items[i];
     if (isClosed(l0.d)) {
@@ -26968,6 +28034,11 @@ document.addEventListener("change", (e) => {
   const el = e.target,
     d = el.dataset,
     x = tab();
+  if (d.gr !== undefined) {
+    grType(d.gr, el.value);
+    return;
+  }
+  if (isSt()) return;
   if (d.pm !== undefined && x) {
     const p = x.pays[+d.pm];
     if (p && payFix(p) && PAYFIXC.includes(el.value) && METS().includes(el.value) && el.value !== p.m) {
@@ -27135,9 +28206,11 @@ document.addEventListener("change", (e) => {
               ? "rooms"
               : v === "acc"
                 ? "accountant"
-                : v === "view"
-                  ? "viewer"
-                  : "staff";
+                : v === "store"
+                  ? "store"
+                  : v === "view"
+                    ? "viewer"
+                    : "staff";
     S.cfg.barIds = (S.cfg.barIds || []).filter((z) => z !== u);
     S.cfg.accIds = (S.cfg.accIds || []).filter((z) => z !== u);
     if (v === "bar") S.cfg.barIds.push(u);
@@ -27401,8 +28474,11 @@ document.addEventListener("change", (e) => {
           .slice(0, 3) || newTill();
       el.value = S.cfg.till;
     }
-  } else if (d.mn !== undefined) S.menu[d.mn].n = el.value;
-  else if (d.mp !== undefined) S.menu[d.mp].p = +el.value || 0;
+  } else if (d.mn !== undefined) {
+    const o = S.menu[d.mn].n;
+    S.menu[d.mn].n = el.value;
+    grRen(o, el.value);
+  } else if (d.mp !== undefined) S.menu[d.mp].p = +el.value || 0;
   else if (d.mt !== undefined) S.menu[d.mt].t = +el.value;
   else if (d.cn !== undefined) {
     const o = S.cats[d.cn],

@@ -321,6 +321,39 @@ async function cigale(p, who) {
   ok(who, "Cigale, nothing is added to a locked month", (await exps()) === 1, await exps());
 }
 
+// Grenier: an item linked to a dish, its sale, what the kitchen takes and a count
+async function grenier(p, who) {
+  await p.evaluate(() => {
+    S.cloud.add = ["cigale", "grenier"];
+    S.gri = [];
+    S.grm = [];
+  });
+  await go(p, "gr");
+  await tap(p, "main [data-a=grnew]");
+  await type(p, "[data-gr=n]", "Bouteille d’eau");
+  await p.selectOption("[data-gr=un]", "btl");
+  await type(p, "[data-gr=q0]", "24");
+  await p.selectOption("[data-gr=lkm]", "Eau");
+  await tap(p, "main [data-a=gris]");
+  await p.clock.runFor(1000);
+  await go(p, "tabs");
+  await tap(p, "main [data-a=nb]");
+  await tap(p, 'main [data-a=add][data-i="1"]');
+  await tap(p, 'main [data-a=add][data-i="1"]');
+  await tap(p, "[data-app=grenier]");
+  await tap(p, "nav [data-v=grout]");
+  await type(p, "[data-gr=who]", "Ali");
+  await type(p, '[data-gr^="q:"]', "4");
+  await tap(p, "main [data-a=grsv]");
+  const left = () => p.evaluate(() => (kept(), (GRC = null), grLeft(S.gri[0].id)));
+  ok(who, "Grenier, 24 less 2 sold and 4 taken", (await left()) === 18, await left());
+  await tap(p, "nav [data-v=grcnt]");
+  await type(p, '[data-gr^="q:"]', "17");
+  await tap(p, "main [data-a=grsv]");
+  const m = await p.evaluate(() => kept().grm.find((z) => z.ty === "cnt" && z.ls[0].q === 17));
+  ok(who, "Grenier, the count says one is missing", (await left()) === 17 && !!m && m.ls[0].w === 18, m);
+}
+
 async function run(b, screen, role) {
   const who = screen + ", " + role;
   let p;
@@ -337,6 +370,7 @@ async function run(b, screen, role) {
     if (role === "admin" || role === "staff") await room(p, who);
     if (role === "admin") await closeDay(p, who);
     if (role === "admin") await cigale(p, who);
+    if (role === "admin") await grenier(p, who);
   } catch (e) {
     ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
   }

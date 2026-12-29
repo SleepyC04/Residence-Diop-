@@ -7435,6 +7435,11 @@ Object.assign(L.fr, {
   cl_yes: "nettoyée",
   cl_no: "à nettoyer",
   baronly: "Bar seulement",
+  barsup: "Superviseur bar",
+  suphelp:
+    "« Superviseur bar » : comme « Bar seulement », et peut en plus retirer un article d’une note encore ouverte (saisi deux fois, par exemple). Chaque retrait est gardé avec le nom, l’heure et l’article, dans Suppressions (corbeille). Ni réglages, ni Cigale, ni prix, ni paiements retirés.",
+  rmv: "Retiré",
+  rmv1: "Retirer un",
   barfull: "Accès complet",
   barhelp:
     "« Bar seulement » : cette personne ne voit que le bar/comptoir et le rapport imprimable (sans export Excel).",
@@ -7511,6 +7516,11 @@ Object.assign(L.en, {
 });
 Object.assign(L.en, {
   baronly: "Bar only",
+  barsup: "Bar supervisor",
+  suphelp:
+    "“Bar supervisor”: same as “Bar only”, and can also take an item off a bill that is still open (entered twice, for example). Each one is kept with the name, the time and the item, in Deletions (trash). No settings, no Cigale, no prices, no payments removed.",
+  rmv: "Removed",
+  rmv1: "Remove one",
   barfull: "Full access",
   barhelp: "“Bar only”: this person only sees the bar/counter and the printable report (no Excel export).",
 });
@@ -8591,7 +8601,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 139;
+const APPV = 140;
 // Services and trade: the same screens with a company's words. LSV has the texts written for it; in the others, "note"
 // and "menu" (a hotel's words) are replaced, except in SVKP where "note" is a remark.
 const LSV = {
@@ -8883,7 +8893,20 @@ function vLogin() {
 }
 const tab = () => S.tabs.find((x) => x.id === CUR);
 const isBar = () =>
-  !!SES && SES.role !== "admin" && (SES.role === "bar" || (S.cfg.barIds || []).includes(SES.uid));
+  !!SES &&
+  SES.role !== "admin" &&
+  (SES.role === "bar" || SES.role === "barsup" || (S.cfg.barIds || []).includes(SES.uid));
+// "Superviseur bar" (v140, role barsup): the bar's access (isBar is true too), plus taking an item off a bill still open.
+// Each one taken off is written on the bill (x.rmv: {id, at, by, l}); the server copies it to the deletions list
+// (trash) and refuses an item taken off without it. Payments, prices and closed receipts stay out of reach.
+const isSup = () => !!SES && SES.role === "barsup" && !subRO();
+// what a supervisor may take off: an order, never a night, a late checkout or a purchase made for the client
+const supRm = (l) => isSup() && !!l && !l.rm && !l.lco && !l.db;
+// the items taken off by a supervisor, at the bottom of the bill's orders (on screen only, never printed)
+const rmvH = (x) =>
+  (x.rmv || []).length
+    ? `<div class="mut" style="font-size:12px;margin-top:8px">${x.rmv.map((z) => `<div>${t("rmv")} : ${z.l.q} × ${esc(z.l.n)} · ${dshort(iso(new Date(z.at)))} ${hmT(z.at)} · ${esc(z.by || "?")}</div>`).join("")}</div>`
+    : "";
 // "Gestion des chambres" (v88, role rooms): the rooms and the bookings calendar only, no bills, no bar, no money;
 // may add new bookings, never change, check in, cancel or close anything. The server allows exactly this.
 const isRm = () => !!SES && SES.role === "rooms" && !subRO();
@@ -9007,6 +9030,7 @@ const lvOf = (u) => {
   const m = MEM.find((z) => z.user_id === u);
   if (m && m.role === "viewer") return "view";
   if (m && m.role === "bar") return "bar";
+  if (m && m.role === "barsup") return "sup";
   if (m && m.role === "rooms") return "rooms";
   if (m && m.role === "accountant") return "acc";
   if (m && m.role === "admin") return "full";
@@ -9564,7 +9588,7 @@ const svNow = (l, fr) => !!l.e && l.e > fr;
 function vTabLite(x) {
   const fr = shiftFrom(),
     its = x.items
-      .map((l) => ({ ...l, amt: itemAmt(x, l) }))
+      .map((l, ix) => ({ ...l, ix, amt: itemAmt(x, l) }))
       .sort((a, b) => ((b.e || "") > (a.e || "") ? 1 : -1)),
     now = its.filter((l) => svNow(l, fr)),
     old = its.filter((l) => !svNow(l, fr)),
@@ -9573,7 +9597,7 @@ function vTabLite(x) {
     bp = bps.reduce((a, p) => a + p.a, 0),
     left = Math.max(0, Math.min(ot - bp, Math.round(due(x)))),
     row = (l, o) =>
-      `<div class="row"><span>${l.q} × ${esc(l.n)}<br><span class="mut" style="font-size:12px">${o ? dlabel(l.d) : l.e ? hmT(l.e) : ""}${l.by ? " · " + esc(l.by) : ""}</span></span><b style="white-space:nowrap">${nn(l.amt)}</b></div>`,
+      `<div class="row"><span>${l.q} × ${esc(l.n)}<br><span class="mut" style="font-size:12px">${o ? dlabel(l.d) : l.e ? hmT(l.e) : ""}${l.by ? " · " + esc(l.by) : ""}</span></span>${supRm(l) ? `<span class="q"><button data-a="m" data-i="${l.ix}" aria-label="${t("rmv1")}">−</button></span>` : ""}<b style="white-space:nowrap">${nn(l.amt)}</b></div>`,
     nm =
       x.type === "acct" && !String(x.label || "").trim()
         ? `<label>${t("clientname")}</label><input data-f="label" value="">`
@@ -9587,6 +9611,7 @@ function vTabLite(x) {
     (left > 0 ? payBar(t("sv_left"), left, "pb_pay") : "") +
     `<div class="card"><b>${t("sv_ord")}</b><div class="mut" style="margin-bottom:6px">${t("sv_since")} ${shDT(fr)}</div>` +
     (now.length ? now.map((l) => row(l, 0)).join("") : `<p class="mut">${t("sv_none")}</p>`) +
+    rmvH(x) +
     `<div class="row tot"><span>${t("sv_ordtot")}</span><span>${f(ot)}</span></div>` +
     bps
       .map(
@@ -9832,6 +9857,7 @@ function vTab() {
       : "") +
     `<div class="card">` +
     tabRows(c) +
+    rmvH(x) +
     `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("ht")}</span><span>${f(c.ht)}</span></div>` +
     (c.on ? `<div class="row"><span>${t("tva")} ${c.rate}%</span><span>${f(c.tva)}</span></div>` : "") +
     (c.ex ? `<div class="row"><span>${t("tva")}</span><span>${t("tva_no")}</span></div>` : "") +
@@ -9880,6 +9906,7 @@ function vTabRo(x) {
       : "") +
     `<div class="card">` +
     tabRows(c, 1) +
+    rmvH(x) +
     `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>${t("ht")}</span><span>${f(c.ht)}</span></div>` +
     (c.on ? `<div class="row"><span>${t("tva")} ${c.rate}%</span><span>${f(c.tva)}</span></div>` : "") +
     (c.ex ? `<div class="row"><span>${t("tva")}</span><span>${t("tva_no")}</span></div>` : "") +
@@ -10098,7 +10125,7 @@ const BONC = {};
 const bonId = (x) => x && (x.id || x.no);
 const bonDir = (x) => S.cloud.co + "/" + bonId(x);
 const bonSee = () => !!sb && !!SES && !!(S.cloud && S.cloud.co);
-const bonCan = () => bonSee() && ["admin", "staff", "bar"].includes(SES.role);
+const bonCan = () => bonSee() && ["admin", "staff", "bar", "barsup"].includes(SES.role);
 function bonDb() {
   return new Promise((ok, ko) => {
     const r = indexedDB.open("colony", 1);
@@ -19117,7 +19144,7 @@ function tabRows(c, ro) {
   let o = "",
     last = null;
   const row = (l) =>
-    `<div class="row"><span>${esc(l.n)}${c.on && !l.tx ? " *" : ""}</span><span class="q">${l.ix !== undefined && !ro ? `${isBar() ? "" : `<button data-a="m" data-i="${l.ix}">−</button>`}${l.q}${l.db || l.lco ? "" : `<button data-a="p" data-i="${l.ix}">+</button>`}` : "× " + l.q}</span><span>${nn(l.base)}</span></div>`;
+    `<div class="row"><span>${esc(l.n)}${c.on && !l.tx ? " *" : ""}</span><span class="q">${l.ix !== undefined && !ro ? `${isBar() && !supRm(l) ? "" : `<button data-a="m" data-i="${l.ix}">−</button>`}${l.q}${l.db || l.lco ? "" : `<button data-a="p" data-i="${l.ix}">+</button>`}` : "× " + l.q}</span><span>${nn(l.base)}</span></div>`;
   g.a.forEach((l) => {
     o += row(l);
   });
@@ -23304,10 +23331,10 @@ function vMembers() {
     `<div class="card"><b>${t("users")}</b>${CODE ? `<p>${t("code")} : <b>${esc(CODE)}</b></p>` : ""}` +
     MEM.map(
       (m) =>
-        `<div class="row"><span>${esc(m.name)}<br><span class="mut">${t(m.role === "bar" || m.role === "accountant" || m.role === "rooms" || m.role === "viewer" ? "staff" : m.role)}${m.role !== "admin" && lvOf(m.user_id) === "bar" ? " · " + t("baronly") : ""}${lvOf(m.user_id) === "rooms" ? " · " + t("rmonly") : ""}${m.role !== "admin" && lvOf(m.user_id) === "acc" ? " · " + t("accountant") : ""}${lvOf(m.user_id) === "view" ? " · " + t("vwonly") : ""}</span></span>${m.user_id === SES.uid ? "" : `<span>${m.role !== "admin" ? `<select data-lv="${m.user_id}" style="width:auto;padding:4px 6px;font-size:13px"><option value="full"${lvOf(m.user_id) === "full" ? " selected" : ""}>${t("barfull")}</option>${isSvc() && lvOf(m.user_id) !== "bar" ? "" : `<option value="bar"${lvOf(m.user_id) === "bar" ? " selected" : ""}>${t("baronly")}</option>`}${isHotel() || lvOf(m.user_id) === "rooms" ? `<option value="rooms"${lvOf(m.user_id) === "rooms" ? " selected" : ""}>${t("rmonly")}</option>` : ""}<option value="acc"${lvOf(m.user_id) === "acc" ? " selected" : ""}>${t("accountant")}</option><option value="view"${lvOf(m.user_id) === "view" ? " selected" : ""}>${t("vwonly")}</option></select> ` : ""}<button class="lgb" data-a="mr" data-u="${m.user_id}" data-r="${m.role === "admin" ? "staff" : "admin"}">→ ${t(m.role === "admin" ? "staff" : "admin")}</button> <button class="lgb" data-a="mx" data-u="${m.user_id}">×</button></span>`}</div>`,
+        `<div class="row"><span>${esc(m.name)}<br><span class="mut">${t(m.role === "bar" || m.role === "accountant" || m.role === "rooms" || m.role === "viewer" || m.role === "barsup" ? "staff" : m.role)}${m.role !== "admin" && lvOf(m.user_id) === "bar" ? " · " + t("baronly") : ""}${lvOf(m.user_id) === "sup" ? " · " + t("barsup") : ""}${lvOf(m.user_id) === "rooms" ? " · " + t("rmonly") : ""}${m.role !== "admin" && lvOf(m.user_id) === "acc" ? " · " + t("accountant") : ""}${lvOf(m.user_id) === "view" ? " · " + t("vwonly") : ""}</span></span>${m.user_id === SES.uid ? "" : `<span>${m.role !== "admin" ? `<select data-lv="${m.user_id}" style="width:auto;padding:4px 6px;font-size:13px"><option value="full"${lvOf(m.user_id) === "full" ? " selected" : ""}>${t("barfull")}</option>${isSvc() && lvOf(m.user_id) !== "bar" ? "" : `<option value="bar"${lvOf(m.user_id) === "bar" ? " selected" : ""}>${t("baronly")}</option>`}${isSvc() && lvOf(m.user_id) !== "sup" ? "" : `<option value="sup"${lvOf(m.user_id) === "sup" ? " selected" : ""}>${t("barsup")}</option>`}${isHotel() || lvOf(m.user_id) === "rooms" ? `<option value="rooms"${lvOf(m.user_id) === "rooms" ? " selected" : ""}>${t("rmonly")}</option>` : ""}<option value="acc"${lvOf(m.user_id) === "acc" ? " selected" : ""}>${t("accountant")}</option><option value="view"${lvOf(m.user_id) === "view" ? " selected" : ""}>${t("vwonly")}</option></select> ` : ""}<button class="lgb" data-a="mr" data-u="${m.user_id}" data-r="${m.role === "admin" ? "staff" : "admin"}">→ ${t(m.role === "admin" ? "staff" : "admin")}</button> <button class="lgb" data-a="mx" data-u="${m.user_id}">×</button></span>`}</div>`,
     ).join("") +
     errh() +
-    `<p class="mut">${t("barhelp")}</p><p class="mut">${t("rmhelp")}</p><p class="mut">${t("acchelp")}</p><p class="mut">${t("cinfo")}</p></div>`
+    `${isSvc() ? "" : `<p class="mut">${t("barhelp")}</p><p class="mut">${t("suphelp")}</p><p class="mut">${t("rmhelp")}</p>`}<p class="mut">${t("acchelp")}</p><p class="mut">${t("cinfo")}</p></div>`
   );
 }
 function trashCard() {
@@ -23500,6 +23527,22 @@ function mergeList(kf, b, l, r) {
   });
   return out;
 }
+// The same order line changed on both devices (one more here, one taken off there): both changes count
+function mergeQty(kf, b, l, r) {
+  const at = (z, k) => z.find((q) => kf(q) === k),
+    diff = (k) => {
+      const bv = at(b, k);
+      return bv ? ((at(l, k) || {}).q || 0) + ((at(r, k) || {}).q || 0) - (bv.q || 0) : null;
+    },
+    moved = (z, k) => ((at(z, k) || {}).q || 0) !== (at(b, k).q || 0);
+  return mergeList(kf, b, l, r)
+    .map((z) => {
+      const k = kf(z),
+        n = diff(k);
+      return n !== null && moved(l, k) && moved(r, k) ? { ...z, q: n } : z;
+    })
+    .filter((z) => z.q > 0 || !at(b, kf(z)));
+}
 function merge3(b, l, r) {
   const o = {};
   b = b || {};
@@ -23509,8 +23552,9 @@ function merge3(b, l, r) {
       rv = r[k];
     let v;
     if (k === "items")
-      v = mergeList((z) => z.e || [z.n, z.p, z.d || ""].join("|"), bv || [], lv || [], rv || []);
+      v = mergeQty((z) => z.e || [z.n, z.p, z.d || ""].join("|"), bv || [], lv || [], rv || []);
     else if (k === "pays") v = mergeList((z) => [z.ts, z.m, z.a].join("|"), bv || [], lv || [], rv || []);
+    else if (k === "rmv") v = mergeList((z) => z.id, bv || [], lv || [], rv || []);
     else if (k === "fee") v = (+lv || 0) + (+rv || 0) - (+bv || 0);
     else v = cj(lv) !== cj(bv) ? lv : rv;
     if (v !== undefined) o[k] = v;
@@ -24098,6 +24142,17 @@ async function sync() {
       if (kind === "tab") {
         const i = S.tabs.findIndex((x) => String(x.id) === id),
           lc = i >= 0 ? S.tabs[i] : null;
+        // another device saved this bill between our reading and our sending: put both together and send again
+        if (lc && sv && isBar() && h[u.k]) {
+          const mg = merge3(JSON.parse(h[u.k]), lc, sv),
+            r2 = await sb.from("docs").upsert([{ ...u.row, data: mg, deleted: false }], OC);
+          if (!r2.error) {
+            S.tabs[i] = mg;
+            h[u.k] = cj(mg);
+            nref--;
+            return;
+          }
+        }
         if (lc && sv && isBar() && sv.type !== "bar") {
           const mg = mergeItems(sv, lc),
             r2 = await sb.from("docs").upsert([{ ...u.row, data: mg, deleted: false }], OC);
@@ -26249,9 +26304,11 @@ document.addEventListener("click", async (e) => {
     if (a === "bsave" && BK && BK.id) return;
   }
   if (isBar()) {
-    if (!BARA.includes(a)) return;
+    // a supervisor may also take an item off, on every open bill the bar sees
+    const sup = a === "m" && !!x && supRm(x.items[i]);
+    if (!BARA.includes(a) && !sup) return;
     if (a === "open" && !S.tabs.some((z) => String(z.id) === String(b.dataset.id))) return;
-    if (x && x.type !== "bar" && !BARX.includes(a)) return;
+    if (x && x.type !== "bar" && !BARX.includes(a) && !sup) return;
   }
   if (
     [
@@ -26419,7 +26476,14 @@ document.addEventListener("click", async (e) => {
       toast("⛔ " + t("dayclosed"));
       return;
     }
-    logDel("item", { tid: x.id, label: x.label, guest: x.guest, ttype: x.type, item: { ...l0, q: 1 } });
+    if (isSup() && CLOUD.url)
+      (x.rmv = x.rmv || []).push({
+        id: "z" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        at: new Date().toISOString(),
+        by: SES.name,
+        l: { ...l0, q: 1 },
+      });
+    else logDel("item", { tid: x.id, label: x.label, guest: x.guest, ttype: x.type, item: { ...l0, q: 1 } });
     if (--l0.q <= 0) {
       x.items.splice(i, 1);
       toast("✓ " + l0.n + " ✕");
@@ -28131,13 +28195,15 @@ document.addEventListener("change", (e) => {
       nr =
         v === "bar"
           ? "bar"
-          : v === "rooms"
-            ? "rooms"
-            : v === "acc"
-              ? "accountant"
-              : v === "view"
-                ? "viewer"
-                : "staff";
+          : v === "sup"
+            ? "barsup"
+            : v === "rooms"
+              ? "rooms"
+              : v === "acc"
+                ? "accountant"
+                : v === "view"
+                  ? "viewer"
+                  : "staff";
     S.cfg.barIds = (S.cfg.barIds || []).filter((z) => z !== u);
     S.cfg.accIds = (S.cfg.accIds || []).filter((z) => z !== u);
     if (v === "bar") S.cfg.barIds.push(u);

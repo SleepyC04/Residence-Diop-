@@ -109,7 +109,7 @@ const tap = async (p, sel) => {
 // types like a person: the box is emptied, filled with the keyboard, then left
 async function type(p, sel, v) {
   const l = p.locator(sel).first();
-  if (/^\d{4}-/.test(v)) await l.fill(v);
+  if (/^\d{4}-|^\d\d:\d\d$/.test(v)) await l.fill(v);
   else {
     await l.fill("");
     await l.pressSequentially(v);
@@ -923,6 +923,489 @@ async function shopCig(b, screen, role) {
   }
   if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
 }
+// Every kind of business (section 32): chosen in the set-up, every page drawn in both languages
+async function kinds(b, screen, role) {
+  const who = screen + ", kinds of business";
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    const all = await p.evaluate(() => {
+      S.menu = JSON.parse(DEF).menu;
+      return Object.keys(GNS);
+    });
+    for (const k of all) {
+      await p.evaluate(() => {
+        S.cfg.setup = "todo";
+        S.cloud.co = "essai";
+        S.rooms = [];
+        WZ = 0;
+        R();
+      });
+      await tap(p, `[data-a=wzt][data-v="${k}"]`);
+      await tap(p, "[data-a=wzn]");
+      const r = await p.evaluate(() => {
+        const o = [],
+          mods = [...document.querySelectorAll("[data-gnm]")].map((e) => +e.checked).join("");
+        S.cfg.setup = "done";
+        Object.assign(S.cfg, { name: "Essai", rsc: [{ id: "r1", n: "Fatou" }] });
+        S.clis = [{ id: "c1", n: "Mariam Sow", tel: "620000000", gr: "A", at: "1" }];
+        S.rdvs = [{ id: "a1", d: iso(new Date()), h: "10:00", du: 30, ci: "c1", rs: "r1", st: "", at: "1" }];
+        S.plns = [
+          {
+            id: "p1",
+            ci: "c1",
+            n: "Mois",
+            a: 100000,
+            t: 1,
+            ev: "m",
+            d0: "2026-12-05",
+            to: "",
+            ds: [],
+            dl: 5,
+            at: "1",
+          },
+        ];
+        S.jobs = [
+          {
+            id: "j1",
+            no: "1",
+            n: "Essai long",
+            ci: "c1",
+            d0: "2027-01-10",
+            d1: "2027-01-12",
+            am: 900000,
+            rs: "r1",
+            at: "1",
+          },
+        ];
+        S.quos = [];
+        const see = (n) => {
+          R();
+          const x = $("app").textContent + document.querySelector("nav").textContent,
+            w =
+              x.match(/undefined|NaN|\[[a-zA-Z]{1,2}\]|\b(gn|gna|gnp|gnj|gnc|kp|cl|sv|qt)_\w+/) ||
+              x.match(/chambre|nuitée|touristique|petit.déj/i),
+            sc = document.documentElement;
+          if (w) o.push(S.cfg.lang + " " + n + ": " + w[0]);
+          if (sc.scrollWidth > sc.clientWidth + 1) o.push(n + ": too wide " + sc.scrollWidth);
+        };
+        for (const lg of ["fr", "en"]) {
+          S.cfg.lang = lg;
+          for (const v of [
+            "tabs",
+            "cli",
+            "rec",
+            "rep",
+            "set",
+            "stk",
+            "agd",
+            "job",
+            "abo",
+            "cigday",
+            "cgmon",
+            "cgrep",
+          ]) {
+            gnTop();
+            V = v;
+            see(v);
+          }
+          CLE = { id: "c1" };
+          V = "cld";
+          see("client");
+          for (const [v, g] of [
+            ["agd", () => (GA.id = "a1")],
+            ["agd", () => (GA.w = { ci: "", d: "2027-01-21", h: "10:00", du: 30, rs: "" })],
+            ["job", () => (GJ.id = "j1")],
+            ["job", () => (GJ.w = { ci: "c1" })],
+            ["abo", () => (GP.id = "p1")],
+            ["abo", () => (GP.w = { ci: "", ev: "t", ds: [{ k: "1", d: "2027-02-01", a: 5 }], dl: 5, t: 1 })],
+          ]) {
+            gnTop();
+            g();
+            V = v;
+            see(v + " page");
+          }
+        }
+        S.cfg.lang = "fr";
+        gnTop();
+        S.tabs = [];
+        return { o, mods, b: S.cfg.btype, m: S.menu.length };
+      });
+      ok(who, k + ": every page, in French and English", !r.o.length, r.o.slice(0, 4));
+    }
+    // back to a hotel: nothing of the other kinds stays on the screen
+    await p.evaluate(() => {
+      S.cfg.setup = "todo";
+      WZ = 0;
+      R();
+    });
+    await tap(p, "[data-a=wzt][data-v=hotel]");
+    const h = await p.evaluate(() => {
+      S.cfg.setup = "done";
+      V = "agd";
+      R();
+      return [
+        V,
+        S.cfg.sect,
+        isSvc(),
+        $("nmore").hidden,
+        S.menu.length === JSON.parse(DEF).menu.length,
+      ].join();
+    });
+    ok(who, "back to a hotel", h === "tabs,,false,true,true", h);
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
+async function sector(p, k) {
+  await p.evaluate((k) => {
+    S.rooms = [];
+    S.cloud.co = "essai";
+    S.menu = JSON.parse(DEF).menu;
+    gnPick(k);
+    Object.assign(S.cfg, { name: "Essai", tvaAcct: 1, tvaDirect: 1, ttc: 0, setup: "done" });
+    S.clis = [
+      { id: "c1", n: "Aïssata Barry", tel: "620000001", gr: "6e A", at: "1" },
+      { id: "c2", n: "Ibrahima Camara", tel: "620000002", gr: "6e A", at: "1" },
+      { id: "c3", n: "Fanta Keïta", gr: "5e B", at: "1" },
+    ];
+    V = "tabs";
+    save();
+    R();
+  }, k);
+}
+// the menu: straight on it, or under "Plus" on a phone
+async function menu(p, v) {
+  if (await p.locator(`nav [data-v=${v}]`).isVisible()) await p.locator(`nav [data-v=${v}]`).click();
+  else {
+    await p.locator("#nmore").click();
+    await p.locator(`#mn [data-v=${v}]`).click();
+  }
+  await wait(p);
+}
+
+// A school: one class billed in one go, a payment, a statement; an appointment nobody planned
+async function school(b, screen, role) {
+  const who = screen + ", school, " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await sector(p, "ecole");
+    await menu(p, "abo");
+    await tap(p, "main [data-a=gnpn]");
+    await p.selectOption("[data-gnp=ci]", "g:6e A");
+    await type(p, "[data-gnp=n]", "Scolarité 2027");
+    await type(p, "[data-gnp=a]", "500 000");
+    if (await p.locator("[data-gnp=t]").count()) await p.selectOption("[data-gnp=t]", "0");
+    await type(p, "[data-gnp=d0]", "2026-12-31");
+    await tap(p, "[data-a=gnpv]");
+    let r = await p.evaluate(() => kept().plns.map((z) => [z.ci, z.n, z.a, z.ev, z.t].join()));
+    ok(
+      who,
+      "fees saved for the class, not for the others",
+      r.join(";") === "c1,Scolarité 2027,500000,m,0;c2,Scolarité 2027,500000,m,0",
+      r,
+    );
+    // 31 December only: the next one is on 31 January
+    ok(who, "one month to bill each", (await p.evaluate(() => gnDue(iso(new Date())).length)) === 2);
+    await tap(p, "[data-a=gnpg]");
+    ok(who, "nothing billed at the first tap", (await p.evaluate(() => kept().rec.length)) === 0);
+    await tap(p, "[data-a=gnpg]");
+    r = await p.evaluate(() =>
+      kept()
+        .rec.map((z) => [z.label, z.inv, z.snap.tot, z.pk, z.dl].join())
+        .sort(),
+    );
+    ok(
+      who,
+      "two invoices, to pay in 10 days",
+      r.join(";") ===
+        "Aïssata Barry,1,500000,2026-12,2027-01-21;Ibrahima Camara,1,500000,2026-12,2027-01-21" ||
+        r.join(";") ===
+          "Aïssata Barry,1,500000,2026-12,2027-01-10;Ibrahima Camara,1,500000,2026-12,2027-01-10",
+      r,
+    );
+    ok(who, "nothing left to bill", (await p.evaluate(() => gnDue(iso(new Date())).length)) === 0);
+    ok(
+      who,
+      "different invoice numbers",
+      (await p.evaluate(() => new Set(S.rec.map((z) => z.no)).size)) === 2,
+    );
+    await menu(p, "cli");
+    ok(who, "students, in the menu too", /Élèves/.test(await p.locator("nav [data-v=cli]").textContent()));
+    await tap(p, `[data-a=gncg][data-w="5e B"]`);
+    ok(who, "the list of one class", (await p.locator("#clr .rli").count()) === 1);
+    await tap(p, `[data-a=gncg][data-w=""]`);
+    await tap(p, "[data-a=svco][data-id=c1]");
+    await tap(p, "main [data-a=ivo]");
+    await tap(p, "#ipb");
+    await type(p, "#ipa", "200000");
+    await tap(p, "[data-a=ivsave]");
+    r = await p.evaluate(() => [cliOwed(cliOf("c1")), kept().crps.length, kept().crps[0].a].join());
+    ok(who, "part of the fees paid", r === "300000,1,200000", r);
+    await p.click("#rc .rcx");
+    await p.evaluate(() => {
+      CLE = { id: "c1" };
+      V = "cld";
+      R();
+    });
+    await tap(p, "[data-a=gncs]");
+    r = (await p.evaluate(() => $("rb").textContent)).replace(/[\u00a0\u202f]/g, " ");
+    ok(
+      who,
+      "statement: billed, paid, balance",
+      ["500 000", "200 000", "300 000", "Aïssata"].every((z) => r.includes(z)),
+      r,
+    );
+    await p.click("#rc .rcx");
+    // the invoice cancelled: the month can be billed again
+    r = await p.evaluate(() => {
+      const z = S.rec.find((q) => q.ci === "c2");
+      z.void = 1;
+      const n = gnDue(iso(new Date()))
+        .map((q) => q.p.ci + q.z.k)
+        .join();
+      delete z.void;
+      return n;
+    });
+    ok(who, "a cancelled invoice is to bill again", r === "c22026-12", r);
+    r = await p.evaluate(() =>
+      [gnMon("2027-01-31", 1), gnMon("2027-01-31", 2), gnMon("2028-02-29", 12)].join(),
+    );
+    ok(who, "the 31st, in shorter months", r === "2027-02-28,2027-03-31,2029-02-28", r);
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
+// A builder: a site from its quote, billed in part, with a Cigale expense, and its margin
+async function site(b, screen, role) {
+  const who = screen + ", builder, " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await sector(p, "btp");
+    await menu(p, "job");
+    await tap(p, "main [data-a=gnjn]");
+    await type(p, "[data-gnj=n]", "Villa Barry");
+    await p.selectOption("[data-gnj=ci]", "c1");
+    await wait(p);
+    await type(p, "[data-gnj=am]", "11 800 000");
+    await type(p, "[data-gnj=pl]", "Kipé");
+    await tap(p, "[data-a=gnjs]");
+    let r = await p.evaluate(() =>
+      kept()
+        .jobs.map((z) => [z.n, z.ci, z.am, z.pl, z.no].join())
+        .join(),
+    );
+    ok(who, "site saved", r === "Villa Barry,c1,11800000,Kipé,2027-AW-001", r);
+    await tap(p, "[data-a=gnjp][data-w='30']");
+    await tap(p, "[data-a=gnjb]");
+    r = await p.evaluate(() => [V, tab().jb === S.jobs[0].id, calc(tab()).tot, tab().items[0].n].join());
+    ok(
+      who,
+      "30 % of the agreed price, taxes included",
+      r === "tab,true,3540000,Avancement 30 % · Villa Barry",
+      r,
+    );
+    await tap(p, "main [data-a=ivgo]:not([data-ok])");
+    await tap(p, "main [data-a=ivgo][data-ok]");
+    ok(
+      who,
+      "invoice made and joined to the site",
+      await p.evaluate(() => kept().rec[0].jb === S.jobs[0].id && kept().rec[0].inv === 1),
+    );
+    await p.click("#rc .rcx");
+    await menu(p, "job");
+    await tap(p, "main [data-a=gnjo]");
+    if (role === "admin") {
+      await tap(p, "main [data-a=gnjx]");
+      await type(p, "[data-cg=amt]", "1000000");
+      await p.selectOption("[data-cg=cat]", "marc");
+      await tap(p, "main [data-a=cgs]");
+      if (await p.locator("main [data-a=cgpn]").count()) await tap(p, "main [data-a=cgpn]");
+      r = await p.evaluate(() => [V, kept().exps[0].jb === S.jobs[0].id, gnFigs()[S.jobs[0].id].exp].join());
+      ok(who, "expense entered in Cigale from the site, back on it", r === "job,true,1000000", r);
+      // 3 540 000 / 1.18 = 3 000 000, less 1 000 000
+      r = (await p.evaluate(() => $("app").textContent)).replace(/[\u00a0\u202f]/g, " ");
+      ok(who, "margin", r.includes("Marge2 000 000"), r.slice(0, 900));
+    } else {
+      r = await p.evaluate(() => $("app").textContent);
+      ok(who, "no cost nor margin for staff", !/Marge|Coûts/.test(r), r.slice(0, 300));
+    }
+    await tap(p, "[data-a=gnjz]");
+    ok(who, "asked first while something is left to bill", await p.evaluate(() => !kept().jobs[0].end));
+    await tap(p, "[data-a=gnjz]");
+    ok(who, "site finished", await p.evaluate(() => !!kept().jobs[0].end));
+    // a quote becomes a site
+    r = await p.evaluate(() => {
+      quoNew(cliOf("c2"));
+      const q = quo();
+      q.ob = "Clôture";
+      svPut(q, { n: "Mur", p: 1000000, t: 1, q: 1 });
+      R();
+      return !!quo().no;
+    });
+    await tap(p, "main [data-a=gnjq]");
+    r = await p.evaluate(() => [V, gnJob(GJ.id).n, gnJob(GJ.id).am, gnJob(GJ.id).ci].join());
+    ok(who, "a site opened from a quote", r === "job,Clôture,1180000,c2", r);
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
+// A garage: an appointment, the car's bill with labour and a part, goods taken from the stock for a repair
+async function garage(b, screen, role) {
+  const who = screen + ", garage, " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await sector(p, "garage");
+    await p.evaluate(() => {
+      S.cfg.rsc = [{ id: "r1", n: "Sékou" }];
+      S.prds = [{ id: "p1", n: "Filtre", p: 80000, t: 1, u: "pce", at: "1" }];
+      S.stks = [
+        { id: "s1", ty: "cnt", at: "2027-01-02T08:00:00.000Z", ls: [{ pid: "p1", q: 10, c: 50000 }] },
+      ];
+      save();
+      R();
+    });
+    await menu(p, "agd");
+    await tap(p, "main [data-a=gnan]");
+    await type(p, "[data-gna=nm]", "Client de passage");
+    await type(p, "[data-gna=h]", "10:00");
+    await type(p, "[data-gna=wh]", "Vidange");
+    await p.selectOption("[data-gna=rs]", "r1");
+    await tap(p, "[data-a=gnas]");
+    let r = await p.evaluate(() =>
+      kept()
+        .rdvs.map((z) => [z.nm, z.d, z.h, z.wh, z.p, z.rs].join())
+        .join(),
+    );
+    ok(who, "appointment saved", r === "Client de passage,2027-01-21,10:00,Vidange,80000,r1", r);
+    await tap(p, "main [data-a=gnan]");
+    await p.selectOption("[data-gna=ci]", "c1");
+    await wait(p);
+    await type(p, "[data-gna=h]", "10:15");
+    await p.selectOption("[data-gna=rs]", "r1");
+    await tap(p, "[data-a=gnas]");
+    ok(
+      who,
+      "same mechanic, same time: asked first",
+      await p.evaluate(() => kept().rdvs.length === 1 && !!GA.ck),
+    );
+    await tap(p, "[data-a=gnas][data-ok]");
+    ok(who, "saved anyway", (await p.evaluate(() => kept().rdvs.length)) === 2);
+    await tap(p, "main [data-a=gnao]");
+    await tap(p, "[data-a=gnak]");
+    r = await p.evaluate(() =>
+      [
+        V,
+        tab().id === "a" + S.rdvs[0].id,
+        tab()
+          .items.map((l) => l.n + l.p)
+          .join("+"),
+      ].join(),
+    );
+    ok(who, "arrived: the sale is ready", r === "tab,true,Vidange80000", r);
+    await tap(p, "main [data-a=kpadd]");
+    r = await p.evaluate(() => S.menu.findIndex((m) => m.n === "Diagnostic"));
+    await tap(p, `main [data-a=gnm][data-i="${r}"]`);
+    r = await p.evaluate(() =>
+      kept()
+        .tabs[0].items.map((l) => [l.n, l.p, l.q, l.pid || ""].join())
+        .join(";"),
+    );
+    ok(
+      who,
+      "a part and labour on the same sale",
+      r === "Vidange,80000,1,;Filtre,80000,1,p1;Diagnostic,150000,1,",
+      r,
+    );
+    if (role === "admin") {
+      await p.evaluate(() => {
+        S.jobs = [{ id: "j1", no: "1", n: "Toyota RC 1234", ci: "c1", am: 0, at: "1" }];
+        KP = { ...KP0(), v: "prd", id: "p1" };
+        OPN.kpls = 1;
+        V = "stk";
+        R();
+      });
+      await p.fill("#kplq", "2");
+      await p.selectOption("#kplw", "6");
+      await p.selectOption("#kplj", "j1");
+      await tap(p, "[data-a=kplo]");
+      r = await p.evaluate(() => [kpS(kpOf("p1")).q, kept().stks[1].jb, gnFigs().j1.gd].join());
+      ok(who, "two parts taken from the stock for a repair", r === "8,j1,100000", r);
+    }
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
+// Who only looks: sees the pages of section 32, and no button that changes anything
+async function look(b, screen, role) {
+  const who = screen + ", every kind, " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await p.evaluate(() => {
+      gnPick("garage");
+      S.cfg.md.rec = 1;
+      S.rdvs = [{ id: "a1", d: iso(new Date()), h: "10:00", du: 30, nm: "X", st: "", at: "1" }];
+      S.clis = [{ id: "c1", n: "Y", tel: "620000000", at: "1" }];
+      S.plns = [
+        { id: "p1", ci: "c1", n: "Mois", a: 100000, t: 1, ev: "m", d0: "2027-01-05", ds: [], dl: 5, at: "1" },
+      ];
+      S.jobs = [{ id: "j1", no: "1", n: "Z", am: 900000, at: "1" }];
+    });
+    const r = await p.evaluate(() => {
+      const o = [],
+        ed = /^(gnan|gnae|gnas|gnak|gnam|gnax|gnp[1egnsvx]|gnt[ax]|gnj[bensvxzq]|gnra|gnrx|svc[nesxqt])$/,
+        see = (n) => {
+          R();
+          document.querySelectorAll("main [data-a]").forEach((e) => {
+            if (e.offsetParent && ed.test(e.dataset.a)) o.push(n + ":" + e.dataset.a);
+          });
+          if (document.querySelector("main [data-gna],main [data-gnp],main [data-gnj],main [data-gnm]"))
+            o.push(n + ": field");
+        };
+      for (const [v, g] of [
+        ["agd", () => 0],
+        ["agd", () => (GA.id = "a1")],
+        ["agd", () => (GA.w = { d: "", h: "" })],
+        ["job", () => 0],
+        ["job", () => (GJ.id = "j1")],
+        ["abo", () => 0],
+        ["abo", () => (GP.id = "p1")],
+      ]) {
+        gnTop();
+        g();
+        V = v;
+        see(v);
+        if (V !== v) o.push(v + " not shown");
+      }
+      const n0 = cj([S.rdvs, S.plns, S.jobs, S.rec]);
+      gnTop();
+      GP.id = "p1";
+      GA.id = "a1";
+      GJ.id = "j1";
+      ["gnp1", "gnps", "gnpx", "gnpx", "gnam", "gnak", "gnjz", "gnjz", "gnjv"].forEach((a) =>
+        gnClick(a, { dataset: { k: "2027-01", w: "no" } }),
+      );
+      if (cj([S.rdvs, S.plns, S.jobs, S.rec]) !== n0) o.push("changed");
+      return o;
+    });
+    ok(who, "sees everything, changes nothing", !r.length, r);
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
 (async () => {
   markers();
   names();
@@ -937,7 +1420,22 @@ async function shopCig(b, screen, role) {
         [shopCig, "phone", "admin"],
         [shopCig, "tablet", "accountant"],
         [shopCig, "phone", "viewer"],
+        [kinds, "phone", "admin"],
+        [kinds, "tablet", "admin"],
+        [school, "phone", "admin"],
+        [school, "tablet", "staff"],
+        [site, "phone", "admin"],
+        [site, "tablet", "staff"],
+        [garage, "phone", "admin"],
+        [garage, "tablet", "staff"],
+        [look, "phone", "accountant"],
+        [look, "tablet", "viewer"],
       ]);
+  // ONLY=garage,site node tests/check.js: only these, while working. A release needs the whole run
+  if (process.env.ONLY) {
+    const w = process.env.ONLY.split(",");
+    jobs.splice(0, jobs.length, ...jobs.filter((j) => w.includes(j[0].name)));
+  }
   const next = async () => {
     for (let j; (j = jobs.shift());) await j[0](b, j[1], j[2]);
   };

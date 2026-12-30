@@ -1458,6 +1458,177 @@ async function look(b, screen, role) {
   }
   if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
 }
+
+// The books of a services company, by hand: opening balances, an entry, equipment, a month's payroll, its taxes, the year.
+// Then the same pages for the accountant, who reads and changes nothing
+async function ledger(b, screen, role) {
+  const who = screen + ", books " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await p.evaluate((role) => {
+      Object.assign(S.cfg, { name: "Essai Services", btype: "svc", tvaDirect: 1 });
+      S.cloud.co = "essai";
+      const y = wday().slice(0, 4),
+        at = y + "-01-02T10:00:00.000Z";
+      S.cig = { id: "cfg", start: y + "-01-01", open: { cash: 2000000, bank: 10000000 } };
+      S.cig.sal = {
+        cfg: {},
+        st: [{ id: "s1", n: "Bah Aminata", base: 2000000, cn: 1, ct: "CDI", m: "bank" }],
+        mo: {},
+      };
+      S.exps = [
+        {
+          id: "a1",
+          no: "1",
+          d: y + "-01-01",
+          cat: "invt",
+          amt: 5900000,
+          tva: 900000,
+          m: "bank",
+          payee: "Groupe",
+          at,
+        },
+        { id: "a2", no: "2", d: y + "-01-01", cat: "entr", amt: 300000, m: "cash", payee: "Garage", at },
+      ];
+      if (role !== "admin")
+        S.exps.push({
+          id: "od1",
+          ty: "od",
+          dd: y + "-01-01",
+          lb: "Essai",
+          rf: "",
+          L: [
+            { a: "658000", ti: "", dr: 1000, cr: 0 },
+            { a: "401100", ti: "X", dr: 0, cr: 1000 },
+          ],
+          by: "A",
+          at,
+        });
+      save();
+      R();
+    }, role);
+    await go(p, "cgrep");
+    await tap(p, "main [data-a=glgo]");
+    const right = (what) =>
+      p
+        .evaluate(() => {
+          const y = wday().slice(0, 4),
+            a = y + "-01-01",
+            z = y + "-12-31",
+            Y = acYear(+y),
+            c = {};
+          glAll(z).forEach((r) => (c[r.pc] = (c[r.pc] || 0) + r.dr - r.cr));
+          return {
+            piece: Object.keys(c).filter((k) => Math.round(c[k])),
+            chk: glChecks(a, z)
+              .slice(0, 2)
+              .map((q) => !!q[0]),
+            ot: glRes(a, z).ot,
+            bil: Math.round(Y.N.BZ.v - Y.N.DZ.v - ((Y.N.GAP || {}).v || 0)),
+            flx: Y.gap,
+          };
+        })
+        .then((r) =>
+          ok(
+            who,
+            what + ": the books agree",
+            !r.piece.length && r.chk.every(Boolean) && !r.ot && !r.bil && !r.flx,
+            r,
+          ),
+        );
+    if (role !== "admin") {
+      for (const k of ["bal", "acc", "yr", "dmu", "pay", "im", "ent", "open", "num"]) {
+        await tap(p, `main .gltb [data-v=${k}]`);
+        const n = await p
+          .locator(
+            ["glnew", "gled", "glxq", "glope", "glna", "acin", "acpv", "acds", "acwa", "acys"]
+              .map((q) => `main [data-a=${q}]:visible`)
+              .join(","),
+          )
+          .count();
+        ok(who, k + ": nothing to change", !n, n);
+      }
+      await right("read only");
+      ok(who, "no error in the page", !p.errs.length, p.errs);
+      return;
+    }
+    // opening balances
+    await tap(p, "main .gltb [data-v=open]");
+    await tap(p, "main [data-a=glope]");
+    await type(p, "#gla0", "101");
+    await type(p, "#glc0", "12M");
+    await tap(p, "main [data-a=glsv]");
+    ok(who, "opening balances", await p.evaluate(() => !glBal(glSt(), wday()).some((z) => z.a === glGap)));
+    // an entry: refused while it does not balance, then kept
+    await tap(p, "main .gltb [data-v=ent]");
+    await tap(p, "main [data-a=glnew]");
+    await type(p, "#gled", await p.evaluate(() => wday()));
+    await type(p, "#glel", "Facture à recevoir");
+    await type(p, "#gla0", "605700");
+    await type(p, "#gld0", "250 000");
+    await type(p, "#gla1", "408100");
+    await type(p, "#glc1", "200 000");
+    await tap(p, "main [data-a=glsv]");
+    ok(who, "an entry that does not balance is refused", await p.evaluate(() => !glOds().length));
+    await type(p, "#glc1", "250 000");
+    await tap(p, "main [data-a=glsv]");
+    ok(
+      who,
+      "an entry by hand is kept",
+      await p.evaluate(() => glOds().length === 1 && glOds()[0].L[1].cr === 250000),
+    );
+    await right("entry");
+    // equipment from the expense that paid it
+    await tap(p, "main .gltb [data-v=im]");
+    await tap(p, "main [data-a=acin][data-z=a1]");
+    await tap(p, "main [data-a=acis]");
+    ok(
+      who,
+      "equipment kept",
+      await p.evaluate(() => acIms().length === 1 && acIms()[0].v === 5000000 && !acWait().length),
+    );
+    await right("equipment");
+    // payroll and taxes of the month
+    await p.evaluate(() => {
+      AC.mo = wday().slice(0, 7);
+    });
+    await tap(p, "main .gltb [data-v=pay]");
+    await tap(p, "main [data-a=acpv]");
+    ok(who, "payroll kept", await p.evaluate(() => acPays().length === 1 && acPays()[0].L[0].br === 2500000));
+    await right("payroll");
+    await tap(p, "main .gltb [data-v=dmu]");
+    await tap(p, "main [data-a=acds]");
+    ok(who, "taxes marked as declared", await p.evaluate(() => !!glRec("dmu" + AC.mo).dn));
+    ok(
+      who,
+      "the VAT of a declared month goes to VAT due",
+      await p.evaluate(() => {
+        const mo = AC.mo,
+          q = glRec("dmu" + mo).dn.T,
+          L = glAll(acMe(mo)).filter((r) => r.j === "TV"),
+          v = (a) => L.filter((r) => r.a === glA(a)).reduce((x, r) => x + r.dr - r.cr, 0);
+        return v("443000") === q.col && v("445000") === -q.ded && v("444100") === q.ded - q.col;
+      }),
+    );
+    for (const k of ["dmu", "yr", "pay"]) {
+      await tap(p, `main .gltb [data-v=${k}]`);
+      ok(
+        who,
+        k + ": says that an accountant must check",
+        (await p.locator("main .acn:visible").count()) === 1,
+      );
+    }
+    await tap(p, "main .gltb [data-v=yr]");
+    await type(p, "#ac-is", "100 000");
+    await tap(p, "main [data-a=acys]");
+    ok(who, "tax of the year kept", await p.evaluate(() => acYr(+wday().slice(0, 4)).is === 100000));
+    await right("year");
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
 (async () => {
   markers();
   names();
@@ -1482,6 +1653,9 @@ async function look(b, screen, role) {
         [garage, "tablet", "staff"],
         [look, "phone", "accountant"],
         [look, "tablet", "viewer"],
+        [ledger, "phone", "admin"],
+        [ledger, "tablet", "accountant"],
+        [ledger, "phone", "viewer"],
       ]);
   // ONLY=garage,site node tests/check.js: only these, while working. A release needs the whole run
   if (process.env.ONLY) {

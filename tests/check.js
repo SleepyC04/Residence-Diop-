@@ -1642,6 +1642,43 @@ async function ledger(b, screen, role) {
       }),
     );
     await tap(p, "main [data-a=acyv][data-v=bil]");
+    ok(
+      who,
+      "a minimum tax paid is not a cost: it goes against the tax of the year",
+      await p.evaluate(() => {
+        const y = acYrN(),
+          d = acYear(y).to,
+          r0 = acYear(y).I.XI;
+        S.exps.push({
+          id: "chkimf",
+          no: "9",
+          cat: "impo",
+          m: "bank",
+          d,
+          amt: 5e5,
+          payee: "DGI",
+          note: "IMF",
+        });
+        GLM = null;
+        const Y = acYear(y),
+          z = Y.B.find((q) => q.a === glA("441000"));
+        S.exps = S.exps.filter((e) => e.id !== "chkimf");
+        GLM = null;
+        return Y.I.XI === r0 && z && z.dr === 5e5;
+      }),
+    );
+    ok(
+      who,
+      "who owes what equals the customers and suppliers of the balance sheet",
+      await p.evaluate(() => {
+        const Y = acYear(acYrN());
+        return ["41", "40"].every((c, i) => {
+          const L = glAgeR(c, Y.to),
+            v = Y.L.filter((q) => q[0].startsWith(c) && (i ? q[1] < 0 : q[1] > 0));
+          return (L.length ? L[L.length - 1].v : 0) === v.reduce((a, q) => a + Math.abs(q[1]), 0);
+        });
+      }),
+    );
     await type(p, "#ac-is", "100 000");
     await tap(p, "main [data-a=acys]");
     ok(who, "tax of the year kept", await p.evaluate(() => acYr(+wday().slice(0, 4)).is === 100000));

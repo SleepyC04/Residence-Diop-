@@ -2757,8 +2757,13 @@ button:focus-visible {
   border-radius: 0;
   border-bottom-color: var(--bd);
 }
-.gtx .bk:not(.bs) {
+/* bn: a stay begun the month before, its name again on the 1st */
+.gtx .bk:not(.bs, .bn) {
   color: transparent;
+}
+.gtx .bk.bn {
+  position: relative;
+  z-index: 1;
 }
 .gtx .bk.bs {
   border-radius: 10px 0 0 10px;
@@ -2769,7 +2774,7 @@ button:focus-visible {
   border-radius: 0 10px 10px 0;
 }
 /* the name runs over the nights of the booking (--n) and stops there, so two short stays never overlap */
-.gtx .bk.bs > span {
+.gtx .bk > span {
   display: block;
   width: calc(var(--n) * (100% + 9px) - 9px);
   overflow: hidden;
@@ -3789,7 +3794,7 @@ main.v-cgrep .smr {
   background: rgba(40, 170, 105, 0.34);
   color: #b4f0d2;
 }
-:root[data-theme="dark"] .gtx .bk:not(.bs) {
+:root[data-theme="dark"] .gtx .bk:not(.bs, .bn) {
   color: transparent;
 }
 /* ---- v111: room tiles ---- */
@@ -8502,7 +8507,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 142;
+const APPV = 143;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -10828,7 +10833,7 @@ function vCigSoon() {
 }
 // ---------- Cigale: the money-out add-on (expenses, transfers between tills, cash position) ----------
 // Switched on per company by BigAnt (companies.addons); the server refuses expenses for a company without it.
-let CP = { from: iso(new Date()).slice(0, 8) + "01", to: iso(new Date()) },
+let CP = { from: iso(new Date()).slice(0, 8) + "01", to: iso(new Date()), k: "m" },
   CE = null,
   CO = null,
   CGBK = "cig",
@@ -15129,6 +15134,7 @@ function bdAffCard() {
     a = q.on ? cgAmt(q.a) : 0,
     A0 = bdAns(null);
   if (!A0.low) return "";
+  if (q.mo > bdMoZ()) q.mo = bdMoZ();
   let o = "";
   if (a > 0) {
     const T = bdAffX(a, q.mo),
@@ -15157,7 +15163,7 @@ function bdAffCard() {
         : "") +
       `<button class="btn s" data-a="cgbdpl" style="margin-top:10px">${t("bd_afp")}</button></div>`;
   }
-  return `<div class="card"><b class="bdh">${t("bd_af")}</b><div class="two"><div><label for="bdafa">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bdafa" data-bw="afa" inputmode="text" autocomplete="off" placeholder="30M" value="${esc(q.a)}"></div><div><label for="bdafm">${t("cgplmon")}</label><select id="bdafm" data-bw="afm">${bdMoOpt(q.mo)}</select></div></div><button class="btn s" data-a="cgbdaf">${t("bd_afb")}</button>${o}</div>`;
+  return `<div class="card"><b class="bdh">${t("bd_af")}</b><div class="two"><div><label for="bdafa">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bdafa" data-bw="afa" inputmode="text" autocomplete="off" placeholder="30M" value="${esc(q.a)}"></div><div><label for="bdafm">${t("cgplmon")}</label><select id="bdafm" data-bw="afm">${bdMoOpt(q.mo, bdMoN())}</select></div></div><button class="btn s" data-a="cgbdaf">${t("bd_afb")}</button>${o}</div>`;
 }
 // so far this year: the months over, budget (as agreed when the year began) against real, and the lines furthest off
 function bdSoFar(G) {
@@ -15456,6 +15462,10 @@ function bdSay(X) {
   );
   return L;
 }
+// the months the forecast covers: it stops where there is no budget (December from 1 January on), so an expense tried
+// after that would change nothing and always look affordable
+const bdMoN = () => bdMem("mon", () => bdHor(null).length),
+  bdMoZ = () => cgMoAdd(cgMo(), bdMoN() - 1);
 const bdMoOpt = (v, n) =>
   Array.from({ length: n || 13 }, (_, i) => cgMoAdd(cgMo(), i))
     .concat(v && v > cgMoAdd(cgMo(), (n || 13) - 1) ? [v] : [])
@@ -15510,14 +15520,14 @@ function vBudTry(ad) {
   c +=
     `<div class="card"><b class="bdh">${t("bd_if")}</b><div class="chips" style="margin:8px 0 0">${[-30, -20, -10, 0, 10, 20].map((p) => chip("cgbdw", X.w === p, `data-w="${p}"`, p ? bdPct(p) : t("bd_if0"))).join("")}${pace ? chip("cgbdw", X.w === pace, `data-w="${pace}"`, t("bd_pc3").replace("{p}", bdPct(pace))) : ""}</div>` +
     (ad
-      ? `<div class="two"><div><label for="bkw">${t("bd_ifp")}</label><input id="bkw" data-bw="w" inputmode="text" autocomplete="off" placeholder="0" value="${X.w || ""}"></div><div><label for="bkf">${t("cgplfrom")}</label><select id="bkf" data-bw="fm">${bdMoOpt(X.fm)}</select></div></div>`
+      ? `<div class="two"><div><label for="bkw">${t("bd_ifp")}</label><input id="bkw" data-bw="w" inputmode="text" autocomplete="off" placeholder="0" value="${X.w || ""}"></div><div><label for="bkf">${t("cgplfrom")}</label><select id="bkf" data-bw="fm">${bdMoOpt(X.fm, bdMoN())}</select></div></div>`
       : "") +
     `<p class="mut" style="font-size:13px;margin:8px 0 0">${t("bd_ifh")}</p></div>`;
   if (ad) {
     const L = bdTryPl(),
       row = ([p, mo]) => {
         const o = X.it[p.id] || {};
-        return `<div class="bdtr${o.off ? " of" : ""}"><button class="chip${o.off ? "" : " on"}" data-a="cgbtf" data-z="${esc(p.id)}" aria-pressed="${!o.off}" aria-label="${esc(p.lb)}">${o.off ? "○" : "✓"}</button><span class="nm"><b>${esc(p.lb)}</b><span class="mut">${p.dir === "in" ? t("bd_in") + " · " : ""}${p.rep ? cgRepP(p) : esc(cgMoL(mo))}</span></span>${o.off ? "" : `<input data-bw="a" data-z="${esc(p.id)}" inputmode="text" autocomplete="off" aria-label="${esc(t("cgamt") + " " + p.lb)}" class="${o.a ? "ch" : ""}" value="${nn(o.a || p.amt)}">${p.rep ? "" : `<select data-bw="to" data-z="${esc(p.id)}" aria-label="${esc(t("cgplmon") + " " + p.lb)}" class="${o.to ? "ch" : ""}">${bdMoOpt(o.to || mo)}</select>`}`}</div>`;
+        return `<div class="bdtr${o.off ? " of" : ""}"><button class="chip${o.off ? "" : " on"}" data-a="cgbtf" data-z="${esc(p.id)}" aria-pressed="${!o.off}" aria-label="${esc(p.lb)}">${o.off ? "○" : "✓"}</button><span class="nm"><b>${esc(p.lb)}</b><span class="mut">${p.dir === "in" ? t("bd_in") + " · " : ""}${p.rep ? cgRepP(p) : esc(cgMoL(mo))}</span></span>${o.off ? "" : `<input data-bw="a" data-z="${esc(p.id)}" inputmode="text" autocomplete="off" aria-label="${esc(t("cgamt") + " " + p.lb)}" class="${o.a ? "ch" : ""}" value="${nn(o.a || p.amt)}">${p.rep ? "" : `<select data-bw="to" data-z="${esc(p.id)}" aria-label="${esc(t("cgplmon") + " " + p.lb)}" class="${o.to ? "ch" : ""}">${bdMoOpt(o.to || mo, bdMoN())}</select>`}`}</div>`;
       },
       one = L.filter(([p]) => !p.rep),
       mon = L.filter(([p]) => p.rep),
@@ -15533,7 +15543,7 @@ function vBudTry(ad) {
       )
       .join(
         "",
-      )}</div><div class="two"><div><label for="bkl">${t("cgpllb")}</label><input id="bkl" data-bw="nlb" autocomplete="off" maxlength="60" placeholder="${esc(t(na.dir === "in" ? "bd_t2i" : "bd_t2p"))}" value="${esc(na.lb)}"></div><div><label for="bka">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bka" data-bw="na" inputmode="text" autocomplete="off" placeholder="0" value="${esc(na.a)}"></div></div><div class="two"><div><label for="bkr">${t("cgplrep")}</label><select id="bkr" data-bw="nrep"><option value="0"${na.rep ? "" : " selected"}>${t("cgplonce")}</option><option value="1"${na.rep ? " selected" : ""}>${t("cgmonthly")}</option></select></div><div><label for="bkm">${t(na.rep ? "cgplfrom" : "cgplmon")}</label><select id="bkm" data-bw="nmo">${bdMoOpt(na.mo)}</select></div></div>${
+      )}</div><div class="two"><div><label for="bkl">${t("cgpllb")}</label><input id="bkl" data-bw="nlb" autocomplete="off" maxlength="60" placeholder="${esc(t(na.dir === "in" ? "bd_t2i" : "bd_t2p"))}" value="${esc(na.lb)}"></div><div><label for="bka">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bka" data-bw="na" inputmode="text" autocomplete="off" placeholder="0" value="${esc(na.a)}"></div></div><div class="two"><div><label for="bkr">${t("cgplrep")}</label><select id="bkr" data-bw="nrep"><option value="0"${na.rep ? "" : " selected"}>${t("cgplonce")}</option><option value="1"${na.rep ? " selected" : ""}>${t("cgmonthly")}</option></select></div><div><label for="bkm">${t(na.rep ? "cgplfrom" : "cgplmon")}</label><select id="bkm" data-bw="nmo">${bdMoOpt(na.mo, bdMoN())}</select></div></div>${
       na.dir === "out"
         ? `<label for="bkk">${t("cgcat")}</label><select id="bkk" data-bw="nk"><option value="">${t("cgpick")}</option>${bdKeys(
             "out",
@@ -15654,6 +15664,7 @@ function bdProp(X0) {
   return bdOnce(() => {
     let X = JSON.parse(JSON.stringify(X0)),
       best = bdAns(X);
+    const z = bdMoZ();
     const L = bdTryPl()
       .filter(
         ([p]) =>
@@ -15668,7 +15679,7 @@ function bdProp(X0) {
       if (best.free >= 0) break;
       const was = (X.it[p.id] || {}).to || mo;
       let keep = null;
-      for (let m = cgMoAdd(was, 1); m <= cgMoAdd(cgMo(), 12); m = cgMoAdd(m, 1)) {
+      for (let m = cgMoAdd(was, 1); m <= z; m = cgMoAdd(m, 1)) {
         const Y = JSON.parse(JSON.stringify(X));
         Y.it[p.id] = Object.assign(Y.it[p.id] || {}, { to: m });
         const A = bdAns(Y);
@@ -17400,6 +17411,10 @@ function cgPlClick(a, b) {
       v.d = v.mo + "-01";
       v.day = "";
     }
+    // every 3 months or every year, changed later without touching its month: it still starts when it did. Without this,
+    // an item every 3 months since November 2026, changed in 2027, started again in November 2027 only
+    const o0 = (c.id && S.exps && S.exps.find((z) => z.id === c.id)) || {},
+      same = (v.rep === 2 || v.rep === 3) && o0.rep === v.rep && !!o0.mo && +o0.mo.slice(5) === +c.ym;
     // every 3 months: the first month is in this year (a start already past keeps the same rhythm)
     if (v.rep === 3) {
       v.mo = cgMo().slice(0, 4) + "-" + String(Math.min(12, Math.max(1, +c.ym || 1))).padStart(2, "0");
@@ -17410,6 +17425,10 @@ function cgPlClick(a, b) {
         cm = cgMo(),
         y = +cm.slice(0, 4) + (ym < +cm.slice(5) ? 1 : 0);
       v.mo = y + "-" + String(ym).padStart(2, "0");
+      v.d = v.mo + "-01";
+    }
+    if (same) {
+      v.mo = o0.mo;
       v.d = v.mo + "-01";
     }
     S.exps = S.exps || [];
@@ -18190,13 +18209,14 @@ function cigClick(a, b) {
       CP = {
         from: iso(new Date(n.getFullYear(), n.getMonth() - 1, 1)),
         to: iso(new Date(n.getFullYear(), n.getMonth(), 0)),
+        k: r,
       };
     else {
       const s0 =
         r === "m"
           ? new Date(n.getFullYear(), n.getMonth(), 1)
           : new Date(n.getFullYear(), n.getMonth(), n.getDate() - (+r > 0 ? +r - 1 : 0));
-      CP = { from: iso(s0), to: iso(n) };
+      CP = { from: iso(s0), to: iso(n), k: r };
     }
     return true;
   }
@@ -18814,8 +18834,28 @@ let RPD = "";
 function rpDay() {
   const d = wday();
   if (!RPD) RPD = iso(new Date());
-  if (d !== RPD && RP.from === RP.to && RP.from === RPD) RP = { from: d, to: d };
+  if (d !== RPD) {
+    const P = perNext(RP, RPD, d);
+    RP = P === RP && RP.from === RP.to && RP.from === RPD ? { from: d, to: d } : P;
+  }
   RPD = d;
+}
+// An app left open past midnight: a period chosen with its button (k) follows the date, dates typed by hand stay
+function perNext(P, d0, d) {
+  const k = P.k,
+    o = k && perR(new Date(d0 + "T12:00:00"))[k];
+  if (!o || o[0] !== P.from || o[1] !== P.to) return P;
+  const [from, to] = perR(new Date(d + "T12:00:00"))[k];
+  return { from, to, k };
+}
+// the same for Cigale's dates and for the bookings calendar when it shows the month in progress
+let DAYK = iso(new Date());
+function newDay() {
+  const d = iso(new Date());
+  if (d === DAYK) return;
+  if (RM === DAYK.slice(0, 7)) RM = d.slice(0, 7);
+  CP = perNext(CP, DAYK, d);
+  DAYK = d;
 }
 const shDiff = (s) => SHM.reduce((a, m) => a + (s.cnt[m] || 0) - (s.exp[m] || 0), 0);
 const shDT = (v) =>
@@ -21774,9 +21814,10 @@ function vRes() {
             same = (a, b) => a && b && key(a) === key(b) && a.name === b.name && a.st === b.st,
             sp = same(c, pv),
             sn = same(c, nx);
-          let len = 1; // nights from here to the end of the booking, for the name
-          if (!sp) while (same(c, MX[ri][d + len])) len++;
-          return `<td class="bk ${c.st} ${dcls(d)}${sp ? "" : " bs"}${sn ? "" : " be"}" ${base}${c.bid ? ` data-b="${c.bid}"` : ""}${c.tid !== undefined ? ` data-t="${c.tid}"` : ""}${c.rno ? ` data-n="${esc(c.rno)}"` : ""}${c.mid ? ` data-m="${c.mid}"` : ""}>${sp ? esc(c.name) : `<span style="--n:${len}">${esc(c.name)}</span>`}</td>`;
+          // nights from here to the end of the booking, for the name (again on the 1st for a stay begun before)
+          let len = 1;
+          if (!sp || d === 1) while (same(c, MX[ri][d + len])) len++;
+          return `<td class="bk ${c.st} ${dcls(d)}${sp ? (d === 1 ? " bn" : "") : " bs"}${sn ? "" : " be"}" ${base}${c.bid ? ` data-b="${c.bid}"` : ""}${c.tid !== undefined ? ` data-t="${c.tid}"` : ""}${c.rno ? ` data-n="${esc(c.rno)}"` : ""}${c.mid ? ` data-m="${c.mid}"` : ""}>${sp && d > 1 ? esc(c.name) : `<span style="--n:${len}">${esc(c.name)}</span>`}</td>`;
         })(),
       );
     });
@@ -21792,7 +21833,10 @@ function vRes() {
     setTimeout(() => {
       const w = document.querySelector(".gw"),
         c = document.querySelector(".gtx th.tdy");
-      if (w && c) w.scrollLeft = Math.max(0, c.offsetLeft - 64 - 2 * c.offsetWidth);
+      // measured from the calendar itself: from the page, the menu on the left counted too and hid today on the 1st
+      if (w && c)
+        w.scrollLeft +=
+          c.getBoundingClientRect().left - w.getBoundingClientRect().left - 64 - 2 * c.offsetWidth;
     }, 0);
   }
   o += `<div class="gw"><table class="gt gtx"><tr><th class="st"></th>${hd.join("")}</tr>${S.rooms.map((r, ri) => `<tr><td class="st"><b>${esc(shn(r.n))}</b></td>${CH[ri].join("")}</tr>`).join("")}<tr class="sum"><td class="st">Σ</td>${NS.map((k, i) => `<td class="tot ${dcls(i + 1)}">${k}</td>`).join("")}</tr></table></div>`;
@@ -25631,6 +25675,7 @@ document.addEventListener("click", async (e) => {
     RF = RQ = "";
     V = n.dataset.v;
     if (V === "cgbud") BUD = bdOpen(BUD);
+    newDay();
     if (V === "rep") rpDay();
     R();
     if (V === "set" && sb) loadMem();
@@ -27930,6 +27975,8 @@ setInterval(() => {
     a = document.activeElement;
   if (DPH && k !== DPH) {
     if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return;
+    newDay();
+    if (V === "rep") rpDay();
     if (SES && ["res", "tabs", "tab", "rep"].includes(V)) R();
   }
   DPH = k;

@@ -373,6 +373,58 @@ async function cigale(p, who) {
   ok(who, "Cigale, the printed list of expenses has the page's total", l.n === 1 && l.tot === l.out, l);
   await p.click("#rc .rcx");
   await wait(p);
+  // changed in January, an item planned every 3 months since November keeps its months
+  await p.evaluate(() => {
+    const e = {
+      id: "pq3",
+      ty: "pl",
+      lb: "Trimestre",
+      dir: "out",
+      amt: 2000000,
+      m: "bank",
+      cat: "div",
+      day: "",
+    };
+    S.exps.push({ ...e, rep: 3, mo: "2026-11", d: "2026-11-01", by: "Awa", at: new Date().toISOString() });
+    CPL = cgPlEdit(S.exps.find((z) => z.id === "pq3"));
+    CGBK = "cgmon";
+    V = "cgpl";
+    R();
+  });
+  await wait(p);
+  await p.fill("#app [data-cp2=amt]", "3000000");
+  await tap("cgps");
+  const q3 = await p.evaluate(() => {
+    const e = S.exps.find((z) => z.id === "pq3");
+    return [e.amt, ...["2027-02", "2027-05", "2027-08", "2027-11"].filter((m) => cgPlOn(e, m))].join();
+  });
+  ok(
+    who,
+    "Cigale, every 3 months stays so when changed",
+    q3 === "3000000,2027-02,2027-05,2027-08,2027-11",
+    q3,
+  );
+  // the budget offers no month after its last one
+  await p.evaluate(() => {
+    S.exps.push({
+      id: "bud2027-in-b_bar",
+      ty: "bud",
+      y: 2027,
+      dir: "in",
+      k: "b_bar",
+      v: Array(12).fill(1e6),
+    });
+    V = "cgbud";
+    BUD = bdOpen(null);
+    R();
+  });
+  await wait(p);
+  const lm = await p.locator("#bdafm option").evaluateAll((l) => l[l.length - 1].value);
+  ok(who, "Budget, no month offered after the last budget", lm === "2027-12", lm);
+  await p.evaluate(() => {
+    S.exps = S.exps.filter((e) => e.id !== "pq3" && e.ty !== "bud");
+    save();
+  });
   await go(p, "cgrep");
   await tap("cglk", '[data-mo="2026-12"]');
   await tap("cglkg");

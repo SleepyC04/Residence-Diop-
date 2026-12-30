@@ -11342,16 +11342,6 @@ function vSetL() {
     (isHotel() ? inp("tour", "tourS", 1) + inp("roomRate", "rr", 1) : "") +
     inp("cardFee", "cardfeeS", 1) +
     `<p class="mut">${t("chk")}</p></div>` +
-    (isShop()
-      ? `<div class="card" data-g="biz"><b>${t("kp_qt_t")}</b><p class="mut" style="margin:4px 0 0">${t("kp_qt_h")}</p>${sel(
-          "qt",
-          "kp_qt_l",
-          [
-            [0, "no"],
-            [1, "yes"],
-          ],
-        )}</div>`
-      : "") +
     (isHotel()
       ? `<div class="card" data-g="tax"><b>${t("hrs")}</b><p class="mut" style="margin:4px 0 0">${t("hrsh")}</p><label>${t("cohS")}</label><input data-c="coh" type="time" value="${esc(coT())}"><div class="two"><div><label>${t("lctS")}</label><input data-c="lct" type="time" value="${esc(hhmm(S.cfg.lct) || "14:00")}"></div><div><label>${t("lcpS")}</label><input data-c="lcp" type="number" inputmode="decimal" min="0" value="${esc(S.cfg.lcp || 0)}"></div></div></div>`
       : "") +
@@ -24551,7 +24541,7 @@ async function subChk() {
 // A bill closed twice leaves by itself once one of its receipts is cancelled.
 let LTOK = "";
 function lateCard() {
-  if (isAcc() || isRm() || !["tabs", "res", "rec", "rep"].includes(V)) return "";
+  if (isAcc() || isRm() || !["tabs", "res", "rec", "rep", "abo"].includes(V)) return "";
   const two = (z) => S.rec.filter((r) => !r.void && String(r.id) === z.two),
     l = (S.late || []).filter((z) => !z.two || two(z).length > 1);
   return l
@@ -27014,9 +27004,6 @@ Object.assign(L.fr, {
   kp_ordi: "Marchandises arrivées",
   kp_ordn: "Autres produits",
   kp_ordt: "Bonjour, je voudrais commander :",
-  kp_qt_t: "Devis",
-  kp_qt_h: "Pour un grossiste : faire un devis avec les produits du stock, puis le transformer en vente.",
-  kp_qt_l: "Faire des devis",
 });
 Object.assign(L.en, {
   stk: "Stock",
@@ -27210,9 +27197,6 @@ Object.assign(L.en, {
   kp_ordi: "Goods arrived",
   kp_ordn: "Other products",
   kp_ordt: "Hello, I would like to order:",
-  kp_qt_t: "Quotes",
-  kp_qt_h: "For a wholesaler: make a quote with products from the stock, then turn it into a sale.",
-  kp_qt_l: "Make quotes",
 });
 // a shop's own words, looked up before those of services (LSV)
 const LSH = {

@@ -2771,8 +2771,13 @@ button:focus-visible {
   border-radius: 0;
   border-bottom-color: var(--bd);
 }
-.gtx .bk:not(.bs) {
+/* bn: a stay begun the month before, its name again on the 1st */
+.gtx .bk:not(.bs, .bn) {
   color: transparent;
+}
+.gtx .bk.bn {
+  position: relative;
+  z-index: 1;
 }
 .gtx .bk.bs {
   border-radius: 10px 0 0 10px;
@@ -2783,7 +2788,7 @@ button:focus-visible {
   border-radius: 0 10px 10px 0;
 }
 /* the name runs over the nights of the booking (--n) and stops there, so two short stays never overlap */
-.gtx .bk.bs > span {
+.gtx .bk > span {
   display: block;
   width: calc(var(--n) * (100% + 9px) - 9px);
   overflow: hidden;
@@ -3803,7 +3808,7 @@ main.v-cgrep .smr {
   background: rgba(40, 170, 105, 0.34);
   color: #b4f0d2;
 }
-:root[data-theme="dark"] .gtx .bk:not(.bs) {
+:root[data-theme="dark"] .gtx .bk:not(.bs, .bn) {
   color: transparent;
 }
 /* ---- v111: room tiles ---- */
@@ -4227,7 +4232,7 @@ html.pb #tst {
 main.v-res .pgt {
   flex-basis: 170px;
 }
-/* ---- Grenier (section 30) ---- */
+/* ---- Grenier (section 33) ---- */
 @media (min-width: 600px) and (max-width: 759px) and (min-height: 440px) {
   #apps:has([data-app="grenier"]):has([data-app="cigale"]) .apb {
     padding: 7px 9px;
@@ -4974,7 +4979,7 @@ main.v-login {
 //   8 Wizard and Settings · 9 Menu · 10 Report figures · 11 Cigale · 12 Reports and till close · 13 Correcting a receipt
 //   14 Dates and bill lines · 15 Resting screen · 16 Rooms: stays and moves · 17 Invoice PDF · 18 Bookings and blocks
 //   19 Exports · 20 Sync status, team · 21 Sync · 22 Drawing the screen · 23 Closing a bill · 24 Taps · 25 Fields · 26 Messages
-//   27 Search, account menu, charts (placed before 24) · 30 Grenier, the food store (placed before 27)
+//   27 Search, account menu, charts (placed before 24) · 33 Grenier, the food store (placed before 27)
 // ============================================================================
 // 1. Setup: server connection, data saved on this device
 // ============================================================================
@@ -6546,12 +6551,29 @@ Object.assign(L.fr, {
   cgpldir: "Type",
   cgplout: "Sortie",
   cgplin: "Entrée",
-  cgplday: "Jour du mois (facultatif)",
+  cgplday: "Jour du mois",
   cgplacc: "Arrive sur",
   cgplrep: "Répéter",
   cgplonce: "Une seule fois",
   cgplx: "Annuler ce prévu",
   cgq3: "Tous les 3 mois",
+  cgwk: "Chaque semaine",
+  cgdy: "Chaque jour",
+  cgwkd: "Chaque {d}",
+  cgwkw: "Quel jour",
+  cgwka: "Montant à chaque fois",
+  cgwks: "À partir du",
+  cgwkp: "{a} sur {b} payés",
+  cgwkh: "{e} : en {m}, {n} × {a} = {t}",
+  cgwksq: "Choisissez la date de début.",
+  cgdayn: "Sans jour précis",
+  cgdayd: "Le {d}",
+  cgdayl: "Dernier jour",
+  cgdayl1: "dernier jour du mois",
+  cgpkq4: "C’est déjà payé ?",
+  cgpkh4: "Ne l’annulez pas : les fois suivantes disparaîtraient aussi.",
+  cgpkb4: "Payé cette fois, garder les suivantes",
+  bd_put4: "Mettre ces montants au budget chaque mois",
   cgplfirst: "Premier mois",
   cgplto: "Jusqu’à (facultatif)",
   cgplnoend: "Sans fin",
@@ -6965,12 +6987,29 @@ Object.assign(L.en, {
   cgpldir: "Type",
   cgplout: "Money out",
   cgplin: "Money in",
-  cgplday: "Day of the month (optional)",
+  cgplday: "Day of the month",
   cgplacc: "Arrives in",
   cgplrep: "Repeat",
   cgplonce: "Once",
   cgplx: "Cancel this planned item",
   cgq3: "Every 3 months",
+  cgwk: "Every week",
+  cgdy: "Every day",
+  cgwkd: "Every {d}",
+  cgwkw: "Which day",
+  cgwka: "Amount each time",
+  cgwks: "Starting on",
+  cgwkp: "{a} of {b} paid",
+  cgwkh: "{e}: in {m}, {n} × {a} = {t}",
+  cgwksq: "Choose the start date.",
+  cgdayn: "No set day",
+  cgdayd: "On the {d}",
+  cgdayl: "Last day",
+  cgdayl1: "last day of the month",
+  cgpkq4: "Already paid?",
+  cgpkh4: "Do not cancel it: the next times would disappear too.",
+  cgpkb4: "Paid this time, keep the next ones",
+  bd_put4: "Put these amounts in the budget every month",
   cgplfirst: "First month",
   cgplto: "Until (optional)",
   cgplnoend: "No end",
@@ -7966,6 +8005,20 @@ Object.assign(L.en, {
   mvuntil: "until",
 });
 Object.assign(L.fr, {
+  pc_btn: "Une personne en plus ou en moins",
+  pc_base: "Pers. dans le prix",
+  pc_from: "Dès le",
+  pc_n: "Personnes dans la chambre",
+  pc_w1: "À partir d’une nuit",
+  pc_w2: "Tout le séjour (erreur de saisie)",
+  pc_d: "Première nuit",
+  pc_room: "Le prix de la chambre ne change pas.",
+  pc_same: "Rien ne change sur la note.",
+  pc_all: "{n} pers. pour tout le séjour. Le prix par nuit reste {p}, taxe touristique comprise.",
+  pc_all0: "{n} pers. pour tout le séjour.",
+  pc_del: "Retirer",
+  pc_bk:
+    "Séjour en cours : si quelqu’un arrive ou part, changez le nombre de personnes sur la note de la chambre.",
   crbtn: "↪ Changer de chambre",
   crwhen: "Changement",
   crtoday: "À partir d’aujourd’hui",
@@ -7977,6 +8030,19 @@ Object.assign(L.fr, {
   crdone: "Client déplacé : {r}",
 });
 Object.assign(L.en, {
+  pc_btn: "One guest more or less",
+  pc_base: "Guests in the price",
+  pc_from: "From",
+  pc_n: "Guests in the room",
+  pc_w1: "From a given night",
+  pc_w2: "The whole stay (typing mistake)",
+  pc_d: "First night",
+  pc_room: "The room’s price does not change.",
+  pc_same: "Nothing changes on the bill.",
+  pc_all: "{n} pers. for the whole stay. The price per night stays {p}, tourist tax included.",
+  pc_all0: "{n} pers. for the whole stay.",
+  pc_del: "Remove",
+  pc_bk: "Stay in progress: if someone joins or leaves, change the number of guests on the room’s bill.",
   crbtn: "↪ Change room",
   crwhen: "Change",
   crtoday: "From today",
@@ -8578,7 +8644,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 140;
+const APPV = 143;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -8985,6 +9051,10 @@ const rlab = (r) =>
 const roomP = (x) => (x.notva && x.ttc ? Math.max(0, x.ttc - (x.persons || 1) * S.cfg.tour) : x.rate);
 const exTxt = (N, p) =>
   `${nn(N)} + ${nn(p * S.cfg.tour)} ${t("tour").toLowerCase()} (${p} pers.) = ${nn(N + p * S.cfg.tour)} · ${t("tva_no")}`;
+// The number of guests can change during a stay (someone joins the room or leaves it): x.persons is the number the price
+// was agreed for, x.pch the changes after that, [{ d: first night, n: guests from that night on }], oldest first. Only
+// the tourist tax follows them, night by night; the room's price does not move, so one more guest costs the tax more.
+const perOn = (x, d) => (x.pch || []).reduce((n, z) => (z.d <= d ? z.n : n), x.persons);
 function ownLines(y) {
   const c = S.cfg,
     a = [],
@@ -8993,7 +9063,7 @@ function ownLines(y) {
   } else if (y.nm) {
     stayNights(y).forEach((d) => {
       a.push({ n: rl(y.label), q: 1, p: roomP(y), t: 1, rm: 1, d });
-      a.push({ n: pre + t("tour"), q: y.persons, p: c.tour, t: 0, tour: 1, d });
+      a.push({ n: pre + t("tour"), q: perOn(y, d), p: c.tour, t: 0, tour: 1, d });
     });
   } else {
     a.push({ n: rl(y.label), q: y.nights, p: roomP(y), t: 1, rm: 1 });
@@ -9023,7 +9093,7 @@ function lines(x) {
     if (x.nm) {
       stayNights(x).forEach((d) => {
         a.push({ n: rl(x.label), q: 1, p: roomP(x), t: 1, rm: 1, d });
-        a.push({ n: pre + t("tour"), q: x.persons, p: c.tour, t: 0, tour: 1, d });
+        a.push({ n: pre + t("tour"), q: perOn(x, d), p: c.tour, t: 0, tour: 1, d });
       });
     } else {
       a.push({ n: rl(x.label), q: x.nights, p: roomP(x), t: 1, rm: 1 });
@@ -9360,7 +9430,7 @@ function joinCard(x) {
       .map((y) =>
         y.mv
           ? `<div class="row"><span>${esc(rl(y.label))} <span class="mut">${dlabel(y.ar)} → ${dlabel(y.out)}</span></span></div>`
-          : `<div class="row"><span>${esc(rl(y.label))} <span class="mut">${esc(y.guest)}</span></span><button class="lgb" data-a="unjoin" data-id="${y.id}">${t("unjoin")}</button></div>`,
+          : `<div class="row"><span>${esc(rl(y.label))} <span class="mut">${esc(y.guest)}</span></span><button class="lgb" data-a="unjoin" data-id="${y.id}">${t("unjoin")}</button></div>${perUI(y)}`,
       )
       .join("") +
     (JP
@@ -9600,7 +9670,7 @@ function staySum(x, pr) {
   return (
     pr
       ? [
-          x.persons + " pers.",
+          [x.persons, ...(x.nm && !x.xo ? x.pch || [] : []).map((z) => z.n)].join(" → ") + " pers.",
           x.xo ? "" : nn(p) + (x.ttc && !x.notva ? " " + t("ttcw") + " " : " ") + t("pernight"),
         ]
       : [x.ar ? dshort(x.ar) + (x.out ? " → " + dshort(x.out) : "") : "", ntsL(nts)]
@@ -9646,7 +9716,7 @@ function vTab() {
         : "") +
       (x.xo
         ? `<div style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(136,136,136,.18);font-weight:600">${t("xonote")}</div><label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}">`
-        : `<label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}"><div class="two"><div><label>${t("pers")}</label><input data-f="persons" type="number" inputmode="numeric" value="${x.persons}"></div><div><label>${t("nights")}</label>${x.nm ? `<div style="padding:11px 0;font-weight:700">${stayNights(x).length}</div>` : `<input data-f="nights" type="number" inputmode="numeric" value="${x.nights}">`}</div></div><label>${t("arr")}</label><input data-f="ar" type="date" value="${x.ar || iso(new Date())}">${x.nm ? `<label>${t("outd")}</label><input data-f="out" type="date" value="${x.out || ""}"><button class="btn s" data-a="cout">${x.out && x.out <= iso(new Date()) ? t("reopen") : t("cout")}</button><p class="mut" style="margin:4px 0">${t("couthint")}</p>${awBlock(x)}` : x.ar ? `<button class="btn s" data-a="conv">${t("conv")}</button>` : ""}<label>${t("pricesec")}</label><div class="pbox">${x.notva ? `<b>${nn(x.ttc || x.rate)} ${t("pernight")} · ${t("tva_no")}</b><div class="mut" style="font-size:13px;margin-top:4px">${exTxt(roomP(x), x.persons)}</div>` : `<b>${x.ttc ? nn(x.ttc) + " TTC" : nn(x.rate) + " HT"} ${t("pernight")}</b><div class="mut" style="font-size:13px;margin-top:4px">${calcTxt(x.rate, x.persons)}</div>`}<button class="btn s" data-a="tabprice" style="margin-top:10px">${t("editprice")}</button></div>`);
+        : `<label>${t("guest")}</label><input data-f="guest" value="${esc(x.guest)}"><div class="two"><div><label>${t(x.pch ? "pc_base" : "pers")}</label><input data-f="persons" type="number" inputmode="numeric" value="${x.persons}"></div><div><label>${t("nights")}</label>${x.nm ? `<div style="padding:11px 0;font-weight:700">${stayNights(x).length}</div>` : `<input data-f="nights" type="number" inputmode="numeric" value="${x.nights}">`}</div></div>${perUI(x)}<label>${t("arr")}</label><input data-f="ar" type="date" value="${x.ar || iso(new Date())}">${x.nm ? `<label>${t("outd")}</label><input data-f="out" type="date" value="${x.out || ""}"><button class="btn s" data-a="cout">${x.out && x.out <= iso(new Date()) ? t("reopen") : t("cout")}</button><p class="mut" style="margin:4px 0">${t("couthint")}</p>${awBlock(x)}` : x.ar ? `<button class="btn s" data-a="conv">${t("conv")}</button>` : ""}<label>${t("pricesec")}</label><div class="pbox">${x.notva ? `<b>${nn(x.ttc || x.rate)} ${t("pernight")} · ${t("tva_no")}</b><div class="mut" style="font-size:13px;margin-top:4px">${exTxt(roomP(x), x.persons)}</div>` : `<b>${x.ttc ? nn(x.ttc) + " TTC" : nn(x.rate) + " HT"} ${t("pernight")}</b><div class="mut" style="font-size:13px;margin-top:4px">${calcTxt(x.rate, x.persons)}</div>`}${(x.nm ? x.pch || [] : []).map((z) => `<div class="mut" style="font-size:13px;margin-top:4px">${t("pc_from")} ${dshort(z.d)} : ${x.notva ? exTxt(roomP(x), z.n) : calcTxt(x.rate, z.n)}</div>`).join("")}<button class="btn s" data-a="tabprice" style="margin-top:10px">${t("editprice")}</button></div>`);
   h +=
     (JP || S.tabs.some((y) => y.into === x.id) ? "" : joinCard(x)) +
     `</details>` +
@@ -10901,7 +10971,7 @@ function vCigSoon() {
 }
 // ---------- Cigale: the money-out add-on (expenses, transfers between tills, cash position) ----------
 // Switched on per company by BigAnt (companies.addons); the server refuses expenses for a company without it.
-let CP = { from: iso(new Date()).slice(0, 8) + "01", to: iso(new Date()) },
+let CP = { from: iso(new Date()).slice(0, 8) + "01", to: iso(new Date()), k: "m" },
   CE = null,
   CO = null,
   CGBK = "cig",
@@ -13580,7 +13650,7 @@ function cgPlCand(v) {
   [0, 1, 2, 3].forEach((n) => {
     const mo = cgMoAdd(cm, n);
     cgPlans(mo).forEach((p) => {
-      if (p.dir === "out" && !(p.dn || {})[mo] && (!n || !p.rep)) L.push({ p, mo });
+      if (p.dir === "out" && !cgPlDone(p, mo) && (!n || !p.rep)) L.push({ p, mo });
     });
   });
   return L.filter(
@@ -13987,10 +14057,31 @@ const cgPlEdit = (e) => ({
   ym: String(+(e.mo || cgMo()).slice(5)),
   to: e.to || "",
   mo: e.mo || cgMo(),
+  ds: e.ds || "",
+  wd: String(e.wd === undefined ? 1 : e.wd),
   bx: e.bx === undefined ? "" : String(+!!e.bx),
   cx: 0,
   why: "",
 });
+// every week or day, in the form: the date it starts (today, or the 1st of a later month, until one is chosen), and what
+// it makes for its first full month
+const cgPlDs = (c) => c.ds || (c.mo > cgMo() ? c.mo + "-01" : iso(new Date())),
+  cgPlMul = (c) => c.rep === "4" || c.rep === "5";
+function cgWkH(c) {
+  const ds = cgPlDs(c),
+    a = cgAmt(c.amt),
+    e = { rep: +c.rep, wd: +c.wd, ds, to: c.to };
+  if (!cgPlMul(c) || !(a > 0) || !/^20\d\d-/.test(ds)) return "";
+  const m0 = ds.slice(0, 7),
+    mo = +ds.slice(8) > 1 && !(c.to && c.to <= m0) ? cgMoAdd(m0, 1) : m0,
+    n = cgWks(e, mo).length;
+  return t("cgwkh")
+    .replace("{e}", cgRepP(e))
+    .replace("{m}", cgMoL(mo))
+    .replace("{n}", n)
+    .replace("{a}", nn(a))
+    .replace("{t}", f(n * a));
+}
 // the form of an item planned once, when its line has a budget that month: is it already in that budget, or extra?
 // {v: budget of the line, on: extra}; null when there is nothing to ask
 function cgPlBx(c) {
@@ -14005,15 +14096,86 @@ const cgMoN = (mo) => +mo.slice(0, 4) * 12 + +mo.slice(5, 7) - 1,
     const k = cgMoN(mo) + n;
     return Math.floor(k / 12) + "-" + String((k % 12) + 1).padStart(2, "0");
   };
-// does a planned item fall in a month: once (rep 0), every month (1), every year (2), every 3 months (3), from e.mo until e.to
+// every week (rep 4, on the weekday wd: 0 Sunday to 6 Saturday) and every day (rep 5): amt is the amount of one time, ds the
+// date it starts from. cgWks = its real dates in a month (four or five Mondays). Each date is ticked by itself in dn, so a
+// month can be paid in part: what is counted is the number of dates ticked in the month, so changing the weekday keeps
+// the ones already paid.
+const cgMul = (e) => e.rep === 4 || e.rep === 5,
+  cgWks = (e, mo) => {
+    const s = e.ds || e.mo + "-01",
+      y = +mo.slice(0, 4),
+      m = +mo.slice(5) - 1,
+      n = new Date(y, m + 1, 0).getDate(),
+      L = [];
+    if (mo < s.slice(0, 7) || (e.to && mo > e.to)) return L;
+    let d = e.rep === 5 ? 1 : 1 + ((+e.wd - new Date(y, m, 1).getDay() + 7) % 7);
+    for (; d <= n; d += e.rep === 5 ? 1 : 7) {
+      const x = mo + "-" + String(d).padStart(2, "0");
+      if (x >= s) L.push(x);
+    }
+    return L;
+  },
+  // the times of a month: of = all, pd = paid, n = still to pay
+  cgWkN = (e, mo) => {
+    const of = cgWks(e, mo).length,
+      dn = e.dn || {},
+      pd = dn[mo] ? of : Math.min(of, Object.keys(dn).filter((k) => k.startsWith(mo + "-")).length);
+    return { of, pd, n: of - pd };
+  },
+  // a planned item in a month: all paid, what is left to pay, and the whole amount
+  cgPlDone = (e, mo) => (cgMul(e) ? !cgWkN(e, mo).n : !!(e.dn || {})[mo]),
+  cgPlLeft = (e, mo) => (+e.amt || 0) * (cgMul(e) ? cgWkN(e, mo).n : 1),
+  cgPlAll = (e, mo) => (+e.amt || 0) * (cgMul(e) ? cgWks(e, mo).length : 1),
+  // paid in a month (v = the payment, or "ok"): every week or day, the n oldest times still open (all of them without n)
+  cgPlTick = (e, mo, v, n) => {
+    const dn = Object.assign({}, e.dn || {});
+    if (!cgMul(e)) dn[mo] = v;
+    else
+      cgWks(e, mo)
+        .filter((d) => !dn[d])
+        .slice(0, Math.min(cgWkN(e, mo).n, n || 31))
+        .forEach((d) => (dn[d] = v));
+    e.dn = dn;
+  };
+// does a planned item fall in a month: once (rep 0), every month (1), every year (2), every 3 months (3), every week (4) or day (5),
+// from e.mo until e.to
 const cgPlOn = (e, mo) => {
   const s = e.mo || "";
   if (!e.rep) return s === mo;
+  if (cgMul(e)) return cgWks(e, mo).length > 0;
   if (s > mo || (e.to && e.to < mo)) return false;
   return e.rep === 1 || (cgMoN(mo) - cgMoN(s)) % (e.rep === 2 ? 12 : 3) === 0;
 };
 // planned items that apply to a month and are not done yet in it
-const cgRepL = (r) => t(r === 2 ? "cgyearly" : r === 3 ? "cgq3" : "cgmonthly");
+const cgRepL = (r) =>
+    t(r === 2 ? "cgyearly" : r === 3 ? "cgq3" : r === 4 ? "cgwk" : r === 5 ? "cgdy" : "cgmonthly"),
+  // the name of a weekday (3 January 2027 is a Sunday)
+  cgWkD = (w) =>
+    new Date(2027, 0, 3 + +w, 12).toLocaleDateString(cgFr() ? "fr-FR" : "en-GB", { weekday: "long" }),
+  // 10 → "10th" in English, "10" in French
+  cgOrd = (n) =>
+    cgFr()
+      ? +n === 1
+        ? "1er"
+        : n
+      : n + (["th", "st", "nd", "rd"][+n > 10 && +n < 14 ? 0 : +n % 10] || "th"),
+  // day of the month of a planned item; 31 is the last day, however long the month is
+  cgDayQ = (q) =>
+    !q.day ? "" : " · " + (q.pl && +q.day === 31 ? t("cgdayl1") : t("cgday1").replace("{d}", cgOrd(q.day))),
+  // how one item repeats: every week says its weekday; on a line of a month (q), also how many times it counts
+  cgRepP = (e) => (e.rep === 4 ? t("cgwkd").replace("{d}", cgWkD(e.wd)) : cgRepL(e.rep)),
+  cgRepQ = (q) =>
+    !q.pl || !q.pl.rep
+      ? ""
+      : " · " +
+        cgRepP(q.pl) +
+        (q.wk
+          ? " · " +
+            (q.wk.n || q.wk.of) +
+            " × " +
+            nn(Math.round(Math.abs(q.a) / (q.wk.n || q.wk.of))) +
+            (q.wk.pd && q.wk.n ? " · " + t("cgwkp").replace("{a}", q.wk.pd).replace("{b}", q.wk.of) : "")
+          : "");
 const cgPlans = (mo) => (S.exps || []).filter((e) => e.ty === "pl" && !e.x && cgPlOn(e, mo));
 // suppliers followed: anyone with an invoice or an advance; balance = invoices − payments since the first of those
 function cgSup() {
@@ -14220,10 +14382,11 @@ function cgAhead() {
   // when Colony has none), and is left out once this month's payment is recorded
   let own = 0;
   cgPlans(mo).forEach((p) => {
-    const done = (p.dn || {})[mo],
+    const done = cgPlDone(p, mo),
       txs = !done && p.dir === "out" && p.cat === "txs",
-      amt = txs && s.tour > 0 ? tt : +p.amt || 0,
-      it = { g: p.dir, lb: p.lb, day: p.day, pl: p, done: !!done };
+      amt = txs && s.tour > 0 ? tt : done ? cgPlAll(p, mo) : cgPlLeft(p, mo),
+      it = { g: p.dir, lb: p.lb, day: p.day, pl: p, done };
+    if (cgMul(p) && !(txs && s.tour > 0)) it.wk = cgWkN(p, mo);
     if (txs) {
       if (own || (s.tour > 0 ? !tt : paid("txs") > 0)) return;
       own = 1;
@@ -14301,7 +14464,7 @@ function cgFut(n) {
     let L;
     if (!i) L = cgAhead().filter((q) => !q.done);
     else {
-      const P = cgPlans(mo).filter((p) => !(p.dn || {})[mo]);
+      const P = cgPlans(mo).filter((p) => !cgPlDone(p, mo));
       L = P.map((p) => ({
         g: p.dir,
         lb: p.lb,
@@ -14309,7 +14472,8 @@ function cgFut(n) {
         pl: p,
         m: p.m,
         m2: p.dir === "tr" ? p.m2 : "",
-        a: p.dir === "out" ? -(+p.amt || 0) : +p.amt || 0,
+        a: (p.dir === "out" ? -1 : 1) * cgPlLeft(p, mo),
+        wk: cgMul(p) ? cgWkN(p, mo) : null,
       }));
       L.push(...cgInvIn(mo));
       // salaries and charges: the latest month worked out, moved to this month, where nothing was worked out yet
@@ -14346,7 +14510,7 @@ function cgFut(n) {
         const own = L.find((q) => q.pl && q.g === "out" && q.pl.cat === "txs");
         if (own) {
           L = L.filter((q) => q === own || !(q.pl && q.g === "out" && q.pl.cat === "txs"));
-          Object.assign(own, { a: -tour, est: 1, why });
+          Object.assign(own, { a: -tour, est: 1, why, wk: null });
         } else
           L.push({
             g: "out",
@@ -14550,7 +14714,8 @@ const bdPaidX = (dir, k, mo) =>
         (S.exps || [])
           .filter((p) => p.ty === "pl" && !p.x && p.dir === "out" && p.dn)
           .flatMap((p) =>
-            Object.values(p.dn).map((id) => {
+            // one payment can cover several weeks
+            [...new Set(Object.values(p.dn))].map((id) => {
               const e = id !== "ok" && (S.exps || []).find((z) => z.id === id && !z.x);
               return e &&
                 (e.d || "").slice(0, 7) === mo &&
@@ -14666,27 +14831,53 @@ function bdLate() {
         ? [3, 2, 1].map((n) => cgMoAdd(cm, -n)).filter((m) => m >= st && cgPlOn(e, m))
         : [e.mo];
       ms.forEach((mo) => {
-        if (mo >= cm || (e.dn || {})[mo]) return;
-        const f =
-          e.dir === "out" &&
-          (S.exps || []).find(
-            (z) =>
-              !z.x &&
-              !z.ty &&
-              (z.d || "") >= mo + "-01" &&
-              z.d < cgMoAdd(mo, 2) &&
-              bdK(z.cat) === bdK(e.cat) &&
-              !cgLk().has(z.id) &&
-              !(e.nf || []).includes(z.id) &&
-              (cgNear(+z.amt, +e.amt) || (cgLike(z.payee, e.lb) && +z.amt >= e.amt * 0.9)),
-          );
+        if (mo >= cm || cgPlDone(e, mo)) return;
+        const am = cgPlLeft(e, mo),
+          wk = cgMul(e),
+          f =
+            e.dir === "out" &&
+            !wk &&
+            (S.exps || []).find(
+              (z) =>
+                !z.x &&
+                !z.ty &&
+                (z.d || "") >= mo + "-01" &&
+                z.d < cgMoAdd(mo, 2) &&
+                bdK(z.cat) === bdK(e.cat) &&
+                !cgLk().has(z.id) &&
+                !(e.nf || []).includes(z.id) &&
+                (cgNear(+z.amt, +e.amt) || (cgLike(z.payee, e.lb) && +z.amt >= e.amt * 0.9)),
+            );
+        // every week or day: the payments of that month that look like it, added up
+        const ws =
+            wk && e.dir === "out"
+              ? bdSum(
+                  (S.exps || [])
+                    .filter(
+                      (z) =>
+                        !z.x &&
+                        !z.ty &&
+                        (z.d || "").slice(0, 7) === mo &&
+                        bdK(z.cat) === bdK(e.cat) &&
+                        !cgLk().has(z.id) &&
+                        (cgNear(+z.amt, +e.amt) || cgLike(z.payee, e.lb)),
+                    )
+                    .map((z) => z.amt),
+                )
+              : 0,
+          no = (e.nf || []).includes("s" + mo);
         // no such payment, but the whole heading has about that much in that month (salaries paid one by one): asked,
         // not counted. A repeated item of 2 or 3 months ago is dropped once its heading has been spent
         const ln = e.dir === "out" && !f ? bdSpent(bdK(e.cat), mo) : 0,
-          cov = ln >= e.amt * 0.8;
+          cov = ln >= am * 0.8;
         if (e.rep && cov && mo < cgMoAdd(cm, -1)) return;
-        const all = cov && e.amt >= ln / 2 && !(e.nf || []).includes("s" + mo);
-        L.push({ e, mo, f: f || (all ? { id: "ok", sum: ln } : null) });
+        const all = cov && am >= ln / 2 && !no;
+        L.push({
+          e,
+          mo,
+          a: am,
+          f: f || (ws >= am * 0.9 && ws && !no ? { id: "ok", sum: ws } : all ? { id: "ok", sum: ln } : null),
+        });
       });
     });
     return L;
@@ -14714,7 +14905,8 @@ function bdPlans(y, X) {
       if (o && o.off) return;
       const it = {
         lb: q.lb,
-        a: o && o.a ? o.a : Math.abs(q.a),
+        a: o && o.a ? o.a * (q.wk ? q.wk.n : 1) : Math.abs(q.a),
+        wk: q.wk,
         day: q.day,
         m: q.m,
         pl: q.pl,
@@ -14734,9 +14926,9 @@ function bdPlans(y, X) {
       put(z.mo, "in", "b_bar", Object.assign({}, it, { a: it.a - r }));
     }),
   );
-  bdLate().forEach(({ e, mo, f }) => {
+  bdLate().forEach(({ e, mo, a, f }) => {
     if (e.dir === "out" && !f)
-      put(cm, "out", bdK(e.cat), { lb: e.lb, a: +e.amt || 0, day: "", m: e.m, pl: e, late: mo, bx: 1 });
+      put(cm, "out", bdK(e.cat), { lb: e.lb, a, day: "", m: e.m, pl: e, late: mo, bx: 1 });
   });
   if (X)
     X.add.forEach((q) => {
@@ -14902,7 +15094,7 @@ function bdPrep(y) {
               bdSum(
                 cgPlans(bdMo(y, i))
                   .filter((p) => p.dir === dir && dir === "out" && bdK(p.cat) === k && !bdTop(p, bdMo(y, i)))
-                  .map((p) => p.amt),
+                  .map((p) => cgPlAll(p, bdMo(y, i))),
               ),
             );
           }),
@@ -15089,6 +15281,7 @@ function bdAffCard() {
     a = q.on ? cgAmt(q.a) : 0,
     A0 = bdAns(null);
   if (!A0.low) return "";
+  if (q.mo > bdMoZ()) q.mo = bdMoZ();
   let o = "";
   if (a > 0) {
     const T = bdAffX(a, q.mo),
@@ -15117,7 +15310,7 @@ function bdAffCard() {
         : "") +
       `<button class="btn s" data-a="cgbdpl" style="margin-top:10px">${t("bd_afp")}</button></div>`;
   }
-  return `<div class="card"><b class="bdh">${t("bd_af")}</b><div class="two"><div><label for="bdafa">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bdafa" data-bw="afa" inputmode="text" autocomplete="off" placeholder="30M" value="${esc(q.a)}"></div><div><label for="bdafm">${t("cgplmon")}</label><select id="bdafm" data-bw="afm">${bdMoOpt(q.mo)}</select></div></div><button class="btn s" data-a="cgbdaf">${t("bd_afb")}</button>${o}</div>`;
+  return `<div class="card"><b class="bdh">${t("bd_af")}</b><div class="two"><div><label for="bdafa">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bdafa" data-bw="afa" inputmode="text" autocomplete="off" placeholder="30M" value="${esc(q.a)}"></div><div><label for="bdafm">${t("cgplmon")}</label><select id="bdafm" data-bw="afm">${bdMoOpt(q.mo, bdMoN())}</select></div></div><button class="btn s" data-a="cgbdaf">${t("bd_afb")}</button>${o}</div>`;
 }
 // so far this year: the months over, budget (as agreed when the year began) against real, and the lines furthest off
 function bdSoFar(G) {
@@ -15197,8 +15390,8 @@ function bdChkCard() {
   if (!L.length && !gn.length) return "";
   const btn = (a, z, k, on, mo) =>
       `<button class="chip${on ? " on" : ""}" data-a="${a}" data-z="${esc(z)}"${mo ? ` data-mo="${mo}"` : ""}>${t(k)}</button>`,
-    row = (e, b, mo, x) =>
-      `<div class="bdcr"><span style="min-width:0;flex:1 1 150px"><b>${esc(e.lb)}</b><br><span class="mut" style="font-size:13px">${nn(e.amt)} · ${mo ? esc(cgMoL(mo)) : cgRepL(e.rep)}</span>${x || ""}</span><span class="chips" style="margin:0">${b}</span></div>`,
+    row = (e, b, mo, x, a) =>
+      `<div class="bdcr"><span style="min-width:0;flex:1 1 150px"><b>${esc(e.lb)}</b><br><span class="mut" style="font-size:13px">${nn(a || e.amt)} · ${mo ? esc(cgMoL(mo)) : cgRepP(e)}</span>${x || ""}</span><span class="chips" style="margin:0">${b}</span></div>`,
     // a long list: the first 4, the rest folded
     more = (R) =>
       R.slice(0, 4).join("") +
@@ -15218,7 +15411,7 @@ function bdChkCard() {
     (old.length
       ? `<p style="font-size:14px;margin:${off.length ? 14 : 4}px 0 6px">${t("bd_ck2")}</p>` +
         more(
-          old.map(({ e, mo, f }) =>
+          old.map(({ e, mo, a, f }) =>
             f
               ? row(
                   e,
@@ -15235,8 +15428,15 @@ function bdChkCard() {
                           .replace("{l}", f.payee || cgN(f.cat))
                           .replace("{a}", nn(f.amt)),
                   )}</span>`,
+                  a,
                 )
-              : row(e, btn("cgbdr3", e.id, "bd_ckb3", 1, mo) + btn("cgbdr4", e.id, "bd_ckb4", 0, mo), mo),
+              : row(
+                  e,
+                  btn("cgbdr3", e.id, "bd_ckb3", 1, mo) + btn("cgbdr4", e.id, "bd_ckb4", 0, mo),
+                  mo,
+                  "",
+                  a,
+                ),
           ),
         )
       : "") +
@@ -15353,7 +15553,7 @@ function bdTryPl() {
   for (let n = 0; n <= 12; n++) {
     const mo = cgMoAdd(cm, n);
     cgPlans(mo).forEach((p) => {
-      if (p.dir === "tr" || bdTax(p.cat) || (p.dn || {})[mo] || M.has(p)) return;
+      if (p.dir === "tr" || bdTax(p.cat) || cgPlDone(p, mo) || M.has(p)) return;
       M.set(p, mo);
     });
   }
@@ -15385,7 +15585,9 @@ function bdSay(X) {
       // covered by the budget of its line: says so, as the figures above may not move
       const mo = o.to || p.mo,
         inn =
-          p.dir === "out" && !bdTop(p, mo) && bdLineV(p, mo) >= (o.a || p.amt)
+          p.dir === "out" &&
+          !bdTop(p, mo) &&
+          bdLineV(p, mo) >= (o.a || p.amt) * (p.rep === 4 ? 5 : p.rep === 5 ? 31 : 1)
             ? " (" + t("bd_s8").replace("{l}", bdL("out", bdK(p.cat))) + ")"
             : "";
       if (o.to)
@@ -15407,6 +15609,10 @@ function bdSay(X) {
   );
   return L;
 }
+// the months the forecast covers: it stops where there is no budget (December from 1 January on), so an expense tried
+// after that would change nothing and always look affordable
+const bdMoN = () => bdMem("mon", () => bdHor(null).length),
+  bdMoZ = () => cgMoAdd(cgMo(), bdMoN() - 1);
 const bdMoOpt = (v, n) =>
   Array.from({ length: n || 13 }, (_, i) => cgMoAdd(cgMo(), i))
     .concat(v && v > cgMoAdd(cgMo(), (n || 13) - 1) ? [v] : [])
@@ -15461,14 +15667,14 @@ function vBudTry(ad) {
   c +=
     `<div class="card"><b class="bdh">${t("bd_if")}</b><div class="chips" style="margin:8px 0 0">${[-30, -20, -10, 0, 10, 20].map((p) => chip("cgbdw", X.w === p, `data-w="${p}"`, p ? bdPct(p) : t("bd_if0"))).join("")}${pace ? chip("cgbdw", X.w === pace, `data-w="${pace}"`, t("bd_pc3").replace("{p}", bdPct(pace))) : ""}</div>` +
     (ad
-      ? `<div class="two"><div><label for="bkw">${t("bd_ifp")}</label><input id="bkw" data-bw="w" inputmode="text" autocomplete="off" placeholder="0" value="${X.w || ""}"></div><div><label for="bkf">${t("cgplfrom")}</label><select id="bkf" data-bw="fm">${bdMoOpt(X.fm)}</select></div></div>`
+      ? `<div class="two"><div><label for="bkw">${t("bd_ifp")}</label><input id="bkw" data-bw="w" inputmode="text" autocomplete="off" placeholder="0" value="${X.w || ""}"></div><div><label for="bkf">${t("cgplfrom")}</label><select id="bkf" data-bw="fm">${bdMoOpt(X.fm, bdMoN())}</select></div></div>`
       : "") +
     `<p class="mut" style="font-size:13px;margin:8px 0 0">${t("bd_ifh")}</p></div>`;
   if (ad) {
     const L = bdTryPl(),
       row = ([p, mo]) => {
         const o = X.it[p.id] || {};
-        return `<div class="bdtr${o.off ? " of" : ""}"><button class="chip${o.off ? "" : " on"}" data-a="cgbtf" data-z="${esc(p.id)}" aria-pressed="${!o.off}" aria-label="${esc(p.lb)}">${o.off ? "○" : "✓"}</button><span class="nm"><b>${esc(p.lb)}</b><span class="mut">${p.dir === "in" ? t("bd_in") + " · " : ""}${p.rep ? cgRepL(p.rep) : esc(cgMoL(mo))}</span></span>${o.off ? "" : `<input data-bw="a" data-z="${esc(p.id)}" inputmode="text" autocomplete="off" aria-label="${esc(t("cgamt") + " " + p.lb)}" class="${o.a ? "ch" : ""}" value="${nn(o.a || p.amt)}">${p.rep ? "" : `<select data-bw="to" data-z="${esc(p.id)}" aria-label="${esc(t("cgplmon") + " " + p.lb)}" class="${o.to ? "ch" : ""}">${bdMoOpt(o.to || mo)}</select>`}`}</div>`;
+        return `<div class="bdtr${o.off ? " of" : ""}"><button class="chip${o.off ? "" : " on"}" data-a="cgbtf" data-z="${esc(p.id)}" aria-pressed="${!o.off}" aria-label="${esc(p.lb)}">${o.off ? "○" : "✓"}</button><span class="nm"><b>${esc(p.lb)}</b><span class="mut">${p.dir === "in" ? t("bd_in") + " · " : ""}${p.rep ? cgRepP(p) : esc(cgMoL(mo))}</span></span>${o.off ? "" : `<input data-bw="a" data-z="${esc(p.id)}" inputmode="text" autocomplete="off" aria-label="${esc(t("cgamt") + " " + p.lb)}" class="${o.a ? "ch" : ""}" value="${nn(o.a || p.amt)}">${p.rep ? "" : `<select data-bw="to" data-z="${esc(p.id)}" aria-label="${esc(t("cgplmon") + " " + p.lb)}" class="${o.to ? "ch" : ""}">${bdMoOpt(o.to || mo, bdMoN())}</select>`}`}</div>`;
       },
       one = L.filter(([p]) => !p.rep),
       mon = L.filter(([p]) => p.rep),
@@ -15484,7 +15690,7 @@ function vBudTry(ad) {
       )
       .join(
         "",
-      )}</div><div class="two"><div><label for="bkl">${t("cgpllb")}</label><input id="bkl" data-bw="nlb" autocomplete="off" maxlength="60" placeholder="${esc(t(na.dir === "in" ? "bd_t2i" : "bd_t2p"))}" value="${esc(na.lb)}"></div><div><label for="bka">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bka" data-bw="na" inputmode="text" autocomplete="off" placeholder="0" value="${esc(na.a)}"></div></div><div class="two"><div><label for="bkr">${t("cgplrep")}</label><select id="bkr" data-bw="nrep"><option value="0"${na.rep ? "" : " selected"}>${t("cgplonce")}</option><option value="1"${na.rep ? " selected" : ""}>${t("cgmonthly")}</option></select></div><div><label for="bkm">${t(na.rep ? "cgplfrom" : "cgplmon")}</label><select id="bkm" data-bw="nmo">${bdMoOpt(na.mo)}</select></div></div>${
+      )}</div><div class="two"><div><label for="bkl">${t("cgpllb")}</label><input id="bkl" data-bw="nlb" autocomplete="off" maxlength="60" placeholder="${esc(t(na.dir === "in" ? "bd_t2i" : "bd_t2p"))}" value="${esc(na.lb)}"></div><div><label for="bka">${t("cgamt")} (${esc(S.cfg.cur)})</label><input id="bka" data-bw="na" inputmode="text" autocomplete="off" placeholder="0" value="${esc(na.a)}"></div></div><div class="two"><div><label for="bkr">${t("cgplrep")}</label><select id="bkr" data-bw="nrep"><option value="0"${na.rep ? "" : " selected"}>${t("cgplonce")}</option><option value="1"${na.rep ? " selected" : ""}>${t("cgmonthly")}</option></select></div><div><label for="bkm">${t(na.rep ? "cgplfrom" : "cgplmon")}</label><select id="bkm" data-bw="nmo">${bdMoOpt(na.mo, bdMoN())}</select></div></div>${
       na.dir === "out"
         ? `<label for="bkk">${t("cgcat")}</label><select id="bkk" data-bw="nk"><option value="">${t("cgpick")}</option>${bdKeys(
             "out",
@@ -15605,6 +15811,7 @@ function bdProp(X0) {
   return bdOnce(() => {
     let X = JSON.parse(JSON.stringify(X0)),
       best = bdAns(X);
+    const z = bdMoZ();
     const L = bdTryPl()
       .filter(
         ([p]) =>
@@ -15619,7 +15826,7 @@ function bdProp(X0) {
       if (best.free >= 0) break;
       const was = (X.it[p.id] || {}).to || mo;
       let keep = null;
-      for (let m = cgMoAdd(was, 1); m <= cgMoAdd(cgMo(), 12); m = cgMoAdd(m, 1)) {
+      for (let m = cgMoAdd(was, 1); m <= z; m = cgMoAdd(m, 1)) {
         const Y = JSON.parse(JSON.stringify(X));
         Y.it[p.id] = Object.assign(Y.it[p.id] || {}, { to: m });
         const A = bdAns(Y);
@@ -15784,7 +15991,7 @@ function bdFix(a, z, mo) {
     bdChk().forEach((q) => {
       const { k, e, f } = q;
       if ((z !== "*" && e.id !== z) || (k === "old" && mo && q.mo !== mo)) return;
-      const tick = (v) => (e.dn = Object.assign({}, e.dn || {}, { [q.mo]: v }));
+      const tick = (v) => cgPlTick(e, q.mo, v);
       if (k === "off" && a === "cgbdr1") {
         const nx = cgMoAdd(iso(new Date(e.x.at)).slice(0, 7), 1);
         e.h = (e.h || []).concat({ x: e.x, by: SES.name, at });
@@ -15793,11 +16000,16 @@ function bdFix(a, z, mo) {
           e.mo = nx;
           e.d = nx + "-01";
         }
+        if (cgMul(e) && e.mo < nx) {
+          e.ds = nx + "-01";
+          e.mo = nx;
+          e.d = nx + "-01";
+        }
       } else if (k === "off" && a === "cgbdr2") e.x = Object.assign({}, e.x, { ok: 1 });
       else if (k === "old" && a === "cgbdr3") {
         if (e.rep) {
           tick("ok");
-          cgPlRest(e, +e.amt, cm, q.mo);
+          cgPlRest(e, q.a, cm, q.mo);
         } else {
           e.mo = cm;
           e.d = cm + "-01";
@@ -15995,14 +16207,14 @@ function bdPlRows(l, i, ps, e, ad, np) {
     ps
       .map((q) => {
         const tap = q.pl && ad ? ` data-a="cgo" data-z="${esc(q.pl.id)}" role="button" tabindex="0"` : "";
-        return `<div class="row bdpr" style="padding:5px 0;align-items:center;gap:8px"><span style="min-width:0;flex:1${tap ? ";cursor:pointer" : ""}"${tap}>${esc(q.lb)}${tap ? " ›" : ""}<br><span class="mut" style="font-size:12px">${esc(cgmL(q.m))}${q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.est ? " · " + t("cgest") : ""}</span></span>${l.v[i] && q.pl && ad && l.dir === "out" && !q.late ? `<button class="chip${q.bx ? " on" : ""}" data-a="cgbdb" data-v="${q.bx ? 1 : 0}" data-z="${esc(q.pl.id)}" aria-pressed="${!!q.bx}">${t(q.bx ? "bd_on" : "bd_in1")}</button>` : ""}<b style="white-space:nowrap;font-size:14px">${nn(q.a)}</b></div>`;
+        return `<div class="row bdpr" style="padding:5px 0;align-items:center;gap:8px"><span style="min-width:0;flex:1${tap ? ";cursor:pointer" : ""}"${tap}>${esc(q.lb)}${tap ? " ›" : ""}<br><span class="mut" style="font-size:12px">${esc(cgmL(q.m))}${cgDayQ(q)}${cgRepQ(q)}${q.est ? " · " + t("cgest") : ""}</span></span>${l.v[i] && q.pl && ad && l.dir === "out" && !q.late ? `<button class="chip${q.bx ? " on" : ""}" data-a="cgbdb" data-v="${q.bx ? 1 : 0}" data-z="${esc(q.pl.id)}" aria-pressed="${!!q.bx}">${t(q.bx ? "bd_on" : "bd_in1")}</button>` : ""}<b style="white-space:nowrap;font-size:14px">${nn(q.a)}</b></div>`;
       })
       .join("") +
     (e > Math.max(l.v[i], l.a[i]) && !np
       ? `<div class="row" style="padding:5px 0;border-top:1px solid var(--bd)"><span>${t("bd_cnt")}</span><b>${nn(e)}</b></div>`
       : "") +
     (more
-      ? `<button class="chip" data-a="cgbdk" data-d="${l.dir}" data-k="${l.k}" data-i="${i}">${t(ps.every((q) => q.bx || (q.pl && q.pl.rep === 1)) ? "bd_put2" : "bd_put").replace("{a}", nn(l.pi[i]))}</button>`
+      ? `<button class="chip" data-a="cgbdk" data-d="${l.dir}" data-k="${l.k}" data-i="${i}">${t(!ps.every((q) => q.bx || (q.pl && [1, 4, 5].includes(q.pl.rep))) ? "bd_put" : ps.some((q) => !q.bx && q.wk) ? "bd_put4" : "bd_put2").replace("{a}", nn(l.pi[i]))}</button>`
       : "") +
     `</div>`
   );
@@ -16521,7 +16733,7 @@ function bdClick(a, b) {
   if (a === "cgbdk") {
     const l = bdYear(BUD.y)[b.dataset.d].find((z) => z.k === b.dataset.k),
       i = +b.dataset.i,
-      all = l && l.p[i].every((q) => q.bx || (q.pl && q.pl.rep === 1));
+      all = l && l.p[i].every((q) => q.bx || (q.pl && [1, 4, 5].includes(q.pl.rep)));
     if (!l) return false;
     bdPut(BUD.y, l.dir, l.k, {
       v: l.v.map((v, n) => (n === i || (all && n > i) ? Math.max(v, l.pi[n]) : v)),
@@ -16957,9 +17169,9 @@ function vCigMonth() {
         ad && q.pl
           ? q.done
             ? `<button class="chip" data-a="cgpu" data-z="${esc(q.pl.id)}" style="min-height:34px">↺</button>`
-            : `<button class="chip on" data-a="cgpp" data-z="${esc(q.pl.id)}" style="min-height:34px">${t(q.g === "in" ? "cgrcvd" : tr ? "cgdone" : "cgpay")}</button>`
+            : `<span style="display:inline-flex;flex-direction:column;gap:4px"><button class="chip on" data-a="cgpp" data-z="${esc(q.pl.id)}" style="min-height:34px">${t(q.g === "in" ? "cgrcvd" : tr ? "cgdone" : "cgpay")}</button>${q.wk && q.wk.pd ? `<button class="chip" data-a="cgpu" data-z="${esc(q.pl.id)}" style="min-height:34px">↺</button>` : ""}</span>`
           : "";
-    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px;${q.done ? "opacity:.5;" : ""}"><span style="min-width:0;flex:1${((q.pl || q.tb) && ad) || q.iv ? ";cursor:pointer" : ""}"${q.pl && ad ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : q.iv ? ` data-a="ivo" data-no="${esc(q.iv.no)}"` : q.tb && ad ? ` data-a="open" data-id="${esc(q.tb.id)}"` : ""}><span style="${q.done ? "text-decoration:line-through" : ""}">${esc(q.lb)}</span><br><span class="mut" style="font-size:13px">${tr ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.iv ? cgInvS(q.iv) : q.tb ? cgTabS(q.tb) : q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}</span></span><b style="white-space:nowrap;${q.a > 0 && !tr ? "color:var(--brc)" : ""}">${tr ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>${acts}</div>`;
+    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px;${q.done ? "opacity:.5;" : ""}"><span style="min-width:0;flex:1${((q.pl || q.tb) && ad) || q.iv ? ";cursor:pointer" : ""}"${q.pl && ad ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : q.iv ? ` data-a="ivo" data-no="${esc(q.iv.no)}"` : q.tb && ad ? ` data-a="open" data-id="${esc(q.tb.id)}"` : ""}><span style="${q.done ? "text-decoration:line-through" : ""}">${esc(q.lb)}</span><br><span class="mut" style="font-size:13px">${tr ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.iv ? cgInvS(q.iv) : q.tb ? cgTabS(q.tb) : cgDayQ(q)}${cgRepQ(q)}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}</span></span><b style="white-space:nowrap;${q.a > 0 && !tr ? "color:var(--brc)" : ""}">${tr ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>${acts}</div>`;
   };
   // invoices and open bills due after this month: shown, not counted in this month's totals
   const nx = cgInvIn().sort((a, b) => ((a.iv || a.tb).dl < (b.iv || b.tb).dl ? -1 : 1)),
@@ -17044,7 +17256,7 @@ function vCigFut() {
     `<b style="white-space:nowrap;${q.g === "in" ? "color:var(--brc)" : ""}">${q.est ? "≈ " : ""}${q.g === "tr" ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>`;
   const line = (q) => {
     const op = q.pl && ad;
-    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px"><span style="min-width:0;flex:1${op || q.iv || (q.tb && ad) ? ";cursor:pointer" : ""}"${op ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : q.iv ? ` data-a="ivo" data-no="${esc(q.iv.no)}"` : q.tb && ad ? ` data-a="open" data-id="${esc(q.tb.id)}"` : ""}>${esc(q.lb)}<br><span class="mut" style="font-size:13px">${q.g === "tr" ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.iv ? cgInvS(q.iv) : q.tb ? cgTabS(q.tb) : q.day ? " · " + t("cgday1").replace("{d}", q.day) : ""}${q.pl && q.pl.rep ? " · " + cgRepL(q.pl.rep) : ""}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}${q.est ? " · " + t("cgest") : ""}${q.why ? "<br>" + esc(q.why) : ""}</span></span>${amt(q)}</div>`;
+    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px"><span style="min-width:0;flex:1${op || q.iv || (q.tb && ad) ? ";cursor:pointer" : ""}"${op ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : q.iv ? ` data-a="ivo" data-no="${esc(q.iv.no)}"` : q.tb && ad ? ` data-a="open" data-id="${esc(q.tb.id)}"` : ""}>${esc(q.lb)}<br><span class="mut" style="font-size:13px">${q.g === "tr" ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.iv ? cgInvS(q.iv) : q.tb ? cgTabS(q.tb) : cgDayQ(q)}${cgRepQ(q)}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}${q.est ? " · " + t("cgest") : ""}${q.why ? "<br>" + esc(q.why) : ""}</span></span>${amt(q)}</div>`;
   };
   // one month: its heading, then money out by date, money in by date, transfers, each with its total (Ken, 26/12),
   // and what is left at the end of the month last
@@ -17121,7 +17333,7 @@ function cgFutExport() {
           rows.push([
             cgMoL(z.mo),
             q.day || "",
-            q.lb,
+            q.wk ? q.lb + " (" + q.wk.n + " × " + nn(q.pl.amt) + ")" : q.lb,
             q.g === "tr" ? cgmL(q.m) + " → " + cgmL(q.m2) : cgmL(q.m),
             q.g === "out" ? -q.a : q.g === "tr" ? q.a : "",
             q.g === "in" ? q.a : "",
@@ -17157,6 +17369,18 @@ function vCigPlan() {
       .concat(cgTills().includes(v) ? [] : [v])
       .map((m) => `<option value="${m}"${m === v ? " selected" : ""}>${esc(cgmLN(m))}</option>`)
       .join("")}</select>`;
+  const sel = (k, L) =>
+      `<select data-cp2="${k}"${dis}>${L.map(([v, l]) => `<option value="${v}"${String(v) === String(c[k]) ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`,
+    from = `<label>${t("cgwks")}</label><input type="date" data-cp2="ds" value="${esc(cgPlDs(c))}"${dis}>`,
+    till = `<label>${t("cgplto")}</label>${sel(
+      "to",
+      [["", t("cgplnoend")]].concat(
+        Array.from({ length: 48 }, (_, i) => cgMoAdd(mo0, i))
+          .filter((m) => (cgPlMul(c) ? m >= cgPlDs(c).slice(0, 7) : c.rep !== "1" || m >= c.mo))
+          .concat(c.to && c.to < mo0 ? [c.to] : [])
+          .map((m) => [m, cgMoL(m)]),
+      ),
+    )}`;
   const cats = `<select data-cp2="cat"${dis}><option value="">${t("cgpick")}</option>${CGG.map(
     ([g]) =>
       `<optgroup label="${esc(cgG(g))}">${CGC.filter((z) => z[1] === g)
@@ -17175,35 +17399,60 @@ function vCigPlan() {
           `<button class="${c.dir === v ? "on" : ""}" data-a="cgpd" data-v="${v}"${dis}>${t(k)}</button>`,
       )
       .join("")}</div>` +
-    `<div class="two" style="align-items:start"><div><label>${t("cgamt")} (${esc(S.cfg.cur)})</label><input data-cp2="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dis}><div class="mut" id="amtx" style="font-size:13px;min-height:18px">${ro ? "" : cgFull(c.amt)}</div></div><div><label>${t("cgplday")}</label><input data-cp2="day" inputmode="numeric" placeholder="—" value="${esc(c.day)}" autocomplete="off"${dis}></div></div>` +
+    `<div class="two" style="align-items:start"><div><label>${t(cgPlMul(c) ? "cgwka" : "cgamt")} (${esc(S.cfg.cur)})</label><input data-cp2="amt" inputmode="numeric" placeholder="0" value="${esc(c.amt)}" autocomplete="off"${dis}><div class="mut" id="amtx" style="font-size:13px;min-height:18px">${ro ? "" : cgFull(c.amt)}</div></div><div><label>${t("cgplrep")}</label>${sel(
+      "rep",
+      [
+        ["0", "cgplonce"],
+        ["5", "cgdy"],
+        ["4", "cgwk"],
+        ["1", "cgmonthly"],
+        ["3", "cgq3"],
+        ["2", "cgyearly"],
+      ].map(([v, k]) => [v, t(k)]),
+    )}</div></div>` +
+    `<div class="two" style="align-items:start"><div>${
+      c.rep === "4"
+        ? `<label>${t("cgwkw")}</label>${sel(
+            "wd",
+            [1, 2, 3, 4, 5, 6, 0].map((w) => [w, t("cgwkd").replace("{d}", cgWkD(w))]),
+          )}`
+        : c.rep === "5"
+          ? from
+          : c.rep === "2" || c.rep === "3"
+            ? `<label>${t(c.rep === "3" ? "cgplfirst" : "cgplym")}</label>${sel(
+                "ym",
+                [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => [
+                  i,
+                  new Date(2026, i - 1, 15).toLocaleDateString(cgFr() ? "fr-FR" : "en-GB", { month: "long" }),
+                ]),
+              )}`
+            : `<label>${t(c.rep === "1" ? "cgplfrom" : "cgplmon")}</label>${sel(
+                "mo",
+                (c.mo < mo0 ? [c.mo] : [])
+                  .concat(Array.from({ length: 24 }, (_, i) => cgMoAdd(mo0, i)))
+                  .concat(c.mo > cgMoAdd(mo0, 23) ? [c.mo] : [])
+                  .map((m) => [m, cgMoL(m)]),
+              )}`
+    }</div><div>${
+      c.rep === "4"
+        ? from
+        : c.rep === "5"
+          ? till
+          : `<label>${t("cgplday")}</label>${sel(
+              "day",
+              [["", t("cgdayn")]]
+                .concat(
+                  Array.from({ length: 30 }, (_, i) => [i + 1, t("cgdayd").replace("{d}", cgOrd(i + 1))]),
+                )
+                .concat([[31, t("cgdayl")]]),
+            )}`
+    }</div></div>` +
+    (cgPlMul(c) ? `<p id="cgwkx" style="font-size:14px;margin:8px 0 0">${esc(cgWkH(c))}</p>` : "") +
+    (c.rep !== "0" && c.rep !== "5" ? till : "") +
     (c.dir === "tr"
       ? `<div class="two"><div><label>${t("cgfrom")}</label>${mo("m", c.m)}</div><div><label>${t("cgto")}</label>${mo("m2", c.m2)}</div></div>`
       : `<label>${t(c.dir === "in" ? "cgplacc" : "cgmeth")}</label>${mo("m", c.m)}`) +
     (c.dir === "out" ? `<label>${t("cgcat")}</label>${cats}` : "") +
-    `<label>${t("cgplrep")}</label><select data-cp2="rep"${dis}><option value="0"${c.rep === "0" ? " selected" : ""}>${t("cgplonce")}</option><option value="1"${c.rep === "1" ? " selected" : ""}>${t("cgmonthly")}</option><option value="2"${c.rep === "2" ? " selected" : ""}>${t("cgyearly")}</option><option value="3"${c.rep === "3" ? " selected" : ""}>${t("cgq3")}</option></select>` +
-    (c.rep === "0" || c.rep === "1"
-      ? `<label>${t(c.rep === "1" ? "cgplfrom" : "cgplmon")}</label><select data-cp2="mo"${dis}>${(c.mo < mo0
-          ? [c.mo]
-          : []
-        )
-          .concat(Array.from({ length: 24 }, (_, i) => cgMoAdd(mo0, i)))
-          .concat(c.mo > cgMoAdd(mo0, 23) ? [c.mo] : [])
-          .map((m) => `<option value="${m}"${m === c.mo ? " selected" : ""}>${esc(cgMoL(m))}</option>`)
-          .join("")}</select>`
-      : "") +
-    (c.rep === "2" || c.rep === "3"
-      ? `<label>${t(c.rep === "3" ? "cgplfirst" : "cgplym")}</label><select data-cp2="ym"${dis}>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `<option value="${i}"${String(i) === c.ym ? " selected" : ""}>${esc(new Date(2026, i - 1, 15).toLocaleDateString(cgFr() ? "fr-FR" : "en-GB", { month: "long" }))}</option>`).join("")}</select>`
-      : "") +
-    (c.rep !== "0"
-      ? `<label>${t("cgplto")}</label><select data-cp2="to"${dis}><option value="">${t("cgplnoend")}</option>${Array.from(
-          { length: 48 },
-          (_, i) => cgMoAdd(mo0, i),
-        )
-          .filter((m) => c.rep !== "1" || m >= c.mo)
-          .concat(c.to && c.to < mo0 ? [c.to] : [])
-          .map((m) => `<option value="${m}"${m === c.to ? " selected" : ""}>${esc(cgMoL(m))}</option>`)
-          .join("")}</select>`
-      : "") +
     (bx
       ? `<label>${t("cgbxq")
           .replace("{l}", esc(bdL("out", bdK(c.cat))))
@@ -17225,8 +17474,8 @@ function vCigPlan() {
     o +=
       `<div class="card">` +
       (c.cx
-        ? (ex.rep && cgPlOn(ex, mo0) && !(ex.dn || {})[mo0]
-            ? `<div class="bdok" style="margin:0 0 4px"><b>${t("cgpkq")}</b><p style="margin:4px 0 0;font-size:14px">${t("cgpkh")}</p><button class="btn" data-a="cgpk">${t("cgpkb").replace("{m}", esc(cgMoL(mo0)))}</button></div>`
+        ? (ex.rep && cgPlOn(ex, mo0) && !cgPlDone(ex, mo0)
+            ? `<div class="bdok" style="margin:0 0 4px"><b>${t(cgMul(ex) ? "cgpkq4" : "cgpkq")}</b><p style="margin:4px 0 0;font-size:14px">${t(cgMul(ex) ? "cgpkh4" : "cgpkh")}</p><button class="btn" data-a="cgpk">${t(cgMul(ex) ? "cgpkb4" : "cgpkb").replace("{m}", esc(cgMoL(mo0)))}</button></div>`
             : "") +
           `<label>${t("cgwhy")}</label><input data-cp2="why" value="${esc(c.why || "")}" autocomplete="off"><div class="two"><button class="btn s" data-a="cgpxn">${t("awcancel")}</button><button class="btn" data-a="cgpx" style="background:var(--rd)">${t("cgxok")}</button></div>`
         : `<button class="btn s" data-a="cgpx" style="color:var(--rd)">${t("cgplx")}</button>`) +
@@ -17266,12 +17515,23 @@ function cgPlClick(a, b) {
       ERR = amt === null ? "cgamtu" : "cgamtq";
       return true;
     }
-    if (c.day && !(day >= 1 && day <= 31)) {
+    if (!cgPlMul(c) && c.day && !(day >= 1 && day <= 31)) {
       ERR = "cgpldayq";
       return true;
     }
     if (c.dir === "tr" && c.m === c.m2) {
       ERR = "cgsame";
+      return true;
+    }
+    const ds = cgPlDs(c),
+      e0 = { rep: +c.rep, wd: +c.wd, ds, to: c.to };
+    // no date at all before the end chosen is refused too
+    if (
+      cgPlMul(c) &&
+      (!/^20\d\d-\d\d-\d\d$/.test(ds) ||
+        (c.to && !cgWks(e0, ds.slice(0, 7)).length && c.to <= ds.slice(0, 7)))
+    ) {
+      ERR = "cgwksq";
       return true;
     }
     const v = {
@@ -17283,12 +17543,25 @@ function cgPlClick(a, b) {
       m2: c.dir === "tr" ? c.m2 : "",
       cat: c.dir === "out" ? c.cat : "",
       day: day || "",
-      rep: c.rep === "1" ? 1 : c.rep === "2" ? 2 : c.rep === "3" ? 3 : 0,
+      rep: +c.rep || 0,
       mo: c.mo || mo,
       d: (c.mo || mo) + "-01",
       to: c.rep !== "0" ? c.to || "" : "",
     };
     if (bx) v.bx = bx.on ? 1 : 0;
+    // every week or day: its month is the one of its first date
+    if (cgMul(v)) {
+      v.ds = cgPlDs(c);
+      if (v.rep === 4) v.wd = +c.wd;
+      const m0 = v.ds.slice(0, 7);
+      v.mo = cgWks(v, m0).length ? m0 : cgMoAdd(m0, 1);
+      v.d = v.mo + "-01";
+      v.day = "";
+    }
+    // every 3 months or every year, changed later without touching its month: it still starts when it did. Without this,
+    // an item every 3 months since November 2026, changed in 2027, started again in November 2027 only
+    const o0 = (c.id && S.exps && S.exps.find((z) => z.id === c.id)) || {},
+      same = (v.rep === 2 || v.rep === 3) && o0.rep === v.rep && !!o0.mo && +o0.mo.slice(5) === +c.ym;
     // every 3 months: the first month is in this year (a start already past keeps the same rhythm)
     if (v.rep === 3) {
       v.mo = cgMo().slice(0, 4) + "-" + String(Math.min(12, Math.max(1, +c.ym || 1))).padStart(2, "0");
@@ -17299,6 +17572,10 @@ function cgPlClick(a, b) {
         cm = cgMo(),
         y = +cm.slice(0, 4) + (ym < +cm.slice(5) ? 1 : 0);
       v.mo = y + "-" + String(ym).padStart(2, "0");
+      v.d = v.mo + "-01";
+    }
+    if (same) {
+      v.mo = o0.mo;
       v.d = v.mo + "-01";
     }
     S.exps = S.exps || [];
@@ -17338,7 +17615,7 @@ function cgPlClick(a, b) {
   if (a === "cgpk") {
     const ex = CPL && (S.exps || []).find((z) => z.id === CPL.id);
     if (!ex || ex.x) return false;
-    ex.dn = Object.assign({}, ex.dn || {}, { [mo]: "ok" });
+    cgPlTick(ex, mo, "ok", 1);
     CPL = null;
     V = CGBK || "cgmon";
     toast("✓ " + t("saved"));
@@ -17357,7 +17634,7 @@ function cgPlClick(a, b) {
     const p = (S.exps || []).find((z) => z.id === b.dataset.z);
     if (!p || p.x) return false;
     if (p.dir === "in") {
-      p.dn = Object.assign({}, p.dn || {}, { [mo]: "ok" });
+      cgPlTick(p, mo, "ok", 1);
       toast("✓ " + t("saved"));
       return true;
     }
@@ -17366,7 +17643,12 @@ function cgPlClick(a, b) {
       ty: p.dir === "tr" ? "tr" : "",
       d: td,
       // the amount shown on the line: the tourist tax comes from Colony, not from the planned item
-      amt: String(Math.abs((cgAhead().find((q) => q.pl === p) || { a: +p.amt || 0 }).a) || ""),
+      // (every week or day: one time)
+      amt: String(
+        cgMul(p) && p.cat !== "txs"
+          ? +p.amt || ""
+          : Math.abs((cgAhead().find((q) => q.pl === p) || { a: +p.amt || 0 }).a) || "",
+      ),
       cat: p.cat || "",
       m: p.m || "bank",
       m2: p.m2 || "bank2",
@@ -17391,6 +17673,14 @@ function cgPlClick(a, b) {
     const p = (S.exps || []).find((z) => z.id === b.dataset.z);
     if (!p || !p.dn) return false;
     const dn = Object.assign({}, p.dn);
+    // every week or day: the last time ticked in the month
+    if (cgMul(p))
+      delete dn[
+        Object.keys(dn)
+          .filter((k) => k.startsWith(mo + "-"))
+          .sort()
+          .pop()
+      ];
     delete dn[mo];
     p.dn = dn;
     return true;
@@ -17800,8 +18090,8 @@ function cgSalClick(a, b) {
     if (!L.length) return false;
     // salaries or CNSS already planned by hand: say so before adding the same money again
     const dup = cgPlans(mo)
-      .filter((e) => !e.sal && e.dir === "out" && e.cat === "pers" && !(e.dn || {})[mo])
-      .concat(cgPlans(nx).filter((e) => !e.sal && e.dir === "out" && e.cat === "cnss" && !(e.dn || {})[nx]));
+      .filter((e) => !e.sal && e.dir === "out" && e.cat === "pers" && !cgPlDone(e, mo))
+      .concat(cgPlans(nx).filter((e) => !e.sal && e.dir === "out" && e.cat === "cnss" && !cgPlDone(e, nx)));
     if (dup.length && c.dup !== mo) {
       c.dup = mo;
       toast(t("cgsldup").replace("{l}", dup.map((e) => e.lb + " " + nn(e.amt)).join(", ")));
@@ -18020,7 +18310,7 @@ function cigSave() {
     const left = pl && pl.dir === "out" && !bdTax(pl.cat) ? +pl.amt - amt : 0;
     if (pl && left >= Math.max(1000, pl.amt * 0.1) && !c.rs) {
       c.rq = left;
-      c.rm = c.rm || cgMoAdd(cgMo(), 1);
+      c.rm = c.rm || cgMoAdd(cgMo(), cgMul(pl) ? 0 : 1);
       ERR = "";
       return false;
     }
@@ -18047,7 +18337,8 @@ function cigSave() {
       Object.assign({ id }, v, c.gm ? { gm: c.gm } : {}, { by: SES.name, at: new Date().toISOString() }),
     );
     if (pl) {
-      pl.dn = Object.assign({}, pl.dn || {}, { [c.mo]: id });
+      // every week or day: an amount of two times pays two of them
+      cgPlTick(pl, c.mo, id, Math.max(1, Math.floor(amt / (+pl.amt || amt) + 0.1)));
     }
   }
   ERR = "";
@@ -18067,13 +18358,14 @@ function cigClick(a, b) {
       CP = {
         from: iso(new Date(n.getFullYear(), n.getMonth() - 1, 1)),
         to: iso(new Date(n.getFullYear(), n.getMonth(), 0)),
+        k: r,
       };
     else {
       const s0 =
         r === "m"
           ? new Date(n.getFullYear(), n.getMonth(), 1)
           : new Date(n.getFullYear(), n.getMonth(), n.getDate() - (+r > 0 ? +r - 1 : 0));
-      CP = { from: iso(s0), to: iso(n) };
+      CP = { from: iso(s0), to: iso(n), k: r };
     }
     return true;
   }
@@ -18705,8 +18997,28 @@ let RPD = "";
 function rpDay() {
   const d = wday();
   if (!RPD) RPD = iso(new Date());
-  if (d !== RPD && RP.from === RP.to && RP.from === RPD) RP = { from: d, to: d };
+  if (d !== RPD) {
+    const P = perNext(RP, RPD, d);
+    RP = P === RP && RP.from === RP.to && RP.from === RPD ? { from: d, to: d } : P;
+  }
   RPD = d;
+}
+// An app left open past midnight: a period chosen with its button (k) follows the date, dates typed by hand stay
+function perNext(P, d0, d) {
+  const k = P.k,
+    o = k && perR(new Date(d0 + "T12:00:00"))[k];
+  if (!o || o[0] !== P.from || o[1] !== P.to) return P;
+  const [from, to] = perR(new Date(d + "T12:00:00"))[k];
+  return { from, to, k };
+}
+// the same for Cigale's dates and for the bookings calendar when it shows the month in progress
+let DAYK = iso(new Date());
+function newDay() {
+  const d = iso(new Date());
+  if (d === DAYK) return;
+  if (RM === DAYK.slice(0, 7)) RM = d.slice(0, 7);
+  CP = perNext(CP, DAYK, d);
+  DAYK = d;
 }
 const shDiff = (s) => SHM.reduce((a, m) => a + (s.cnt[m] || 0) - (s.exp[m] || 0), 0);
 const shDT = (v) =>
@@ -19133,6 +19445,8 @@ document.addEventListener("input", (e) => {
   if (dg.ca !== undefined && CA) CA[dg.ca] = e.target.value;
   if (dg.cp2 !== undefined && CPL) CPL[dg.cp2] = e.target.value;
   if ((dg.cp2 === "amt" || dg.cg === "amt") && $("amtx")) $("amtx").textContent = cgFull(e.target.value);
+  if (dg.cp2 === "amt" && CPL && $("cgwkx"))
+    $("cgwkx").textContent = cgWkH(Object.assign({}, CPL, { amt: e.target.value }));
   if (dg.cnt !== undefined) {
     CNT = e.target.value;
     if ($("cntx")) $("cntx").innerHTML = cgCntL(cgCntB());
@@ -19429,6 +19743,7 @@ function mvApply(x, i, rm) {
     pays: x.pays,
     mvf: { room: String(x.label), d: a.from },
   };
+  if (x.pch) z.pch = x.pch.slice();
   if (x.pbk) z.pbk = 1;
   if (x.fee) z.fee = x.fee;
   x.items = x.items.filter((l) => !its.includes(l));
@@ -19550,6 +19865,7 @@ function crApply(x, rm, w) {
     pays: x.pays,
     mvf: { room: String(x.label), d: f },
   };
+  if (x.pch) z.pch = x.pch.slice();
   if (later.length) z.away = later;
   if (x.pbk) z.pbk = 1;
   if (x.fee) z.fee = x.fee;
@@ -19575,6 +19891,108 @@ function crApply(x, rm, w) {
   });
   S.tabs.push(z);
   return { id };
+}
+// Someone joins a guest in the room, or leaves it: the number of guests from a given night on (perOn), or for the whole
+// stay when it was entered wrongly. PCH: the form open on one room of the bill, { id, n, w: "from" | "all", d }.
+let PCH = null;
+const perCan = (x) => x.type === "room" && !!x.nm && !x.xo && !x.mv && !isBar() && !isAcc(),
+  perNights = (x) => stayNights(x).sort(),
+  // tonight, or the last night of a stay that ends today
+  perDef = (x) => {
+    const l = perNights(x),
+      td = iso(new Date());
+    return l.filter((d) => d <= td).pop() || l[0] || td;
+  },
+  // only the nights: what the change adds to the bill or takes off it
+  perTot = (x) => calc({ ...x, id: "~", into: 0, items: [], fee: 0 }).tot;
+function perSet(x, h) {
+  if (h.w === "all") {
+    x.persons = h.n;
+    if (x.ttc) x.rate = netFromTtc(x.ttc, h.n);
+    delete x.pch;
+    return;
+  }
+  const l = (x.pch || []).filter((z) => z.d !== h.d).concat({ d: h.d, n: h.n });
+  perKeep(x, l);
+}
+// keeps the changes in order, without those that change nothing
+function perKeep(x, l) {
+  let n = x.persons;
+  x.pch = l
+    .sort((a, b) => (a.d < b.d ? -1 : 1))
+    .filter((z) => {
+      const k = z.n !== n;
+      n = z.n;
+      return k;
+    });
+  if (!x.pch.length) delete x.pch;
+}
+function perTxt(x) {
+  const z = { ...x };
+  perSet(z, PCH);
+  const k = perTot(z) - perTot(x),
+    a = (k > 0 ? "+ " : "− ") + f(Math.abs(k)),
+    ns = perNights(x).filter((d) => d >= PCH.d && perOn(z, d) !== perOn(x, d)).length;
+  if (PCH.w === "all")
+    return (
+      (x.ttc ? t("pc_all").replace("{p}", f(x.ttc)) : t("pc_all0")).replace("{n}", PCH.n) +
+      (k ? ` <b>${a}</b>` : "")
+    );
+  return k ? `<b>${a}</b> · ${t("tour").toLowerCase()}, ${ntsL(ns)}. ${t("pc_room")}` : t("pc_same");
+}
+function perUI(x) {
+  if (!perCan(x)) return "";
+  const l = (x.pch || [])
+    .map(
+      (z, i) =>
+        `<div class="row" style="align-items:center"><span><b>${z.n} pers.</b> ${t("pc_from").toLowerCase()} ${dshort(z.d)}</span><button class="lgb" data-a="pcdel" data-id="${x.id}" data-i="${i}" aria-label="${t("pc_del")}">×</button></div>`,
+    )
+    .join("");
+  if (!PCH || PCH.id !== x.id)
+    return `${l}<button class="lgb" style="margin-top:8px" data-a="pcopen" data-id="${x.id}">👥 ${t("pc_btn")}</button>`;
+  const ns = perNights(x);
+  return (
+    `${l}<div style="margin-top:10px;padding:12px;border:1px solid var(--bd);border-radius:12px"><label style="margin-top:0">${t("pc_n")}</label>` +
+    `<div style="display:flex;align-items:center;gap:14px"><button class="btn s" style="width:52px;margin:0" data-a="pcstep" data-i="-1" aria-label="−"${PCH.n < 2 ? " disabled" : ""}>−</button><b style="font-size:22px;min-width:24px;text-align:center">${PCH.n}</b><button class="btn s" style="width:52px;margin:0" data-a="pcstep" data-i="1" aria-label="+">+</button></div>` +
+    `<label>${t("crwhen")}</label><select data-pcw="1"><option value="from"${PCH.w === "from" ? " selected" : ""}>${t("pc_w1")}</option><option value="all"${PCH.w === "all" ? " selected" : ""}>${t("pc_w2")}</option></select>` +
+    (PCH.w === "from"
+      ? `<label>${t("pc_d")}</label><input type="date" data-pcd="1" value="${PCH.d}" min="${ns[0]}" max="${ns[ns.length - 1]}">`
+      : "") +
+    `<p class="mut" id="pct" style="font-size:14px;margin:10px 0">${perTxt(x)}</p>` +
+    `<div class="two"><button class="btn s" data-a="pcx">${t("awcancel")}</button><button class="btn" data-a="pcok">${t("save")}</button></div></div>`
+  );
+}
+// the changes of a booking's stay, from its open bill or else its last receipt: for what is worked out again from the
+// booking (the next bill of a stay made longer, pro forma, client invoice)
+function bkPch(B) {
+  const y = bkBillOf(B);
+  if (y) return y.pch ? { pch: y.pch.slice() } : {};
+  const l = S.rec
+    .filter((r) => !r.void && r.type === "room" && !r.xo)
+    .flatMap((r) => [r, ...(r.also || [])])
+    .filter(
+      (r) =>
+        String(r.label) === String(B.room) &&
+        r.ar &&
+        r.out &&
+        r.ar < B.to &&
+        r.out > B.from &&
+        nmKey(r.guest) === nmKey(B.name),
+    )
+    .sort((a, b) => (a.ar < b.ar ? -1 : 1));
+  const r = l.pop();
+  return r && r.pch ? { pch: r.pch.slice() } : {};
+}
+// on the booking page: the changes made on the bill, or where to make one once the stay has begun
+function bkPchH(B) {
+  if (!B.id || !B.from) return "";
+  const l = bkPch(B).pch,
+    h = l
+      ? "👥 " + l.map((z) => `${z.n} pers. ${t("pc_from").toLowerCase()} ${dshort(z.d)}`).join(" · ")
+      : !isRm() && !isVw() && B.from < iso(new Date()) && bkBillOf(B)
+        ? t("pc_bk")
+        : "";
+  return h ? `<div class="mut" style="margin-top:6px;font-size:13px">${h}</div>` : "";
 }
 function awBlock(x) {
   if (isAcc()) return "";
@@ -20462,6 +20880,7 @@ function bkBill(B, ar, out) {
     items: [],
     pays: [],
     ...bkTva(B),
+    ...bkPch(B),
   };
 }
 // Invoice from bookings (long-term clients, companies): one numbered invoice "À payer" for several bookings of the
@@ -21558,9 +21977,10 @@ function vRes() {
             same = (a, b) => a && b && key(a) === key(b) && a.name === b.name && a.st === b.st,
             sp = same(c, pv),
             sn = same(c, nx);
-          let len = 1; // nights from here to the end of the booking, for the name
-          if (!sp) while (same(c, MX[ri][d + len])) len++;
-          return `<td class="bk ${c.st} ${dcls(d)}${sp ? "" : " bs"}${sn ? "" : " be"}" ${base}${c.bid ? ` data-b="${c.bid}"` : ""}${c.tid !== undefined ? ` data-t="${c.tid}"` : ""}${c.rno ? ` data-n="${esc(c.rno)}"` : ""}${c.mid ? ` data-m="${c.mid}"` : ""}>${sp ? esc(c.name) : `<span style="--n:${len}">${esc(c.name)}</span>`}</td>`;
+          // nights from here to the end of the booking, for the name (again on the 1st for a stay begun before)
+          let len = 1;
+          if (!sp || d === 1) while (same(c, MX[ri][d + len])) len++;
+          return `<td class="bk ${c.st} ${dcls(d)}${sp ? (d === 1 ? " bn" : "") : " bs"}${sn ? "" : " be"}" ${base}${c.bid ? ` data-b="${c.bid}"` : ""}${c.tid !== undefined ? ` data-t="${c.tid}"` : ""}${c.rno ? ` data-n="${esc(c.rno)}"` : ""}${c.mid ? ` data-m="${c.mid}"` : ""}>${sp && d > 1 ? esc(c.name) : `<span style="--n:${len}">${esc(c.name)}</span>`}</td>`;
         })(),
       );
     });
@@ -21576,7 +21996,10 @@ function vRes() {
     setTimeout(() => {
       const w = document.querySelector(".gw"),
         c = document.querySelector(".gtx th.tdy");
-      if (w && c) w.scrollLeft = Math.max(0, c.offsetLeft - 64 - 2 * c.offsetWidth);
+      // measured from the calendar itself: from the page, the menu on the left counted too and hid today on the 1st
+      if (w && c)
+        w.scrollLeft +=
+          c.getBoundingClientRect().left - w.getBoundingClientRect().left - 64 - 2 * c.offsetWidth;
     }, 0);
   }
   o += `<div class="gw"><table class="gt gtx"><tr><th class="st"></th>${hd.join("")}</tr>${S.rooms.map((r, ri) => `<tr><td class="st"><b>${esc(shn(r.n))}</b></td>${CH[ri].join("")}</tr>`).join("")}<tr class="sum"><td class="st">Σ</td>${NS.map((k, i) => `<td class="tot ${dcls(i + 1)}">${k}</td>`).join("")}</tr></table></div>`;
@@ -22037,6 +22460,7 @@ function openAccount(room, B) {
     items: [],
     pays: [],
     ...bkTva(B),
+    ...bkPch(B),
   });
   return true;
 }
@@ -22216,6 +22640,7 @@ function vBookRo(B) {
     row(t("outd"), dlabel(B.to)) +
     row(t("nights"), String(n)) +
     row(t("pers"), String(B.persons || 1)) +
+    bkPchH(B) +
     row(t("status"), t({ inv: "st_inv", paid: "st_paid" }[bkSt(B)] || "st_red")) +
     (B.ttc
       ? row(t("vwpn"), nn(B.ttc) + " " + t("ttcw")) + row(t("vwtot"), nn(B.ttc * n) + " " + S.cfg.cur)
@@ -22245,7 +22670,7 @@ function vBook() {
       ? Math.round((new Date(B.to + "T12:00:00") - new Date(B.from + "T12:00:00")) / 864e5)
       : 0;
   const h =
-    `<button class="btn s" data-a="bback">${t("back")}</button><div class="card">${!B.id && B.tid === undefined ? bkSw(0) : ""}<div class="ttl">${ro ? "🔒 " + t("resv") : t(B.id ? "editbook" : "newbook")}</div><div class="sd"><div><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}" autocomplete="off"><div class="two dts"><div><label>${t("bkin")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("bkout")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${ntsL(nn2)}</div><label>${t("ttcn")}</label><div class="two"><select data-bk="tariff"><option value="">${t("tarifpick")}</option>${S.tariffs.map((z) => `<option value="${z.t}"${B.ttc === z.t ? " selected" : ""}>${esc(z.n)} · ${nn(z.t)}</option>`).join("")}</select><input data-bk="ttc" type="number" inputmode="numeric" placeholder="${t("ttcph")}" value="${B.ttc || ""}"></div><label>${t("pers")}</label><input data-bk="persons" type="number" inputmode="numeric" value="${B.persons || 1}">${S.cfg.tvaRoom ? (SES && SES.role === "admin" ? `<label>${t("tvamode")}</label><select data-bk="notva"><option value="0"${B.notva ? "" : " selected"}>${t("tva_yes")}</option><option value="1"${B.notva ? " selected" : ""}>${t("tva_no")}</option></select>${B.notva ? `<input data-bk="tvaref" value="${esc(B.tvaref || "")}" placeholder="${t("tvarefp")}" style="margin-top:6px">` : ""}` : B.notva ? `<div class="mut" style="margin-top:8px">${esc(tvaExTxt(B))}</div>` : "") : ""}<div class="mut" id="bkcalc" style="margin-top:8px;font-size:13px">${bkCalc(B)}</div></div><div>${
+    `<button class="btn s" data-a="bback">${t("back")}</button><div class="card">${!B.id && B.tid === undefined ? bkSw(0) : ""}<div class="ttl">${ro ? "🔒 " + t("resv") : t(B.id ? "editbook" : "newbook")}</div><div class="sd"><div><label>${t("guest")} / ${t("company")}</label><input data-bk="name" value="${esc(B.name)}" autocomplete="off"><div class="two dts"><div><label>${t("bkin")}</label><input type="date" data-bk="from" value="${B.from}"></div><div><label>${t("bkout")}</label><input type="date" data-bk="to" value="${B.to}"></div></div><div class="mut" style="margin-top:8px">${ntsL(nn2)}</div><label>${t("ttcn")}</label><div class="two"><select data-bk="tariff"><option value="">${t("tarifpick")}</option>${S.tariffs.map((z) => `<option value="${z.t}"${B.ttc === z.t ? " selected" : ""}>${esc(z.n)} · ${nn(z.t)}</option>`).join("")}</select><input data-bk="ttc" type="number" inputmode="numeric" placeholder="${t("ttcph")}" value="${B.ttc || ""}"></div><label>${t("pers")}</label><input data-bk="persons" type="number" inputmode="numeric" value="${B.persons || 1}">${bkPchH(B)}${S.cfg.tvaRoom ? (SES && SES.role === "admin" ? `<label>${t("tvamode")}</label><select data-bk="notva"><option value="0"${B.notva ? "" : " selected"}>${t("tva_yes")}</option><option value="1"${B.notva ? " selected" : ""}>${t("tva_no")}</option></select>${B.notva ? `<input data-bk="tvaref" value="${esc(B.tvaref || "")}" placeholder="${t("tvarefp")}" style="margin-top:6px">` : ""}` : B.notva ? `<div class="mut" style="margin-top:8px">${esc(tvaExTxt(B))}</div>` : "") : ""}<div class="mut" id="bkcalc" style="margin-top:8px;font-size:13px">${bkCalc(B)}</div></div><div>${
       rmo
         ? ""
         : `<label>${t("status")}</label><div class="seg">${[
@@ -22302,7 +22727,7 @@ function stayGuard(x, mut, q) {
         .filter((l) => l.d && l.ix === undefined && isClosed(l.d))
         .map((l) => l.d + ":" + l.q + ":" + l.p)
         .join("|"),
-    sv = { ar: x.ar, out: x.out, persons: x.persons, rate: x.rate, ttc: x.ttc, away: x.away },
+    sv = { ar: x.ar, out: x.out, persons: x.persons, rate: x.rate, ttc: x.ttc, away: x.away, pch: x.pch },
     k0 = key();
   mut();
   if (key() !== k0) {
@@ -24583,7 +25008,13 @@ function closeTab(x, iv, dl) {
     if (y.nm && !y.out) y.out = od;
   });
   if (js.length)
-    x.also = js.map((y) => ({ label: y.label, guest: y.guest, ar: y.ar, out: y.nm ? y.out || "" : dep(y) }));
+    x.also = js.map((y) => ({
+      label: y.label,
+      guest: y.guest,
+      ar: y.ar,
+      out: y.nm ? y.out || "" : dep(y),
+      ...(y.pch ? { pch: y.pch } : {}),
+    }));
   x.snap = calc(x);
   x.no = nextNo(dd);
   x.ts = dd.toISOString();
@@ -24694,7 +25125,7 @@ async function exportCsv(list, nm) {
 }
 
 // ============================================================================
-// 30. Grenier: the food store (add-on, switched on per company); stands before 27, it must exist at the first drawing
+// 33. Grenier: the food store (add-on, switched on per company); stands before 27, it must exist at the first drawing
 // ============================================================================
 // Items (kind "gri", S.gri): {id, n, u (unit), low (warn at), pk: {n, q} (bought by the bag: 1 bag = q units),
 //   lk: [{ms: [dish names, the last one is today's], q (units per dish sold), at, to}]}. Never deleted (x: 1).
@@ -26659,6 +27090,7 @@ document.addEventListener("click", async (e) => {
     RF = RQ = "";
     V = n.dataset.v;
     if (V === "cgbud") BUD = bdOpen(BUD);
+    newDay();
     if (V === "rep") rpDay();
     R();
     if (V === "set" && sb) loadMem();
@@ -26804,6 +27236,7 @@ document.addEventListener("click", async (e) => {
     AWF = false;
     MVI = -1;
     CRI = false;
+    PCH = null;
     ERR = "";
     ADT = "";
     CUR = isNaN(+b.dataset.id) ? b.dataset.id : +b.dataset.id;
@@ -27425,6 +27858,32 @@ document.addEventListener("click", async (e) => {
       window.open("https://wa.me/?text=" + encodeURIComponent(m), "_blank");
       return;
     }
+  } else if (a === "pcopen") {
+    const y = S.tabs.find((z) => String(z.id) === b.dataset.id);
+    if (!y || !perCan(y)) return;
+    PCH = { id: y.id, n: perOn(y, perDef(y)), w: "from", d: perDef(y) };
+  } else if (a === "pcstep") {
+    if (PCH) PCH.n = Math.max(1, PCH.n + i);
+  } else if (a === "pcx") {
+    PCH = null;
+  } else if (a === "pcok" || a === "pcdel") {
+    const y = S.tabs.find((z) => String(z.id) === String(a === "pcok" ? PCH && PCH.id : b.dataset.id));
+    if (!y || !perCan(y)) return;
+    if (a === "pcok" && PCH.w === "from" && !perNights(y).includes(PCH.d)) {
+      toast("⛔ " + t("baddate"));
+      return;
+    }
+    const done = stayGuard(y, () =>
+      a === "pcok"
+        ? perSet(y, PCH)
+        : perKeep(
+            y,
+            (y.pch || []).filter((_, j) => j !== i),
+          ),
+    );
+    if (!done) return;
+    PCH = null;
+    toast("✓ " + rl(y.label));
   } else if (a === "cr") {
     CRI = true;
     CRR = "";
@@ -27852,7 +28311,7 @@ document.addEventListener("click", async (e) => {
         items: [],
         pays: [],
         ...bkTva(B),
-        ...(bp.all ? { xo: 1 } : {}),
+        ...(bp.all ? { xo: 1 } : bkPch(B)),
       });
       CUR = id;
       // rooms booked together: their bills open with this one, all on one bill
@@ -28521,7 +28980,8 @@ document.addEventListener("change", (e) => {
       CPL[d.cp2] = el.value;
       // an end before the new start would never fall in any month
       if (d.cp2 === "mo" && CPL.to && CPL.to < CPL.mo) CPL.to = "";
-      if (["rep", "mo", "cat"].includes(d.cp2)) R();
+      if (d.cp2 === "ds" && CPL.to && CPL.to < cgPlDs(CPL).slice(0, 7)) CPL.to = "";
+      if (["rep", "mo", "cat", "ds", "wd", "to"].includes(d.cp2)) R();
     }
     return;
   }
@@ -28649,6 +29109,18 @@ document.addEventListener("change", (e) => {
   }
   if (d.crr !== undefined) {
     CRR = el.value;
+    return;
+  }
+  if (d.pcw !== undefined || d.pcd !== undefined) {
+    const y = PCH && S.tabs.find((z) => z.id === PCH.id);
+    if (!y) return;
+    if (d.pcw !== undefined) {
+      PCH.w = el.value;
+      R();
+    } else {
+      PCH.d = el.value;
+      $("pct").innerHTML = perTxt(y);
+    }
     return;
   }
   if (d.crw !== undefined) {
@@ -28818,6 +29290,12 @@ document.addEventListener("change", (e) => {
   if (d.f && x) {
     const nv = ["persons", "nights", "rate", "ttc"].includes(d.f) ? Math.max(0, +el.value || 0) : el.value,
       old = x.guest;
+    // the stay has begun: from which night?
+    if (d.f === "persons" && perCan(x) && x.ar < iso(new Date()) && nv !== x.persons) {
+      PCH = { id: x.id, n: nv || 1, w: "from", d: perDef(x) };
+      R();
+      return;
+    }
     const ap = () => {
       x[d.f] = nv;
       if (d.f === "ttc" || (d.f === "persons" && x.ttc)) x.rate = netFromTtc(x.ttc, x.persons);
@@ -28936,6 +29414,8 @@ setInterval(() => {
     a = document.activeElement;
   if (DPH && k !== DPH) {
     if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return;
+    newDay();
+    if (V === "rep") rpDay();
     if (SES && ["res", "tabs", "tab", "rep"].includes(V)) R();
   }
   DPH = k;

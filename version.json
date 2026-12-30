@@ -1,7 +1,17 @@
 {
-  "v": 140,
-  "min": 140,
+  "v": 143,
+  "min": 143,
   "notes": [
+    {
+      "v": 143,
+      "fr": "Le calendrier des réservations passe tout seul au nouveau mois, et le nom des clients arrivés le mois d’avant y est écrit.",
+      "en": "The bookings calendar moves to the new month by itself, and shows the names of guests who arrived the month before."
+    },
+    {
+      "v": 142,
+      "fr": "Une personne rejoint ou quitte une chambre pendant le séjour : sur la note, « Une personne en plus ou en moins » ajuste la taxe touristique à partir de la nuit choisie.",
+      "en": "A guest joins or leaves a room during the stay: on the bill, “One guest more or less” adjusts the tourist tax from the night you choose."
+    },
     {
       "v": 140,
       "fr": "Nouvel accès « Superviseur bar » (Réglages › Utilisateurs) : le bar, plus le droit de retirer un article saisi par erreur sur une note ouverte. Chaque retrait est noté.",

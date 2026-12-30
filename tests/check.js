@@ -247,6 +247,65 @@ async function room(p, who) {
   await payClose(p, who, "room");
 }
 
+// A guest joins another one in a room during the stay: the tourist tax follows from that night, the room price stays
+async function guests(p, who) {
+  await p.evaluate(() => {
+    S.tabs.push({
+      ...{ id: "tpers", type: "room", label: "4", guest: "Sogela", persons: 1, nights: 1, ttc: 650000 },
+      ...{
+        rate: netFromTtc(650000, 1),
+        ar: "2027-01-18",
+        out: "2027-01-23",
+        fx: 1,
+        nm: 1,
+        items: [],
+        pays: [],
+      },
+    });
+    CUR = "tpers";
+    V = "tab";
+    STAYO = { id: "tpers", o: true };
+    R();
+  });
+  const see = () =>
+    p.evaluate(() => {
+      const z = kept().tabs.find((q) => q.id === "tpers"),
+        c = calc(z);
+      return [
+        c.ls
+          .filter((l) => l.tour)
+          .map((l) => l.q)
+          .join(""),
+        c.tot,
+        z.rate === netFromTtc(650000, 1),
+      ].join();
+    });
+  await tap(p, "main [data-a=pcopen]");
+  await tap(p, "main [data-a=pcstep][data-i='1']");
+  await tap(p, "main [data-a=pcok]");
+  ok(
+    who,
+    "one more guest from tonight, tourist tax from tonight only",
+    (await see()) === "11122,3270000,true",
+    await see(),
+  );
+  await tap(p, "main [data-a=pcdel]");
+  ok(who, "the change taken off again", (await see()) === "11111,3250000,true", await see());
+  await type(p, "main [data-f=persons]", "2");
+  ok(
+    who,
+    "a number typed during the stay asks from which night",
+    (await see()) === "11111,3250000,true",
+    await see(),
+  );
+  await tap(p, "main [data-a=pcok]");
+  ok(who, "and counts from tonight", (await see()) === "11122,3270000,true", await see());
+  await p.evaluate(() => {
+    S.tabs = S.tabs.filter((z) => z.id !== "tpers");
+    save();
+  });
+}
+
 // Réglages › Clôture d'une journée: the date picked is the one that closes
 async function closeDay(p, who) {
   await go(p, "set");
@@ -314,6 +373,58 @@ async function cigale(p, who) {
   ok(who, "Cigale, the printed list of expenses has the page's total", l.n === 1 && l.tot === l.out, l);
   await p.click("#rc .rcx");
   await wait(p);
+  // changed in January, an item planned every 3 months since November keeps its months
+  await p.evaluate(() => {
+    const e = {
+      id: "pq3",
+      ty: "pl",
+      lb: "Trimestre",
+      dir: "out",
+      amt: 2000000,
+      m: "bank",
+      cat: "div",
+      day: "",
+    };
+    S.exps.push({ ...e, rep: 3, mo: "2026-11", d: "2026-11-01", by: "Awa", at: new Date().toISOString() });
+    CPL = cgPlEdit(S.exps.find((z) => z.id === "pq3"));
+    CGBK = "cgmon";
+    V = "cgpl";
+    R();
+  });
+  await wait(p);
+  await p.fill("#app [data-cp2=amt]", "3000000");
+  await tap("cgps");
+  const q3 = await p.evaluate(() => {
+    const e = S.exps.find((z) => z.id === "pq3");
+    return [e.amt, ...["2027-02", "2027-05", "2027-08", "2027-11"].filter((m) => cgPlOn(e, m))].join();
+  });
+  ok(
+    who,
+    "Cigale, every 3 months stays so when changed",
+    q3 === "3000000,2027-02,2027-05,2027-08,2027-11",
+    q3,
+  );
+  // the budget offers no month after its last one
+  await p.evaluate(() => {
+    S.exps.push({
+      id: "bud2027-in-b_bar",
+      ty: "bud",
+      y: 2027,
+      dir: "in",
+      k: "b_bar",
+      v: Array(12).fill(1e6),
+    });
+    V = "cgbud";
+    BUD = bdOpen(null);
+    R();
+  });
+  await wait(p);
+  const lm = await p.locator("#bdafm option").evaluateAll((l) => l[l.length - 1].value);
+  ok(who, "Budget, no month offered after the last budget", lm === "2027-12", lm);
+  await p.evaluate(() => {
+    S.exps = S.exps.filter((e) => e.id !== "pq3" && e.ty !== "bud");
+    save();
+  });
   await go(p, "cgrep");
   await tap("cglk", '[data-mo="2026-12"]');
   await tap("cglkg");
@@ -368,6 +479,7 @@ async function run(b, screen, role) {
     if (role !== "bar" && role !== "barsup") await bookings(p, who, role);
     if (role !== "rooms") await table(p, who, role);
     if (role === "admin" || role === "staff") await room(p, who);
+    if (role === "admin" || role === "staff") await guests(p, who);
     if (role === "admin") await closeDay(p, who);
     if (role === "admin") await cigale(p, who);
     if (role === "admin") await grenier(p, who);

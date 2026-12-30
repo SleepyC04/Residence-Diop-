@@ -2391,8 +2391,13 @@ button:focus-visible {
   font-size: 0.85em;
   padding: 2px 3px;
 }
-.glpt .r {
-  padding-left: 10px;
+#rc .glpt .r {
+  padding-left: 14px;
+}
+.glb thead tr + tr > th:first-child {
+  position: static;
+  text-align: right;
+  min-width: 0;
 }
 @media (min-width: 760px) {
   .gll {
@@ -9225,7 +9230,7 @@ const LSV = {
     acchelp: "“Accountant”: sees reports, invoices and clients (print and export), no editing.",
   },
 };
-const SVKP = ["cgnote", "bd_nt", "cl_nt", "tyd_hotel", "tyd_resto"];
+const SVKP = ["ac_y_cf", "cgnote", "bd_nt", "cl_nt", "tyd_hotel", "tyd_resto"];
 function isSvc() {
   return S.cfg.btype === "svc" || isShop();
 }
@@ -14251,8 +14256,8 @@ function cgJName(j) {
             ? "Stock"
             : j === "EM"
               ? t("lv_t_ent")
-              : ["AM", "PA", "CL"].includes(j)
-                ? t({ AM: "lv_t_im", PA: "lv_t_pay", CL: "ac_is" }[j])
+              : ["AM", "PA", "TV", "CL"].includes(j)
+                ? t({ AM: "lv_t_im", PA: "lv_t_pay", TV: "ac_d_v", CL: "ac_is" }[j])
                 : j === "AN"
                   ? t("lv_t_open")
                   : "")
@@ -29075,7 +29080,7 @@ function glJ(from, to) {
       r.cr,
     ],
     em = glEM(from, to);
-  ["AM", "PA", "CL"].forEach((j) => {
+  ["AM", "PA", "TV", "CL"].forEach((j) => {
     const L = acJ(from, to).filter((r) => r.j === j);
     if (L.length) J.push([j, L.map(row)]);
   });
@@ -30055,6 +30060,7 @@ Object.assign(L.fr, {
   ac_d_pw: "La paie de ce mois n’est pas validée",
   ac_d_dn: "Déclaré le {d}",
   ac_d_df: "Les chiffres ont changé depuis la déclaration",
+  ac_tvl: "TVA de {m}, déclarée",
   ac_d_dt: "Déclaration déposée",
   ac_d_no: "N° de quittance",
   ac_d_db: "Marquer comme déclaré",
@@ -30220,6 +30226,7 @@ Object.assign(L.en, {
   ac_d_pw: "This month’s payroll is not done",
   ac_d_dn: "Declared on {d}",
   ac_d_df: "The figures have changed since they were declared",
+  ac_tvl: "VAT for {m}, declared",
   ac_d_dt: "Declaration filed",
   ac_d_no: "Receipt no.",
   ac_d_db: "Mark as declared",
@@ -30519,7 +30526,35 @@ const acYr = (y) => glRec("yr" + y) || {},
           [glA("441000"), 0, e.is],
         ]),
     ),
-  acJ = (from, to) => acAM(from, to).concat(acPA(from, to), acCL(from, to)),
+  // a month declared: its VAT charged and to recover go to VAT due, at the end of that month (figures declared).
+  // Left out when it was booked by hand that month or the next one
+  acTV = (from, to) => {
+    const A = [glA("443000"), glA("445000"), glA("444100")],
+      side = (a, v) => [a, v > 0 ? v : 0, v < 0 ? -v : 0];
+    return acRows(
+      "TV",
+      acBy("dmu")
+        .filter((e) => e.dn && e.dn.T && acMe(e.mo) >= from && acMe(e.mo) <= to)
+        .filter((e) => {
+          const P = {};
+          glEM(e.mo + "-01", acMe(cgNextMo(e.mo))).forEach((z) => (P[z.pc] = P[z.pc] || []).push(z.a));
+          return !Object.values(P).some((q) => q.includes(A[2]) && (q.includes(A[0]) || q.includes(A[1])));
+        })
+        .map((e) => {
+          const c = Math.round(+e.dn.T.col || 0),
+            d = Math.round(+e.dn.T.ded || 0);
+          return [
+            acMe(e.mo),
+            t("ac_tvl").replace("{m}", cgMoL(e.mo)),
+            side(A[0], c),
+            side(A[1], -d),
+            side(A[2], d - c),
+          ];
+        })
+        .filter((z) => z.slice(2).some((q) => q[1] || q[2])),
+    );
+  },
+  acJ = (from, to) => acAM(from, to).concat(acPA(from, to), acTV(from, to), acCL(from, to)),
   // accounts used here, once there is something on them
   acDefs = () => {
     const L = [];
@@ -30553,7 +30588,7 @@ function acVat(mo) {
   );
   glAll(end).forEach((r) => {
     const i = A.indexOf(r.a);
-    if (i < 0 || cl.has(r.pc)) return;
+    if (i < 0 || r.j === "TV" || cl.has(r.pc)) return;
     if (r.j === "AN") {
       op += r.dr - r.cr;
       return;

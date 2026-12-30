@@ -1064,6 +1064,17 @@ async function ledger(b, screen, role) {
     await tap(p, "main .gltb [data-v=dmu]");
     await tap(p, "main [data-a=acds]");
     ok(who, "taxes marked as declared", await p.evaluate(() => !!glRec("dmu" + AC.mo).dn));
+    ok(
+      who,
+      "the VAT of a declared month goes to VAT due",
+      await p.evaluate(() => {
+        const mo = AC.mo,
+          q = glRec("dmu" + mo).dn.T,
+          L = glAll(acMe(mo)).filter((r) => r.j === "TV"),
+          v = (a) => L.filter((r) => r.a === glA(a)).reduce((x, r) => x + r.dr - r.cr, 0);
+        return v("443000") === q.col && v("445000") === -q.ded && v("444100") === q.ded - q.col;
+      }),
+    );
     for (const k of ["dmu", "yr", "pay"]) {
       await tap(p, `main .gltb [data-v=${k}]`);
       ok(

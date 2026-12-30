@@ -8357,8 +8357,16 @@ Object.assign(L.en, {
   dbpre: "Bought",
   dbrep: "Bought for clients",
 });
-Object.assign(L.fr, { refused: "modification(s) refusée(s) par le serveur, remise(s) comme avant" });
-Object.assign(L.en, { refused: "change(s) refused by the server and put back" });
+Object.assign(L.fr, {
+  refused: "modification(s) refusée(s) par le serveur, remise(s) comme avant",
+  refusedlk:
+    "{n} ligne(s) de Cigale non envoyée(s) : leur mois est terminé. Rouvrez le mois dans Cigale › Rapports, ou changez leur date.",
+});
+Object.assign(L.en, {
+  refused: "change(s) refused by the server and put back",
+  refusedlk:
+    "{n} Cigale line(s) not sent: their month is finished. Reopen the month in Cigale › Reports, or change their date.",
+});
 Object.assign(L.fr, {
   ngt_of: "nuit du",
   ngt_t: "Nuit du {d}",
@@ -25210,7 +25218,8 @@ async function sync() {
       store();
       ch++;
     }
-    let nref = 0;
+    let nref = 0,
+      nlk = 0;
     const OC = { onConflict: "company_id,kind,id" },
       deny = (e) => !!e && (e.code === "42501" || /row-level security|^bar:/.test(e.message || ""));
     const push = async (list, opt) => {
@@ -25228,8 +25237,10 @@ async function sync() {
       for (const u of list) {
         const r1 = await sb.from("docs").upsert([u.row], opt || OC);
         if (!r1.error) u.ok = 1;
-        else if (deny(r1.error)) bad.push(u);
-        else throw r1.error;
+        else if (deny(r1.error)) {
+          if (/month locked/.test(r1.error.message || "")) nlk++;
+          bad.push(u);
+        } else throw r1.error;
       }
       return bad;
     };
@@ -25530,6 +25541,9 @@ async function sync() {
         if (h[k] !== j)
           ue.push({ row: { company_id: co, kind: "cig", id: "cfg", data: S.cig, deleted: false }, k, j });
       }
+      // the server refuses changes to a finished month: a month reopened here goes first, a month locked here goes last
+      const lkO = ({ row: { data: z } }) => (z.ty === "lock" ? (z.on ? 1 : -1) : 0);
+      ue.sort((a, b) => lkO(a) - lkO(b));
       for (const u of await push(ue)) await refuse(u);
       ue.forEach((u) => {
         if (u.ok) h[u.k] = u.j;
@@ -25553,7 +25567,7 @@ async function sync() {
       for (const u of await push(er)) await refuse(u);
       er.forEach(sent);
     }
-    if (nref) SERR = nref + " " + t("refused");
+    if (nref) SERR = nlk === nref ? t("refusedlk").replace("{n}", nref) : nref + " " + t("refused");
     if (!SERR) S.cloud.ls = new Date().toISOString();
     store();
     setSy(SERR ? "☁ !" : "☁ ✓");

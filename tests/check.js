@@ -583,9 +583,8 @@ async function services(b, screen, role) {
     } else {
       const tot = await p.evaluate(() => Math.round(due(tab())));
       await type(p, "#pa", String(tot));
+      // paid in full: closed at once
       await tap(p, "[data-a=ap]");
-      await tap(p, "[data-a=close]:not([data-ok])");
-      await tap(p, "[data-a=close][data-ok]");
       ok(
         who,
         "paid at once, closed, nothing owed",
@@ -833,6 +832,7 @@ async function shop(b, screen, role) {
       ok(who, "credit payment", (await p.evaluate(() => cliOwed(S.clis[0]))) === 150000);
       const d = await p.evaluate(() => kpFig(wday(), wday()));
       ok(who, "profit = sales less average cost", d.s === 316000 && Math.round(d.c) === 272552, d);
+      await p.evaluate(() => show(S.rec[0]));
       await tap(p, "#vdb");
       await p.locator("main textarea, main input").last().fill("essai");
       await p.evaluate(() => (ER.reason = "essai"));
@@ -1420,9 +1420,9 @@ async function site(b, screen, role) {
       if (await p.locator("main [data-a=cgpn]").count()) await tap(p, "main [data-a=cgpn]");
       r = await p.evaluate(() => [V, kept().exps[0].jb === S.jobs[0].id, gnFigs()[S.jobs[0].id].exp].join());
       ok(who, "expense entered in Cigale from the site, back on it", r === "job,true,1000000", r);
-      // 3 540 000 / 1.18 = 3 000 000, less 1 000 000
+      // the site goes on: 11 800 000 agreed / 1.18, less 1 000 000
       r = (await p.evaluate(() => $("app").textContent)).replace(/[\u00a0\u202f]/g, " ");
-      ok(who, "margin", r.includes("Marge2 000 000"), r.slice(0, 900));
+      ok(who, "margin", r.includes("Marge prévue9 000 000"), r.slice(0, 900));
     } else {
       r = await p.evaluate(() => $("app").textContent);
       ok(who, "no cost nor margin for staff", !/Marge|Coûts/.test(r), r.slice(0, 300));
@@ -1431,6 +1431,11 @@ async function site(b, screen, role) {
     ok(who, "asked first while something is left to bill", await p.evaluate(() => !kept().jobs[0].end));
     await tap(p, "[data-a=gnjz]");
     ok(who, "site finished", await p.evaluate(() => !!kept().jobs[0].end));
+    if (role === "admin") {
+      // 3 540 000 billed / 1.18 = 3 000 000, less 1 000 000
+      r = (await p.evaluate(() => $("app").textContent)).replace(/[\u00a0\u202f]/g, " ");
+      ok(who, "margin once finished", r.includes("Marge2 000 000"), r.slice(0, 900));
+    }
     // a quote becomes a site
     r = await p.evaluate(() => {
       quoNew(cliOf("c2"));
@@ -1443,6 +1448,46 @@ async function site(b, screen, role) {
     await tap(p, "main [data-a=gnjq]");
     r = await p.evaluate(() => [V, gnJob(GJ.id).n, gnJob(GJ.id).am, gnJob(GJ.id).ci].join());
     ok(who, "a site opened from a quote", r === "job,Clôture,1180000,c2", r);
+    // costs: the employee's wait for the owner, the owner's go straight to Cigale
+    await tap(p, "main [data-a=gnjc]");
+    await type(p, "[data-gnjc=a]", "40 000");
+    await tap(p, "main [data-a=gnjd]");
+    if (role === "admin") {
+      await p.evaluate(() => {
+        gnJob(GJ.id).jcs = [
+          {
+            id: "n1",
+            d: iso(new Date()),
+            a: 25000,
+            k: "gas",
+            m: "cash",
+            nt: "",
+            by: "Bah",
+            at: "2027-01-01T08:00:00.000Z",
+          },
+        ];
+        save();
+        R();
+      });
+      const c0 = await p.evaluate(() => [gnFigs()[GJ.id].exp, cigPos(wday(), wday()).cash.fin].join());
+      await tap(p, "main [data-a=gnji]");
+      r = await p.evaluate(
+        (c) =>
+          [
+            c,
+            gnFigs()[GJ.id].exp,
+            cigPos(wday(), wday()).cash.fin - +c.split(",")[1],
+            kept().exps.filter((e) => e.id === "jcn1").length,
+          ].join(),
+        c0,
+      );
+      ok(who, "an employee's cost entered in Cigale once", /^65000,-?\d+,65000,-25000,1$/.test(r), r);
+    } else {
+      r = await p.evaluate(() =>
+        [gnJob(GJ.id).jcs.map((c) => c.a + c.by), (kept().exps || []).length].join(),
+      );
+      ok(who, "the employee's cost waits for the owner", /^40000\w+,0$/.test(r), r);
+    }
   } catch (e) {
     ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
   }
@@ -1598,8 +1643,430 @@ async function look(b, screen, role) {
   if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
 }
 
+// Faults found by the review of 30/12/2026: periods billed twice, prices to the franc, a quote's file, the tap after a box
+async function again(b, screen, role) {
+  const who = screen + ", corrections";
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    const r = await p.evaluate(() => {
+      const o = {},
+        td = iso(new Date()),
+        mo = td.slice(0, 7);
+      S.menu = JSON.parse(DEF).menu;
+      gnPick("garage");
+      Object.assign(S.cfg, { tvaDirect: 1, tvaAcct: 1, ttc: 0 });
+      Object.assign(S.cfg.md, { rec: 1 });
+      S.clis = [{ id: "c1", n: "Barry", at: "1" }];
+      // a quarter billed, then by the month: its months are not billed again
+      const pl = {
+        id: "p1",
+        ci: "c1",
+        n: "Loyer",
+        a: 3000000,
+        t: 0,
+        ev: "q",
+        d0: gnMon(td, 0),
+        to: "",
+        ds: [],
+        dl: 5,
+      };
+      S.plns = [pl];
+      gnDue(td).forEach(gnIssue);
+      Object.assign(pl, { ev: "m", a: 1000000 });
+      o.period = [gnDue(gnMon(td, 2)).length, gnDue(gnMon(td, 3)).length].join();
+      // stopped, then started again: the months between are not billed, and can be put back
+      S.rec = [];
+      Object.assign(pl, { d0: gnMon(td, -4), x: 1, xd: gnDn(gnMon(td, -3), 5) });
+      V = "abo";
+      GP.id = "p1";
+      gnClick("gnpx", { dataset: {} });
+      o.stop = gnDue(td).length;
+      gnClick("gnps", { dataset: { k: mo, w: "0" } });
+      o.back =
+        gnDue(td)
+          .map((z) => z.z.k)
+          .join() === [gnMon(td, -4), gnMon(td, -3), td].map((d) => d.slice(0, 7)).join();
+      o.keys = cj(merge3({ sk: {} }, { sk: { a: 1 } }, { sk: { b: 1 } }).sk);
+      // an agreed price, whole: what is billed is that price, to the franc, also after a correction
+      S.jobs = [{ id: "j1", no: "1", n: "Taxi", ci: "c1", am: 1500000, at: "1" }];
+      let bad = 0;
+      [1500000, 95000, 10000, 60000, 1234567].forEach((a) => {
+        S.jobs[0].am = a;
+        S.tabs = [];
+        V = "job";
+        GJ = { ...GJ, id: "j1", w: null, bw: { pc: 100 } };
+        gnClick("gnjb", { dataset: {} });
+        const c = calc(S.tabs[0]);
+        if (c.tot !== a || ecalc({ snap: c }).tot !== a) bad++;
+      });
+      o.franc = bad;
+      // paid by card: the fee is not part of the price
+      S.tabs[0].fee = 40000;
+      S.tabs[0].pays = [{ m: "card", a: 1274567, fee: 40000, ts: td }];
+      o.fee = gnFigs().j1.op + "," + gnFigs().j1.paid;
+      // the service changes: its price too
+      S.tabs = [];
+      V = "agd";
+      gnClick("gnan", { dataset: {} });
+      const w = (n) => gnChange({ value: n, id: "" }, { gna: "wh" });
+      w("Vidange");
+      w("Diagnostic");
+      o.price = cgRead(GA.w.p);
+      // two devices, the same appointment, neither sent: both are kept, the service once
+      const z = { id: "r1", at: "2027-01-02T08:00:00.000Z", ci: "c1" },
+        mk = (x) =>
+          gnBill("ar1", "c1", "", {}, [{ n: "Vidange", p: 80000, t: 1, q: 1 }], new Date(z.at).getTime()),
+        A = mk(),
+        B = mk();
+      B.items.push({ n: "Pneu", p: 900000, t: 1, q: 1, e: "2027-01-05T10:00:00.000Z" });
+      B.pays.push({ m: "cash", a: 500000, ts: "2027-01-05T10:01:00.000Z", by: "B" });
+      const M = gnMrg(A, B);
+      o.two = M.items.map((l) => l.n + l.q).join() + M.pays.length;
+      // the stock holds something: it stays on
+      S.stks = [{ id: "s1", ty: "cnt", at: "2027-01-02T08:00:00.000Z", ls: [] }];
+      gnSetM("stk", false);
+      gnPick("ecole");
+      o.stock = S.cfg.btype + S.cfg.sect;
+      return o;
+    });
+    const want = {
+      period: "0,1",
+      stop: 2,
+      back: true,
+      keys: '{"a":1,"b":1}',
+      franc: 0,
+      fee: "1234567,1234567",
+      price: 150000,
+      two: "Vidange1,Pneu11",
+      stock: "shopgarage",
+    };
+    Object.keys(want).forEach((k) => ok(who, k, r[k] === want[k], r[k]));
+    // an amount typed, then the button tapped at once
+    await p.evaluate(() => {
+      S.jobs[0].am = 500000;
+      V = "job";
+      GJ = { ...GJ, id: "j1", w: null, bw: {} };
+      R();
+    });
+    await p.locator("[data-gnj=bam]").click();
+    await p.keyboard.type("250000");
+    await p.evaluate(() => document.querySelector("[data-a=gnjb]").scrollIntoView({ block: "center" }));
+    const q = await p.locator("[data-a=gnjb]").boundingBox();
+    await p.mouse.click(q.x + q.width / 2, q.y + q.height / 2);
+    await p.clock.runFor(700);
+    ok(
+      who,
+      "one tap after typing is enough",
+      await p.evaluate(() => V === "tab" && calc(tab()).tot === 250000),
+    );
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
 // The books of a services company, by hand: opening balances, an entry, equipment, a month's payroll, its taxes, the year.
 // Then the same pages for the accountant, who reads and changes nothing
+// What a new owner stumbles on: a tap right after typing, a deposit on a credit sale, prices chosen by hand, one payment
+// for several invoices, names pasted, costs noted by an employee, the same vehicle rented twice
+async function firstDay(b, screen, role) {
+  const who = screen + ", first day, " + role,
+    T = (p) => p.evaluate(() => $("app").textContent.replace(/[\u00a0\u202f]/g, " "));
+  let p, r;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    // ---- a shop ----
+    await sector(p, "gros");
+    await p.evaluate(() => {
+      S.cfg.tvaDirect = 0;
+      S.prds = [
+        {
+          id: "p1",
+          n: "Riz",
+          c: "",
+          u: "pce",
+          p: 560000,
+          p2: 520000,
+          pc: 400000,
+          by: "A",
+          at: "2026-12-01T08:00:00.000Z",
+        },
+      ];
+      S.stks = [
+        {
+          id: "k1",
+          ty: "cnt",
+          at: "2027-01-01T08:00:00.000Z",
+          by: "A",
+          ls: [{ pid: "p1", q: 100, c: 400000 }],
+        },
+      ];
+      save();
+      V = "tabs";
+      R();
+    });
+    await tap(p, "main [data-a=nb]");
+    await tap(p, "main [data-a=kpadd]");
+    await tap(p, "main [data-a=kpwh][data-w='1']");
+    await p.selectOption("main [data-clp]", "c1");
+    await wait(p);
+    r = await p.evaluate(() => [tab().wh, due(tab())].join());
+    ok(who, "wholesale chosen by hand is kept", r === "1,520000", r);
+    // a tap on the box selects the 1: 3 is 3, not 13
+    await p.locator("main [data-kpl=q]").first().click();
+    await p.clock.runFor(50);
+    await p.keyboard.type("3");
+    ok(
+      who,
+      "a quantity typed over the old one",
+      (await p.locator("main [data-kpl=q]").first().inputValue()) === "3",
+    );
+    // straight to the button: the total changed, it is said and nothing is taken yet
+    await p.locator("main [data-a=ap]").click();
+    await p.clock.runFor(700);
+    r = await p.evaluate(() =>
+      [tab().items[0].q, tab().pays.length, $("pa").value, $("tst").textContent.replace(/\s/g, " ")].join(
+        "|",
+      ),
+    );
+    ok(
+      who,
+      "new total said before taking the money",
+      r.startsWith("3|0|1560000|Le total est maintenant 1 560 000"),
+      r,
+    );
+    // a deposit typed on a sale on credit
+    await type(p, "#pa", "100000");
+    await tap(p, "main [data-a=ivgo]:not([data-ok])");
+    ok(who, "deposit shown before the credit", /Reçu maintenant.*100 000/.test(await T(p)));
+    await tap(p, "main [data-a=ivgo][data-ok]");
+    r = await p.evaluate(() =>
+      [S.rec[0].pays[0].a, S.rec[0].pays[0].m, invLeft(S.rec[0]), kpS(kpOf("p1")).q].join(),
+    );
+    ok(who, "deposit kept, the rest owed", r === "100000,cash,1460000,97", r);
+    await p.click("#rc .rcx");
+    // more than there is
+    await go(p, "tabs");
+    await tap(p, "main [data-a=nb]");
+    await tap(p, "main [data-a=kpadd]");
+    await type(p, "main [data-kpl=q]", "120");
+    await tap(p, "main [data-a=ap]");
+    r = await p.evaluate(() => S.rec.length);
+    await tap(p, "main [data-a=ap]");
+    ok(
+      who,
+      "selling more than the stock is asked once",
+      r === 1 && (await p.evaluate(() => S.rec.length)) === 2,
+      r,
+    );
+    await p.click("#rc .rcx");
+    // one payment for two credits, the oldest first
+    await p.evaluate(() => {
+      const x = gnBill("t2x", "c1", "", {}, [{ n: "Riz", p: 520000, t: 1, q: 1, pid: "p1" }]);
+      S.tabs.push(x);
+      closeTab(x, 1, "2027-02-10");
+      $("rc").style.display = "none";
+      CLE = { id: "c1" };
+      V = "cld";
+      R();
+    });
+    await tap(p, "main [data-a=gnkp]");
+    ok(who, "all that is owed is proposed", (await p.inputValue("#gnca")).replace(/\s/g, "") === "1980000");
+    await type(p, "#gnca", "1500000");
+    await tap(p, "main [data-a=gnks]");
+    r = await p.evaluate(() =>
+      [
+        kept().crps.map((z) => z.a),
+        cliOwed(cliOf("c1")),
+        $("rb").textContent.replace(/[\u00a0\u202f]/g, " "),
+      ].join("|"),
+    );
+    ok(who, "one payment for two credits", r.startsWith("1460000,40000|480000|"), r);
+    ok(
+      who,
+      "its receipt",
+      /REÇU DE PAIEMENT.*Montant reçu1 500 000.*Reste à payer après ce paiement480 000/.test(r),
+      r,
+    );
+    await p.click("#rc .rcx");
+    // ---- a school ----
+    await p.evaluate(() => {
+      S = JSON.parse(DEF);
+      S.rooms = [];
+      gnPick("ecole");
+
+      Object.assign(S.cfg, { name: "Test", setup: "", vq: 1, tvaDirect: 0, tvaAcct: 0, till: "AW" });
+      save();
+      V = "tabs";
+      R();
+    });
+    r = await T(p);
+    ok(
+      who,
+      "first steps for the owner only",
+      /Pour commencer/.test(r) === (role === "admin"),
+      r.slice(0, 300),
+    );
+    await menu(p, "cli");
+    await tap(p, "main [data-a=gnki]");
+    await p.fill(
+      "#gncit",
+      "Nom\tClasse\tParent\tTéléphone\nAwa Un\t6e A\tM. Un\t620 11 11 11\nBinta Deux\t6e B\tMme Deux\t620 22 22 22\nawa un\t6e A\t\t",
+    );
+    await tap(p, "main [data-a=gnkl]");
+    await tap(p, "main [data-a=gnkg]");
+    r = await p.evaluate(() =>
+      kept()
+        .clis.map((c) => [c.n, c.gr, c.ct, c.tel].join("/"))
+        .join(";"),
+    );
+    ok(
+      who,
+      "pupils pasted, no double",
+      r === "Awa Un/6e A/M. Un/620 11 11 11;Binta Deux/6e B/Mme Deux/620 22 22 22",
+      r,
+    );
+    r = await p.evaluate(() =>
+      gnImpL("Jean Trois; 620333333; 5e A\nPaul Quatre")
+        .map((c) => [c.n, c.gr, c.tel].join("/"))
+        .join(";"),
+    );
+    ok(who, "names typed without headings", r === "Jean Trois/5e A/620333333;Paul Quatre//", r);
+    // ---- rentals ----
+    await p.evaluate(() => {
+      gnPick("cars");
+      S.cfg.sect = "cars";
+      S.cfg.btype = "svc";
+      S.cfg.md = { job: 1, qt: 0 };
+      S.cfg.rsc = [{ id: "r1", n: "4x4 n° 1" }];
+      S.jobs = [
+        {
+          id: "j1",
+          no: "1",
+          n: "Mission",
+          ci: "",
+          nm: "Exemple",
+          d0: gnDn(iso(new Date()), -20),
+          d1: gnDn(iso(new Date()), -2),
+          am: 1000000,
+          rs: "r1",
+          at: "2026-12-01T08:00:00.000Z",
+        },
+      ];
+      save();
+      R();
+    });
+    await menu(p, "job");
+    ok(
+      who,
+      "a vehicle not back is not free",
+      /4x4 n° 1Mission · devait revenir/.test(await T(p)),
+      (await T(p)).slice(0, 400),
+    );
+    await tap(p, "main [data-a=gnjn]");
+    await type(p, "[data-gnj=n]", "Mariage");
+    await p.selectOption("[data-gnj=rs]", "r1");
+    await type(p, "[data-gnj=pd]", "600 000");
+    await type(p, "[data-gnj=nd]", "3");
+    ok(who, "price per day × days", (await p.inputValue("[data-gnj=am]")).replace(/\s/g, "") === "1800000");
+    await tap(p, "main [data-a=gnjs]");
+    r = await p.evaluate(() => kept().jobs.length);
+    ok(who, "the same vehicle twice is asked first", r === 1 && /est déjà pris/.test(await T(p)), r);
+    // ---- a cost noted on a file, billed twice ----
+    await p.evaluate(() => {
+      GJ = { ...GJ, id: "j1", w: null, bw: {} };
+      R();
+    });
+    await tap(p, "main [data-a=gnjc]");
+    await type(p, "[data-gnjc=a]", "150 000");
+    await p.selectOption("[data-gnjc=k]", "gas");
+    await tap(p, "main [data-a=gnjd]");
+    r = await p.evaluate(() =>
+      [(kept().jobs[0].jcs || []).length, (kept().exps || []).length, gnFigs().j1.exp].join(),
+    );
+    ok(who, "a cost noted on the file", r === "1,0,150000", r);
+    r = await T(p);
+    ok(
+      who,
+      "margin for the owner only",
+      /Marge/.test(r) === (role === "admin") && /Carburant/.test(r),
+      r.slice(0, 400),
+    );
+    await tap(p, "main [data-a=gnjp][data-w='30']");
+    await tap(p, "main [data-a=gnjb]");
+    await p.evaluate(() => {
+      GJ = { ...GJ, id: "j1", w: null, bw: {} };
+      V = "job";
+      R();
+    });
+    await type(p, "[data-gnj=bam]", "1 000 000");
+    await tap(p, "main [data-a=gnjb]:not([data-ok])");
+    ok(
+      who,
+      "more than agreed is asked first",
+      (await p.evaluate(() => S.tabs.length)) === 1 && /Il ne reste que 700 000/.test(await T(p)),
+    );
+    await tap(p, "main [data-a=gnjp][data-w=r]");
+    await tap(p, "main [data-a=gnjb]:not([data-ok])");
+    r = await p.evaluate(() => [S.tabs.length, calc(tab()).tot, tab().items[0].n].join());
+    ok(who, "the rest billed in one tap", r === "2,700000,Solde · Mission", r);
+    // the set-up: VAT is asked, an item typed is not lost, no question of another trade
+    if (role === "admin") {
+      await p.evaluate(() => {
+        S = JSON.parse(DEF);
+        S.rooms = [];
+        S.cfg.setup = "todo";
+        S.cfg.till = "AW";
+        WZ = 0;
+        V = "wiz";
+        R();
+      });
+      ok(who, "not called a hotel", (await p.textContent("#ttl")) === "Colony");
+      await tap(p, "main [data-a=wzt][data-v=salon]");
+      await tap(p, "main [data-a=wzn]");
+      await type(p, "main [data-c=name]", "Salon Essai");
+      await tap(p, "main [data-a=wzn]");
+      await tap(p, "main [data-a=wzn]");
+      ok(who, "VAT must be answered", /Choisissez une réponse/.test(await T(p)));
+      await tap(p, "main [data-a=gnkv][data-w='0']");
+      await tap(p, "main [data-a=wzn]");
+      await type(p, "#wzmn", "Barbe");
+      await type(p, "#wzmp", "20000");
+      await tap(p, "main [data-a=wzn]");
+      r = await p.evaluate(() =>
+        [
+          S.menu.some((m) => m.n === "Barbe" && m.p === 20000),
+          S.cfg.tvaDirect,
+          S.cfg.tvaAcct,
+          tvaOn({ type: "acct" }),
+        ].join(),
+      );
+      ok(who, "no VAT, and the item typed is kept", r === "true,0,0,false", r);
+      await tap(p, "main [data-a=wzn]");
+      await tap(p, "main [data-a=wzd]");
+      // an appointment, its service in one tap, then paid: closed at once
+      await menu(p, "agd");
+      await tap(p, "main [data-a=gnan]");
+      await type(p, "[data-gna=nm]", "Mariam");
+      await tap(p, "main [data-a=gnkw]");
+      const pr = await p.evaluate(() => GA.w.p);
+      await tap(p, "main [data-a=gnas]");
+      await tap(p, "main [data-a=gnao]");
+      await tap(p, "main [data-a=gnak]");
+      await tap(p, "main [data-a=ap]");
+      r = await p.evaluate(() => [S.rec.length, S.tabs.length, nn(S.rec[0].snap.tot)].join("|"));
+      ok(who, "came, paid the price said, finished", r === "1|0|" + pr, r + " / " + pr);
+      await p.click("#rc .rcx");
+      await go(p, "tabs");
+      ok(who, "money of the day on the home page", /Encaissé aujourd’hui/.test(await T(p)));
+    }
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
 async function ledger(b, screen, role) {
   const who = screen + ", books " + role;
   let p;
@@ -1759,6 +2226,251 @@ async function ledger(b, screen, role) {
       );
     }
     await tap(p, "main .gltb [data-v=yr]");
+    await tap(p, "main [data-a=acyv][data-v=nts]");
+    await tap(p, "main .acnt:has(#acnt2B) summary");
+    await type(p, "#acnt2B", "Coûts historiques");
+    await tap(p, "main .acnt:has(#acnt7) summary");
+    ok(
+      who,
+      "a note written is kept with the year",
+      await p.evaluate(() => {
+        R();
+        return acNtT(acYrN(), "2B") === "Coûts historiques" && $("acnt2B").value === "Coûts historiques";
+      }),
+    );
+    ok(
+      who,
+      "the notes give the same amounts as the balance sheet",
+      await p.evaluate(() => {
+        const Y = acYear(acYrN()),
+          q = acNts(Y).find((z) => z.k === "11").R;
+        return q.length > 1 && q[q.length - 1].b[1] === Y.N.BS.v;
+      }),
+    );
+    await tap(p, "main [data-a=acyv][data-v=bil]");
+    ok(
+      who,
+      "a minimum tax paid is not a cost: it goes against the tax of the year",
+      await p.evaluate(() => {
+        const y = acYrN(),
+          d = acYear(y).to,
+          r0 = acYear(y).I.XI;
+        S.exps.push({
+          id: "chkimf",
+          no: "9",
+          cat: "impo",
+          m: "bank",
+          d,
+          amt: 5e5,
+          payee: "DGI",
+          note: "IMF",
+        });
+        GLM = null;
+        const Y = acYear(y),
+          z = Y.B.find((q) => q.a === glA("441000"));
+        S.exps = S.exps.filter((e) => e.id !== "chkimf");
+        GLM = ACV = null;
+        return Y.I.XI === r0 && z && z.dr === 5e5;
+      }),
+    );
+    ok(
+      who,
+      "every Excel file of the books can be made",
+      await p.evaluate(() => {
+        const mo = AC.mo || cgMo();
+        return [glSheetsX(), acYrX(acYrN()), acDmuX(mo), acCnss(mo), acImX(iso(new Date()))].every(
+          (x) =>
+            x[1].length === x[0].length &&
+            x[2].length === x[0].length &&
+            xlsxBlob(
+              x[0],
+              x[1],
+              x[2],
+              x[0].map(() => ({})),
+            ).size > 1000,
+        );
+      }),
+    );
+    ok(
+      who,
+      "who owes what equals the customers and suppliers of the balance sheet",
+      await p.evaluate(() => {
+        const Y = acYear(acYrN());
+        return ["41", "40"].every((c, i) => {
+          const L = glAgeR(c, Y.to),
+            v = Y.L.filter((q) => q[0].startsWith(c) && (i ? q[1] < 0 : q[1] > 0));
+          return (L.length ? L[L.length - 1].v : 0) === v.reduce((a, q) => a + Math.abs(q[1]), 0);
+        });
+      }),
+    );
+    // what comes after: an advance, an investment on credit, a receipt cancelled once its month is finished, a late
+    // change of VAT, stock at year end, the payment of a declaration
+    ok(
+      who,
+      "an advance to a supplier is not a cost, an investment on credit is owed apart",
+      await p.evaluate(() => {
+        const y = acYrN(),
+          d = acYear(y).to,
+          E = S.exps.slice(),
+          r0 = acYear(y).I.XI,
+          v = (Y, a) => (Y.B.find((q) => q.a === glA(a)) || { f: 0 }).f;
+        S.exps.push(
+          {
+            id: "ck1",
+            no: "91",
+            cat: "entr",
+            m: "bank",
+            d,
+            amt: 118000,
+            tva: 18000,
+            adv: 1,
+            payee: "Avance SA",
+          },
+          { id: "ck2", ty: "inv", cat: "invt", d, amt: 590000, tva: 90000, payee: "Camions SA" },
+        );
+        GLM = ACV = null;
+        const Y = acYear(y),
+          k =
+            Y.I.XI === r0 &&
+            v(Y, "409100") === 118000 &&
+            v(Y, "481200") === -590000 &&
+            !glRes(Y.from, Y.to).ot;
+        S.exps = E;
+        GLM = ACV = null;
+        return k;
+      }),
+    );
+    ok(
+      who,
+      "a receipt cancelled after its month is finished does not change that month",
+      await p.evaluate(() => {
+        const E = S.exps.slice(),
+          R0 = S.rec.slice(),
+          s0 = S.cig.start,
+          mo = cgPrevMo(cgPrevMo(cgMo())),
+          at = mo + "-10T12:00:00.000Z",
+          B = (to) => JSON.stringify(glBal(mo + "-01", to).map((z) => [z.a, z.f])),
+          r = {
+            id: "ckr",
+            no: "CK-1",
+            ts: at,
+            at,
+            type: "acct",
+            label: "X",
+            guest: "X",
+            snap: { ls: [{ n: "Pose", q: 1, base: 1e6, tot: 1e6 }], ht: 1e6, tva: 18e4, tot: 118e4 },
+            pays: [{ m: "cash", a: 118e4, ts: at }],
+          };
+        S.cig.start = mo + "-01";
+        S.rec.push(r);
+        S.exps.push({ id: "lock" + mo, ty: "lock", mo, on: 1, at: cgPrevMo(cgMo()) + "-05T10:00:00.000Z" });
+        GLM = ACV = null;
+        const a = B(acMe(mo)),
+          x = glAll(wday()).length;
+        r.void = 1;
+        r.hist = [{ act: "void", ts: cgPrevMo(cgMo()) + "-20T10:00:00.000Z", was: {} }];
+        GLM = ACV = null;
+        const b = B(acMe(mo)),
+          y = glAll(wday()),
+          c = glChecks(mo + "-01", acMe(mo))[1][0] && glChecks(mo + "-01", wday())[1][0],
+          net = y
+            .filter((l) => l.a === glA("706100") && /CK-1/.test(l.lb))
+            .reduce((q, l) => q + l.dr - l.cr, 0);
+        S.exps = E;
+        S.rec = R0;
+        S.cig.start = s0;
+        GLM = ACV = null;
+        return a === b && c && !net && y.length > x;
+      }),
+    );
+    ok(
+      who,
+      "VAT that moves after a declaration goes on the next one",
+      await p.evaluate(() => {
+        const E = S.exps.slice(),
+          s0 = S.cig.start,
+          m1 = cgPrevMo(cgMo()),
+          m0 = cgPrevMo(m1);
+        S.cig.start = m0 + "-01";
+        S.exps.push({
+          id: "ckv",
+          no: "92",
+          cat: "entr",
+          m: "bank",
+          d: m0 + "-05",
+          amt: 118000,
+          tva: 18000,
+          payee: "G",
+        });
+        S.exps = S.exps.filter((e) => e.ty !== "dmu");
+        GLM = ACV = null;
+        S.exps.push({ id: "dmu" + m0, ty: "dmu", mo: m0, dn: { d: m1 + "-10", T: acDmu(m0).q } });
+        const a = acVat(m1).n;
+        S.exps.find((e) => e.id === "ckv").tva = 8000;
+        GLM = ACV = null;
+        const q = acVat(m1),
+          k =
+            q.n === a + 10000 &&
+            q.rd === -10000 &&
+            acDmuR(m1).some((z) => z[1] === t("ac_d_rg") && z[2] === 10000);
+        S.exps = E;
+        S.cig.start = s0;
+        GLM = ACV = null;
+        return k;
+      }),
+    );
+    await type(p, "#acstg", "1 000 000");
+    await tap(p, "main [data-a=acst]");
+    ok(
+      who,
+      "stock counted at year end is booked",
+      await p.evaluate(() => {
+        const y = acYrN(),
+          L = acRows("CL", acST(y + "-01-01", y + "-12-31"));
+        return (
+          acYr(y).st.g === 1e6 && L.length === 2 && L[0].a === "311000" && L[0].dr === 1e6 && L[1].cr === 1e6
+        );
+      }),
+    );
+    // a declaration paid in one tap: the expenses are there once, under the usual headings
+    await p.evaluate(() => {
+      AC.s0 = S.cig.start;
+      AC.mo = cgPrevMo(cgMo());
+      S.cig.start = cgPrevMo(AC.mo) + "-01";
+      S.exps.push({
+        id: "dmu" + AC.mo,
+        ty: "dmu",
+        mo: AC.mo,
+        R: [{ lb: "Loyer", ti: "Garage", b: 100000, r: 10 }],
+      });
+      save();
+      GL.t = "dmu";
+      R();
+    });
+    await tap(p, "main [data-a=acds]");
+    await tap(p, "main [data-a=actp]");
+    ok(
+      who,
+      "a declaration paid in one tap",
+      await p.evaluate(() => {
+        const L = acPaid(AC.mo),
+          q = glRec("dmu" + AC.mo).dn.T;
+        return (
+          L.reduce((a, e) => a + e.amt, 0) === q.tot &&
+          q.tot > 10000 &&
+          L.some((e) => e.wh && e.cat === "entr" && e.payee === "Garage" && e.amt === 10000) &&
+          !document.querySelector("main [data-a=actp]")
+        );
+      }),
+    );
+    await right("declaration paid");
+    await p.evaluate(() => {
+      S.cig.start = AC.s0;
+      S.exps = S.exps.filter((e) => e.dmu !== AC.mo && e.id !== "dmu" + AC.mo);
+      save();
+      GL.t = "yr";
+      R();
+    });
     await type(p, "#ac-is", "100 000");
     await tap(p, "main [data-a=acys]");
     ok(who, "tax of the year kept", await p.evaluate(() => acYr(+wday().slice(0, 4)).is === 100000));
@@ -1792,6 +2504,10 @@ async function ledger(b, screen, role) {
         [site, "tablet", "staff"],
         [garage, "phone", "admin"],
         [garage, "tablet", "staff"],
+        [again, "phone", "admin"],
+        [again, "tablet", "staff"],
+        [firstDay, "phone", "admin"],
+        [firstDay, "tablet", "staff"],
         [look, "phone", "accountant"],
         [look, "tablet", "viewer"],
         [ledger, "phone", "admin"],

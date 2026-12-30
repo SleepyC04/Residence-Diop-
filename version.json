@@ -1,7 +1,12 @@
 {
-  "v": 142,
-  "min": 142,
+  "v": 143,
+  "min": 143,
   "notes": [
+    {
+      "v": 143,
+      "fr": "Le calendrier des réservations passe tout seul au nouveau mois, et le nom des clients arrivés le mois d’avant y est écrit.",
+      "en": "The bookings calendar moves to the new month by itself, and shows the names of guests who arrived the month before."
+    },
     {
       "v": 142,
       "fr": "Une personne rejoint ou quitte une chambre pendant le séjour : sur la note, « Une personne en plus ou en moins » ajuste la taxe touristique à partir de la nuit choisie.",

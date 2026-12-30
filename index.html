@@ -5287,7 +5287,7 @@ const RCK = KEY + "-r-",
     return l.length + "." + (h >>> 0).toString(36);
   };
 function rcPut(b, l, ix) {
-  // payments on credits are records of their own (crApply), put back when read
+  // payments on credits are records of their own (crdApply), put back when read
   const v =
     rcSg(l) +
     "|" +
@@ -5379,7 +5379,7 @@ function fetchT(u, o) {
 }
 function store() {
   KM = null;
-  crApply();
+  crdApply();
   S.cloud.sv = new Date().toISOString();
   try {
     const z = rcSplit();
@@ -25063,7 +25063,7 @@ async function sync() {
       if (ca && !ca.error && ca.data && "paid_until" in ca.data) ch += subSet(ca.data);
     } catch (e) {}
     S.cloud.lp = lp;
-    crApply();
+    crdApply();
     if (!isAcc()) ch += lateSweep(nwr);
     if (ch) recSort();
     // a device's first sync: if another device already uses this till code, take a free one before any receipt is made
@@ -26000,7 +26000,7 @@ const SVK = [
     // products and stock movements of a shop (section 29)
     ["prd", "prds"],
     ["stk", "stks"],
-    // payments on what was sold on credit, one record each (crApply)
+    // payments on what was sold on credit, one record each (crdApply)
     ["crp", "crps"],
   ],
   // the example price list, instead of the restaurant's dishes
@@ -26551,7 +26551,7 @@ function svChange(el, d) {
 //                   out goods lost: ls [{pid, q}], why
 //   "crp" (S.crps)  one per payment on something sold on credit, written by whoever takes the money: no and rid (the
 //                   receipt and its bill id), m, a, ts, by, wd/vd/as like any payment, x {at, by} = cancelled by an
-//                   admin. crApply puts them in the receipt's pays (cr = the record), so everything else sees a normal
+//                   admin. crdApply puts them in the receipt's pays (cr = the record), so everything else sees a normal
 //                   payment; a receipt itself is only changed by admins
 // Sales write no movement: the lines of a receipt carry pid, and the stock is worked out from the receipts, so a sale
 // made offline or cancelled later is always right. Goods leave when the receipt is made (r.at) and come back when it
@@ -27263,7 +27263,7 @@ const kpMis = () => S.stks.filter((s) => s.ty === "in" && !s.x && !s.cg),
 
 // ---- payments on credits ----
 const crOf = (r) => ((r && r.pays) || []).filter((p) => p.cr);
-function crApply() {
+function crdApply() {
   if (!isShop() || !(S.crps || []).length) return;
   const no = {},
     id = {},
@@ -27297,7 +27297,7 @@ function crApply() {
 function crAdd(r, p) {
   const { iv, ...q } = p;
   S.crps.push({ id: "r" + rnd(), no: r.no, rid: String(r.id), ...q });
-  crApply();
+  crdApply();
 }
 const kpS = (p) => kpCalc().P[p.id] || { q: 0, a: p.pc || 0, mv: [], ex: "" },
   // what is in sales not finished yet
@@ -28561,7 +28561,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 // at the start: the receipts kept apart (rcSplit) are back in order, with the payments on credits
-crApply();
+crdApply();
 if (Object.keys(RCM).length) recSort();
 
 // ============================================================================

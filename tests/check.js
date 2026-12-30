@@ -35,6 +35,15 @@ function markers() {
   ok("code", "each data- marker is read in one place", Object.keys(n).length > 5 && !two.length, two);
 }
 
+// Two functions with the same name: the browser keeps the last one without a word (a shop's crApply had replaced the
+// hotel's, and changing a room did nothing any more)
+function names() {
+  const n = {};
+  for (const m of HTML.matchAll(/^(?:async )?function (\w+)/gm)) n[m[1]] = (n[m[1]] || 0) + 1;
+  const two = Object.keys(n).filter((k) => n[k] > 1);
+  ok("code", "each function has its own name", Object.keys(n).length > 100 && !two.length, two);
+}
+
 async function open(b, size, role) {
   const c = await b.newContext({
       viewport: { width: size[0], height: size[1] },
@@ -916,6 +925,7 @@ async function shopCig(b, screen, role) {
 }
 (async () => {
   markers();
+  names();
   const b = await chromium.launch(),
     jobs = Object.keys(SCREENS)
       .flatMap((s) => ["admin", "staff", "bar", "barsup", "rooms"].map((r) => [run, s, r]))

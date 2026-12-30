@@ -1136,6 +1136,28 @@ async function ledger(b, screen, role) {
       );
     }
     await tap(p, "main .gltb [data-v=yr]");
+    await tap(p, "main [data-a=acyv][data-v=nts]");
+    await tap(p, "main .acnt:has(#acnt2B) summary");
+    await type(p, "#acnt2B", "Coûts historiques");
+    await tap(p, "main .acnt:has(#acnt7) summary");
+    ok(
+      who,
+      "a note written is kept with the year",
+      await p.evaluate(() => {
+        R();
+        return acNtT(acYrN(), "2B") === "Coûts historiques" && $("acnt2B").value === "Coûts historiques";
+      }),
+    );
+    ok(
+      who,
+      "the notes give the same amounts as the balance sheet",
+      await p.evaluate(() => {
+        const Y = acYear(acYrN()),
+          q = acNts(Y).find((z) => z.k === "11").R;
+        return q.length > 1 && q[q.length - 1].b[1] === Y.N.BS.v;
+      }),
+    );
+    await tap(p, "main [data-a=acyv][data-v=bil]");
     await type(p, "#ac-is", "100 000");
     await tap(p, "main [data-a=acys]");
     ok(who, "tax of the year kept", await p.evaluate(() => acYr(+wday().slice(0, 4)).is === 100000));

@@ -2425,6 +2425,20 @@ button:focus-visible {
 .fch.gltb::-webkit-scrollbar {
   display: none;
 }
+.acnt {
+  border-top: 1px solid var(--bd);
+}
+.acnt > summary {
+  padding: 12px 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+.acnt[open] {
+  padding-bottom: 14px;
+}
+.acnt textarea {
+  width: 100%;
+}
 .acn {
   display: flex;
   gap: 10px;
@@ -9243,7 +9257,7 @@ const LSV = {
     acchelp: "“Accountant”: sees reports, invoices and clients (print and export), no editing.",
   },
 };
-const SVKP = ["ac_y_cf", "cgnote", "bd_nt", "cl_nt", "tyd_hotel", "tyd_resto"];
+const SVKP = ["cgnote", "bd_nt", "cl_nt", "tyd_hotel", "tyd_resto"];
 function isSvc() {
   return S.cfg.btype === "svc" || isShop();
 }
@@ -9256,7 +9270,8 @@ function svT(k, v) {
   const lg = L[S.cfg.lang] ? S.cfg.lang : "fr";
   if (isShop() && LSH[lg][k]) return LSH[lg][k];
   if (LSV[lg][k]) return LSV[lg][k];
-  if (typeof v !== "string" || SVKP.includes(k)) return v;
+  // the words of the books (sections 30 and 31) are an accountant's, the same for every business
+  if (typeof v !== "string" || SVKP.includes(k) || /^(ac|lv)_/.test(k)) return v;
   const c = lg + k;
   if (SVTX[c] === undefined)
     SVTX[c] =
@@ -24824,6 +24839,22 @@ function cgApply(d, h) {
       h[k] = n;
       return 1;
     }
+    // the year's accounts changed on two devices: field by field, the notes one by one
+    if (d.data.ty === "yr" && n !== h[k]) {
+      const b = JSON.parse(h[k]),
+        mg = (B, M, T) => {
+          const o = { ...T };
+          new Set([...Object.keys(B), ...Object.keys(M)]).forEach((q) => {
+            if (cj(M[q]) === cj(B[q])) return;
+            if (M[q] === undefined) delete o[q];
+            else o[q] = M[q];
+          });
+          return o;
+        };
+      S.exps[i] = { ...mg(b, l, d.data), nt: mg(b.nt || {}, l.nt || {}, d.data.nt || {}) };
+      h[k] = n;
+      return 1;
+    }
     return 0;
   }
   if (h[k] === undefined || cj(S.cig || {}) === h[k]) {
@@ -30137,6 +30168,30 @@ Object.assign(L.fr, {
   ac_y_bil: "Bilan",
   ac_y_res: "Compte de résultat",
   ac_y_flx: "Flux de trésorerie",
+  ac_y_nts: "Notes annexes",
+  ac_nt_h:
+    "Les montants viennent des comptes. Le texte est à écrire par l’entreprise ou son comptable, il est gardé avec l’année.",
+  ac_nt_t: "Texte de la note",
+  ac_nt_r: "Remarque (facultatif)",
+  ac_nt_w: "à compléter",
+  ac_nt_0: "aucun montant",
+  ac_nt_v: "Variation",
+  ac_nt_in: "Entrées",
+  ac_nt_out: "Sorties",
+  ac_nt_cl: "Clôture",
+  ac_nt_dp: "Dotations",
+  ac_nt_dx: "Reprises, sorties",
+  ac_nt_nb: "Valeur nette",
+  ac_nt_pr: "Prix de vente",
+  ac_nt_gn: "Plus ou moins-value",
+  ac_nt_ct: "Contrat",
+  ac_nt_nb2: "Personnes payées",
+  ac_nt_ca: "Chiffre d’affaires",
+  ac_nt_rn: "Résultat net",
+  ac_nt_fr: "Fonds de roulement",
+  ac_nt_bf: "Besoin en fonds de roulement",
+  ac_nt_tn: "Trésorerie nette",
+  ac_t_nt: "Note 2 écrite (règles et méthodes)",
   ac_y_res1: "Résultat",
   ac_y_flx1: "Flux",
   ac_y_a: "Bilan, actif",
@@ -30147,7 +30202,7 @@ Object.assign(L.fr, {
   ac_y_dr: "PROJET",
   ac_y_gap: "Écart à expliquer",
   ac_y_cf:
-    "Projet préparé par Cigale, à vérifier et à signer par un comptable. Les notes annexes ne sont pas encore produites.",
+    "Projet préparé par Cigale, à vérifier et à signer par un comptable. Dans les notes, les échéances et le personnel par sexe et nationalité restent à compléter.",
   ac_is: "Impôt sur le résultat",
   ac_is1: "Impôt sur le résultat",
   ac_ish: "Taux, minimum et montant réintégré : à demander à votre comptable.",
@@ -30303,6 +30358,30 @@ Object.assign(L.en, {
   ac_y_bil: "Balance sheet",
   ac_y_res: "Income statement",
   ac_y_flx: "Cash flow",
+  ac_y_nts: "Notes",
+  ac_nt_h:
+    "The amounts come from the books. The text is for the company or its accountant to write, and is kept with the year.",
+  ac_nt_t: "Text of the note",
+  ac_nt_r: "Remark (optional)",
+  ac_nt_w: "to complete",
+  ac_nt_0: "no amount",
+  ac_nt_v: "Change",
+  ac_nt_in: "Added",
+  ac_nt_out: "Taken out",
+  ac_nt_cl: "Closing",
+  ac_nt_dp: "Charge",
+  ac_nt_dx: "Released, sold",
+  ac_nt_nb: "Net value",
+  ac_nt_pr: "Sale price",
+  ac_nt_gn: "Gain or loss",
+  ac_nt_ct: "Contract",
+  ac_nt_nb2: "People paid",
+  ac_nt_ca: "Turnover",
+  ac_nt_rn: "Net result",
+  ac_nt_fr: "Working capital",
+  ac_nt_bf: "Working capital needed",
+  ac_nt_tn: "Net cash",
+  ac_t_nt: "Note 2 written (rules and methods)",
   ac_y_res1: "Result",
   ac_y_flx1: "Cash flow",
   ac_y_a: "Balance sheet, assets",
@@ -30313,7 +30392,7 @@ Object.assign(L.en, {
   ac_y_dr: "DRAFT",
   ac_y_gap: "Difference to explain",
   ac_y_cf:
-    "Draft prepared by Cigale, to be checked and signed by an accountant. The notes to the accounts are not produced yet.",
+    "Draft prepared by Cigale, to be checked and signed by an accountant. In the notes, due dates and staff by sex and nationality are still to complete.",
   ac_is: "Income tax",
   ac_is1: "Income tax",
   ac_ish: "Rate, minimum and amounts added back: ask your accountant.",
@@ -30966,13 +31045,15 @@ function acYear(y) {
     to = y + "-12-31" > td && td >= from ? td : y + "-12-31",
     B = glBal(from, to),
     I = acIs(B),
-    N = acBs(acSplit(B, from, to, "f"), I.XI),
+    L = acSplit(B, from, to, "f"),
+    N = acBs(L, I.XI),
     pv = st && st < f0 ? acYear0(y - 1) : null,
     // the first year: only the balance sheet of its first day
+    L1 = pv ? pv.L : acSplit(B, from, to, "o"),
     N1 = pv
       ? pv.N
       : acBs(
-          acSplit(B, from, to, "o"),
+          L1,
           B.reduce((a, z) => a - (glPL(z.a) ? z.o : 0), 0),
         );
   const ca = (P) => (P.BT || { v: 0 }).v - (P.DT || { v: 0 }).v,
@@ -31007,7 +31088,23 @@ function acYear(y) {
   F.FQ = -mv(/^1[678]/, "dr");
   acSums(ACT, F, 3);
   const zh = ca(N);
-  return { y, from, to, B, N, N1, I, I1: pv ? pv.I : null, F, zh, gap: Math.round(zh - F.ZH), first: !pv };
+  return {
+    y,
+    from,
+    to,
+    B,
+    N,
+    N1,
+    I,
+    I1: pv ? pv.I : null,
+    F,
+    zh,
+    gap: Math.round(zh - F.ZH),
+    first: !pv,
+    L,
+    L1,
+    B1: pv ? pv.B : null,
+  };
 }
 // the year before, for the second column (kept: it is asked again at each drawing)
 function acYear0(y) {
@@ -31016,9 +31113,272 @@ function acYear0(y) {
     from = st && st > f0 ? st : f0,
     to = y + "-12-31",
     B = glBal(from, to),
-    I = acIs(B);
-  return { N: acBs(acSplit(B, from, to, "f"), I.XI), I };
+    I = acIs(B),
+    L = acSplit(B, from, to, "f");
+  return { N: acBs(L, I.XI), I, B, L };
 }
+// ---- notes to the year's accounts ----
+// number, title, title in English, what fills it: b = lines of the balance sheet, account by account; r = lines of the
+// income statement; f = worked out below; w = written by the company (kept in the year's record, nt[number]).
+// Every line of both statements is in one note, except the result itself and the income tax
+const ACNL = [
+  ["1", "Dettes garanties par des sûretés réelles", "Debts secured on assets", "w"],
+  ["2A", "Déclaration de conformité au SYSCOHADA", "Statement of compliance with SYSCOHADA", "w"],
+  ["2B", "Règles et méthodes comptables", "Accounting rules and methods", "w"],
+  ["2C", "Dérogations", "Departures from the rules", "w"],
+  ["2D", "Informations complémentaires", "Further information", "w"],
+  ["3A", "Immobilisations brutes", "Fixed assets, cost", "f"],
+  ["3B", "Biens pris en location acquisition", "Leased assets", "w"],
+  ["3C", "Immobilisations : amortissements", "Fixed assets, depreciation", "f"],
+  [
+    "3D",
+    "Immobilisations : plus-values et moins-values de cession",
+    "Fixed assets sold, gains and losses",
+    "f",
+  ],
+  ["3E", "Réévaluations effectuées", "Revaluations", "w"],
+  ["4", "Immobilisations financières", "Financial assets", "b", "AR AS"],
+  ["5", "Actif circulant et dettes circulantes HAO", "Current items outside ordinary activity", "b", "BA DH"],
+  ["6", "Stocks et encours", "Stock", "b", "BB"],
+  ["7", "Clients", "Customers", "b", "BI DI"],
+  ["8", "Autres créances", "Other receivables", "b", "BJ"],
+  ["9", "Titres de placement", "Short-term investments", "b", "BQ"],
+  ["10", "Valeurs à encaisser", "Items to be cashed", "b", "BR"],
+  ["11", "Disponibilités", "Bank and cash", "b", "BS"],
+  ["12", "Écarts de conversion", "Currency differences", "b", "BU DV"],
+  ["13", "Capital", "Share capital", "b", "CA CB"],
+  ["14", "Primes et réserves", "Premiums and reserves", "b", "CD CE CF CG CH"],
+  [
+    "15A",
+    "Subventions d’investissement et provisions réglementées",
+    "Grants and regulated provisions",
+    "b",
+    "CL CM",
+  ],
+  ["16A", "Dettes financières et ressources assimilées", "Financial debts", "b", "DA DB DC"],
+  ["16B", "Engagements de retraite et avantages assimilés", "Retirement commitments", "w"],
+  ["16C", "Actifs et passifs éventuels", "Contingent assets and debts", "w"],
+  ["17", "Fournisseurs d’exploitation", "Suppliers", "b", "DJ BH"],
+  ["18", "Dettes fiscales et sociales", "Tax and social debts", "b", "DK"],
+  [
+    "19",
+    "Autres dettes et provisions pour risques à court terme",
+    "Other debts, short-term provisions",
+    "b",
+    "DM DN",
+  ],
+  ["20", "Banques, crédits d’escompte et de trésorerie", "Bank credit", "b", "DQ DR"],
+  [
+    "21",
+    "Chiffre d’affaires et autres produits",
+    "Turnover and other income",
+    "r",
+    "TA TB TC TD TE TF TG TH TI",
+  ],
+  ["22", "Achats", "Purchases", "r", "RA RB RC RD RE RF"],
+  ["23", "Transports", "Transport", "r", "RG"],
+  ["24", "Services extérieurs", "Outside services", "r", "RH"],
+  ["25", "Impôts et taxes", "Taxes", "r", "RI"],
+  ["26", "Autres charges", "Other costs", "r", "RJ"],
+  ["27A", "Charges de personnel", "Staff costs", "r", "RK"],
+  ["27B", "Effectifs et masse salariale", "Number of staff and wages", "f"],
+  [
+    "28",
+    "Dotations, reprises, provisions et dépréciations",
+    "Depreciation and provisions",
+    "r",
+    "RL RN TJ TL",
+  ],
+  ["29", "Charges et revenus financiers", "Finance costs and income", "r", "TK TM RM"],
+  [
+    "30",
+    "Autres charges et produits HAO",
+    "Other costs and income outside ordinary activity",
+    "r",
+    "TN TO RO RP RQ",
+  ],
+  [
+    "31",
+    "Résultat et autres éléments des cinq derniers exercices",
+    "Result and key figures of the last five years",
+    "f",
+  ],
+  ["32", "Production de l’exercice", "Production of the year", "w"],
+  ["33", "Achats destinés à la production", "Purchases for production", "w"],
+  ["34", "Principaux indicateurs financiers", "Main financial indicators", "f"],
+  [
+    "35",
+    "Informations sociales, environnementales et sociétales",
+    "Social and environmental information",
+    "w",
+  ],
+];
+const acNtT = (y, k) => ((acYr(y).nt || {})[k] || "").trim();
+// each note: {k, n: title, w: written by the company, H: headings, R: rows [text, numbers…], T: total row, tx: what was written}
+function acNts(Y) {
+  const fr = cgFr(),
+    yy = String(Y.y),
+    n1 = Y.first ? t("ac_y_op") : String(Y.y - 1),
+    nz = (R) => R.filter((z) => z.slice(1).some((v) => typeof v === "number" && Math.round(v))),
+    sum = (R) => ["TOTAL", ...R[0].slice(1).map((_, i) => R.reduce((a, z) => a + z[i + 1], 0))],
+    nm = (a) => a + " " + glNa(a),
+    by = (L) => {
+      const M = {};
+      L.forEach(([a, v]) => {
+        if (!v || glPL(a) || a === glGap) return;
+        const k = acPost(a, v)[0];
+        (M[k] = M[k] || {})[a] = (M[k][a] || 0) + v;
+      });
+      return M;
+    },
+    A = by(Y.L),
+    A1 = by(Y.L1),
+    pl = (B) => {
+      const M = {};
+      (B || []).forEach((z) => glPL(z.a) && ((M[acRl(z.a)] = M[acRl(z.a)] || {})[z.a] = -z.f));
+      return M;
+    },
+    P = pl(Y.B),
+    P1 = Y.B1 ? pl(Y.B1) : null,
+    keys = (a, b) => [...new Set(Object.keys(a || {}).concat(Object.keys(b || {})))].sort(),
+    nmL = (F, k) => (F.find((z) => z[0] === k) || [])[fr ? 1 : 2],
+    H3 = ["", yy, n1, t("ac_nt_v")],
+    v3 = (l, a, b) => [l, a, b, a - b],
+    // one block per line of the statement, its accounts then its total, as on the statement
+    stm = (ks, F, X, X1, sg) => {
+      const R = [];
+      ks.split(" ").forEach((k) => {
+        const q = keys(X[k], (X1 || {})[k]),
+          s = sg(k),
+          L = nz(q.map((a) => v3(nm(a), s * ((X[k] || {})[a] || 0), s * (((X1 || {})[k] || {})[a] || 0))));
+        if (L.length) R.push(...L, { b: [k + " " + nmL(F, k), ...sum(L).slice(1)] });
+      });
+      return X1 ? R : R.map((z) => (z.b ? { b: z.b.slice(0, 2) } : z.slice(0, 2)));
+    },
+    fx = Y.B.filter((z) => z.a[0] === "2"),
+    F = {
+      "3A": () => {
+        const R = nz(fx.filter((z) => !/^2[89]/.test(z.a)).map((z) => [nm(z.a), z.o, z.dr, -z.cr, z.f]));
+        return { H: ["", t("lv_op"), t("ac_nt_in"), t("ac_nt_out"), t("ac_nt_cl")], R };
+      },
+      "3C": () => {
+        const R = nz(fx.filter((z) => /^2[89]/.test(z.a)).map((z) => [nm(z.a), -z.o, z.cr, -z.dr, -z.f]));
+        return { H: ["", t("lv_op"), t("ac_nt_dp"), t("ac_nt_dx"), t("ac_nt_cl")], R };
+      },
+      "3D": () => ({
+        H: ["", t("ac_y_b"), t("ac_y_d"), t("ac_nt_nb"), t("ac_nt_pr"), t("ac_nt_gn")],
+        R: acIms()
+          .filter((z) => z.od && z.od >= Y.from && z.od <= Y.to)
+          .map((z) => {
+            const d = acDep(z, z.od),
+              p = +z.op || 0;
+            return [z.n + " · " + dlabel(z.od), +z.v, d, z.v - d, p, p - (z.v - d)];
+          }),
+      }),
+      "27B": () => {
+        const M = {};
+        acPays()
+          .filter((p) => acMe(p.mo) >= Y.from && acMe(p.mo) <= Y.to)
+          .forEach((p) =>
+            (p.L || []).forEach((z) => {
+              const q = (M[z.ct || "—"] = M[z.ct || "—"] || { s: new Set(), g: 0 });
+              q.s.add(z.id);
+              q.g += +z.br || 0;
+            }),
+          );
+        return {
+          H: [t("ac_nt_ct"), t("ac_nt_nb2"), t("cgslbr")],
+          R: Object.keys(M).map((k) => [k, M[k].s.size, M[k].g]),
+        };
+      },
+      31: () => {
+        const C = [],
+          st = +(glSt() || yy).slice(0, 4);
+        for (let y = Y.y; y > Y.y - 5 && y >= st; y--) {
+          const q = y === Y.y ? Y : acYear0(y),
+            ids = new Set();
+          acPays()
+            .filter((p) => p.mo.slice(0, 4) === String(y) && acMe(p.mo) <= Y.to)
+            .forEach((p) => (p.L || []).forEach((z) => ids.add(z.id)));
+          C.push([y, q.N.CA ? q.N.CA.v : 0, q.I.XB, q.I.XI - q.I.RS, -q.I.RS, q.I.XI, ids.size, -q.I.RK]);
+        }
+        const N = [
+          nmL(ACP, "CA"),
+          t("ac_nt_ca"),
+          t("ac_is_a"),
+          t("ac_is"),
+          t("ac_nt_rn"),
+          t("ac_nt_nb2"),
+          nmL(ACR, "RK"),
+        ];
+        return {
+          H: ["", ...C.map((c) => String(c[0]))],
+          R: N.map((l, i) => [l, ...C.map((c) => c[i + 1])]),
+          nt: 1,
+        };
+      },
+      34: () => {
+        const bs = (X) => {
+            const g = (k) => (X[k] ? X[k].v : 0);
+            return [g("DF") - g("AZ"), g("BK") + g("BU") - g("DP") - g("DV"), g("BT") - g("DT")];
+          },
+          a = bs(Y.N),
+          b = bs(Y.N1),
+          R = ["XA", "XB", "XC", "XD", "XE", "XF", "XG", "XH", "XI"].map((k) =>
+            Y.I1 ? v3(nmL(ACR, k), Y.I[k], Y.I1[k]) : [nmL(ACR, k), Y.I[k], "", ""],
+          );
+        R.push([nmL(ACT, "FA"), Y.F.FA, "", ""]);
+        ["ac_nt_fr", "ac_nt_bf", "ac_nt_tn"].forEach((k, i) => R.push(v3(t(k), a[i], b[i])));
+        return { H: H3, R, nt: 1 };
+      },
+    };
+  return ACNL.map(([k, a, b, w, ks]) => {
+    const o = { k, n: fr ? a : b, w: w === "w", tx: acNtT(Y.y, k) };
+    if (w === "b") {
+      // debts and equity are shown above 0
+      const R = stm(ks, ACF.concat(ACP), A, A1, (q) => (/^[AB]/.test(q) ? 1 : -1));
+      return { ...o, H: H3, R };
+    }
+    // costs and income both above 0
+    if (w === "r")
+      return { ...o, H: P1 ? H3 : H3.slice(0, 2), R: stm(ks, ACR, P, P1, (q) => (q[0] === "R" ? -1 : 1)) };
+    if (w === "f") {
+      const z = F[k]();
+      return { ...o, ...z, R: z.R.length && !z.nt ? z.R.concat([{ b: sum(z.R) }]) : z.R };
+    }
+    return { ...o, H: [], R: [] };
+  });
+}
+const acNtV = (v) => (typeof v === "number" ? (Math.round(v) ? cgSgn(Math.round(v)) : "") : esc(v)),
+  acNtS = (z) => (z.R.length ? "" : z.tx ? "" : t(z.w ? "ac_nt_w" : "ac_nt_0")),
+  acNtTb = (z, c) =>
+    z.R.length
+      ? `<table class="${c}">${c === "glpt" ? "" : "<thead>"}<tr>${z.H.map((h, i) => `<th${i && c === "glpt" ? ' class="r"' : ""}>${esc(h)}</th>`).join("")}</tr>${c === "glpt" ? "" : "</thead>"}<tbody>${z.R.map(
+          (q) => {
+            const L = q.b || q,
+              b = q.b && c === "glpt" ? ["<b>", "</b>"] : ["", ""];
+            return `<tr${q.b ? ' class="gh"' : ""}>${c === "glpt" ? `<td>${b[0]}${esc(L[0])}${b[1]}</td>` : `<th scope="row">${esc(L[0])}</th>`}${L.slice(
+              1,
+            )
+              .map((v) => `<td${c === "glpt" ? ' class="r"' : ""}>${b[0]}${acNtV(v)}${b[1]}</td>`)
+              .join("")}</tr>`;
+          },
+        ).join("")}</tbody></table>`
+      : "",
+  vAcNts = (Y) =>
+    `<p class="mut" style="margin:0 0 8px;font-size:13px">${t("ac_nt_h")}</p>` +
+    acNts(Y)
+      .map(
+        (z) =>
+          `<details class="acnt"${opn("nt" + z.k, 0)}><summary><b>${z.k}</b> ${esc(z.n)}${acNtS(z) ? ` <span class="mut">· ${acNtS(z)}</span>` : ""}</summary>${z.R.length ? `<div class="bdw">${acNtTb(z, "bdt acy")}</div>` : ""}${
+            glEd()
+              ? `<label for="acnt${z.k}">${t(z.w ? "ac_nt_t" : "ac_nt_r")}</label><textarea id="acnt${z.k}" data-acf="nt" data-n="${z.k}" class="kpta" rows="3" maxlength="4000">${esc(z.tx)}</textarea>`
+              : z.tx
+                ? `<p style="white-space:pre-wrap">${esc(z.tx)}</p>`
+                : ""
+          }</details>`,
+      )
+      .join("");
 // what is left to do before a year is ready: [done, text, tab]
 function acTodo(Y) {
   const to = Y.to < iso(new Date()) ? Y.to : iso(new Date()),
@@ -31044,6 +31404,7 @@ function acTodo(Y) {
       "ent",
     );
   add(acYr(Y.y).is !== undefined, "ac_t_is", "yr");
+  add(!!(acNtT(Y.y, "2A") && acNtT(Y.y, "2B")), "ac_t_nt", "yr");
   const lk = mos.filter((z) => !cgLkd(z + "-01"));
   add(!lk.length, lk.length ? "ac_t_lkn" : "ac_t_lk", "", { n: lk.length });
   add(Y.y + "-12-31" < iso(new Date()), "ac_t_end", "", { y: Y.y });
@@ -31378,12 +31739,14 @@ function vAcYr() {
   o +=
     `<div class="card cgst"><b>${t(T.every((z) => z[0]) ? "ac_y_ok" : "ac_y_td")}</b>${T.map(([ok, x, go]) => `<div class="glk${ok ? "" : " no"}"><span>${ok ? "✓" : "○"} ${esc(x)}</span>${!ok && go && go !== "yr" ? `<button class="chip" data-a="glt" data-v="${go}">${t("lv_see")}</button>` : ""}</div>`).join("")}</div>` +
     `<div class="pga"><button class="btn s" data-a="acyp">🖨 ${t("lv_pr")}</button><button class="btn s" data-a="acyx">${t("lv_x")}</button></div>` +
-    `<div class="card"><div class="fch">${["bil", "res", "flx"].map((k) => `<button data-a="acyv" data-v="${k}"${vw === k ? ' class="on"' : ""}>${t("ac_y_" + k)}</button>`).join("")}</div><div class="mut" style="font-size:13px;margin-bottom:6px">${dlabel(Y.from)} → ${dlabel(Y.to)} · ${esc(S.cfg.cur)}</div>` +
+    `<div class="card"><div class="fch">${["bil", "res", "flx", "nts"].map((k) => `<button data-a="acyv" data-v="${k}"${vw === k ? ' class="on"' : ""}>${t("ac_y_" + k)}</button>`).join("")}</div><div class="mut" style="font-size:13px;margin-bottom:6px">${dlabel(Y.from)} → ${dlabel(Y.to)} · ${esc(S.cfg.cur)}</div>` +
     (vw === "bil"
       ? `<b>${t("ac_y_a")}</b>${acTb(ACF, C.a, 3)}<b style="display:block;margin-top:16px">${t("ac_y_p")}</b>${acTb(ACP, C.p, 3)}${Y.N.GAP && Y.N.GAP.v ? acRw(t("lv_gap"), Y.N.GAP.v, 0, 1) : ""}`
-      : vw === "res"
-        ? acTb(ACR, C.r, 4)
-        : acTb(ACT, C.f, 3) + (Y.gap ? acRw(t("ac_y_gap"), Y.gap, 0, 1) : "")) +
+      : vw === "nts"
+        ? vAcNts(Y)
+        : vw === "res"
+          ? acTb(ACR, C.r, 4)
+          : acTb(ACT, C.f, 3) + (Y.gap ? acRw(t("ac_y_gap"), Y.gap, 0, 1) : "")) +
     `</div>` +
     `<div class="card"><b>${t("ac_is")}</b><p class="mut" style="margin:4px 0 8px;font-size:13px">${t("ac_ish")}</p>${acRw(t("ac_is_a"), av)}` +
     (glEd()
@@ -31614,6 +31977,18 @@ function acChange(el, d) {
       save();
     }
     R();
+  } else if (k === "nt") {
+    // what the company writes in a note; the figures of the year do not move, so a finished month does not stop it
+    const y = acYrN(),
+      e = glRec("yr" + y),
+      nt = { ...((e || {}).nt || {}) },
+      w = { by: SES.name, at: new Date().toISOString() };
+    if (el.value.trim()) nt[d.n] = el.value.trim();
+    else delete nt[d.n];
+    if (e) Object.assign(e, { nt }, w);
+    else S.exps.push({ id: "yr" + y, ty: "yr", y, nt, ...w });
+    save();
+    toast("✓ " + t("saved"));
   } else if (k[0] === "y" && k.length > 1) {
     AC.yf = { ad: $("ac-ad").value, ir: $("ac-ir").value, mn: $("ac-mn").value, is: $("ac-is").value };
     R();
@@ -31704,7 +32079,16 @@ function acYrP() {
     pg("ac_y_a", tb(ACF, C.a, 3)) +
       pg("ac_y_p", tb(ACP, C.p, 3)) +
       pg("ac_y_res", tb(ACR, C.r, 4)) +
-      pg("ac_y_flx", tb(ACT, C.f, 3)),
+      pg("ac_y_flx", tb(ACT, C.f, 3)) +
+      pg(
+        "ac_y_nts",
+        acNts(Y)
+          .map(
+            (z) =>
+              `<div style="margin-top:12px"><b>${z.k} · ${esc(z.n)}</b>${acNtTb(z, "glpt")}${z.tx ? `<div style="white-space:pre-wrap">${esc(z.tx)}</div>` : ""}${acNtS(z) ? `<div>${acNtS(z)}</div>` : ""}</div>`,
+          )
+          .join(""),
+      ),
     1,
     null,
     "",
@@ -31916,11 +32300,30 @@ function acYrX(y) {
         glPL(z.a) ? acRl(z.a) : acPost(z.a, z.f)[0].replace("GAP", ""),
       ]),
     ],
-    im = acImX(Y.to);
+    im = acImX(Y.to),
+    nt = [
+      ...acTi(
+        t("ac_y_nts") + " · " + t("ac_y_dr"),
+        dlabel(Y.from) + " -> " + dlabel(Y.to) + " · " + S.cfg.cur,
+      ),
+      ...acNts(Y).flatMap((z) => [
+        [{ v: z.k + " · " + z.n, s: 1 }],
+        ...(z.R.length ? [acH(z.H)] : []),
+        ...z.R.map((q) =>
+          q.b
+            ? [{ v: q.b[0], s: 5 }, ...q.b.slice(1).map((v) => ({ v: Math.round(v), s: 6 }))]
+            : q.map((v) => (typeof v === "number" ? Math.round(v) : v)),
+        ),
+        ...(z.tx || acNtS(z) ? [[z.tx || acNtS(z)]] : []),
+        [],
+      ]),
+      [t("ac_y_cf")],
+      [t("ac_chk")],
+    ];
   if (Y.gap) f2.splice(f2.length - 2, 0, ["", t("ac_y_gap"), Y.gap]);
   return [
-    [t("ac_y_a"), t("ac_y_p"), t("ac_y_res1"), t("ac_y_flx1"), t("lv_t_im"), t("lv_t_bal")],
-    [sh("ac_y_a", ACF, C.a, 3), sh("ac_y_p", ACP, C.p, 3), sh("ac_y_res", ACR, C.r, 4), f2, im[1][0], bl],
+    [t("ac_y_a"), t("ac_y_p"), t("ac_y_res1"), t("ac_y_flx1"), t("lv_t_im"), t("lv_t_bal"), t("ac_y_nts")],
+    [sh("ac_y_a", ACF, C.a, 3), sh("ac_y_p", ACP, C.p, 3), sh("ac_y_res", ACR, C.r, 4), f2, im[1][0], bl, nt],
     [
       [7, 52, 18, 18, 18, 18],
       [7, 60, 18, 18],
@@ -31928,6 +32331,7 @@ function acYrX(y) {
       [7, 60, 18],
       im[2][0],
       [12, 40, 16, 16, 16, 16, 16, 16, 7],
+      [58, 18, 18, 18, 18, 18],
     ],
   ];
 }

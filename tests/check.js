@@ -1459,6 +1459,110 @@ async function look(b, screen, role) {
   if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
 }
 
+// Faults found by the review of 30/12/2026: periods billed twice, prices to the franc, a quote's file, the tap after a box
+async function again(b, screen, role) {
+  const who = screen + ", corrections";
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    const r = await p.evaluate(() => {
+      const o = {},
+        td = iso(new Date()),
+        mo = td.slice(0, 7);
+      S.menu = JSON.parse(DEF).menu;
+      gnPick("garage");
+      Object.assign(S.cfg, { tvaDirect: 1, tvaAcct: 1, ttc: 0 });
+      Object.assign(S.cfg.md, { rec: 1 });
+      S.clis = [{ id: "c1", n: "Barry", at: "1" }];
+      // a quarter billed, then by the month: its months are not billed again
+      const pl = { id: "p1", ci: "c1", n: "Loyer", a: 3000000, t: 0, ev: "q", d0: gnMon(td, 0), to: "", ds: [], dl: 5 };
+      S.plns = [pl];
+      gnDue(td).forEach(gnIssue);
+      Object.assign(pl, { ev: "m", a: 1000000 });
+      o.period = [gnDue(gnMon(td, 2)).length, gnDue(gnMon(td, 3)).length].join();
+      // stopped, then started again: the months between are not billed, and can be put back
+      S.rec = [];
+      Object.assign(pl, { d0: gnMon(td, -4), x: 1, xd: gnDn(gnMon(td, -3), 5) });
+      V = "abo";
+      GP.id = "p1";
+      gnClick("gnpx", { dataset: {} });
+      o.stop = gnDue(td).length;
+      gnClick("gnps", { dataset: { k: mo, w: "0" } });
+      o.back = gnDue(td).map((z) => z.z.k).join() === [gnMon(td, -4), gnMon(td, -3), td].map((d) => d.slice(0, 7)).join();
+      o.keys = cj(merge3({ sk: {} }, { sk: { a: 1 } }, { sk: { b: 1 } }).sk);
+      // an agreed price, whole: what is billed is that price, to the franc, also after a correction
+      S.jobs = [{ id: "j1", no: "1", n: "Taxi", ci: "c1", am: 1500000, at: "1" }];
+      let bad = 0;
+      [1500000, 95000, 10000, 60000, 1234567].forEach((a) => {
+        S.jobs[0].am = a;
+        S.tabs = [];
+        V = "job";
+        GJ = { ...GJ, id: "j1", w: null, bw: { pc: 100 } };
+        gnClick("gnjb", { dataset: {} });
+        const c = calc(S.tabs[0]);
+        if (c.tot !== a || ecalc({ snap: c }).tot !== a) bad++;
+      });
+      o.franc = bad;
+      // paid by card: the fee is not part of the price
+      S.tabs[0].fee = 40000;
+      S.tabs[0].pays = [{ m: "card", a: 1274567, fee: 40000, ts: td }];
+      o.fee = gnFigs().j1.op + "," + gnFigs().j1.paid;
+      // the service changes: its price too
+      S.tabs = [];
+      V = "agd";
+      gnClick("gnan", { dataset: {} });
+      const w = (n) => gnChange({ value: n, id: "" }, { gna: "wh" });
+      w("Vidange");
+      w("Diagnostic");
+      o.price = cgRead(GA.w.p);
+      // two devices, the same appointment, neither sent: both are kept, the service once
+      const z = { id: "r1", at: "2027-01-02T08:00:00.000Z", ci: "c1" },
+        mk = (x) => gnBill("ar1", "c1", "", {}, [{ n: "Vidange", p: 80000, t: 1, q: 1 }], new Date(z.at).getTime()),
+        A = mk(),
+        B = mk();
+      B.items.push({ n: "Pneu", p: 900000, t: 1, q: 1, e: "2027-01-05T10:00:00.000Z" });
+      B.pays.push({ m: "cash", a: 500000, ts: "2027-01-05T10:01:00.000Z", by: "B" });
+      const M = gnMrg(A, B);
+      o.two = M.items.map((l) => l.n + l.q).join() + M.pays.length;
+      // the stock holds something: it stays on
+      S.stks = [{ id: "s1", ty: "cnt", at: "2027-01-02T08:00:00.000Z", ls: [] }];
+      gnSetM("stk", false);
+      gnPick("ecole");
+      o.stock = S.cfg.btype + S.cfg.sect;
+      return o;
+    });
+    const want = {
+      period: "0,1",
+      stop: 2,
+      back: true,
+      keys: '{"a":1,"b":1}',
+      franc: 0,
+      fee: "1234567,1234567",
+      price: 150000,
+      two: "Vidange1,Pneu11",
+      stock: "shopgarage",
+    };
+    Object.keys(want).forEach((k) => ok(who, k, r[k] === want[k], r[k]));
+    // an amount typed, then the button tapped at once
+    await p.evaluate(() => {
+      S.jobs[0].am = 500000;
+      V = "job";
+      GJ = { ...GJ, id: "j1", w: null, bw: {} };
+      R();
+    });
+    await p.locator("[data-gnj=bam]").click();
+    await p.keyboard.type("250000");
+    await p.evaluate(() => document.querySelector("[data-a=gnjb]").scrollIntoView({ block: "center" }));
+    const q = await p.locator("[data-a=gnjb]").boundingBox();
+    await p.mouse.click(q.x + q.width / 2, q.y + q.height / 2);
+    await p.clock.runFor(700);
+    ok(who, "one tap after typing is enough", await p.evaluate(() => V === "tab" && calc(tab()).tot === 250000));
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
 // The books of a services company, by hand: opening balances, an entry, equipment, a month's payroll, its taxes, the year.
 // Then the same pages for the accountant, who reads and changes nothing
 async function ledger(b, screen, role) {
@@ -1651,6 +1755,8 @@ async function ledger(b, screen, role) {
         [site, "tablet", "staff"],
         [garage, "phone", "admin"],
         [garage, "tablet", "staff"],
+        [again, "phone", "admin"],
+        [again, "tablet", "staff"],
         [look, "phone", "accountant"],
         [look, "tablet", "viewer"],
         [ledger, "phone", "admin"],

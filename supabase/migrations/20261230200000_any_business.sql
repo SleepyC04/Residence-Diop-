@@ -6,7 +6,8 @@
 -- Admins may already write any kind. This lets staff add and change these three, as they already do for clients and
 -- quotes. The policies have names of their own: docs_ins and docs_upd are not touched, so this can be applied before
 -- or after any other migration that rewrites them. The bar, supervisor, rooms, accountant and viewer roles still write
--- none of the three, and reading follows docs_sel, unchanged. None of these records is ever deleted: the app marks
+-- none of the three. The bar, supervisor and rooms roles do not read them either (patients' names, agreed prices): a
+-- restrictive policy, so docs_sel is not touched. None of these records is ever deleted: the app marks
 -- them (x), so a deletion is refused for staff.
 begin;
 
@@ -18,5 +19,9 @@ drop policy if exists docs_upd_any on public.docs;
 create policy docs_upd_any on public.docs for update to authenticated
   using (kind in ('rdv','pln','job') and public.my_role(company_id) = 'staff')
   with check (kind in ('rdv','pln','job') and public.my_role(company_id) = 'staff' and not coalesce(deleted, false));
+
+drop policy if exists docs_read_any on public.docs;
+create policy docs_read_any on public.docs as restrictive for select to authenticated using (
+  kind not in ('rdv','pln','job') or coalesce(public.my_role(company_id), '') not in ('bar','barsup','rooms'));
 
 commit;

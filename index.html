@@ -9973,7 +9973,9 @@ function calc(x, extra) {
         strip = !!(l.t && on0 && !l.tour && c.ttc && !l.rm),
         base = Math.round(l.q * (strip ? l.p / (1 + r) : l.p)),
         // services and shops: a price typed with VAT is what the client pays, to the franc (85 000, never 84 999)
-        v = !tx ? 0 : strip && isSvc() ? Math.round(l.q * l.p) - base : Math.round(base * r);
+        // tt: the total agreed for a line whose price is kept without VAT
+        in1 = !isSvc() ? 0 : strip ? l.p : l.tt && !c.ttc && Math.abs(l.p * (1 + r) - l.tt) < 0.01 ? l.tt : 0,
+        v = !tx ? 0 : in1 ? Math.round(l.q * in1) - base : Math.round(base * r);
       ht += base;
       tva += v;
       return { ...l, tx, base, v };
@@ -14996,11 +14998,17 @@ function cgDupAsk(c) {
 // ---------- Cigale: the month ahead (like the bank workbook): balances today, what is still to come in and go out, end-of-month balance ----------
 let CPL = null;
 const cgMo = () => iso(new Date()).slice(0, 7),
-  cgMoL = (mo) =>
-    new Date(mo + "-15T12:00:00").toLocaleDateString(cgFr() ? "fr-FR" : "en-GB", {
-      month: "long",
-      year: "numeric",
-    });
+  // kept once worked out: a school's billing page asks for it thousands of times
+  CGML = {},
+  cgMoL = (mo) => {
+    const k = (cgFr() ? "f" : "e") + mo;
+    if (CGML[k] === undefined)
+      CGML[k] = new Date(mo + "-15T12:00:00").toLocaleDateString(cgFr() ? "fr-FR" : "en-GB", {
+        month: "long",
+        year: "numeric",
+      });
+    return CGML[k];
+  };
 const cgPrevMo = (mo) => {
   const d = new Date(mo + "-15T12:00:00");
   d.setMonth(d.getMonth() - 1);
@@ -20009,6 +20017,7 @@ function newDay() {
   const d = iso(new Date());
   if (d === DAYK) return;
   if (RM === DAYK.slice(0, 7)) RM = d.slice(0, 7);
+  if (GA.d === DAYK) GA.d = d;
   CP = perNext(CP, DAYK, d);
   DAYK = d;
 }
@@ -20138,11 +20147,13 @@ function ecalc(w) {
     tva = 0;
   const ls = w.snap.ls.map((l) => {
     const ub = l.ub !== undefined ? l.ub : l.q ? l.base / l.q : 0,
+      // services and shops: what one costs with its VAT, as it was billed
+      ut = l.ut !== undefined ? l.ut : l.q ? (l.base + l.v) / l.q : 0,
       base = Math.round(l.q * ub),
-      v = l.tx ? Math.round(base * r) : 0;
+      v = !l.tx ? 0 : isSvc() ? Math.round(l.q * ut) - base : Math.round(base * r);
     ht += base;
     tva += v;
-    return { ...l, ub, base, v };
+    return { ...l, ub, ...(isSvc() ? { ut } : {}), base, v };
   });
   return { ls, ht, tva, tot: ht + tva };
 }
@@ -24752,6 +24763,14 @@ function mergeQty(kf, b, l, r) {
     })
     .filter((z) => z.q > 0 || !at(b, kf(z)));
 }
+// a small table, key by key: what changed here, else what the server has
+function mergeKeys(b, l, r) {
+  const o = { ...(r || {}) };
+  Object.keys(l || {}).forEach((k) => {
+    if (cj(l[k]) !== cj((b || {})[k])) o[k] = l[k];
+  });
+  return o;
+}
 function merge3(b, l, r) {
   const o = {};
   b = b || {};
@@ -24764,6 +24783,7 @@ function merge3(b, l, r) {
       v = mergeQty((z) => z.e || [z.n, z.p, z.d || ""].join("|"), bv || [], lv || [], rv || []);
     else if (k === "pays") v = mergeList((z) => [z.ts, z.m, z.a].join("|"), bv || [], lv || [], rv || []);
     else if (k === "rmv") v = mergeList((z) => z.id, bv || [], lv || [], rv || []);
+    else if (k === "sk") v = mergeKeys(bv, lv, rv);
     else if (k === "fee") v = (+lv || 0) + (+rv || 0) - (+bv || 0);
     else v = cj(lv) !== cj(bv) ? lv : rv;
     if (v !== undefined) o[k] = v;
@@ -24789,7 +24809,16 @@ function cfgMerge(b, l, r) {
       lv = l[k],
       rv = r[k],
       mine = bv === undefined ? lv !== undefined && cj(lv) !== cj(d[k]) : cj(lv) !== cj(bv),
-      v = mine ? lv : rv !== undefined || bv !== undefined ? rv : lv;
+      v =
+        mine && k === "md" && rv
+          ? mergeKeys(bv, lv, rv)
+          : mine && k === "rsc" && rv
+            ? mergeList((z) => z.id, bv || [], lv || [], rv)
+            : mine
+              ? lv
+              : rv !== undefined || bv !== undefined
+                ? rv
+                : lv;
     if (v !== undefined) o[k] = v;
   });
   return o;
@@ -25179,7 +25208,8 @@ async function sync() {
           const i = S.tabs.findIndex((x) => String(x.id) === d.id);
           if (d.deleted) {
             if (i >= 0) {
-              if (h[k] && cj(S.tabs[i]) !== h[k]) lateBill(JSON.parse(h[k]), S.tabs[i]);
+              if (h[k] ? cj(S.tabs[i]) !== h[k] : isSvc())
+                lateBill(h[k] ? JSON.parse(h[k]) : null, S.tabs[i]);
               S.tabs.splice(i, 1);
               ch++;
             }
@@ -25197,6 +25227,11 @@ async function sync() {
                 h[k] = n;
                 ch++;
               }
+            } else if (h[k] === undefined && isSvc() && n !== cj(S.tabs[i])) {
+              // the same appointment or quote billed on two devices before either was sent: both are kept
+              S.tabs[i] = gnMrg(S.tabs[i], d.data);
+              h[k] = n;
+              ch++;
             } else if (h[k] === undefined || cj(S.tabs[i]) === h[k]) {
               if (n !== cj(S.tabs[i])) {
                 S.tabs[i] = d.data;
@@ -26620,7 +26655,7 @@ function vCld() {
 }
 // a bill for this client (or, with a quote, its bill), opened
 function svBill(c, q) {
-  const now = Date.now(),
+  const now = (q && new Date(q.at).getTime()) || Date.now(),
     // the same number on every device, so a quote turned into a bill twice is still one bill
     n = q ? S.rec.filter((r) => r.qn === q.no).length : 0,
     id = q ? "b" + q.id + (n ? "-" + n : "") : sb ? "t" + rnd() : ++S.seq;
@@ -26860,7 +26895,7 @@ function svChange(el, d) {
     if (l && v) l[d.ql] = d.ql === "p" ? Math.round(v) : v;
   }
   save();
-  R();
+  gnR();
   return true;
 }
 
@@ -32461,6 +32496,14 @@ Object.assign(L.fr, {
   gn_sv: "Services en plus des produits",
   gn_svh: "Un catalogue de prestations à côté du stock",
   gn_svt: "service",
+  gn_max: "Les 300 premiers. Utilisez la recherche pour trouver les autres.",
+  gn_stkh2: "Le stock contient déjà des mouvements : il ne peut plus être désactivé.",
+  gnp_toq: "Le dernier mois est avant la première date.",
+  gnp_evq: "Des factures existent déjà. Arrêtez celle-ci et créez-en une autre avec les nouvelles dates.",
+  gnp_sk: "Non facturés",
+  gnp_unsk: "Remettre à facturer",
+  gnj_rph: "Depuis le début de chacun, pour ceux qui ont bougé dans ces dates.",
+  gnc_open: "Vente en cours",
   gn_stkq: "Il y a des ventes en cours : terminez-les d’abord.",
   gn_rst: "[R]",
   gn_rsh: "Pour les choisir dans l’agenda et dans les [js].",
@@ -32672,6 +32715,14 @@ Object.assign(L.en, {
   gn_sv: "Services beside the products",
   gn_svh: "A price list of services next to the stock",
   gn_svt: "service",
+  gn_max: "The first 300. Use the search to find the others.",
+  gn_stkh2: "The stock already has movements: it can no longer be switched off.",
+  gnp_toq: "The last month is before the first date.",
+  gnp_evq: "There are invoices already. Stop this one and create another with the new dates.",
+  gnp_sk: "Not invoiced",
+  gnp_unsk: "Put back",
+  gnj_rph: "Since the start of each one, for those that moved in these dates.",
+  gnc_open: "Sale in progress",
   gn_stkq: "There are sales in progress: finish them first.",
   gn_rst: "[R]",
   gn_rsh: "To choose them in the schedule and on [js].",
@@ -32855,6 +32906,7 @@ function gnPick(v) {
   const D = JSON.parse(DEF),
     z = GNS[v];
   if (S.cfg.sect === v || (!z && !S.cfg.sect && S.cfg.btype === v)) return;
+  if ((!z || z.b !== "shop") && gnStk()) return;
   const free = gnExM().some((m) => cj(S.menu) === cj(m));
   S.cfg.btype = z ? z.b : v;
   if (z) S.cfg.sect = v;
@@ -32905,9 +32957,16 @@ const gnCard = () =>
         ? `<div class="card" data-g="biz"><b>${t("gn_rst")}</b>${gnRsH()}</div>`
         : "");
 // ticked or not. The stock changes the type of the company: its records stay, whatever is chosen
+// the stock can't be switched off once it holds something: past results are worked out with it
+function gnStk() {
+  if (!isShop() || !S.stks.some((z) => !z.x)) return false;
+  toast("✗ " + t("gn_stkh2"));
+  return true;
+}
 function gnSetM(k, on) {
   if (k === "stk") {
     if (on === isShop()) return true;
+    if (!on && gnStk()) return false;
     if (S.tabs.some((x) => x.type !== "dpo" && (x.items.length || x.pays.length))) {
       toast("✗ " + t("gn_stkq"));
       return false;
@@ -32968,10 +33027,19 @@ const gnHd = (ti, sub, bt) =>
     const x = { type: isShop() ? "bar" : "acct" };
     return tvaOn(x) && !+S.cfg.ttc ? tot / (1 + S.cfg.rate / 100) : tot;
   };
-// a new bill in memory, for a client or a name; it is opened by the caller
-function gnBill(id, ci, nm, o, items) {
+// one bill made on two devices, neither knew of the other: lines and payments of both, those prepared alike once
+function gnMrg(l, r) {
+  const o = merge3({}, l, r),
+    fee = o.pays.reduce((a, p) => a + (p.fee || 0), 0);
+  if (fee) o.fee = fee;
+  else delete o.fee;
+  return o;
+}
+// a new bill in memory, for a client or a name; it is opened by the caller.
+// at: time of the lines, the same on every device when the bill's number is (an appointment)
+function gnBill(id, ci, nm, o, items, at) {
   const c = ci && cliOf(ci),
-    now = Date.now();
+    now = at || Date.now();
   return {
     id,
     type: isShop() ? "bar" : "acct",
@@ -33170,6 +33238,7 @@ function gnPers(p, to) {
     const e = gnMon(p.d0, (i + 1) * st - 1);
     o.push({
       k: mo,
+      e: e.slice(0, 7),
       d,
       a: p.a,
       n: st === 1 ? cgMoL(mo) : cgMoL(mo) + " – " + cgMoL(e.slice(0, 7)),
@@ -33178,33 +33247,45 @@ function gnPers(p, to) {
   return o;
 }
 // what is already billed: "plan|period" of every bill and valid receipt
+// and, by plan, the months each one covers ([first, last]): a client billed for a quarter, then by the month, is not
+// billed again for the months of that quarter
 const gnDone = () => {
-    const D = new Map();
+    const D = new Map(),
+      M = new Map(),
+      ad = (x) => {
+        D.set(x.pl + "|" + x.pk, x);
+        if (/^\d{4}-\d\d$/.test(x.pk)) {
+          if (!M.has(x.pl)) M.set(x.pl, []);
+          M.get(x.pl).push([x.pk, x.pe || x.pk]);
+        }
+      };
     S.rec.forEach((r) => {
-      if (r.pl && !r.void) D.set(r.pl + "|" + r.pk, r);
+      if (r.pl && !r.void) ad(r);
     });
     S.tabs.forEach((x) => {
-      if (x.pl) D.set(x.pl + "|" + x.pk, x);
+      if (x.pl) ad(x);
     });
+    D.on = (p, z) =>
+      D.has(p.id + "|" + z.k) || (!!z.e && (M.get(p.id) || []).some(([a, b]) => a <= z.e && b >= z.k));
     return D;
   },
   // the periods to bill up to a day, oldest first
-  gnDue = (to, one) => {
-    const D = gnDone(),
+  gnDue = (to, one, D0) => {
+    const D = D0 || gnDone(),
       o = [];
     S.plns.forEach((p) => {
       if (p.x || (one && p !== one)) return;
       const c = cliOf(p.ci);
       if (!c || c.x) return;
       gnPers(p, to).forEach((z) => {
-        if (!D.has(p.id + "|" + z.k) && !(p.sk || {})[z.k]) o.push({ p, z, c });
+        if (!(p.sk || {})[z.k] && !D.on(p, z)) o.push({ p, z, c });
       });
     });
     return o.sort((a, b) =>
       a.z.d === b.z.d ? (nmKey(a.c.n) < nmKey(b.c.n) ? -1 : 1) : a.z.d < b.z.d ? -1 : 1,
     );
   },
-  gnNext = (p) => gnDue(gnDn(iso(new Date()), 800), p)[0],
+  gnNext = (p, D) => gnDue(gnDn(iso(new Date()), 800), p, D)[0],
   gnTot = (a, tx) => {
     const x = { type: isShop() ? "bar" : "acct" };
     return tx && tvaOn(x) && !+S.cfg.ttc ? a + Math.round(Math.round(a) * (S.cfg.rate / 100)) : a;
@@ -33214,9 +33295,13 @@ function gnIssue({ p, z }) {
   const nw = new Date(),
     c = S.cfg,
     dl = gnDn(z.d, +p.dl || 0),
-    x = gnBill("p" + p.id + "-" + z.k, p.ci, "", { pl: p.id, pk: z.k }, [
-      { n: p.n + " · " + z.n, p: z.a, t: p.t === 0 ? 0 : 1, q: 1 },
-    ]);
+    x = gnBill(
+      "p" + p.id + "-" + z.k,
+      p.ci,
+      "",
+      { pl: p.id, pk: z.k, ...(z.e && z.e !== z.k ? { pe: z.e } : {}) },
+      [{ n: p.n + " · " + z.n, p: z.a, t: p.t === 0 ? 0 : 1, q: 1 }],
+    );
   const dd = onDay(wday(), nw);
   x.snap = calc(x);
   x.no = nextNo(dd);
@@ -33283,14 +33368,15 @@ function vAbo() {
       : `<div class="card"><p style="margin:0">${t("gnp_nil")}</p></div>`)
   );
 }
-const gnPlR = (l) =>
-  `<div class="rlist">${l
-    .slice(0, 300)
-    .map((p) => {
-      const n = gnNext(p);
-      return `<button class="rli" data-a="gnpo" data-id="${esc(p.id)}"><span><b>${esc(gnCn(p.ci))}</b>${p.x ? ` <span class="bdg e">${t("gnp_off")}</span>` : ""}<span class="mut">${esc(p.n)} · ${t("gnp_ev_" + p.ev).toLowerCase()}${n ? " · " + t("gnp_next").toLowerCase() + " " + dshort(n.z.d) : ""}</span></span><b class="rr">${f(p.ev === "t" ? p.ds.reduce((a, z) => a + z.a, 0) : p.a)}</b></button>`;
-    })
-    .join("")}</div>`;
+const gnMax = (l) => (l.length > 300 ? `<p class="mut">${t("gn_max")}</p>` : ""),
+  gnPlR = (l, D = gnDone()) =>
+    `<div class="rlist">${l
+      .slice(0, 300)
+      .map((p) => {
+        const n = gnNext(p, D);
+        return `<button class="rli" data-a="gnpo" data-id="${esc(p.id)}"><span><b>${esc(gnCn(p.ci))}</b>${p.x ? ` <span class="bdg e">${t("gnp_off")}</span>` : ""}<span class="mut">${esc(p.n)} · ${t("gnp_ev_" + p.ev).toLowerCase()}${n ? " · " + t("gnp_next").toLowerCase() + " " + dshort(n.z.d) : ""}</span></span><b class="rr">${f(p.ev === "t" ? p.ds.reduce((a, z) => a + z.a, 0) : p.a)}</b></button>`;
+      })
+      .join("")}</div>${gnMax(l)}`;
 function vAbo1(p) {
   const td = iso(new Date()),
     due = gnDue(td, p),
@@ -33319,7 +33405,7 @@ function vAbo1(p) {
     due
       .map(
         ({ z }) =>
-          `<div class="card"><div class="row" style="padding:0"><span><b>${esc(z.n)}</b><br><span class="mut">${dlabel(z.d)}</span></span><b>${f(gnTot(z.a, p.t !== 0))}</b></div>${gnCan() ? `<div class="two"><button class="btn" data-a="gnp1" data-k="${esc(z.k)}">${t("gnp_go1")}</button><button class="btn s" data-a="gnps" data-k="${esc(z.k)}">${t("gnp_skip")}</button></div>` : ""}</div>`,
+          `<div class="card"><div class="row" style="padding:0"><span><b>${esc(z.n)}</b><br><span class="mut">${dlabel(z.d)}</span></span><b>${f(gnTot(z.a, p.t !== 0))}</b></div>${gnCan() ? `<div class="two"><button class="btn" data-a="gnp1" data-k="${esc(z.k)}">${t("gnp_go1")}</button><button class="btn s" data-a="gnps" data-w="1" data-k="${esc(z.k)}">${t("gnp_skip")}</button></div>` : ""}</div>`,
       )
       .join("") +
     (!due.length && nx && !p.x && gnCan()
@@ -33327,6 +33413,15 @@ function vAbo1(p) {
       : !due.length && !nx && !p.x
         ? `<div class="card"><p style="margin:0">${t("gnp_fin")}</p></div>`
         : "") +
+    (Object.values(p.sk || {}).some((q) => +q)
+      ? `<div class="card"><b>${t("gnp_sk")}</b>${gnPers(p, gnDn(td, 800))
+          .filter((z) => +p.sk[z.k])
+          .map(
+            (z) =>
+              `<div class="row"><span>${esc(z.n)}</span>${gnCan() ? `<button class="lgb" data-a="gnps" data-w="0" data-k="${esc(z.k)}">${t("gnp_unsk")}</button>` : ""}</div>`,
+          )
+          .join("")}</div>`
+      : "") +
     gnRecs(rs, "gnp_hist") +
     `</div></div>`
   );
@@ -33420,24 +33515,31 @@ function gnFigs() {
   const F = {},
     z = (id) =>
       (F[id] = F[id] || { inv: 0, ht: 0, paid: 0, left: 0, op: 0, exp: 0, gd: 0, rs: [], ts: [], es: [] }),
-    K = isShop() && gnSeeC() ? kpCalc() : null;
+    K = isShop() && gnSeeC() ? kpCalc() : null,
+    // a bill made from a quote before the file was opened belongs to it too
+    Q = new Map(S.jobs.filter((j) => j.qn).map((j) => [j.qn, j.id])),
+    of = (x) => x.jb || (x.qn && Q.get(x.qn)),
+    // card fees and what was bought for the client are not part of the agreed price
+    fees = (c) => c.ls.reduce((a, l) => a + (l.fee || l.db ? l.base + l.v : 0), 0),
+    paid = (x) => x.pays.reduce((a, p) => a + p.a - (p.fee || 0), 0);
   S.rec.forEach((r) => {
-    if (!r.jb) return;
-    const q = z(r.jb);
+    if (!of(r)) return;
+    const q = z(of(r));
     q.rs.push(r);
     if (r.void) return;
-    q.inv += r.snap.tot;
+    q.inv += r.snap.tot - fees(r.snap);
     q.ht += r.snap.ls.filter((l) => !l.fee && !l.db).reduce((a, l) => a + l.base, 0);
-    q.paid += r.pays.reduce((a, p) => a + p.a, 0);
+    q.paid += paid(r);
     q.left += invLeft(r);
     if (K) q.gd += Object.values(K.cost[r.no] || {}).reduce((a, v) => a + v, 0);
   });
   S.tabs.forEach((x) => {
-    if (!x.jb) return;
-    const q = z(x.jb);
+    if (!of(x)) return;
+    const q = z(of(x)),
+      c = calc(x);
     q.ts.push(x);
-    q.op += calc(x).tot;
-    q.paid += x.pays.reduce((a, p) => a + p.a, 0);
+    q.op += c.tot - fees(c);
+    q.paid += paid(x);
   });
   if (K)
     K.acc.forEach((e) => {
@@ -33489,7 +33591,7 @@ const gnJR = (l, F) =>
             pc = j.am ? Math.min(100, Math.round((100 * z.inv) / j.am)) : 0;
           return `<button class="rli" data-a="gnjo" data-id="${esc(j.id)}"><span style="flex:1"><b>${esc(j.n)}</b> ${gnJBdg(j)}<span class="mut">${esc([j.ci || j.nm ? gnCn(j.ci, j.nm) : "", j.pl, gnRn(j.rs)].filter(Boolean).join(" · ")) || "&nbsp;"}</span>${j.am ? `<span class="gnpb" role="img" aria-label="${t("gnj_inv")} ${pc} %"><i style="width:${pc}%"></i></span>` : ""}</span><span class="rr"><b>${f(j.am || z.inv)}</b>${gnSeeC() && (z.ht || c) ? `<span class="mut"${z.ht - c < 0 ? ' style="color:var(--rd)"' : ""}>${t("gnj_mar").toLowerCase()} ${nn(z.ht - c)}</span>` : ""}</span></button>`;
         })
-        .join("")}</div>`
+        .join("")}</div>${gnMax(l)}`
     : `<p class="mut">${t(GJ.q ? "cl_nof" : GJ.all ? "cl_nil" : "gnj_none")}</p>`;
 function vJob1(j) {
   const z = gnFigs()[j.id] || gnF0,
@@ -33499,7 +33601,11 @@ function vJob1(j) {
     dis = isAcc() && !isVw(),
     w = GJ.bw || {};
   return (
-    gnHd(j.n, [j.no, j.ci || j.nm ? esc(gnCn(j.ci, j.nm)) : ""].filter(Boolean).join(" · "), gnJBdg(j)) +
+    gnHd(
+      j.n,
+      [esc(j.no || ""), j.ci || j.nm ? esc(gnCn(j.ci, j.nm)) : ""].filter(Boolean).join(" · "),
+      gnJBdg(j),
+    ) +
     `<div class="tw"><div class="tl"><div class="card">` +
     (j.am ? gnRow(t("gnj_am"), `<b>${f(j.am)}</b>`) : "") +
     gnRow(t("gnj_inv"), f(z.inv) + (j.am ? ` (${Math.round((100 * z.inv) / j.am)} %)` : "")) +
@@ -33639,7 +33745,7 @@ function gnRep() {
       )
       .sort((a, b) => b.z.ht - b.z.exp - b.z.gd - (a.z.ht - a.z.exp - a.z.gd));
   return l.length
-    ? `<div class="card"><b>${t("gnj_rp")}</b><p class="mut" style="font-size:13px;margin:4px 0 8px">${t("gnj_marh")}</p>${l
+    ? `<div class="card"><b>${t("gnj_rp")}</b><p class="mut" style="font-size:13px;margin:4px 0 8px">${t("gnj_rph")}<br>${t("gnj_marh")}</p>${l
         .slice(0, 30)
         .map(({ j, z }) => {
           const m = z.ht - z.exp - z.gd;
@@ -33733,6 +33839,13 @@ function gnStm(c) {
       r.pays.forEach((p) =>
         l.push({ d: payDay(p, r.ts), o: 1, at: p.ts || r.ts, n: payNm(p) + " · " + r.no, a: -p.a }),
       );
+    });
+  // bills not finished yet are owed too
+  S.tabs
+    .filter((x) => x.ci === c.id && x.type !== "dpo" && (x.items.length || x.pays.length))
+    .forEach((x) => {
+      l.push({ d: x.ar, o: 0, at: x.ar, n: t("gnc_open"), a: calc(x).tot });
+      x.pays.forEach((p) => l.push({ d: payDay(p, x.ar), o: 1, at: p.ts || x.ar, n: payNm(p), a: -p.a }));
     });
   l.sort((a, b) => (a.d + a.o + a.at < b.d + b.o + b.at ? -1 : 1));
   if (!l.length) return void toast(t("gnc_st0"));
@@ -33984,7 +34097,7 @@ function gnAClick(a, b) {
     if (!y) {
       if (z.bm) z.tn = (z.tn || 0) + 1;
       z.bm = 1;
-      y = gnBill(gnAId(z), z.ci, z.nm, {}, ls);
+      y = gnBill(gnAId(z), z.ci, z.nm, {}, ls, new Date(z.at).getTime() || 0);
     }
     z.st = "ok";
     gnOpen(y);
@@ -34052,6 +34165,14 @@ function gnPClick(a, b) {
     else if (w.ev === "t" ? !ds.length || ds.some((z) => !gnDt(z.d) || !(z.a > 0)) : !(am > 0))
       ERR = w.ev === "t" ? "gnp_dq" : "gnp_aq";
     else if (w.ev !== "t" && !gnDt(w.d0)) ERR = "cgbaddate";
+    else if (w.ev !== "t" && w.to && w.to < w.d0.slice(0, 7)) ERR = "gnp_toq";
+    // by the month and by dates typed by hand can't be compared: another one has to be started
+    else if (
+      w.id &&
+      (w.ev === "t") !== (gnPl(w.id).ev === "t") &&
+      S.rec.concat(S.tabs).some((r) => r.pl === w.id && !r.void)
+    )
+      ERR = "gnp_evq";
     if (ERR) return 2;
     const q = {
       n,
@@ -34117,7 +34238,15 @@ function gnPClick(a, b) {
   if (!p) return;
   if (a === "gnpx") {
     if (p.x) {
+      // what fell while it was stopped is not billed; each one can be put back
+      const sk = { ...(p.sk || {}) },
+        D = gnDone();
+      gnPers(p, td).forEach((z) => {
+        if (p.xd && z.d > p.xd && !D.on(p, z)) sk[z.k] = 1;
+      });
+      p.sk = sk;
       delete p.x;
+      delete p.xd;
       return true;
     }
     if (GP.cx !== p.id) {
@@ -34126,10 +34255,11 @@ function gnPClick(a, b) {
     }
     GP.cx = "";
     p.x = 1;
+    p.xd = td;
     return true;
   }
   if (a === "gnps") {
-    p.sk = { ...(p.sk || {}), [b.dataset.k]: 1 };
+    p.sk = { ...(p.sk || {}), [b.dataset.k]: +(b.dataset.w !== "0") };
     return true;
   }
   if (a === "gnp1") {
@@ -34190,6 +34320,8 @@ function gnJClick(a, b) {
       };
       S.jobs.push(z);
       q.jb = z.id;
+      // already accepted: the bill it made belongs to the file
+      if (quoTab(q)) quoTab(q).jb = z.id;
     }
     GJ = { ...GJ, id: z.id, w: null, bw: {}, bk: "" };
     V = "job";
@@ -34277,6 +34409,7 @@ function gnJClick(a, b) {
                     .replace("{p}", String(pc).replace(".", gnI() ? "." : ","))
                     .replace("{n}", j.n),
                 p: gnHtOf(am),
+                tt: am,
                 t: 1,
                 q: 1,
               },
@@ -34313,6 +34446,22 @@ function gnJClick(a, b) {
   }
 }
 // What is typed or chosen here. true when it was one of this section's fields
+// Leaving a box by tapping a button: the page is drawn again only after that tap, or the button would be gone under it
+let GNPD = 0,
+  GNRW = 0;
+document.addEventListener("pointerdown", () => (GNPD = Date.now()), true);
+document.addEventListener("click", () => GNRW && setTimeout(gnRgo, 0), true);
+function gnRgo() {
+  if (!GNRW) return;
+  clearTimeout(GNRW);
+  GNRW = 0;
+  R();
+}
+function gnR() {
+  if (Date.now() - GNPD > 700) return R();
+  clearTimeout(GNRW);
+  GNRW = setTimeout(gnRgo, 500);
+}
 function gnChange(el, d) {
   if (d.gnm !== undefined) {
     if (!SES || SES.role !== "admin") return true;
@@ -34336,19 +34485,21 @@ function gnChange(el, d) {
   if (d.gna === undefined && d.gnp === undefined && d.gnj === undefined) return false;
   if (!gnCan()) return true;
   if (d.gna !== undefined && GA.w) {
+    const o = d.gna === "wh" && gnWhat().find((q) => nmKey(q.n) === nmKey(GA.w.wh || ""));
     GA.w[d.gna] = el.value;
     GA.ck = "";
     if (d.gna === "wh") {
       const m = gnWhat().find((q) => nmKey(q.n) === nmKey(el.value));
-      if (m && !cgRead(GA.w.p)) GA.w.p = nn(m.p);
-      if (m) R();
+      // the price follows the service, unless another one was typed
+      if (m && (!cgRead(GA.w.p) || (o && cgRead(GA.w.p) === o.p))) GA.w.p = nn(m.p);
+      if (m) gnR();
     }
-    if (d.gna === "ci") R();
+    if (d.gna === "ci") gnR();
   } else if (d.gnp !== undefined && GP.w) {
     if (d.gnp === "dd") GP.w.ds[+d.i].d = el.value;
     else if (d.gnp === "da") {
       GP.w.ds[+d.i].a = el.value;
-      R();
+      gnR();
     } else {
       GP.w[d.gnp] = el.value;
       if (d.gnp === "ev") {
@@ -34365,9 +34516,12 @@ function gnChange(el, d) {
     const x = V === "tab" ? tab() : null,
       j = gnJob(el.value);
     if (!x) return true;
+    const ob = (z) => gnW("[J]") + " : " + z.n,
+      o = gnJob(x.jb);
+    if (o && x.ob === ob(o)) delete x.ob;
     if (j) {
       x.jb = j.id;
-      if (!x.ob) x.ob = gnW("[J]") + " : " + j.n;
+      if (!x.ob) x.ob = ob(j);
     } else delete x.jb;
     save();
     R();
@@ -34377,11 +34531,11 @@ function gnChange(el, d) {
       GJ.bw = { ...(GJ.bw || {}), [k]: el.value };
       if (k === "pc") GJ.bw.am = "";
       if (k === "am") GJ.bw.pc = "";
-      R();
+      gnR();
     } else if (GJ.w) {
       GJ.w[d.gnj] = el.value;
       GJ.wn = "";
-      if (d.gnj === "ci") R();
+      if (d.gnj === "ci") gnR();
     }
   }
   return true;
@@ -35774,6 +35928,7 @@ document.addEventListener("click", async (e) => {
     ER.w.pays = ER.w.pays.filter((p) => !p.cr);
     ER.w.snap.ls.forEach((l) => {
       if (l.ub === undefined) l.ub = l.q ? l.base / l.q : 0;
+      if (l.ut === undefined && isSvc()) l.ut = l.q ? (l.base + l.v) / l.q : 0;
     });
     $("rc").style.display = "none";
     V = "edit";

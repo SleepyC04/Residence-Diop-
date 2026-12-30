@@ -247,6 +247,65 @@ async function room(p, who) {
   await payClose(p, who, "room");
 }
 
+// A guest joins another one in a room during the stay: the tourist tax follows from that night, the room price stays
+async function guests(p, who) {
+  await p.evaluate(() => {
+    S.tabs.push({
+      ...{ id: "tpers", type: "room", label: "4", guest: "Sogela", persons: 1, nights: 1, ttc: 650000 },
+      ...{
+        rate: netFromTtc(650000, 1),
+        ar: "2027-01-18",
+        out: "2027-01-23",
+        fx: 1,
+        nm: 1,
+        items: [],
+        pays: [],
+      },
+    });
+    CUR = "tpers";
+    V = "tab";
+    STAYO = { id: "tpers", o: true };
+    R();
+  });
+  const see = () =>
+    p.evaluate(() => {
+      const z = kept().tabs.find((q) => q.id === "tpers"),
+        c = calc(z);
+      return [
+        c.ls
+          .filter((l) => l.tour)
+          .map((l) => l.q)
+          .join(""),
+        c.tot,
+        z.rate === netFromTtc(650000, 1),
+      ].join();
+    });
+  await tap(p, "main [data-a=pcopen]");
+  await tap(p, "main [data-a=pcstep][data-i='1']");
+  await tap(p, "main [data-a=pcok]");
+  ok(
+    who,
+    "one more guest from tonight, tourist tax from tonight only",
+    (await see()) === "11122,3270000,true",
+    await see(),
+  );
+  await tap(p, "main [data-a=pcdel]");
+  ok(who, "the change taken off again", (await see()) === "11111,3250000,true", await see());
+  await type(p, "main [data-f=persons]", "2");
+  ok(
+    who,
+    "a number typed during the stay asks from which night",
+    (await see()) === "11111,3250000,true",
+    await see(),
+  );
+  await tap(p, "main [data-a=pcok]");
+  ok(who, "and counts from tonight", (await see()) === "11122,3270000,true", await see());
+  await p.evaluate(() => {
+    S.tabs = S.tabs.filter((z) => z.id !== "tpers");
+    save();
+  });
+}
+
 // Réglages › Clôture d'une journée: the date picked is the one that closes
 async function closeDay(p, who) {
   await go(p, "set");
@@ -628,6 +687,7 @@ async function run(b, screen, role) {
     if (role !== "bar" && role !== "barsup") await bookings(p, who, role);
     if (role !== "rooms") await table(p, who, role);
     if (role === "admin" || role === "staff") await room(p, who);
+    if (role === "admin" || role === "staff") await guests(p, who);
     if (role === "admin") await closeDay(p, who);
     if (role === "admin") await cigale(p, who);
   } catch (e) {

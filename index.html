@@ -30316,6 +30316,7 @@ function glSheetsX() {
       [11, 30, 12, 9, 16, 14, 24, 50, 15, 15, 16],
       [12, 34, ...w6],
       [12, 34, ...w6],
+      [34, 15, 15, 15, 15, 15],
     ],
   ];
 }
@@ -30323,7 +30324,7 @@ function glExcel() {
   try {
     const [n, s, w] = glSheetsX(),
       P = glPer(),
-      u = URL.createObjectURL(xlsxBlob(n, s, w, [{}, { fz: 1, z: 1 }, { fz: 1 }, { fz: 1 }])),
+      u = URL.createObjectURL(xlsxBlob(n, s, w, [{}, { fz: 1, z: 1 }, { fz: 1 }, { fz: 1 }, {}])),
       a = document.createElement("a");
     a.href = u;
     a.download = "cigale-grand-livre-" + P.from + "_" + P.to + ".xlsx";

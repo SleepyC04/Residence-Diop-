@@ -1669,6 +1669,24 @@ async function ledger(b, screen, role) {
     );
     ok(
       who,
+      "every Excel file of the books can be made",
+      await p.evaluate(() => {
+        const mo = AC.mo || cgMo();
+        return [glSheetsX(), acYrX(acYrN()), acDmuX(mo), acCnss(mo), acImX(iso(new Date()))].every(
+          (x) =>
+            x[1].length === x[0].length &&
+            x[2].length === x[0].length &&
+            xlsxBlob(
+              x[0],
+              x[1],
+              x[2],
+              x[0].map(() => ({})),
+            ).size > 1000,
+        );
+      }),
+    );
+    ok(
+      who,
       "who owes what equals the customers and suppliers of the balance sheet",
       await p.evaluate(() => {
         const Y = acYear(acYrN());

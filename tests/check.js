@@ -703,6 +703,92 @@ async function store(b, screen, role) {
   if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
 }
 
+// The three apps as one family: each says its job, each home page has a line from the others with the same figure as there,
+// a business without stock doesn't see Grenier until it wants it, and Résidence Diop sees none of this
+async function family(b, screen, role) {
+  const who = screen + ", three apps " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    const start = (bt, co, add) =>
+        p.evaluate(
+          ([bt, co, add]) => {
+            Object.assign(S.cfg, { name: "Essai", btype: bt, tvaDirect: 0, ttc: 1, grof: 0, md: {} });
+            const at = "2027-01-01T08:00:00.000Z";
+            Object.assign(S, { rec: [], tabs: [], prds: [], stks: [], exps: [] });
+            S.cloud.co = co;
+            S.cloud.add = add;
+            S.cig = { id: "cfg", start: "2027-01-01", open: { cash: 500000, om: 0, bank: 1000000 } };
+            if (bt === "shop") {
+              S.prds = [{ id: "p1", n: "Savon", u: "pce", p: 10000, pc: 6000, min: 80, at }];
+              S.stks = [{ id: "s1", ty: "cnt", at, by: "A", ls: [{ pid: "p1", q: 50, c: 6000 }] }];
+            }
+            KM = null;
+            CUR = null;
+            V = "tabs";
+            R();
+          },
+          [bt, co, add],
+        ),
+      two = ["cigale", "grenier"],
+      apps = () =>
+        p.evaluate(() =>
+          [...document.querySelectorAll("#apps .apb")]
+            .filter((e) => e.offsetParent)
+            .map((e) => e.dataset.app)
+            .join(),
+        ),
+      rows = () => p.evaluate(() => [...document.querySelectorAll(".fmb")].map((e) => e.dataset.app).join()),
+      fig = (k) => p.evaluate((k) => document.querySelector(`.fmb[data-app=${k}] > b`).textContent, k),
+      ad = role === "admin";
+    await start("shop", "essai", two);
+    ok(who, "a shop has the three", (await apps()) === (ad ? "colony,grenier,cigale" : "colony,grenier"));
+    ok(who, "sales page: a line from the others", (await rows()) === (ad ? "grenier,cigale" : "grenier"));
+    ok(who, "one product to reorder", (await fig("grenier")) === "1", await fig("grenier"));
+    await tap(p, ".fmb[data-app=grenier]");
+    ok(who, "opens on what runs short", await p.evaluate(() => inGs() && !!KP.low));
+    ok(who, "stock page: a line from the others", (await rows()) === (ad ? "colony,cigale" : "colony"));
+    if (ad) {
+      const v = await fig("cigale");
+      ok(who, "the money of all tills", /^1 500 000 /.test(v), v);
+      await tap(p, ".fmb[data-app=cigale]");
+      ok(
+        who,
+        "the same figure in Cigale",
+        await p.evaluate((v) => V === "cgday" && $("app").innerText.replace(/\s/g, " ").includes(v), v),
+      );
+      ok(who, "money page: a line from the others", (await rows()) === "colony,grenier");
+      await tap(p, "#me");
+      await tap(p, "#mn [data-v=set]");
+      ok(who, "Settings from Cigale", await p.evaluate(() => V === "set"));
+      await start("svc", "essai", two);
+      ok(who, "no stock, no Grenier", (await apps()) === "colony,cigale" && (await rows()) === "cigale");
+      await p.evaluate(() => ((V = "set"), R()));
+      await tap(p, "main [data-a=cgfam]");
+      ok(
+        who,
+        "Grenier taken in Settings",
+        (await apps()) === "colony,grenier,cigale" && (await p.evaluate(() => isShop())),
+      );
+      await start("resto", "essai", two);
+      ok(who, "a restaurant has the three", (await apps()) === "colony,grenier,cigale");
+      await p.evaluate(() => ((V = "set"), R()));
+      await tap(p, "main [data-a=cgfam]");
+      ok(who, "and can hide Grenier", (await apps()) === "colony,cigale");
+    }
+    await start("hotel", await p.evaluate(() => RDCO), ["cigale"]);
+    ok(
+      who,
+      "nothing of this at Résidence Diop",
+      (await rows()) === "" &&
+        (await p.evaluate(() => ![...document.querySelectorAll(".apt, .fam")].some((e) => e.offsetParent))),
+    );
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
 // Shops with stock: products, a delivery by the carton, sales at both prices, credit, a cancelled receipt, a count
 async function shop(b, screen, role) {
   const who = screen + ", shop " + role;
@@ -2493,6 +2579,8 @@ async function ledger(b, screen, role) {
         [shop, "tablet", "staff"],
         [store, "phone", "admin"],
         [store, "tablet", "staff"],
+        [family, "phone", "admin"],
+        [family, "tablet", "staff"],
         [shopCig, "phone", "admin"],
         [shopCig, "tablet", "accountant"],
         [shopCig, "phone", "viewer"],

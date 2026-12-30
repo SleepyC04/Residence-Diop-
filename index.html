@@ -3247,6 +3247,9 @@ main.v-rep .row > :last-child {
   .smc:first-child {
     grid-column: 1 / -1;
   }
+  .smr.s2 .smc:first-child {
+    grid-column: auto;
+  }
   /* four cards: two by two */
   .smr.s4 .smc:first-child:nth-last-child(4) {
     grid-column: auto;
@@ -3822,7 +3825,7 @@ nav > button.ovf {
 }
 .gnw {
   display: grid;
-  grid-template-columns: 30px repeat(7, minmax(0, 1fr)) 30px;
+  grid-template-columns: 36px repeat(7, minmax(0, 1fr)) 36px;
   gap: 4px;
   margin: 10px 0;
 }
@@ -8219,6 +8222,7 @@ Object.assign(L.fr, {
   wzprice2: "Prix",
   wzcat: "Catégorie",
   wzaddb: "+ Ajouter",
+  wzaddc: "Ajouter la catégorie",
   wzadded: "ajouté",
   wzmenumore: "TVA par article, ordre et disponibilité : Réglages → Menu.",
   wznoitems: "Aucun article pour l’instant.",
@@ -8276,7 +8280,7 @@ Object.assign(L.fr, {
   cl_back: "Remettre dans la liste",
   cl_off: "Retiré de la liste",
   cl_iv: "Factures et reçus",
-  cl_nil: "Aucun.",
+  cl_nil: "Rien pour l’instant.",
   sv_l: "Ajouter une ligne",
   sv_ln: "Désignation",
   sv_lp: "Prix unitaire",
@@ -8360,6 +8364,7 @@ Object.assign(L.en, {
   wzprice2: "Price",
   wzcat: "Category",
   wzaddb: "+ Add",
+  wzaddc: "Add the category",
   wzadded: "added",
   wzmenumore: "VAT per item, order and availability: Settings → Menu.",
   wznoitems: "No items yet.",
@@ -8417,7 +8422,7 @@ Object.assign(L.en, {
   cl_back: "Put back in the list",
   cl_off: "Removed from the list",
   cl_iv: "Invoices and receipts",
-  cl_nil: "None.",
+  cl_nil: "Nothing yet.",
   sv_l: "Add a line",
   sv_ln: "Description",
   sv_lp: "Unit price",
@@ -9305,7 +9310,8 @@ const APPV = 143;
 // and "menu" (a hotel's words) are replaced, except in SVKP where "note" is a remark.
 const LSV = {
   fr: {
-    tabs: "Ventes",
+    tabs: "Accueil",
+    wzh_tax: "À vérifier avec votre comptable. Vous pourrez changer dans Réglages.",
     rec: "Factures",
     cli: "Clients",
     nb: "+ Vente directe",
@@ -9313,7 +9319,7 @@ const LSV = {
     bar: "Vente directe",
     acct: "Client",
     sec_bar: "Ventes directes",
-    sec_acct: "Clients, à facturer",
+    sec_acct: "Factures en préparation",
     none: "Rien en cours.",
     lbl: "Client ou repère",
     ctype: "Type de vente",
@@ -9363,7 +9369,8 @@ const LSV = {
       "« Comptable » : voit les rapports, les factures et les clients (impression et export), sans aucune modification.",
   },
   en: {
-    tabs: "Sales",
+    tabs: "Home",
+    wzh_tax: "To check with your accountant. You can change it in Settings.",
     rec: "Invoices",
     cli: "Clients",
     nb: "+ Direct sale",
@@ -9371,7 +9378,7 @@ const LSV = {
     bar: "Direct sale",
     acct: "Client",
     sec_bar: "Direct sales",
-    sec_acct: "Clients, to invoice",
+    sec_acct: "Invoices being prepared",
     none: "Nothing in progress.",
     lbl: "Client or reference",
     ctype: "Type of sale",
@@ -9662,6 +9669,8 @@ const subRO = () => {
   return !!s && s.st === "ro";
 };
 const ACCA = [
+  "gnkc",
+  "gnkr",
   "acmo",
   "acyy",
   "acyv",
@@ -10147,7 +10156,10 @@ function vTabs() {
         sc(t("sm_tob"), nn(left), S.cfg.cur) +
         (noQt() ? "" : sc(t("sm_quo"), nn(qs.reduce((a, q) => a + calc(q).tot, 0)), S.cfg.cur));
     }
-    o += `<div class="smr">${h}</div>` + dayCard();
+    o +=
+      `<div class="smr${isSvc() && noQt() ? " s2" : ""}">${h}</div>` +
+      (isSvc() ? gnSteps() + gnEnc() : "") +
+      dayCard();
   }
   if (isSvc()) o += gnHome() + (noQt() ? "" : quoSec());
   for (const ty of isSvc() ? ["acct", "bar"] : ["bar", "acct"]) {
@@ -10157,7 +10169,7 @@ function vTabs() {
       ? `<div class="ntg">${l2.map(tile).join("")}</div>`
       : `<p class="mut" style="margin:4px 0">${t("none")}</p>`;
   }
-  o += dpSec() + ivSec(1);
+  o += dpSec() + (isSvc() ? kpCre() : ivSec(1));
   if (bo) o += barRooms() + barNext();
   return o;
 }
@@ -10520,7 +10532,7 @@ function ivCard(x, left) {
     who = esc(x.type === "room" ? rl(x.label) : x.label || "") + (x.guest ? " · " + esc(x.guest) : "");
   if (CFM && CFM.id === x.id && CFM.a === "inv")
     return (
-      `<div class="cfm"><b>${t("iv_cf_t")}</b><div style="margin:4px 0 2px">${who} — <b>${f(left)}</b> · ${t("iv_dl")} ${dshort(dl)}</div><p class="mut" style="margin:0 0 10px">${t("iv_cf_d").replace("{a}", f(left))}</p>` +
+      `<div class="cfm"><b>${t("iv_cf_t")}</b><div style="margin:4px 0 2px">${who} — <b>${f(left - (CFM.pa || 0))}</b> · ${t("iv_dl")} ${dshort(dl)}</div>${CFM.pa ? `<div class="row"><span>${t("gn_rcv")} (${t(CFM.pm)})</span><b>${f(CFM.pa)}</b></div>` : ""}<p class="mut" style="margin:0 0 10px">${t("iv_cf_d").replace("{a}", f(left - (CFM.pa || 0)))}</p>` +
       `<div class="two"><button class="btn s" data-a="cfmx">${t("cf_no")}</button><button class="btn" data-a="ivgo" data-ok="1">${t("iv_cf_y")}</button></div></div>`
     );
   return `<div class="ivc" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)"><b>${t("iv_t")}</b><p class="mut" style="font-size:13px;margin:4px 0 0">${t("iv_d")}</p><label>${t("iv_due")}</label><input type="date" data-ivdl="${esc(x.id)}" value="${dl}" min="${iso(new Date())}"><p class="mut" id="ivdh" style="font-size:13px;margin:4px 0 0">${ivDh(x)}</p><button class="btn s" style="margin-top:8px" data-a="ivgo">${t("iv_go")}</button></div>`;
@@ -10813,7 +10825,7 @@ function vIvPay() {
     r.pays
       .map(
         (p) =>
-          `<div class="row mut"><span>${esc(payNm(p))} · ${dshort(payDay(p, r.ts))}${p.cr ? " · " + esc(p.by) : ""}</span><span>${nn(p.a)}${p.cr && ad ? ` <button class="lgb" data-a="kpcrx" data-id="${esc(p.cr)}"${KP.cx === p.cr ? "" : ` aria-label="${t("kp_crx")}"`}>${KP.cx === p.cr ? t("kp_crxc") : "×"}</button>` : ""}</span></div>`,
+          `<div class="row mut"><span>${esc(payNm(p))} · ${dshort(payDay(p, r.ts))}${p.cr ? " · " + esc(p.by) : ""}</span><span>${p.cr ? `<button class="lgb" data-a="gnkr" data-id="${esc(p.gp || p.cr)}">${t("gn_rc")}</button> ` : ""}${nn(p.a)}${p.cr && ad ? ` <button class="lgb" data-a="kpcrx" data-id="${esc(p.cr)}"${KP.cx === p.cr ? "" : ` aria-label="${t("kp_crx")}"`}>${KP.cx === p.cr ? t("kp_crxc") : "×"}</button>` : ""}</span></div>`,
       )
       .join("") +
     (paid ? `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div>` : "") +
@@ -11153,7 +11165,8 @@ let WZ = 0,
   WZC = "";
 const WZS = () => [
   "type",
-  ...(isSvc() ? ["mods"] : []),
+  // each kind of business starts with what it needs; the rest is in Settings
+  ...(isSvc() && S.cfg.sect === "autre" ? ["mods"] : []),
   "biz",
   "tax",
   ...(isHotel() ? ["rooms"] : []),
@@ -11222,6 +11235,7 @@ function wzBody(k) {
       errh() +
       `</div>`
     );
+  if (k === "tax" && isSvc()) return `<div class="card">${gnVat()}${errh()}</div>`;
   if (k === "tax")
     return (
       `<div class="card">` +
@@ -11258,7 +11272,7 @@ function wzBody(k) {
     let o = ex
       ? `<div class="card" style="border:2px solid var(--ac)"><b>${t("wzexample")}</b><p class="mut" style="margin:4px 0 0">${t("wzexampleh")}</p><button class="btn s" data-a="wzx">${t("wzclear")}</button></div>`
       : "";
-    o += `<div class="card"><b>${t("wzadd")}</b><label>${t("wzitem")}</label><input id="wzmn" autocomplete="off"><div class="two"><div><label>${t("wzprice2")} (${t(S.cfg.ttc ? "ttc1" : "ttc0")})</label><input id="wzmp" type="number" inputmode="numeric"></div><div><label>${t("wzcat")}</label><select id="wzmc">${S.cats.map((c) => `<option${c === cs ? " selected" : ""}>${esc(c)}</option>`).join("")}<option value=""${cs === "" ? " selected" : ""}>${t("other")}</option></select></div></div><button class="btn" data-a="wzm">${t("wzaddb")}</button>${errh()}<div class="mr" style="grid-template-columns:1fr 100px;margin-top:14px"><input id="nc" placeholder="${t("newcat")}" aria-label="${t("newcat")}"><button class="lgb" style="color:var(--tx);font-size:15px" data-a="ac">${t("addc")}</button></div></div><div class="card">`;
+    o += `<div class="card"><b>${t("wzadd")}</b><label>${t("wzitem")}</label><input id="wzmn" autocomplete="off"><div class="two"><div><label>${t("wzprice2")} (${t(S.cfg.ttc ? "ttc1" : "ttc0")})</label><input id="wzmp" type="number" inputmode="numeric"></div><div><label>${t("wzcat")}</label><select id="wzmc">${S.cats.map((c) => `<option${c === cs ? " selected" : ""}>${esc(c)}</option>`).join("")}<option value=""${cs === "" ? " selected" : ""}>${t("other")}</option></select></div></div><button class="btn" data-a="wzm">${t("wzaddb")}</button>${errh()}<div class="mr" style="grid-template-columns:1fr auto;margin-top:14px"><input id="nc" placeholder="${t("newcat")}" aria-label="${t("newcat")}"><button class="lgb" style="color:var(--tx);font-size:15px;width:auto;padding:0 10px" data-a="ac">${t("wzaddc")}</button></div></div><div class="card">`;
     if (!S.menu.length) o += `<p class="mut" style="margin:0">${t("wznoitems")}</p>`;
     for (const c of catList()) {
       const its = S.menu.map((m, i) => [m, i]).filter(([m]) => (m.c || "") === c);
@@ -11312,7 +11326,7 @@ function wzBody(k) {
       (isHotel() ? rw(t("rooms"), S.rooms.length) : "") +
       rw(t("wzsum_items"), isShop() ? S.prds.length : S.menu.length) +
       rw(t("wzsum_team"), sb ? MEM.length || 1 : S.users.length) +
-      `<p class="mut" style="margin:12px 0 0">${t("wzrerun")}</p></div>`
+      `<p class="mut" style="margin:12px 0 0">${isSvc() ? t("gn_moreh") + " " : ""}${t("wzrerun")}</p></div>`
     );
   }
   return "";
@@ -11433,14 +11447,16 @@ function vSetL() {
       [30, "vs30"],
     ]) +
     `</div><div class="card" data-g="tax"><b>${t("tx")}</b>` +
-    inp("rate", "vat", 1) +
-    (isHotel() ? sel("tvaRoom", "tvaRoom", YN) : "") +
-    sel("tvaDirect", "tvaDirect", YN) +
-    (isShop() ? "" : sel("tvaAcct", "tvaAcct", YN)) +
-    sel("ttc", "ttc", [
-      [0, "ttc0"],
-      [1, "ttc1"],
-    ]) +
+    (isSvc()
+      ? gnVat()
+      : inp("rate", "vat", 1) +
+        (isHotel() ? sel("tvaRoom", "tvaRoom", YN) : "") +
+        sel("tvaDirect", "tvaDirect", YN) +
+        sel("tvaAcct", "tvaAcct", YN) +
+        sel("ttc", "ttc", [
+          [0, "ttc0"],
+          [1, "ttc1"],
+        ])) +
     (isHotel() ? inp("tour", "tourS", 1) + inp("roomRate", "rr", 1) : "") +
     inp("cardFee", "cardfeeS", 1) +
     `<p class="mut">${t("chk")}</p></div>` +
@@ -11460,7 +11476,7 @@ function vSetL() {
             )
             .join("")
         : ""
-    }</div>${isHotel() ? `<div class="card" data-g="rooms"><b>${t("tariffs")}</b><p class="mut">${t("tarifhelp")}</p>${S.tariffs.map((z, i) => `<div class="mr" style="grid-template-columns:1fr 110px 30px"><input data-tn="${i}" value="${esc(z.n)}"><input data-tv="${i}" type="number" inputmode="numeric" value="${z.t}"><button data-a="delt" data-i="${i}">×</button></div><div class="mut" style="font-size:12px;margin:-2px 0 8px">${calcTxt(netFromTtc(z.t, 1), 1)}</div>`).join("")}<button class="btn s" data-a="addt">${t("addtarif")}</button></div><div class="card" data-g="rooms"><b>${t("rooms")}</b><p class="mut">${t("roomshelp")}</p>${S.rooms.map((r, i) => `<div class="mr" style="grid-template-columns:1fr 110px 30px"><input data-rn="${i}" value="${esc(r.n)}"><input data-rr="${i}" type="number" inputmode="numeric" value="${r.r}"><button data-a="delr" data-i="${i}">×</button></div>` + (S.tariffs.length ? `<div class="mr" style="grid-template-columns:1fr"><select data-rt="${i}"><option value="">${t("tarifpick")}</option>${S.tariffs.map((z) => `<option value="${z.t}"${r.ttc === z.t ? " selected" : ""}>${esc(z.n)} · ${nn(z.t)} TTC</option>`).join("")}</select></div>` : "") + `<div class="mut" style="font-size:12px;margin:-2px 0 8px">${calcTxt(r.r, 1)}</div>`).join("")}<button class="btn s" data-a="addr">${t("addroom")}</button></div>` : ""}<div class="card" data-g="app"><b>${t("impt")}</b><input type="file" accept=".json,application/json" data-imp="1"></div>` +
+    }</div>${isHotel() ? `<div class="card" data-g="rooms"><b>${t("tariffs")}</b><p class="mut">${t("tarifhelp")}</p>${S.tariffs.map((z, i) => `<div class="mr" style="grid-template-columns:1fr 110px 30px"><input data-tn="${i}" value="${esc(z.n)}"><input data-tv="${i}" type="number" inputmode="numeric" value="${z.t}"><button data-a="delt" data-i="${i}">×</button></div><div class="mut" style="font-size:12px;margin:-2px 0 8px">${calcTxt(netFromTtc(z.t, 1), 1)}</div>`).join("")}<button class="btn s" data-a="addt">${t("addtarif")}</button></div><div class="card" data-g="rooms"><b>${t("rooms")}</b><p class="mut">${t("roomshelp")}</p>${S.rooms.map((r, i) => `<div class="mr" style="grid-template-columns:1fr 110px 30px"><input data-rn="${i}" value="${esc(r.n)}"><input data-rr="${i}" type="number" inputmode="numeric" value="${r.r}"><button data-a="delr" data-i="${i}">×</button></div>` + (S.tariffs.length ? `<div class="mr" style="grid-template-columns:1fr"><select data-rt="${i}"><option value="">${t("tarifpick")}</option>${S.tariffs.map((z) => `<option value="${z.t}"${r.ttc === z.t ? " selected" : ""}>${esc(z.n)} · ${nn(z.t)} TTC</option>`).join("")}</select></div>` : "") + `<div class="mut" style="font-size:12px;margin:-2px 0 8px">${calcTxt(r.r, 1)}</div>`).join("")}<button class="btn s" data-a="addr">${t("addroom")}</button></div>` : ""}${isSvc() ? "" : `<div class="card" data-g="app"><b>${t("impt")}</b><input type="file" accept=".json,application/json" data-imp="1"></div>`}` +
     (isShop() && !gnM("sv")
       ? ""
       : `<div class="card" data-g="menu"><b>${t("menu")}</b>` + menuEd() + `</div>`) +
@@ -19916,7 +19932,7 @@ function vRep() {
     iv = d.op.filter((q) => q.x.inv),
     op = d.op.filter((q) => !q.x.inv),
     sum = (l) => l.reduce((a, q) => a + q.due, 0),
-    ivs = isShop() ? kpCre() : ivSec();
+    ivs = isSvc() ? kpCre() : ivSec();
   return (
     `<div class="pgh" style="margin-bottom:8px"><div class="pgt"><div class="mut">${esc(dlong(wday()))}</div><h1>${t("rep")}</h1></div></div>${nightBar()}<div class="card rpd per">${perBox("rp", RP, perBtns("rd", RP, [0, 7, 30, "m", "q", "pq"]))}<div class="mut" style="margin-top:8px">${perL(RP.from, RP.to, RP.k)}<br>${t("closed")} (${d.rs.length}) · ${f(d.tot)}</div></div>` +
     (sv ? `<div class="card">${svHtml(0)}</div>` : "") +
@@ -21700,7 +21716,7 @@ function invPages(x, rd) {
     );
     nl();
   }
-  if (s.on) {
+  if (s.on && (!isSvc() || s.ls.some((l) => !l.tx))) {
     nl(6);
     T(t("notax"), M);
     nl();
@@ -24834,6 +24850,7 @@ function merge3(b, l, r) {
     else if (k === "pays") v = mergeList((z) => [z.ts, z.m, z.a].join("|"), bv || [], lv || [], rv || []);
     else if (k === "rmv") v = mergeList((z) => z.id, bv || [], lv || [], rv || []);
     else if (k === "sk") v = mergeKeys(bv, lv, rv);
+    else if (k === "jcs") v = mergeList((z) => z.id, bv || [], lv || [], rv || []);
     else if (k === "fee") v = (+lv || 0) + (+rv || 0) - (+bv || 0);
     else v = cj(lv) !== cj(bv) ? lv : rv;
     if (v !== undefined) o[k] = v;
@@ -25864,6 +25881,8 @@ async function sync() {
 const cgNb = (h) =>
   inCig() && SES ? h.replace(/>[^<]+</g, (x) => x.replace(/(\d) (?=\d{3}(?!\d))/g, "$1\u00a0")) : h;
 function R() {
+  if (GNCH && isSvc() && SES && Date.now() - GNPD < 700) return gnR();
+  if (GNRW) gnRno();
   KM = null;
   document.title = "Colony";
   if (V !== "res") RESK = "";
@@ -25885,7 +25904,8 @@ function R() {
     reconcileOut() + reconcilePrices() + (!sb || (SES && SES.role === "admin") ? reconcileRec() : 0)
   )
     store();
-  $("ttl").textContent = SES ? S.cfg.name || "Colony" : "Colony";
+  $("ttl").textContent =
+    SES && !(V === "wiz" && S.cfg.setup === "todo" && !S.cfg.btype) ? S.cfg.name || "Colony" : "Colony";
   if (window.UPD && UPD.v) updShow();
   $("lg").textContent = S.cfg.lang === "fr" ? "EN" : "FR";
   rcBtns();
@@ -26129,6 +26149,7 @@ function R() {
 }
 function show(x) {
   showHtml(recHtml(x), 0, x);
+  if (isSvc() && x && x.inv && !isShop()) $("vdb").textContent = t("gn_vdi");
 }
 // A receipt (or unclosed bill) as shown in the print window
 // the stamp and signature on the receipt or note on screen and on paper (Settings › "Sur les reçus et notes imprimés")
@@ -26193,7 +26214,7 @@ function recHtml(x) {
     (x.inv && !x.void
       ? `<div class="c" style="margin-top:6px;font-weight:700">${invLeft(x) ? t("iv_st0").toUpperCase() : t("iv_st1").toUpperCase() + (x.pd ? " · " + dlabel(x.pd) : "")}</div>`
       : "") +
-    (s.on ? `<div style="margin-top:6px">${t("notax")}</div>` : "") +
+    (s.on && (!isSvc() || s.ls.some((l) => !l.tx)) ? `<div style="margin-top:6px">${t("notax")}</div>` : "") +
     (s.ex ? `<div style="margin-top:6px;font-weight:700">${esc(tvaExTxt(x))}</div>` : "") +
     `<div class="paysig">${omHtml(x)}${sigHtml(x)}</div>` +
     `<hr><div class="c">${esc(h.foot)}</div>`;
@@ -26635,10 +26656,11 @@ function vQuo() {
 
 // ---- clients ----
 function vCli() {
+  if (GCI && cliCan()) return gnImpV();
   const all = cliL(),
     ow = all.reduce((a, c) => a + cliOwed(c), 0);
   return (
-    `<div class="pgh"><div class="pgt"><h1>${t("cli")}</h1></div>${cliCan() ? `<div class="pga"><button class="btn" data-a="svcn">${t("cl_new")}</button></div>` : ""}</div>` +
+    `<div class="pgh"><div class="pgt"><h1>${t("cli")}</h1></div>${cliCan() ? `<div class="pga"><button class="btn s" data-a="gnki">${t("gn_imp")}</button><button class="btn" data-a="svcn">${t("cl_new")}</button></div>` : ""}</div>` +
     `<div class="smr"><div class="smc"><div class="mut">${t("cli")}</div><div class="smv">${all.length}</div></div><div class="smc"><div class="mut">${t("cl_owed")}</div><div class="smv">${nn(ow)} <span class="mut">${esc(S.cfg.cur)}</span></div></div></div>` +
     (all.length > 6
       ? `<div class="srch" style="margin:8px 0">${UI.find}<input id="clq" type="text" autocomplete="off" value="${esc(CQ)}" placeholder="${esc(t("cl_find"))}" aria-label="${esc(t("cl_find"))}"></div>`
@@ -26666,14 +26688,14 @@ function vCld() {
     w = CLE.w || {};
   if (CLE.ed) {
     const g = (k, l, at) =>
-      `<label>${t(l)}</label><input data-clf="${k}" value="${esc(w[k] || "")}" autocomplete="off"${at || ""}>`;
+      `<label>${gnL[k] && (gnS()[gnL[k]] || (k === "n" && gnS().pp)) ? esc((gnS()[gnL[k]] || [t("gn_nm"), t("gn_nm")])[gnI()]) : t(l)}</label><input data-clf="${k}" value="${esc(w[k] || "")}" autocomplete="off"${at || ""}>`;
     return (
       `<div class="pgh tbh"><button class="lgb bkb" data-a="svb" aria-label="${t("back")}">‹</button><div class="pgt"><h1>${t(c ? "cl_ed" : "cl_nw")}</h1></div></div><div class="card"><div class="sd"><div>` +
       g("n", "cl_n") +
-      g("nif", "cl_nif") +
+      (gnS().pp && !w.nif ? "" : g("nif", "cl_nif")) +
       g("adr", "cl_adr") +
       (gnM("grp")
-        ? `<label>${t("gn_gr1")}</label><input data-clf="gr" list="clgr" value="${esc(w.gr || "")}" placeholder="${esc(t("gnc_gr0"))}" autocomplete="off"><datalist id="clgr">${gnGrps()
+        ? `<label>${t("gn_gr1")}</label><input data-clf="gr" list="clgr" value="${esc(w.gr || "")}" placeholder="${esc((gnS().gx || [])[gnI()] || t("gnc_gr0"))}" autocomplete="off"><datalist id="clgr">${gnGrps()
             .map((z) => `<option value="${esc(z)}">`)
             .join("")}</datalist>`
         : "") +
@@ -26682,6 +26704,9 @@ function vCld() {
       g("tel", "cl_tel", ' type="tel" inputmode="tel"') +
       g("ml", "email", ' type="email" inputmode="email"') +
       g("nt", "cl_nt") +
+      (gnS().pp && !w.nif
+        ? `<details class="fold" style="margin-top:10px"><summary>${t("gn_firm")}</summary>${g("nif", "cl_nif")}</details>`
+        : "") +
       (isShop()
         ? `<label class="kpck"><input type="checkbox" data-clf="wh"${w.wh ? " checked" : ""}> ${t("kp_cwh")}</label><p class="mut" style="font-size:13px;margin:2px 0 0">${t("kp_cwhh")}</p>`
         : "") +
@@ -26707,8 +26732,8 @@ function vCld() {
     tap = !isAcc() || isVw();
   return (
     `<div class="pgh tbh"><button class="lgb bkb" data-a="svb" aria-label="${t("back")}">‹</button><div class="pgt"><h1>${esc(c.n)}</h1><div class="mut">${t(c.x ? "cl_off" : "cl_1")}</div></div></div>` +
-    `<div class="tw"><div class="tl"><div class="card"><div class="mut">${t("left")}</div><div class="smv">${f(ow)}</div>${cliCan() ? `<div class="two" style="margin-top:8px">${noQt() ? "<span></span>" : `<button class="btn" data-a="svcq">${t("qt_add")}</button>`}<button class="btn s" data-a="svct">${t("na")}</button></div>` : ""}${cliCan() && ow > 0 ? kpWaB(c, ow) : ""}${gnCliB(c)}</div>` +
-    `<div class="card">${kv.length ? kv.map(([l, v]) => `<div class="row"><span class="mut">${t(l)}</span><span style="text-align:right;overflow-wrap:anywhere">${esc(v)}</span></div>`).join("") : `<p class="mut" style="margin:0">${t("cl_nod")}</p>`}${cliCan() ? `<div class="two"><button class="btn s" data-a="svce">${t("edit")}</button><button class="btn s" data-a="svcx">${t(c.x ? "cl_back" : "cl_hide")}</button></div>` : ""}</div></div><div class="tr">` +
+    `<div class="tw"><div class="tl"><div class="card"><div class="mut">${t("left")}</div><div class="smv">${f(ow)}</div>${gnPayF(c)}${cliCan() ? `<div class="${noQt() ? "" : "two"}" style="margin-top:8px">${noQt() ? "" : `<button class="btn" data-a="svcq">${t("qt_add")}</button>`}<button class="btn s" data-a="svct">${t("na")}</button></div>` : ""}${cliCan() && ow > 0 ? kpWaB(c, ow) : ""}${gnCliB(c)}</div>` +
+    `<div class="card">${kv.length ? kv.map(([l, v]) => `<div class="row"><span class="mut">${l === "cl_ct" && gnS().ct ? esc(gnV("ct")) : t(l)}</span><span style="text-align:right;overflow-wrap:anywhere">${esc(v)}</span></div>`).join("") : `<p class="mut" style="margin:0">${t("cl_nod")}</p>`}${cliCan() ? `<div class="two"><button class="btn s" data-a="svce">${t("edit")}</button><button class="btn s" data-a="svcx">${t(c.x ? "cl_back" : "cl_hide")}</button></div>` : ""}</div></div><div class="tr">` +
     sec("sec_acct", tb, (x) =>
       tap
         ? `<button class="rli" data-a="open" data-id="${esc(x.id)}"><span><b>${t(x.type)}</b><br><span class="mut">${esc(x.ob || x.qn || "")}&nbsp;</span></span><b class="rr">${f(due(x))}</b></button>`
@@ -26949,7 +26974,14 @@ function svChange(el, d) {
     } else if (cliOf(el.value)) {
       x.ci = el.value;
       x.label = cliOf(el.value).n;
-      if (isShop()) kpWh(x, cliOf(el.value).wh);
+      if (isShop()) {
+        const wh = +!!cliOf(el.value).wh;
+        // a price type chosen by hand on this sale stays
+        if (wh !== +!!x.wh && !x.whh) {
+          kpWh(x, wh);
+          if (x.items.length) toast("✓ " + t(wh ? "gn_pwh" : "gn_prt"));
+        } else if (wh !== +!!x.wh) toast(t(x.wh ? "gn_pwk" : "gn_prk"));
+      }
       if (q) quoKeep();
     } else {
       delete x.ci;
@@ -27386,6 +27418,7 @@ Object.assign(L.en, {
 // a shop's own words, looked up before those of services (LSV)
 const LSH = {
     fr: {
+      tabs: "Ventes",
       nb: "+ Vente",
       na: "+ Vente",
       bar: "Vente",
@@ -27426,6 +27459,7 @@ const LSH = {
         "Ventes : reçus terminés sur la période, hors TVA. Le coût des marchandises vendues = achats reçus moins ce qui est resté en stock, au coût moyen avec le transport ; pertes et écarts d’inventaire compris. Dépenses : factures fournisseurs à leur date, paiements à leur date sauf la part qui règle une facture déjà saisie. Amortissements et impôt sur le résultat : à voir avec votre comptable.",
     },
     en: {
+      tabs: "Sales",
       nb: "+ Sale",
       na: "+ Sale",
       bar: "Sale",
@@ -27726,8 +27760,10 @@ function crdApply() {
 }
 function crAdd(r, p) {
   const { iv, ...q } = p;
-  S.crps.push({ id: "r" + rnd(), no: r.no, rid: String(r.id), ...q });
+  const id = "r" + rnd();
+  S.crps.push({ id, no: r.no, rid: String(r.id), ...q });
   crdApply();
+  return id;
 }
 const kpS = (p) => kpCalc().P[p.id] || { q: 0, a: p.pc || 0, mv: [], ex: "" },
   // what is in sales not finished yet
@@ -27802,17 +27838,7 @@ function vShHome() {
     low = kpL().filter(kpLow),
     ro = isAcc(),
     ovr = S.rec.filter((r) => r.inv && !r.void && r.pays.reduce((a, p) => a + p.a, 0) > r.snap.tot),
-    // the money taken today, by method: sales, deposits on sales in progress and credits paid back
-    en = {},
     pf = kpMon() ? kpFig(td, td) : null;
-  S.rec
-    .filter((r) => !r.void)
-    .concat(S.tabs)
-    .forEach((x) =>
-      (x.pays || []).forEach((p) => {
-        if (payDay(p, x.at || x.ts) === td) en[p.m] = (en[p.m] || 0) + p.a;
-      }),
-    );
   return (
     `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(td))}</div><h1>${t("tabs")}</h1></div>${ro ? "" : `<div class="pga">${noQt() ? "" : `<button class="btn s" data-a="svqnew">${t("qt_new")}</button>`}<button class="btn" data-a="nb">${t("nb")}</button></div>`}</div>` +
     nightBar() +
@@ -27822,16 +27848,7 @@ function vShHome() {
     kpSc(t("kp_cre"), nn(iv.reduce((a, r) => a + invLeft(r), 0)), esc(S.cfg.cur), ' data-a="ivl"') +
     kpSc(t("kp_low"), low.length, "", ' data-a="kplow"') +
     `</div>` +
-    (Object.keys(en).length
-      ? `<div class="card"><div class="row" style="padding:0"><b>${t("kp_enc")}</b><b>${f(Object.values(en).reduce((a, v) => a + v, 0))}</b></div>${MET.filter(
-          (m) => en[m],
-        )
-          .map(
-            (m) =>
-              `<div class="row mut" style="padding:2px 0"><span>${t(m)}</span><span>${nn(en[m])}</span></div>`,
-          )
-          .join("")}</div>`
-      : "") +
+    gnEnc() +
     ovr
       .map(
         (r) =>
@@ -27890,11 +27907,14 @@ function kpCre() {
   return !l.length
     ? ""
     : `<div class="sech"><h2>${t("iv_sec")}</h2><span class="mut">${f(l.reduce((a, z) => a + z.a, 0))}</span></div><div class="rlist">${l
+        .slice(0, GNCA ? 5000 : 6)
         .map(
           (z) =>
-            `<button class="rli" ${z.n > 1 ? `data-a="svco" data-id="${esc(z.r.ci)}"` : `data-a="ivo" data-no="${esc(z.r.no)}"`}><span><b>${esc(z.r.label)}</b>${z.dl < td ? ` <span class="bdg d">${t("iv_late")}</span>` : ""}<span class="mut">${z.n} ${t("kp_cr1")}${z.n > 1 ? "s" : ""}${z.dl < "9" ? " · " + t("iv_due").toLowerCase() + " " + dshort(z.dl) : ""}</span></span><b class="rr">${f(z.a)}</b></button>`,
+            `<button class="rli" ${z.n > 1 ? `data-a="svco" data-id="${esc(z.r.ci)}"` : `data-a="ivo" data-no="${esc(z.r.no)}"`}><span><b>${esc(z.r.label)}</b>${z.dl < td ? ` <span class="bdg d">${t("iv_late")}</span>` : ""}<span class="mut">${z.n} ${t(isShop() ? "kp_cr1" : "gn_fac")}${z.n > 1 ? "s" : ""}${z.dl < "9" ? " · " + t("iv_due").toLowerCase() + " " + dshort(z.dl) : ""}</span></span><b class="rr">${f(z.a)}</b></button>`,
         )
-        .join("")}</div>`;
+        .join(
+          "",
+        )}</div>${l.length > 6 ? `<button class="lgb" data-a="gnkc">${GNCA ? t("gn_less") : t("gn_grpa") + " (" + l.length + ")"} ›</button>` : ""}`;
 }
 // the products as tiles: price, and how many are left
 function kpGrid() {
@@ -28636,8 +28656,10 @@ function kpClick(a, b) {
     if (!x) return;
     const l = x.items[i];
     if (a === "kpadd") kpAdd(kpOf(b.dataset.id));
-    else if (a === "kpwh") kpWh(x, +b.dataset.w);
-    else if (a === "kpend") {
+    else if (a === "kpwh") {
+      kpWh(x, +b.dataset.w);
+      x.whh = 1;
+    } else if (a === "kpend") {
       closeTab(x);
       return;
     } else if (!l) return;
@@ -33385,6 +33407,7 @@ const GNG = ["prod", "serv", "etab", "bat", "oth"],
       ],
     },
     salon: {
+      pp: 1,
       g: "serv",
       b: "svc",
       m: { rdv: 1 },
@@ -33398,6 +33421,9 @@ const GNG = ["prod", "serv", "etab", "bat", "oth"],
       ],
     },
     garage: {
+      jn: ["Véhicule et travail à faire", "Vehicle and work to do"],
+      jl: ["Immatriculation", "Plate number"],
+      jx: ["Kilométrage", "Mileage"],
       g: "serv",
       b: "shop",
       m: { rdv: 1, job: 1, qt: 1, sv: 1 },
@@ -33412,6 +33438,9 @@ const GNG = ["prod", "serv", "etab", "bat", "oth"],
       ],
     },
     atelier: {
+      jn: ["Commande", "Order"],
+      jl: ["Référence", "Reference"],
+      jx: ["Mesures", "Measurements"],
       g: "serv",
       b: "svc",
       m: { job: 1, qt: 1 },
@@ -33424,6 +33453,10 @@ const GNG = ["prod", "serv", "etab", "bat", "oth"],
       ],
     },
     cars: {
+      jn: ["Objet de la location", "What the rental is for"],
+      jl: ["Destination", "Destination"],
+      jx: ["Kilométrage au départ", "Mileage at departure"],
+      fr: 1,
       g: "serv",
       b: "svc",
       m: { job: 1, qt: 1 },
@@ -33437,6 +33470,10 @@ const GNG = ["prod", "serv", "etab", "bat", "oth"],
       ],
     },
     ecole: {
+      pp: 1,
+      nl: ["Nom de l’élève", "Student’s name"],
+      tl: ["Téléphone du parent", "Parent’s phone"],
+      gx: ["ex. 6e A", "e.g. Grade 6 A"],
       g: "etab",
       b: "svc",
       m: { rec: 1, grp: 1, qt: 0 },
@@ -33453,6 +33490,7 @@ const GNG = ["prod", "serv", "etab", "bat", "oth"],
       ],
     },
     clinique: {
+      pp: 1,
       g: "etab",
       b: "svc",
       m: { rdv: 1, qt: 0 },
@@ -33468,6 +33506,8 @@ const GNG = ["prod", "serv", "etab", "bat", "oth"],
       ],
     },
     asso: {
+      pp: 1,
+      gx: ["ex. Kaloum", "e.g. Kaloum"],
       g: "etab",
       b: "svc",
       m: { rec: 1, grp: 1, qt: 0 },
@@ -33480,6 +33520,9 @@ const GNG = ["prod", "serv", "etab", "bat", "oth"],
       ],
     },
     btp: {
+      jn: ["Nom du chantier", "Name of the site"],
+      jl: ["Lieu", "Place"],
+      fr: 1,
       g: "bat",
       b: "svc",
       m: { job: 1, qt: 1 },
@@ -33494,6 +33537,9 @@ const GNG = ["prod", "serv", "etab", "bat", "oth"],
       ],
     },
     transport: {
+      jn: ["Marchandise ou objet du voyage", "Goods or purpose of the trip"],
+      jl: ["Trajet", "Route"],
+      fr: 1,
       g: "bat",
       b: "svc",
       m: { job: 1, qt: 1 },
@@ -33506,6 +33552,10 @@ const GNG = ["prod", "serv", "etab", "bat", "oth"],
       ],
     },
     immo: {
+      pp: 1,
+      u: 1,
+      r: ["Logements et locaux", "Homes and premises"],
+      gx: ["ex. Immeuble Kaloum", "e.g. Kaloum building"],
       g: "bat",
       b: "svc",
       m: { rec: 1, grp: 1, qt: 0 },
@@ -33537,7 +33587,8 @@ const GNG = ["prod", "serv", "etab", "bat", "oth"],
   GNP = ["rdv", "rec", "job", "grp", "qt", "sv"],
   // the three pages, and what must be used for each
   gnPg = { agd: "rdv", job: "job", abo: "rec" };
-const gnS = () => GNS[S.cfg.sect] || {},
+const gnL = { n: "nl", ct: "ct", tel: "tl" },
+  gnS = () => GNS[S.cfg.sect] || {},
   gnI = () => (S.cfg.lang === "fr" ? 0 : 1),
   gnV = (k) => (gnS()[k] || GND[k] || [])[gnI()],
   // does this company use it? Before anything was chosen: quotes for services, nothing else
@@ -33582,7 +33633,7 @@ function gnW(s) {
         .replace(/\bau client\b/g, "à l’" + c)
         .replace(/\bce client\b/g, "cet " + c)
         .replace(/\bCe client\b/g, "Cet " + c)
-        .replace(/\bde client\b/g, "d’" + c)
+        .replace(/\bde client(s?)\b/g, "d’" + c + "$1")
         .replace(/\b([Nn])ouveau client\b/g, (m, n) => n + "ouvel " + c);
     return s.replace(/\bclient(s?)\b/g, c + "$1").replace(/\bClient(s?)\b/g, up(c) + "$1");
   }
@@ -33591,6 +33642,91 @@ function gnW(s) {
     .replace(/\b(?:Client|Customer)(s?)\b/g, up(c) + "$1");
 }
 Object.assign(L.fr, {
+  gn_newt: "Le total est maintenant {a}. Touchez encore.",
+  gn_ovs: "Pas assez en stock : {n}. Touchez encore pour vendre quand même.",
+  gn_payf: "Encaissez d’abord ce montant avec le bouton « Encaisser », puis terminez.",
+  gn_rcv: "Reçu maintenant",
+  gn_pwh: "Prix de gros appliqués",
+  gn_prt: "Prix de détail appliqués",
+  gn_pwk: "Prix de gros gardés, comme vous l’avez choisi",
+  gn_prk: "Prix de détail gardés, comme vous l’avez choisi",
+  gn_vt: "Ajoutez-vous la TVA à vos ventes ?",
+  gn_v0: "Non, pas de TVA",
+  gn_vin: "Oui, elle est déjà comprise dans mes prix",
+  gn_von: "Oui, elle s’ajoute à mes prix",
+  gn_vex: "Un prix de 100 000 : le client paie {a}",
+  gn_vq: "Choisissez une réponse pour la TVA.",
+  gn_moreh:
+    "Devis, rendez-vous, facturation régulière, suivi par dossier, stock : à activer ou retirer dans Réglages › Entreprise.",
+  gn_vdi: "Annuler la facture",
+  gn_fac: "facture",
+  gn_less: "Voir moins",
+  gn_rc: "Reçu",
+  gn_rct: "REÇU DE PAIEMENT",
+  gn_rcf: "Reçu de",
+  gn_rca: "Montant reçu",
+  gn_rcl: "Reste à payer après ce paiement",
+  gn_rcfo: "Pour",
+  gn_nm: "Nom complet",
+  gn_firm: "Pour une entreprise",
+  gn_imp: "+ Ajouter une liste",
+  gn_impt: "Ajouter une liste",
+  gn_imph: "Copiez les lignes d’Excel ou écrivez une personne par ligne, puis touchez « Lire la liste ».",
+  gn_impx: "Aïssata Exemple ; 6e A ; 620 00 00 00",
+  gn_imps: "déjà dans la liste",
+  gn_impp: "nom manquant",
+  gn_impg: "Ajouter ces {n}",
+  gn_imp0: "Personne à ajouter.",
+  gn_impd: "{n} ajoutés",
+  gn_pyt: "Encaisser",
+  gn_pyh: "Un montant pour toutes les factures : les plus anciennes sont réglées d’abord.",
+  gn_pys: "Enregistrer",
+  gn_amt: "Montant",
+  gn_can: "Annuler",
+  gn_pyd: "Une des factures est plus récente que cette date.",
+  gn_st_t: "Pour commencer",
+  gn_st_m: "Vérifiez vos prix",
+  gn_st_c: "Ajoutez vos clients",
+  gn_st_r: "Ajoutez : [R]",
+  gn_st_p: "Fixez ce qui se paie régulièrement",
+  gn_st_j: "Ouvrez [uj]",
+  gn_st_a: "Notez un rendez-vous",
+  gn_st_f: "Préparez une facture",
+  gn_st_x: "Masquer",
+  gn_free: "Libre",
+  gn_out: "Pris",
+  gn_late: "devait revenir le",
+  gn_back: "jusqu’au",
+  gn_nextr: "libre, pris dès le",
+  gn_unit: "Logement ou local",
+  gn_unitq: "Ce logement a déjà un locataire. Arrêtez d’abord sa facturation.",
+  gn_unit1: "Un logement ne peut aller qu’à une seule personne.",
+  gna_alld: "Tous sont passés",
+  gnp_since: "À facturer depuis le",
+  gnj_kx: "Autre détail",
+  gnj_pd: "Prix par jour",
+  gnj_nd: "Nombre de jours",
+  gnj_nob: "une date non fixée",
+  gnj_lft: "Le reste",
+  gnj_all: "Tout",
+  gnj_sol: "Solde · {n}",
+  gnj_ovq: "Il ne reste que {a} à facturer sur le montant convenu.",
+  gnj_ovy: "Facturer quand même",
+  gnj_marp: "Marge prévue",
+  gnj_marph: "Montant convenu hors TVA, moins les coûts notés à ce jour",
+  gnj_csh: "Dépenses notées par l’équipe, à enregistrer dans Cigale",
+  gnj_csn: "Notées, pas encore dans Cigale",
+  gnj_csg: "Enregistrer dans Cigale",
+  gnj_csw: "Pour quoi",
+  gnj_csp: "Payé avec",
+  gnj_csd: "Précision (facultatif)",
+  gnj_cs_mat: "Matériaux, pièces",
+  gnj_cs_lab: "Main d’œuvre, sous-traitant",
+  gnj_cs_gas: "Carburant",
+  gnj_cs_trp: "Transport",
+  gnj_cs_oth: "Autre",
+  gnj_csx: "Formulaire complet (facture du fournisseur, TVA)",
+  gnj_cslk: "Ce mois est terminé dans Cigale : la dépense ne peut pas y entrer.",
   wz_mods: "Ce que vous utilisez",
   wzh_mods: "Cochez ce dont vous avez besoin. Vous pourrez changer dans Réglages.",
   gn_g_prod: "Vendre des produits",
@@ -33776,7 +33912,7 @@ Object.assign(L.fr, {
   gnj_adv: "Avancement {p} % · {n}",
   gnj_acc: "Facture · {n}",
   gnj_go: "Préparer la facture",
-  gnj_free: "Facture vide, à remplir",
+  gnj_free: "Facture à remplir ligne par ligne",
   gnj_exp: "+ Dépense",
   gnj_end: "Terminer [lj]",
   gnj_re: "Rouvrir",
@@ -33801,7 +33937,7 @@ Object.assign(L.fr, {
   gnc_stm: "Situation au {d}",
   gnc_ov: "Payé en trop",
   gnc_ovh: "Cette facture a reçu plus que son montant, peut-être noté deux fois. Touchez pour vérifier.",
-  gnc_gr0: "ex. 6e A, Immeuble Kaloum, Revendeurs",
+  gnc_gr0: "ex. Revendeurs, Entreprises",
   ty_cars: "Location de véhicules, matériel",
   tyd_cars: "Locations, disponibilité, coût de chaque location",
   tyd_transport: "Voyages et livraisons, coût de chaque voyage",
@@ -33810,6 +33946,91 @@ Object.assign(L.fr, {
   kp_w6: "Utilisé sur [uj]",
 });
 Object.assign(L.en, {
+  gn_newt: "The total is now {a}. Tap again.",
+  gn_ovs: "Not enough in stock: {n}. Tap again to sell anyway.",
+  gn_payf: "First take this amount with the “Take payment” button, then finish.",
+  gn_rcv: "Received now",
+  gn_pwh: "Wholesale prices applied",
+  gn_prt: "Retail prices applied",
+  gn_pwk: "Wholesale prices kept, as you chose",
+  gn_prk: "Retail prices kept, as you chose",
+  gn_vt: "Do you add VAT to your sales?",
+  gn_v0: "No, no VAT",
+  gn_vin: "Yes, it is already in my prices",
+  gn_von: "Yes, it is added to my prices",
+  gn_vex: "A price of 100,000: the client pays {a}",
+  gn_vq: "Choose an answer for VAT.",
+  gn_moreh:
+    "Quotes, appointments, regular billing, files, stock: switch them on or off in Settings › Business.",
+  gn_vdi: "Cancel the invoice",
+  gn_fac: "invoice",
+  gn_less: "Show less",
+  gn_rc: "Receipt",
+  gn_rct: "PAYMENT RECEIPT",
+  gn_rcf: "Received from",
+  gn_rca: "Amount received",
+  gn_rcl: "Left to pay after this payment",
+  gn_rcfo: "For",
+  gn_nm: "Full name",
+  gn_firm: "For a company",
+  gn_imp: "+ Add a list",
+  gn_impt: "Add a list",
+  gn_imph: "Copy the lines from Excel or write one person per line, then tap “Read the list”.",
+  gn_impx: "Aïssata Example ; Grade 6 A ; 620 00 00 00",
+  gn_imps: "already in the list",
+  gn_impp: "name missing",
+  gn_impg: "Add these {n}",
+  gn_imp0: "Nobody to add.",
+  gn_impd: "{n} added",
+  gn_pyt: "Take a payment",
+  gn_pyh: "One amount for all the invoices: the oldest are settled first.",
+  gn_pys: "Save",
+  gn_amt: "Amount",
+  gn_can: "Cancel",
+  gn_pyd: "One of the invoices is more recent than this date.",
+  gn_st_t: "To get started",
+  gn_st_m: "Check your prices",
+  gn_st_c: "Add your clients",
+  gn_st_r: "Add: [R]",
+  gn_st_p: "Set what is paid regularly",
+  gn_st_j: "Open [uj]",
+  gn_st_a: "Note an appointment",
+  gn_st_f: "Prepare an invoice",
+  gn_st_x: "Hide",
+  gn_free: "Free",
+  gn_out: "Taken",
+  gn_late: "was due back on",
+  gn_back: "until",
+  gn_nextr: "free, taken from",
+  gn_unit: "Home or premises",
+  gn_unitq: "This home already has a tenant. Stop their billing first.",
+  gn_unit1: "A home can only go to one person.",
+  gna_alld: "All of them came",
+  gnp_since: "To invoice since",
+  gnj_kx: "Other detail",
+  gnj_pd: "Price per day",
+  gnj_nd: "Number of days",
+  gnj_nob: "a date not set",
+  gnj_lft: "The rest",
+  gnj_all: "All",
+  gnj_sol: "Balance · {n}",
+  gnj_ovq: "Only {a} is left to invoice on the agreed price.",
+  gnj_ovy: "Invoice anyway",
+  gnj_marp: "Expected margin",
+  gnj_marph: "Agreed price excluding VAT, less the costs entered so far",
+  gnj_csh: "Expenses noted by the team, to enter in Cigale",
+  gnj_csn: "Noted, not in Cigale yet",
+  gnj_csg: "Enter in Cigale",
+  gnj_csw: "What for",
+  gnj_csp: "Paid with",
+  gnj_csd: "Detail (optional)",
+  gnj_cs_mat: "Materials, parts",
+  gnj_cs_lab: "Labour, subcontractor",
+  gnj_cs_gas: "Fuel",
+  gnj_cs_trp: "Transport",
+  gnj_cs_oth: "Other",
+  gnj_csx: "Full form (supplier’s invoice, VAT)",
+  gnj_cslk: "This month is finished in Cigale: the expense can’t go in it.",
   wz_mods: "What you use",
   wzh_mods: "Tick what you need. You can change it in Settings.",
   gn_g_prod: "Selling goods",
@@ -33991,7 +34212,7 @@ Object.assign(L.en, {
   gnj_adv: "Progress {p}% · {n}",
   gnj_acc: "Invoice · {n}",
   gnj_go: "Prepare the invoice",
-  gnj_free: "Empty invoice, to fill in",
+  gnj_free: "Invoice filled in line by line",
   gnj_exp: "+ Expense",
   gnj_end: "Finish [lj]",
   gnj_re: "Reopen",
@@ -34015,7 +34236,7 @@ Object.assign(L.en, {
   gnc_stm: "Position on {d}",
   gnc_ov: "Paid too much",
   gnc_ovh: "This invoice received more than its amount, perhaps noted twice. Tap to check.",
-  gnc_gr0: "e.g. Grade 6 A, Kaloum building, Resellers",
+  gnc_gr0: "e.g. Resellers, Companies",
   ty_cars: "Vehicle and equipment rental",
   tyd_cars: "Rentals, availability, cost of each rental",
   tyd_transport: "Trips and deliveries, cost of each trip",
@@ -34096,7 +34317,7 @@ const gnCard = () =>
   !isSvc()
     ? ""
     : `<div class="card" data-g="biz"><b>${t("gn_t")}</b><div style="margin-top:6px">${gnMods()}</div></div>` +
-      (gnM("rdv") || gnM("job")
+      (gnM("rdv") || gnM("job") || gnS().u
         ? `<div class="card" data-g="biz"><b>${t("gn_rst")}</b>${gnRsH()}</div>`
         : "");
 // ticked or not. The stock changes the type of the company: its records stay, whatever is chosen
@@ -34343,7 +34564,7 @@ function vAgdF() {
       .map((m) => `<option value="${esc(m.n)}">`)
       .join(
         "",
-      )}</datalist><div class="two"><div>${i("p", "gna_pr", 'inputmode="numeric"')}</div><div><label>${t("gna_du")}</label><select data-gna="du">${[10, 15, 20, 30, 45, 60, 90, 120, 180, 240].map((n) => `<option value="${n}"${+w.du === n ? " selected" : ""}>${n} ${t("gna_min")}</option>`).join("")}</select></div></div>` +
+      )}</datalist>${gnWhC(w)}<div class="two"><div>${i("p", "gna_pr", 'inputmode="numeric"')}</div><div><label>${t("gna_du")}</label><select data-gna="du">${[10, 15, 20, 30, 45, 60, 90, 120, 180, 240].map((n) => `<option value="${n}"${+w.du === n ? " selected" : ""}>${n} ${t("gna_min")}</option>`).join("")}</select></div></div>` +
     (gnRs().length ? `<label>${t("gna_who")}</label>${gnRsSel("gna", w.rs)}` : "") +
     i("nt", "gna_nt") +
     (S.cfg.sect === "clinique"
@@ -34482,6 +34703,7 @@ function vAbo() {
     ) +
     kpSc(t("gnp_mrec"), nn(rs.reduce((a, r) => a + invLeft(r), 0)), esc(S.cfg.cur)) +
     `</div>` +
+    gnFree() +
     (S.plns.length
       ? `<div class="sech"><h2>${t("gnp_due")}</h2><span class="mut">${due.length}${due.length ? " · " + f(sm) : ""}</span></div>` +
         (due.length
@@ -34517,7 +34739,7 @@ const gnMax = (l) => (l.length > 300 ? `<p class="mut">${t("gn_max")}</p>` : "")
       .slice(0, 300)
       .map((p) => {
         const n = gnNext(p, D);
-        return `<button class="rli" data-a="gnpo" data-id="${esc(p.id)}"><span><b>${esc(gnCn(p.ci))}</b>${p.x ? ` <span class="bdg e">${t("gnp_off")}</span>` : ""}<span class="mut">${esc(p.n)} · ${t("gnp_ev_" + p.ev).toLowerCase()}${n ? " · " + t("gnp_next").toLowerCase() + " " + dshort(n.z.d) : ""}</span></span><b class="rr">${f(p.ev === "t" ? p.ds.reduce((a, z) => a + z.a, 0) : p.a)}</b></button>`;
+        return `<button class="rli" data-a="gnpo" data-id="${esc(p.id)}"><span><b>${esc(gnCn(p.ci))}</b>${p.x ? ` <span class="bdg e">${t("gnp_off")}</span>` : ""}<span class="mut">${esc([gnRn(p.rs), p.n].filter(Boolean).join(" · "))} · ${t("gnp_ev_" + p.ev).toLowerCase()}${n ? " · " + t(n.z.d < iso(new Date()) ? "gnp_since" : "gnp_next").toLowerCase() + " " + dshort(n.z.d) : ""}</span></span><b class="rr">${f(p.ev === "t" ? p.ds.reduce((a, z) => a + z.a, 0) : p.a)}</b></button>`;
       })
       .join("")}</div>${gnMax(l)}`;
 function vAbo1(p) {
@@ -34529,6 +34751,7 @@ function vAbo1(p) {
   return (
     gnHd(gnCn(p.ci), esc(p.n), p.x ? `<span class="bdg e">${t("gnp_off")}</span>` : "") +
     `<div class="tw"><div class="tl"><div class="card">` +
+    (p.rs ? gnRow(t("gn_unit"), esc(gnRn(p.rs))) : "") +
     gnRow(t("gnp_ev"), t("gnp_ev_" + p.ev)) +
     (p.ev === "t"
       ? p.ds
@@ -34610,6 +34833,7 @@ function vAboF() {
     gnHd(t(w.id ? "gnp_ed" : "gnp_nw")) +
     `<div class="card"><div class="sd"><div><label>${t("gnp_for")}</label>` +
     (w.id ? `<p style="margin:0;font-weight:700">${esc(gnCn(w.ci))}</p>` : gnCliSel("gnp", w.ci, ex)) +
+    (gnS().u && gnRs().length ? `<label>${t("gn_unit")}</label>${gnRsSel("gnp", w.rs)}` : "") +
     i("n", "gnp_n", `placeholder="${esc(t("gnp_np"))}"`) +
     `<label>${t("gnp_ev")}</label><select data-gnp="ev">${["m", "q", "y", "t"].map((v) => `<option value="${v}"${w.ev === v ? " selected" : ""}>${t("gnp_ev_" + v)}</option>`).join("")}</select>` +
     (vat
@@ -34688,6 +34912,12 @@ function gnFigs() {
     K.acc.forEach((e) => {
       if (e.k === "out" && e.z.jb) z(e.z.jb).gd -= e.v;
     });
+  // costs noted by the team and not in Cigale yet
+  S.jobs.forEach((j) =>
+    (j.jcs || []).forEach((c) => {
+      if (!c.x && !gnCsE(c)) z(j.id).exp += c.a;
+    }),
+  );
   if (gnSeeC() && cigOn()) {
     const E = (S.exps || []).filter((e) => e.jb && !e.x);
     E.forEach((e) => z(e.jb).es.push(e));
@@ -34717,6 +34947,7 @@ function vJob() {
     kpSc(t("gnj_rest"), nn(sum((z, j) => (j.am ? Math.max(0, j.am - z.inv - z.op) : 0))), esc(S.cfg.cur)) +
     kpSc(t("gnj_due"), nn(sum((z) => z.left)), esc(S.cfg.cur)) +
     `</div>` +
+    gnFree() +
     `<div class="fch"><button data-a="gnja" data-w="0"${GJ.all ? "" : ' class="on"'}>${t("gnj_on")} <i>${on.length}</i></button><button data-a="gnja" data-w="1"${GJ.all ? ' class="on"' : ""}>${t(gnS().f ? "gnj_finf" : "gnj_fin")} <i>${fin.length}</i></button></div>` +
     (gnJobs().length > 8
       ? `<div class="srch" style="margin:8px 0">${UI.find}<input id="gnjq" type="text" autocomplete="off" value="${esc(GJ.q || "")}" placeholder="${esc(t("cl_find"))}" aria-label="${esc(t("cl_find"))}"></div>`
@@ -34732,7 +34963,7 @@ const gnJR = (l, F) =>
           const z = F[j.id] || gnF0,
             c = z.exp + z.gd,
             pc = j.am ? Math.min(100, Math.round((100 * z.inv) / j.am)) : 0;
-          return `<button class="rli" data-a="gnjo" data-id="${esc(j.id)}"><span style="flex:1"><b>${esc(j.n)}</b> ${gnJBdg(j)}<span class="mut">${esc([j.ci || j.nm ? gnCn(j.ci, j.nm) : "", j.pl, gnRn(j.rs)].filter(Boolean).join(" · ")) || "&nbsp;"}</span>${j.am ? `<span class="gnpb" role="img" aria-label="${t("gnj_inv")} ${pc} %"><i style="width:${pc}%"></i></span>` : ""}</span><span class="rr"><b>${f(j.am || z.inv)}</b>${gnSeeC() && (z.ht || c) ? `<span class="mut"${z.ht - c < 0 ? ' style="color:var(--rd)"' : ""}>${t("gnj_mar").toLowerCase()} ${nn(z.ht - c)}</span>` : ""}</span></button>`;
+          return `<button class="rli" data-a="gnjo" data-id="${esc(j.id)}"><span style="flex:1"><b>${esc(j.n)}</b> ${gnJBdg(j)}<span class="mut">${esc([j.ci || j.nm ? gnCn(j.ci, j.nm) : "", j.pl, gnRn(j.rs)].filter(Boolean).join(" · ")) || "&nbsp;"}</span>${j.am ? `<span class="gnpb" role="img" aria-label="${t("gnj_inv")} ${pc} %"><i style="width:${pc}%"></i></span>` : ""}</span><span class="rr"><b>${f(j.am || z.inv)}</b>${gnSeeC() && (z.ht || c) ? `<span class="mut"${gnMar(j, z).v < 0 ? ' style="color:var(--rd)"' : ""}>${t(gnMar(j, z).k).toLowerCase()} ${nn(gnMar(j, z).v)}</span>` : ""}</span></button>`;
         })
         .join("")}</div>${gnMax(l)}`
     : `<p class="mut">${t(GJ.q ? "cl_nof" : GJ.all ? "cl_nil" : "gnj_none")}</p>`;
@@ -34763,26 +34994,26 @@ function vJob1(j) {
         (c
           ? (z.exp ? gnRow(t("gnj_exps"), f(z.exp)) : "") + (z.gd ? gnRow(t("gnj_gds"), f(z.gd)) : "")
           : `<p class="mut" style="margin:6px 0">${t("gnj_noc")}</p>`) +
-        (cigOn() || z.gd || z.ht
-          ? `<div class="row tot big"><span>${t("gnj_mar")}</span><span${z.ht - c < 0 ? ' style="color:var(--rd)"' : ""}>${f(z.ht - c)}</span></div><p class="mut" style="font-size:13px;margin:2px 0 0">${t("gnj_marh")}</p>`
+        (cigOn() || c || z.ht
+          ? `<div class="row tot big"><span>${t(gnMar(j, z).k)}</span><span${gnMar(j, z).v < 0 ? ' style="color:var(--rd)"' : ""}>${f(gnMar(j, z).v)}</span></div><p class="mut" style="font-size:13px;margin:2px 0 0">${t(gnMar(j, z).k + "h")}</p>`
           : "") +
-        (cigOn()
-          ? SES.role === "admin" && !j.end
-            ? `<button class="btn s" data-a="gnjx">${t("gnj_exp")}</button>`
-            : ""
-          : `<p class="mut" style="font-size:13px">${t("gnj_nocig")}</p>`) +
+        gnCsH(j) +
         `</div>`
-      : "") +
+      : can
+        ? `<div class="card"><b>${t("gnj_exps")}</b>${gnCsH(j)}</div>`
+        : "") +
     `<div class="card">` +
     ([
       ["gnj_pl", esc(j.pl || "")],
+      ["gnj_kx", esc(j.kx || "")],
+      ["gnj_pd", j.pd ? f(j.pd) + " × " + kpN(j.nd || 1) : ""],
       ["gnj_d0", j.d0 ? dlabel(j.d0) : ""],
       ["gnj_d1", j.d1 ? dlabel(j.d1) : ""],
       ["gna_who", esc(gnRn(j.rs))],
       ["gnj_nt", esc(j.nt || "")],
     ]
       .filter((q) => q[1])
-      .map((q) => gnRow(t(q[0]), q[1]))
+      .map((q) => gnRow(gnJL(q[0]), q[1]))
       .join("") || `<p class="mut" style="margin:0">${t("cl_nod")}</p>`) +
     (can
       ? `<div class="two"><button class="btn s" data-a="gnje">${t("gnj_ed")}</button><button class="btn s" data-a="gnjz">${j.end ? t("gnj_re") : GJ.cx === j.id ? t("gnj_endq").replace("{a}", f(left)) : t("gnj_end")}</button></div>`
@@ -34791,11 +35022,11 @@ function vJob1(j) {
     (can && !j.end
       ? `<div class="card"><b>${t("gnj_bill")}</b>` +
         (j.am
-          ? `<p class="mut" style="font-size:13px;margin:4px 0 0">${t("gnj_billh")}</p><div class="fch">${[10, 30, 50, 100].map((n) => `<button data-a="gnjp" data-w="${n}"${+w.pc === n ? ' class="on"' : ""}>${n} %</button>`).join("")}</div><div class="two"><div><label>${t("gnj_pct")}</label><input data-gnj="bpc" inputmode="decimal" value="${esc(w.pc === undefined ? "" : w.pc)}" autocomplete="off"></div><div><label>${t("gnj_amt")}</label><input data-gnj="bam" inputmode="numeric" value="${esc(w.am || "")}" autocomplete="off"></div></div><label>${t("gnj_ln")}</label><input data-gnj="bln" value="${esc(w.ln || "")}" placeholder="${esc(
-              t(w.pc ? "gnj_adv" : "gnj_acc")
+          ? `<p class="mut" style="font-size:13px;margin:4px 0 0">${t("gnj_billh")}</p><div class="fch">${left > 0 ? `<button data-a="gnjp" data-w="r"${w.r ? ' class="on"' : ""}>${t(z.inv + z.op ? "gnj_lft" : "gnj_all")} (${nn(left)})</button>` : ""}${[10, 30, 50].map((n) => `<button data-a="gnjp" data-w="${n}"${+w.pc === n ? ' class="on"' : ""}>${n} %</button>`).join("")}</div><div class="two"><div><label>${t("gnj_pct")}</label><input data-gnj="bpc" inputmode="decimal" value="${esc(w.pc === undefined ? "" : w.pc)}" autocomplete="off"></div><div><label>${t("gnj_amt")}</label><input data-gnj="bam" inputmode="numeric" value="${esc(w.am || "")}" autocomplete="off"></div></div><label>${t("gnj_ln")}</label><input data-gnj="bln" value="${esc(w.ln || "")}" placeholder="${esc(
+              t(w.pc ? "gnj_adv" : w.r && z.inv + z.op ? "gnj_sol" : "gnj_acc")
                 .replace("{p}", w.pc || "")
                 .replace("{n}", j.n),
-            )}" autocomplete="off"><button class="btn" data-a="gnjb">${t("gnj_go")}</button>`
+            )}" autocomplete="off">${GJ.ov ? `<div class="bdok"><b>${esc(t("gnj_ovq").replace("{a}", f(Math.max(0, left))))}</b><button class="btn s" data-a="gnjb" data-ok="1">${t("gnj_ovy")}</button></div>` : ""}<button class="btn" data-a="gnjb">${t("gnj_go")}</button>`
           : "") +
         `<button class="btn s" data-a="gnjv">${t("gnj_free")}</button></div>`
       : "") +
@@ -34835,16 +35066,20 @@ function vJob1(j) {
 function vJobF() {
   const w = GJ.w,
     i = (k, l, at) =>
-      `<label>${t(l)}</label><input data-gnj="${k}" value="${esc(w[k] === undefined ? "" : w[k])}" autocomplete="off" ${at || ""}>`;
+      `<label>${gnJL(l)}</label><input data-gnj="${k}" value="${esc(w[k] === undefined ? "" : w[k])}" autocomplete="off" ${at || ""}>`;
   return (
     gnHd(t(w.id ? "gnj_ed" : "gnj_nw")) +
     `<div class="card"><div class="sd"><div>` +
     i("n", "gnj_n") +
     `<label>${t("cl_1")}</label>${gnCliSel("gnj", w.ci)}` +
     (w.ci ? "" : i("nm", "gna_free")) +
+    (S.cfg.sect === "cars"
+      ? `<div class="two"><div>${i("pd", "gnj_pd", 'inputmode="numeric"')}</div><div>${i("nd", "gnj_nd", 'inputmode="numeric"')}</div></div>`
+      : "") +
     i("am", "gnj_am", 'inputmode="numeric"') +
     `</div><div>` +
     i("pl", "gnj_pl") +
+    (gnS().jx ? i("kx", "gnj_kx") : "") +
     `<div class="two"><div>${i("d0", "gnj_d0", 'type="date"')}</div><div>${i("d1", "gnj_d1", 'type="date"')}</div></div>` +
     (gnRs().length ? `<label>${t("gn_rst")}</label>${gnRsSel("gnj", w.rs)}` : "") +
     i("nt", "gnj_nt") +
@@ -34882,20 +35117,475 @@ function gnRep() {
     l = gnJobs()
       .map((j) => ({ j, z: F[j.id] || gnF0 }))
       .filter(
-        ({ z }) =>
+        ({ j, z }) =>
           z.rs.some((r) => !r.void && recIso(r) >= RP.from && recIso(r) <= RP.to) ||
-          z.es.some((e) => e.d >= RP.from && e.d <= RP.to),
+          z.es.some((e) => e.d >= RP.from && e.d <= RP.to) ||
+          (j.jcs || []).some((e) => !e.x && e.d >= RP.from && e.d <= RP.to),
       )
-      .sort((a, b) => b.z.ht - b.z.exp - b.z.gd - (a.z.ht - a.z.exp - a.z.gd));
+      .sort((a, b) => gnMar(b.j, b.z).v - gnMar(a.j, a.z).v);
   return l.length
     ? `<div class="card"><b>${t("gnj_rp")}</b><p class="mut" style="font-size:13px;margin:4px 0 8px">${t("gnj_rph")}<br>${t("gnj_marh")}</p>${l
         .slice(0, 30)
         .map(({ j, z }) => {
-          const m = z.ht - z.exp - z.gd;
-          return `<button class="rli" data-a="gnjo" data-id="${esc(j.id)}"><span><b>${esc(j.n)}</b><span class="mut">${t("gnj_inv").toLowerCase()} ${nn(z.ht)} · ${t("gnj_cost").toLowerCase()} ${nn(z.exp + z.gd)}</span></span><b class="rr"${m < 0 ? ' style="color:var(--rd)"' : ""}>${f(m)}</b></button>`;
+          const m = gnMar(j, z).v;
+          return `<button class="rli" data-a="gnjo" data-id="${esc(j.id)}"><span><b>${esc(j.n)}</b><span class="mut">${t("gnj_inv").toLowerCase()} ${nn(z.ht)} · ${t("gnj_cost").toLowerCase()} ${nn(z.exp + z.gd)} · ${t(gnMar(j, z).k).toLowerCase()}</span></span><b class="rr"${m < 0 ? ' style="color:var(--rd)"' : ""}>${f(m)}</b></button>`;
         })
         .join("")}</div>`
     : "";
+}
+
+// ---- the VAT question, in one go: none, inside the prices, on top ----
+const gnVatS = () => {
+    const c = S.cfg,
+      l = isShop() ? [c.tvaDirect] : [c.tvaDirect, c.tvaAcct];
+    if (c.setup === "todo" && !c.vq) return "";
+    return l.every((z) => !+z) ? "0" : l.every((z) => +z) ? (+c.ttc ? "in" : "on") : "";
+  },
+  gnVat = () => {
+    const v = gnVatS(),
+      up = Math.round(1e5 * (1 + (+S.cfg.rate || 0) / 100));
+    return (
+      `<p style="margin:0 0 6px"><b>${t("gn_vt")}</b></p>` +
+      [
+        ["0", "gn_v0", 1e5],
+        ["in", "gn_vin", 1e5],
+        ["on", "gn_von", up],
+      ]
+        .map(
+          ([k, l, a]) =>
+            `<button class="it gnt" style="width:100%;margin:6px 0" data-a="gnkv" data-w="${k}"${v === k ? ' aria-pressed="true"' : ""}><span style="flex:1;min-width:0;text-align:left"><b>${t(l)}</b><span style="display:block">${t("gn_vex").replace("{a}", f(a))}</span></span>${v === k ? `<span class="gnk">✓</span>` : ""}</button>`,
+        )
+        .join("") +
+      (v && v !== "0" ? inp("rate", "vat", 1) : "")
+    );
+  };
+
+// ---- a page of names pasted from Excel: pupils, members, tenants ----
+let GCI = null,
+  GPY = null,
+  GNCA = 0;
+// name first, then in any order a phone number (it is recognised), the group and the contact
+function gnImpL(tx) {
+  const L2 = String(tx || "")
+      .split(/\r?\n/)
+      .filter((l) => l.trim()),
+    sp = L2.some((l) => l.includes("\t")) ? "\t" : L2.some((l) => l.includes(";")) ? ";" : ",",
+    seen = new Set(cliL().map((c) => nmKey(c.n))),
+    ph = (v) => /^[+(]?\d[\d\s().-]{6,}$/.test(v);
+  let ix = null;
+  return L2.map((l) => l.split(sp).map((z) => z.trim().replace(/^"(.*)"$/, "$1")))
+    .filter((c, i) => {
+      if (i || !/^(nom|name|eleve|student|membre|member|client|patient|locataire|tenant)/.test(nmKey(c[0])))
+        return true;
+      if (c.length > 1 && c.slice(1).some(ph)) return true;
+      if (c.length === 1 && !/^(nom|name)s?$/.test(nmKey(c[0]))) return true;
+      ix = {};
+      c.forEach((h, k) => {
+        const q = nmKey(h),
+          w = /tel|phone|numero|number/.test(q)
+            ? "tel"
+            : /classe|class|groupe|group|immeuble|building|section/.test(q)
+              ? "gr"
+              : /parent|tuteur|contact|guardian/.test(q)
+                ? "ct"
+                : /adresse|address|quartier/.test(q)
+                  ? "adr"
+                  : /mail/.test(q)
+                    ? "ml"
+                    : "";
+        if (k && w && ix[w] === undefined) ix[w] = k;
+      });
+      return false;
+    })
+    .map((c) => {
+      const z = { n: c[0] || "", gr: "", tel: "", ct: "", adr: "", ml: "" };
+      if (ix) Object.keys(ix).forEach((k) => (z[k] = c[ix[k]] || ""));
+      else {
+        const o = c.slice(1).filter(Boolean),
+          k = o.findIndex(ph);
+        if (k >= 0) z.tel = o.splice(k, 1)[0];
+        if (gnM("grp")) z.gr = o.shift() || "";
+        z.ct = o.shift() || "";
+      }
+      const k = nmKey(z.n);
+      z.st = !k ? "p" : seen.has(k) ? "s" : "";
+      if (k) seen.add(k);
+      return z;
+    });
+}
+function gnImpV() {
+  const l = GCI.l || [],
+    n = l.filter((z) => !z.st).length;
+  return (
+    `<div class="pgh tbh"><button class="lgb bkb" data-a="gnki" data-w="0" aria-label="${t("back")}">‹</button><div class="pgt"><h1>${t("gn_impt")}</h1></div></div>` +
+    `<div class="tw"><div class="tl"><div class="card"><label for="gncit" style="margin-top:0">${t("gn_imph")}</label><textarea id="gncit" rows="9" class="kpta" placeholder="${esc(t("gn_impx"))}">${esc(GCI.tx || "")}</textarea><button class="btn s" data-a="gnkl">${t("kp_impr")}</button></div></div><div class="tr">${
+      GCI.l
+        ? `<div class="card">${l
+            .slice(0, 400)
+            .map(
+              (z) =>
+                `<div class="row" style="border-top:1px solid var(--bd)${z.st ? ";opacity:.6" : ""}"><span><b>${esc(z.n || "?")}</b><br><span class="mut" style="font-size:13px">${z.st ? t("gn_imp" + z.st) : esc([z.gr, z.ct, z.tel].filter(Boolean).join(" · ")) || "&nbsp;"}</span></span></div>`,
+            )
+            .join(
+              "",
+            )}${n ? `<button class="btn" data-a="gnkg">${t("gn_impg").replace("{n}", n)}</button>` : `<p class="mut">${t("gn_imp0")}</p>`}</div>`
+        : ""
+    }</div></div>`
+  );
+}
+
+// ---- one payment for several invoices of a client, and the receipt of a payment ----
+const gnPayO = (c) =>
+  cliRecs(c)
+    .filter((r) => invLeft(r) > 0)
+    .sort((a, b) => ((a.dl || recIso(a)) + a.no < (b.dl || recIso(b)) + b.no ? -1 : 1));
+function gnPayF(c) {
+  if (!cliCan()) return "";
+  const l = gnPayO(c),
+    s = l.reduce((a, r) => a + invLeft(r), 0),
+    td = iso(new Date());
+  if (!l.length) return "";
+  if (!GPY || GPY.id !== c.id) return `<button class="btn" data-a="gnkp">${t("gn_pyt")}</button>`;
+  return `<div style="margin-top:10px;padding-top:4px;border-top:1px solid var(--bd)"><p class="mut" style="margin:6px 0 0;font-size:13px">${l.length > 1 ? t("gn_pyh") : ""}</p><div class="two"><div><label for="gncm">${t("gnj_csp")}</label><select id="gncm">${metOpts(IVM().filter((m) => m !== "assoc"))}</select></div><div><label for="gnca">${t("gn_amt")}</label><input id="gnca" inputmode="numeric" value="${nn(s)}" autocomplete="off"></div></div><label for="gncd">${t("iv_payd")}</label><input type="date" id="gncd"${SES.role === "admin" ? "" : " disabled"} value="${wday()}" max="${td}"><div class="two"><button class="btn s" data-a="gnkp">${t("gn_can")}</button><button class="btn" data-a="gnks">${t("gn_pys")}</button></div></div>`;
+}
+function gnPayS(c) {
+  const l = gnPayO(c),
+    m = $("gncm").value,
+    td = iso(new Date()),
+    dd = SES.role === "admin" ? $("gncd").value : wday();
+  let am = Math.round(cgRead($("gnca").value) || 0);
+  if (!IVM().includes(m) || !(am > 0) || !gnDt(dd) || dd > td) return void toast("✗ " + t("gnp_aq"));
+  if (am > l.reduce((a, r) => a + invLeft(r), 0)) return void toast("✗ " + t("iv_over"));
+  if (isClosed(dd)) return void toast("⛔ " + t("dayclosed"));
+  const o = [];
+  for (const r of l) {
+    if (am <= 0) break;
+    const a = Math.min(am, invLeft(r));
+    o.push([r, a]);
+    am -= a;
+  }
+  // back-dated: never before one of the invoices it pays
+  if (dd < wday() && o.some(([r]) => recIso(r) > dd)) return void toast("✗ " + t("gn_pyd"));
+  const ts = dd === td ? new Date().toISOString() : new Date(dd + "T12:00:00").toISOString(),
+    gp = "g" + rnd();
+  o.forEach(([r, a]) =>
+    crAdd(r, { m, a, ts, by: SES.name, iv: 1, gp, ...(PVD.includes(m) && dd < td ? { vd: dd } : {}) }),
+  );
+  GPY = null;
+  save();
+  R();
+  gnPayRc(gp);
+}
+// k: a payment, or a group of them made in one go
+function gnPayRc(k) {
+  const L = S.crps.filter((c) => (c.gp === k || c.id === k) && !c.x),
+    h = S.cfg;
+  if (!L.length) return;
+  const rs = L.map((c) => {
+      const r = S.rec.find((z) => z.no === c.no);
+      return r
+        ? {
+            r,
+            a: c.a,
+            l: r.snap.tot - r.pays.reduce((a, p) => a + (p.ts < c.ts || p.cr === c.id ? p.a : 0), 0),
+          }
+        : null;
+    }).filter(Boolean),
+    c0 = L[0],
+    r0 = rs[0] && rs[0].r;
+  if (!r0) return;
+  showHtml(
+    `<div class="c">${logoHtml()}<div style="font-size:16px;font-weight:700">${esc(h.name)}</div><div class="nif">${esc(h.addr)}</div>${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c"><b>${t("gn_rct")}</b><br>${dlabel(payDay(c0))}</div><hr>` +
+      `<div class="row"><span>${t("gn_rcf")}</span><b>${esc(r0.label || "")}</b></div>` +
+      `<div class="net"><span>${t("gn_rca")}</span><span>${f(L.reduce((a, c) => a + c.a, 0))}</span></div>` +
+      `<div class="row"><span>${t("gnj_csp")}</span><span>${t(c0.m)}</span></div><hr>` +
+      rs
+        .map(
+          ({ r, a }) =>
+            `<div class="row"><span>${t("gn_rcfo")} N° ${esc(r.no)}<br><span style="font-size:12px">${esc(
+              r.snap.ls
+                .map((l) => l.n)
+                .join(", ")
+                .slice(0, 70),
+            )}</span></span><span>${nn(a)}</span></div>`,
+        )
+        .join("") +
+      `<hr><div class="row"><b>${t("gn_rcl")}</b><b>${f(
+        Math.max(
+          0,
+          rs.reduce((a, z) => a + z.l, 0),
+        ),
+      )}</b></div><div style="margin-top:14px">${esc(c0.by || "")}</div><div class="paysig">${sigHtml(r0)}</div><hr><div class="c">${esc(h.foot)}</div>`,
+    0,
+    null,
+    "",
+    (gnI() ? "Receipt-" : "Recu-") + nmKey(r0.label || "").replace(/[^a-z0-9]+/g, "-"),
+  );
+}
+
+// ---- home page: the money taken today, and the first steps of a new company ----
+// by method: sales, deposits on sales in progress and invoices paid
+function gnEnc() {
+  const td = wday(),
+    en = {};
+  S.rec
+    .filter((r) => !r.void)
+    .concat(S.tabs)
+    .forEach((x) =>
+      (x.pays || []).forEach((p) => {
+        if (payDay(p, x.at || x.ts) === td) en[p.m] = (en[p.m] || 0) + p.a;
+      }),
+    );
+  return Object.keys(en).length
+    ? `<div class="card"><div class="row" style="padding:0"><b>${t("kp_enc")}</b><b>${f(Object.values(en).reduce((a, v) => a + v, 0))}</b></div>${MET.filter(
+        (m) => en[m],
+      )
+        .map(
+          (m) =>
+            `<div class="row mut" style="padding:2px 0"><span>${t(m)}</span><span>${nn(en[m])}</span></div>`,
+        )
+        .join("")}</div>`
+    : "";
+}
+function gnSteps() {
+  if (!SES || SES.role !== "admin" || S.rec.length > 2 || S.cfg.stx) return "";
+  const l = [
+    [
+      "gn_st_m",
+      S.menu.length && !gnExM().some((m) => m.length && cj(S.menu) === cj(m)),
+      'gnkt" data-w="menu',
+    ],
+    (gnM("rdv") || gnS().fr || gnS().u) && ["gn_st_r", gnRs().some((z) => z.n), 'gnkt" data-w="biz'],
+    ["gn_st_c", S.clis.length, gnS().pp ? "gnki" : "svcn"],
+    gnM("rec") && ["gn_st_p", S.plns.length, "gnpn"],
+    gnM("job") && ["gn_st_j", S.jobs.length, "gnjn"],
+    gnM("rdv") && ["gn_st_a", S.rdvs.length, "gnan"],
+    ["gn_st_f", S.rec.length, gnM("rec") && S.plns.length ? 'gnv" data-w="abo' : "na"],
+  ].filter(Boolean);
+  return l.every((z) => z[1])
+    ? ""
+    : `<div class="card"><div class="row" style="padding:0"><b>${t("gn_st_t")}</b><button class="lgb" data-a="gnkx">${t("gn_st_x")}</button></div><div class="rlist" style="margin-top:8px">${l
+        .map(
+          ([k, ok, a], i) =>
+            `<button class="rli" data-a="${a}"><span><b${ok ? ' style="opacity:.6"' : ""}>${ok ? "✓" : i + 1 + "."} ${esc(t(k))}</b></span><b class="rr">›</b></button>`,
+        )
+        .join("")}</div></div>`;
+}
+// the first services of the price list, as buttons on an appointment
+const gnWhC = (w) => {
+  const l = gnWhat()
+    .filter((m) => !m.pid)
+    .slice(0, 8);
+  return l.length
+    ? `<div class="fch" style="margin-top:6px">${l.map((m) => `<button data-a="gnkw" data-w="${esc(m.n)}"${nmKey(w.wh) === nmKey(m.n) ? ' class="on"' : ""}>${esc(m.n)}</button>`).join("")}</div>`
+    : "";
+};
+
+// ---- who or what is free: vehicles, teams, homes ----
+const gnUnitP = (rs, not) => {
+  const mo = iso(new Date()).slice(0, 7);
+  return S.plns.find((p) => p.rs === rs && p.id !== not && !p.x && (!p.to || p.to >= mo));
+};
+function gnFree() {
+  const u = V === "abo";
+  if (!gnSee() || (u ? !gnS().u : !gnS().fr)) return "";
+  const td = iso(new Date()),
+    l = gnRs().filter((z) => z.n);
+  if (!l.length) return "";
+  const row = (z) => {
+      if (u) {
+        const p = gnUnitP(z.id);
+        return p
+          ? [gnCn(p.ci) + " · " + f(p.a), 0, `data-a="gnpo" data-id="${esc(p.id)}"`]
+          : [t("gn_free"), 1, gnCan() ? `data-a="gnpn" data-rs="${esc(z.id)}"` : ""];
+      }
+      const J = gnJOn()
+          .filter((j) => j.rs === z.id)
+          .sort((a, b) => ((a.d0 || "") < (b.d0 || "") ? -1 : 1)),
+        j = J.find((q) => (q.d0 || "") <= td);
+      if (j)
+        return [
+          j.n + (j.d1 ? " · " + t(j.d1 < td ? "gn_late" : "gn_back") + " " + dshort(j.d1) : ""),
+          j.d1 && j.d1 < td ? -1 : 0,
+          `data-a="gnjo" data-id="${esc(j.id)}"`,
+        ];
+      return J[0]
+        ? [t("gn_nextr") + " " + dshort(J[0].d0), 1, `data-a="gnjo" data-id="${esc(J[0].id)}"`]
+        : [t("gn_free"), 1, ""];
+    },
+    q = l.map((z) => [z, row(z)]),
+    n = q.filter((z) => z[1][1] === 1).length;
+  return `<details class="fold foldc card" data-keep="gnfree"${OPN.gnfree === undefined ? (l.length < 7 ? " open" : "") : OPN.gnfree ? " open" : ""}><summary>${gnV("r")} · ${t("gn_free").toLowerCase()} : ${n} / ${l.length}</summary><div class="rlist">${q
+    .map(
+      ([z, [s, o, at]]) =>
+        `<${at ? "button" : "div"} class="rli" ${at}><span><b>${esc(z.n)}</b><span class="mut"${o < 0 ? ' style="color:var(--rd)"' : ""}>${esc(s)}</span></span><span class="bdg ${o > 0 ? "p" : o < 0 ? "d" : "e"}">${t(o > 0 ? "gn_free" : "gn_out")}</span></${at ? "button" : "div"}>`,
+    )
+    .join("")}</div></details>`;
+}
+
+// ---- costs of a file: noted by anyone who works on it, entered in Cigale by the owner ----
+// j.jcs: [{id, d, a, k (GNCK), m, nt, by, at, x}]. The expense it becomes in Cigale has the id "jc" + its own, so two
+// devices can't enter it twice; while it has none, the note itself counts in the file's costs
+const GNCK = { mat: "cons", lab: "prest", gas: "carb", trp: "trsp", oth: "ans" },
+  gnCsE = (c) => (S.exps || []).find((e) => e.id === "jc" + c.id),
+  gnJL = (k) => {
+    const v = gnS()[{ gnj_n: "jn", gnj_pl: "jl", gnj_kx: "jx" }[k]];
+    return v ? esc(v[gnI()]) : t(k);
+  },
+  // while the work goes on, what is billed so far says nothing: the agreed price is what counts
+  gnMar = (j, z) => {
+    const x = { type: isShop() ? "bar" : "acct" },
+      ht = tvaOn(x) ? (j.am || 0) / (1 + S.cfg.rate / 100) : j.am || 0,
+      c = z.exp + z.gd;
+    return j.am && !j.end
+      ? { k: "gnj_marp", v: Math.round(Math.max(ht, z.ht) - c) }
+      : { k: "gnj_mar", v: Math.round(z.ht - c) };
+  };
+function gnCsH(j) {
+  const ad = SES.role === "admin",
+    cg = ad && cigOn(),
+    c = GJ.cf,
+    l = (j.jcs || []).filter((z) => !z.x && !gnCsE(z) && (gnSeeC() || z.by === SES.name));
+  return (
+    (l.length
+      ? `<div class="mut" style="font-size:13px;margin-top:10px">${cg ? t("gnj_csn") : ""}</div>${l
+          .map(
+            (z) =>
+              `<div class="row" style="align-items:center;border-top:1px solid var(--bd)"><span><b>${t("gnj_cs_" + z.k)}</b><br><span class="mut" style="font-size:13px">${esc([dshort(z.d), z.nt, z.by, t(z.m)].filter(Boolean).join(" · "))}</span></span><span style="text-align:right;flex:none"><b>${nn(z.a)}</b>${gnCan() && (ad || z.by === SES.name) ? ` <button class="lgb" data-a="gnjh" data-id="${esc(z.id)}" aria-label="×">×</button>` : ""}</span></div>${cg ? `<button class="btn s" style="margin-top:0" data-a="gnji" data-id="${esc(z.id)}">${t("gnj_csg")}</button>` : ""}`,
+          )
+          .join("")}`
+      : "") +
+    (!gnCan() || j.end
+      ? ""
+      : c
+        ? `<div style="margin-top:10px;padding-top:4px;border-top:1px solid var(--bd)"><div class="two"><div><label>${t("gn_amt")}</label><input data-gnjc="a" inputmode="numeric" value="${esc(c.a)}" autocomplete="off"></div><div><label>${t("gnj_csw")}</label><select data-gnjc="k">${Object.keys(
+            GNCK,
+          )
+            .map((k) => `<option value="${k}"${c.k === k ? " selected" : ""}>${t("gnj_cs_" + k)}</option>`)
+            .join(
+              "",
+            )}</select></div></div><div class="two"><div><label>${t("gnj_csp")}</label><select data-gnjc="m">${["cash", "om", "bank"].map((m) => `<option value="${m}"${c.m === m ? " selected" : ""}>${t(m)}</option>`).join("")}</select></div><div><label>${t("cgdate")}</label><input type="date" data-gnjc="d" value="${esc(c.d)}" max="${iso(new Date())}"></div></div><label>${t("gnj_csd")}</label><input data-gnjc="nt" value="${esc(c.nt)}" autocomplete="off"><div class="two"><button class="btn s" data-a="gnjc">${t("gn_can")}</button><button class="btn" data-a="gnjd">${t("save")}</button></div></div>`
+        : `<button class="btn s" data-a="gnjc">${t("gnj_exp")}</button>`) +
+    (cg && !j.end && !c
+      ? `<button class="lgb" style="margin-top:8px" data-a="gnjx">${t("gnj_csx")} ›</button>`
+      : "")
+  );
+}
+const gnCsG = (j, c) => {
+  if (cgLkd(c.d)) return void toast("⛔ " + t("gnj_cslk"));
+  S.exps = S.exps || [];
+  if (!gnCsE(c))
+    S.exps.unshift({
+      id: "jc" + c.id,
+      d: c.d,
+      amt: c.a,
+      cat: GNCK[c.k] || "ans",
+      m: c.m,
+      payee: "",
+      ref: "",
+      note: [c.nt, c.by !== SES.name ? c.by : ""].filter(Boolean).join(" · "),
+      jb: j.id,
+      by: SES.name,
+      at: new Date().toISOString(),
+    });
+  return true;
+};
+function gnCsC(a, b, j) {
+  const td = iso(new Date()),
+    c = (j.jcs || []).find((z) => z.id === b.dataset.id && !z.x);
+  if (a === "gnjc") {
+    GJ.cf = GJ.cf ? null : { a: "", k: "mat", m: "cash", d: td, nt: "" };
+    return 2;
+  }
+  if (a === "gnjd") {
+    const w = GJ.cf,
+      am = Math.round(cgRead(w && w.a) || 0);
+    if (!w || !(am > 0)) return void toast("✗ " + t("gnp_aq"));
+    if (!gnDt(w.d) || w.d > td) return void toast("✗ " + t("cgbaddate"));
+    const n = {
+      id: rnd(),
+      d: w.d,
+      a: am,
+      k: w.k,
+      m: w.m,
+      nt: String(w.nt || "").trim(),
+      by: SES.name,
+      at: new Date().toISOString(),
+    };
+    // the owner's own go straight to Cigale
+    if (SES.role === "admin" && cigOn()) {
+      if (!gnCsG(j, n)) return;
+    } else j.jcs = (j.jcs || []).concat([n]);
+    GJ.cf = null;
+    toast("✓ " + t("saved"));
+    return true;
+  }
+  if (!c) return;
+  if (a === "gnjh") {
+    if (SES.role !== "admin" && c.by !== SES.name) return;
+    j.jcs = j.jcs.map((z) => (z === c ? { ...z, x: 1 } : z));
+    toast("✓");
+    return true;
+  }
+  if (SES.role !== "admin" || !cigOn() || !gnCsG(j, c)) return;
+  toast("✓ " + t("saved"));
+  return true;
+}
+// Buttons of this part (gnk…)
+function gnKClick(a, b) {
+  const ad = SES.role === "admin",
+    top = () => window.scrollTo(0, 0);
+  if (a === "gnkc") {
+    GNCA = GNCA ? 0 : 1;
+    return 2;
+  }
+  if (a === "gnkr") return void gnPayRc(b.dataset.id);
+  if (a === "gnkv") {
+    if (!ad) return;
+    const w = b.dataset.w;
+    Object.assign(S.cfg, { vq: 1, tvaDirect: +(w !== "0"), tvaAcct: +(w !== "0"), ttc: +(w === "in") });
+    return true;
+  }
+  if (a === "gnkx") {
+    if (ad) S.cfg.stx = 1;
+    return true;
+  }
+  if (a === "gnkt") {
+    V = "set";
+    SETG = b.dataset.w;
+    top();
+    return 2;
+  }
+  if (a === "gnkw") {
+    const m = gnWhat().find((z) => z.n === b.dataset.w);
+    if (GA.w && m) Object.assign(GA.w, { wh: m.n, p: m.p ? nn(m.p) : "" });
+    return 2;
+  }
+  if (a === "gnki") {
+    GCI = b.dataset.w === "0" ? null : { tx: "", l: null };
+    V = "cli";
+    top();
+    return 2;
+  }
+  if (a === "gnkl" && GCI) {
+    GCI = { tx: $("gncit").value, l: gnImpL($("gncit").value) };
+    return 2;
+  }
+  if (a === "gnkg" && GCI) {
+    const l = gnImpL(GCI.tx).filter((z) => !z.st),
+      at = new Date().toISOString();
+    l.forEach(({ st, ...z }) => S.clis.push({ id: "c" + rnd(), ...z, nif: "", nt: "", by: SES.name, at }));
+    GCI = null;
+    toast("✓ " + t("gn_impd").replace("{n}", l.length));
+    top();
+    return true;
+  }
+  const c = V === "cld" && CLE && cliOf(CLE.id);
+  if (a === "gnkp" && c) {
+    GPY = GPY && GPY.id === c.id ? null : { id: c.id };
+    return 2;
+  }
+  if (a === "gnks" && c) gnPayS(c);
 }
 
 // ---- on the sales page: what waits today ----
@@ -34909,7 +35599,14 @@ function gnHome() {
     const l = S.rdvs.filter((z) => !z.x && z.d === td),
       w = l.filter((z) => !z.st).sort((a, b) => (a.h < b.h ? -1 : 1));
     if (l.length)
-      o.push(go("agd", t("gna_tdy"), l.length, w[0] ? esc(w[0].h + " · " + gnCn(w[0].ci, w[0].nm)) : ""));
+      o.push(
+        go(
+          "agd",
+          t("gna_tdy"),
+          w.length,
+          w[0] ? esc(w[0].h + " · " + gnCn(w[0].ci, w[0].nm)) : t("gna_alld"),
+        ),
+      );
   }
   if (gnM("rec")) {
     const l = gnDue(td);
@@ -34934,6 +35631,19 @@ function gnHome() {
           l.length,
           lt ? `<span style="color:var(--rd)">${lt} ${t("gnj_b_late").toLowerCase()}</span>` : "",
         ),
+      );
+  }
+  // costs noted by the team, to enter in Cigale
+  if (SES.role === "admin" && cigOn()) {
+    const l = S.jobs.filter((j) => !j.x && (j.jcs || []).some((c) => !c.x && !gnCsE(c)));
+    if (l.length)
+      o.push(
+        `<button class="rli" data-a="gnjo" data-id="${esc(l[0].id)}"><span><b>${t("gnj_csh")}</b><span class="mut">${esc(
+          l
+            .map((j) => j.n)
+            .join(", ")
+            .slice(0, 80),
+        )}</span></span><b class="rr">${l.reduce((a, j) => a + j.jcs.filter((c) => !c.x && !gnCsE(c)).length, 0)} ›</b></button>`,
       );
   }
   // money taken twice on the same invoice (two devices): a shop says it on its own page
@@ -35053,7 +35763,8 @@ const gnNav = () => {
 const gnTop = () => {
   GA = { ...GA, d: iso(new Date()), id: "", w: null, ck: "" };
   GP = { ...GP, id: "", w: null, bk: "", go: 0 };
-  GJ = { ...GJ, id: "", w: null, bk: "", wn: "" };
+  GJ = { ...GJ, id: "", w: null, bk: "", wn: "", cf: null, ov: 0 };
+  GCI = GPY = null;
 };
 // Buttons of this section. true: save and draw again; 2: draw only
 function gnClick(a, b) {
@@ -35137,6 +35848,7 @@ function gnClick(a, b) {
     toast("✓ " + m.n + " × " + kpN(l ? l.q : 1));
     return true;
   }
+  if (a.startsWith("gnk")) return gnKClick(a, b);
   if (a.startsWith("gna")) return gnAClick(a, b);
   if (a.startsWith("gnp") || a.startsWith("gnt")) return gnPClick(a, b);
   if (a.startsWith("gnj")) return gnJClick(a, b);
@@ -35284,6 +35996,7 @@ function gnPClick(a, b) {
             dl: 10,
             t: 1,
             ds: [],
+            ...(b.dataset.rs ? { rs: b.dataset.rs } : {}),
           };
     V = "abo";
     top();
@@ -35316,6 +36029,8 @@ function gnPClick(a, b) {
       S.rec.concat(S.tabs).some((r) => r.pl === w.id && !r.void)
     )
       ERR = "gnp_evq";
+    else if (w.rs && (w.ci === "*" || w.ci.startsWith("g:"))) ERR = "gn_unit1";
+    else if (w.rs && gnUnitP(w.rs, w.id) && gnUnitP(w.rs, w.id).ci !== w.ci) ERR = "gn_unitq";
     if (ERR) return 2;
     const q = {
       n,
@@ -35326,6 +36041,7 @@ function gnPClick(a, b) {
       ds: w.ev === "t" ? ds.sort((x, y) => (x.d < y.d ? -1 : 1)) : [],
       dl: Math.max(0, Math.round(+w.dl || 0)),
       t: +w.t ? 1 : 0,
+      ...(gnS().u || w.rs ? { rs: w.rs || "" } : {}),
     };
     if (w.id) {
       Object.assign(gnPl(w.id), q);
@@ -35422,7 +36138,7 @@ function gnJClick(a, b) {
     td = iso(new Date());
   if (a === "gnjo") {
     if (V !== "job") GJ.bk = V;
-    GJ = { ...GJ, id: b.dataset.id, w: null, bw: {} };
+    GJ = { ...GJ, id: b.dataset.id, w: null, bw: {}, cf: null, ov: 0 };
     V = "job";
     top();
     return 2;
@@ -35481,15 +36197,22 @@ function gnJClick(a, b) {
     // the same vehicle, machine or person on another file at the same time
     const e0 = w.d0 || "",
       e1 = w.d1 || w.d0 || "",
+      // not finished: still out today, whatever the day it was expected back
       bz =
         w.rs && e0
-          ? gnJOn().find((z) => z.id !== w.id && z.rs === w.rs && z.d0 && z.d0 <= e1 && (z.d1 || z.d0) >= e0)
+          ? gnJOn().find(
+              (z) =>
+                z.id !== w.id &&
+                z.rs === w.rs &&
+                (z.d0 || "") <= e1 &&
+                ((z.d0 || "") > td ? z.d1 || z.d0 : [z.d1 || "", td].sort()[1]) >= e0,
+            )
           : null;
     if (bz && !b.dataset.ok) {
       GJ.wn = t("gnj_busy")
         .replace("{r}", gnRn(w.rs))
-        .replace("{a}", dlabel(bz.d0))
-        .replace("{b}", dlabel(bz.d1 || bz.d0))
+        .replace("{a}", dlabel(bz.d0 || td))
+        .replace("{b}", bz.d1 && bz.d1 >= td ? dlabel(bz.d1) : t("gnj_nob"))
         .replace("{n}", bz.n);
       return 2;
     }
@@ -35503,6 +36226,8 @@ function gnJClick(a, b) {
       am: Math.round(cgRead(w.am) || 0),
       rs: w.rs || "",
       nt: w.nt,
+      ...(gnS().jx || w.kx ? { kx: String(w.kx || "").trim() } : {}),
+      ...(S.cfg.sect === "cars" || w.pd ? { pd: Math.round(cgRead(w.pd) || 0), nd: svNum(w.nd) || 1 } : {}),
     };
     let z = w.id && gnJob(w.id);
     if (z) Object.assign(z, q);
@@ -35516,6 +36241,7 @@ function gnJClick(a, b) {
     return true;
   }
   if (!j) return;
+  if (["gnjc", "gnjd", "gnjh", "gnji"].includes(a)) return gnCsC(a, b, j);
   if (a === "gnjz") {
     if (j.end) {
       delete j.end;
@@ -35532,7 +36258,12 @@ function gnJClick(a, b) {
     return true;
   }
   if (a === "gnjp") {
-    GJ.bw = { ...(GJ.bw || {}), pc: +b.dataset.w, am: "" };
+    const z = gnFigs()[j.id] || gnF0;
+    GJ.ov = 0;
+    GJ.bw =
+      b.dataset.w === "r"
+        ? { ...(GJ.bw || {}), pc: "", r: 1, am: nn(Math.max(0, j.am - z.inv - z.op)) }
+        : { ...(GJ.bw || {}), pc: +b.dataset.w, r: 0, am: "" };
     return 2;
   }
   if (a === "gnjv" || a === "gnjb") {
@@ -35541,6 +36272,13 @@ function gnJClick(a, b) {
       pc = svNum(w.pc),
       am = cgRead(w.am) || (pc ? Math.round((j.am * pc) / 100) : 0);
     if (a === "gnjb" && !(am > 0)) return void toast("✗ " + t("gnp_aq"));
+    const z0 = gnFigs()[j.id] || gnF0;
+    // more than what was agreed: asked first
+    if (a === "gnjb" && j.am && am > j.am - z0.inv - z0.op + 1 && !b.dataset.ok) {
+      GJ.ov = 1;
+      return 2;
+    }
+    GJ.ov = 0;
     const o = { jb: j.id, ob: gnW("[J]") + " : " + j.n, ...(j.qn ? { qn: j.qn } : {}) },
       ls =
         a === "gnjb"
@@ -35548,7 +36286,7 @@ function gnJClick(a, b) {
               {
                 n:
                   String(w.ln || "").trim() ||
-                  t(w.am || !pc ? "gnj_acc" : "gnj_adv")
+                  t(w.r && z0.inv + z0.op ? "gnj_sol" : w.am || !pc ? "gnj_acc" : "gnj_adv")
                     .replace("{p}", String(pc).replace(".", gnI() ? "." : ","))
                     .replace("{n}", j.n),
                 p: gnHtOf(am),
@@ -35591,19 +36329,88 @@ function gnJClick(a, b) {
 // What is typed or chosen here. true when it was one of this section's fields
 // Leaving a box by tapping a button: the page is drawn again only after that tap, or the button would be gone under it
 let GNPD = 0,
-  GNRW = 0;
+  GNRW = 0,
+  GNCH = 0;
 document.addEventListener("pointerdown", () => (GNPD = Date.now()), true);
 document.addEventListener("click", () => GNRW && setTimeout(gnRgo, 0), true);
+// during a "change" of a box where something was typed, R() waits (see R); a list or a tick box is drawn at once
+document.addEventListener(
+  "change",
+  (e) => {
+    const el = e.target;
+    GNCH = +(
+      el.tagName === "TEXTAREA" ||
+      (el.tagName === "INPUT" && !["checkbox", "radio", "file", "date", "time", "month"].includes(el.type))
+    );
+    setTimeout(() => (GNCH = 0), 0);
+  },
+  true,
+);
+const gnRno = () => {
+    clearTimeout(GNRW);
+    GNRW = 0;
+  },
+  gnSig = (e) => e.tagName + "|" + JSON.stringify(e.dataset) + "|" + (/^lb\d+$/.test(e.id) ? "" : e.id);
 function gnRgo() {
   if (!GNRW) return;
-  clearTimeout(GNRW);
-  GNRW = 0;
+  const a = document.activeElement,
+    on = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && $("app").contains(a);
+  // the tap opened a list: drawing the page now would close it
+  if (on && a.tagName === "SELECT") {
+    a.addEventListener("blur", () => setTimeout(gnRgo, 0), { once: true });
+    return;
+  }
+  const k = on ? gnSig(a) : "",
+    n = on ? [...document.querySelectorAll("#app " + a.tagName)].filter((z) => gnSig(z) === k).indexOf(a) : 0,
+    v = on ? a.value : "",
+    d = on ? a.defaultValue : "";
+  GNCH = 0;
   R();
+  if (!on) return;
+  // the box tapped keeps the keyboard, and what was already typed in it
+  const b = [...document.querySelectorAll("#app " + a.tagName)].filter((z) => gnSig(z) === k)[n];
+  if (!b) return;
+  if (v !== d) b.value = v;
+  b.focus();
 }
 function gnR() {
+  GNCH = 0;
   if (Date.now() - GNPD > 700) return R();
   clearTimeout(GNRW);
   GNRW = setTimeout(gnRgo, 500);
+}
+// amounts and quantities: a tap selects what is there, so 30 typed over 1 is 30 and not 130
+document.addEventListener("focusin", (e) => {
+  const el = e.target;
+  if (!isSvc() || el.tagName !== "INPUT" || !/^(numeric|decimal)$/.test(el.inputMode) || !el.value) return;
+  setTimeout(() => {
+    if (document.activeElement === el) el.select();
+  }, 0);
+});
+// Before money is taken: the total moved while the last box was left (the amount on the button is no longer the right
+// one), or more is sold than there is in stock. The first tap says it, the second one goes on
+let GNOV = "";
+function gnHold(x) {
+  if (!isSvc() || !x) return false;
+  const pa = $("pa");
+  if (GNRW && pa && pa.value === pa.defaultValue && +pa.value !== Math.round(due(x))) {
+    R();
+    toast(t("gn_newt").replace("{a}", f(due(x))));
+    return true;
+  }
+  if (!isShop()) return false;
+  const l = x.items.filter((z) => {
+      const p = z.pid && kpOf(z.pid);
+      return (
+        p &&
+        x.items.filter((q) => q.pid === z.pid).reduce((a, q) => a + q.q, 0) > kpS(p).q - kpHeld(p.id, x.id)
+      );
+    }),
+    k = l.length ? x.id + l.map((z) => z.pid + ":" + z.q).join() : "";
+  if (!k || GNOV === k) return false;
+  GNOV = k;
+  toast(t("gn_ovs").replace("{n}", l[0].n));
+  return true;
 }
 function gnChange(el, d) {
   if (d.gnm !== undefined) {
@@ -35625,6 +36432,11 @@ function gnChange(el, d) {
     return true;
   }
   if (["gnpq", "gnjq"].includes(el.id)) return true;
+  if (el.id === "gncit" || el.id === "gncm" || el.id === "gncd" || el.id === "gnca") return true;
+  if (d.gnjc !== undefined) {
+    if (GJ.cf) GJ.cf[d.gnjc] = el.value;
+    return true;
+  }
   if (d.gna === undefined && d.gnp === undefined && d.gnj === undefined) return false;
   if (!gnCan()) return true;
   if (d.gna !== undefined && GA.w) {
@@ -35672,12 +36484,23 @@ function gnChange(el, d) {
     if (["bpc", "bam", "bln"].includes(d.gnj)) {
       const k = d.gnj.slice(1);
       GJ.bw = { ...(GJ.bw || {}), [k]: el.value };
+      GJ.ov = 0;
+      if (k !== "ln") GJ.bw.r = 0;
       if (k === "pc") GJ.bw.am = "";
       if (k === "am") GJ.bw.pc = "";
       gnR();
     } else if (GJ.w) {
-      GJ.w[d.gnj] = el.value;
+      const w = GJ.w,
+        k = d.gnj;
+      w[k] = el.value;
       GJ.wn = "";
+      // a rental: price per day × days
+      if (S.cfg.sect === "cars" && ["pd", "nd", "d0", "d1"].includes(k)) {
+        if (k[0] === "d" && w.d0 && w.d1 && w.d1 >= w.d0)
+          w.nd = Math.max(1, Math.round((new Date(w.d1 + "T12:00") - new Date(w.d0 + "T12:00")) / 864e5));
+        if (cgRead(w.pd)) w.am = nn(cgRead(w.pd) * (svNum(w.nd) || 1));
+        gnR();
+      }
       if (d.gnj === "ci") gnR();
     }
   }
@@ -36831,6 +37654,7 @@ document.addEventListener("click", async (e) => {
     });
     toast("✓ " + n + " " + nn(am));
   } else if (a === "ap") {
+    if (V === "tab" && gnHold(x)) return;
     const m = $("pm").value,
       am = Math.min(Math.round(+$("pa").value), Math.round(due(x))),
       as = m === "assoc" ? assocs().find((z) => z.k === ($("pas") || {}).value) : null;
@@ -36860,8 +37684,8 @@ document.addEventListener("click", async (e) => {
       PAYD = null;
       PAYS = 1;
       toast("✓ " + t(m) + " " + nn(am + fee));
-      // a shop: a sale paid in full is finished, its receipt opens at once
-      if (isShop() && due(x) <= 0) {
+      // services and shops: a sale paid in full is finished, its receipt opens at once
+      if (isSvc() && V === "tab" && x.type !== "dpo" && due(x) <= 0 && lines(x).length) {
         closeTab(x);
         return;
       }
@@ -36909,13 +37733,43 @@ document.addEventListener("click", async (e) => {
     return;
   } else if (a === "ivgo" && !(b.dataset.ok && CFM && CFM.a === "inv" && CFM.id === x.id)) {
     if (!x || !ivOk(x) || due(x) <= 0 || !lines(x).length) return;
-    CFM = { a: "inv", id: x.id, t: Date.now() };
+    if (gnHold(x)) return;
+    // an amount typed by hand: received now, the rest to pay later
+    const pg =
+        isSvc() && $("pa") && $("pa").value !== $("pa").defaultValue ? Math.round(+$("pa").value || 0) : 0,
+      pm = pg > 0 && pg < Math.round(due(x)) ? $("pm").value : "";
+    if (
+      pm &&
+      !IVM()
+        .filter((z) => z !== "assoc")
+        .includes(pm)
+    ) {
+      toast(t("gn_payf"));
+      return;
+    }
+    CFM = { a: "inv", id: x.id, t: Date.now(), ...(pm ? { pa: pg, pm } : {}) };
     R();
     return;
   } else if (a === "ivgo") {
     if (Date.now() - CFM.t < 600) return;
+    const dp = CFM.pa ? CFM : null;
     CFM = null;
-    const dl = ivDl(x);
+    const dl = ivDl(x),
+      wd = payWd();
+    if (isClosed(wd || wday())) {
+      toast("⛔ " + t("dayclosed"));
+      return;
+    }
+    if (dp && dp.pa < due(x)) {
+      x.pays.push({
+        m: dp.pm,
+        a: dp.pa,
+        ts: new Date().toISOString(),
+        by: SES ? SES.name : "",
+        ...(wd ? { wd } : {}),
+      });
+      PAYD = null;
+    }
     closeTab(x, 1, dl);
     return;
   } else if (a === "ivo") {
@@ -36983,7 +37837,8 @@ document.addEventListener("click", async (e) => {
       py = { m, a: am, ts, by: SES.name, iv: 1 };
     if (as) py.as = as.k;
     if (PVD.includes(m) && dd < td) py.vd = dd;
-    if (isSvc()) crAdd(r, py);
+    let cid = "";
+    if (isSvc()) cid = crAdd(r, py);
     else {
       r.pays.push(py);
       if (!invLeft(r)) r.pd = dd;
@@ -36994,7 +37849,8 @@ document.addEventListener("click", async (e) => {
     V = "rec";
     save();
     R();
-    show(r);
+    if (cid) gnPayRc(cid);
+    else show(r);
     toast("✓ " + t(m) + " " + nn(am));
     return;
   } else if (a === "rc") {
@@ -37266,6 +38122,20 @@ document.addEventListener("click", async (e) => {
       gnPick(b.dataset.v);
     } else if (a === "wzn") {
       if (k === "type" && !S.cfg.btype) S.cfg.btype = wzSel() || "hotel";
+      if (k === "tax" && isSvc() && !gnVatS()) {
+        ERR = "gn_vq";
+        R();
+        return;
+      }
+      // an item typed and not added yet is not lost
+      if (k === "menu" && $("wzmn") && $("wzmn").value.trim())
+        S.menu.push({
+          n: $("wzmn").value.trim(),
+          p: Math.max(0, +$("wzmp").value || 0),
+          t: 1,
+          c: $("wzmc").value,
+          a: 1,
+        });
       if (k === "biz" && !String(S.cfg.name || "").trim()) {
         ERR = "reqname";
         save();
@@ -37296,7 +38166,7 @@ document.addEventListener("click", async (e) => {
       S.cfg.setup = "done";
       ERR = "";
       WZ = 0;
-      V = isHotel() ? "res" : "tabs";
+      V = isHotel() ? "res" : isShop() && !S.prds.length && kpAd() ? "stk" : "tabs";
       toast(t("wzready"));
     } else if (a === "wzr") {
       ERR = "";

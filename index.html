@@ -2292,6 +2292,122 @@ button:focus-visible {
 .bdt .gh > th:first-child {
   background: color-mix(in srgb, var(--bd) 35%, var(--card));
 }
+.glk {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+.glk.no {
+  font-weight: 600;
+}
+.glk .chip {
+  flex: none;
+}
+.glb th button b {
+  font-variant-numeric: tabular-nums;
+}
+.glb thead th {
+  text-align: right;
+}
+.glb th.glm,
+.glb td.glm {
+  background: color-mix(in srgb, var(--bd) 18%, var(--card));
+}
+.glpc {
+  padding: 8px 10px;
+  margin: 0 0 8px;
+  border-left: 3px solid var(--ac);
+  font-size: 14px;
+}
+.glpl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(76px, auto) minmax(76px, auto);
+  gap: 8px;
+  padding: 5px 0;
+  border-top: 1px solid var(--bd);
+  font-size: 14px;
+}
+.glpl > span + span {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.glph {
+  font-weight: 700;
+}
+.glw {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.glw b {
+  white-space: nowrap;
+}
+.gln {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 116px;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--bd);
+}
+.gln input {
+  margin: 0;
+}
+.gll {
+  display: grid;
+  grid-template-columns: 1fr 1fr 44px;
+  gap: 0 10px;
+  align-items: start;
+  padding: 10px 0;
+  border-top: 1px solid var(--bd);
+}
+.gll > div {
+  min-width: 0;
+}
+.glla {
+  grid-column: 1 / -1;
+}
+.gllt {
+  grid-column: 1 / -1;
+}
+.gllx {
+  margin-top: 30px;
+  min-height: 44px;
+}
+.gll .mut {
+  font-size: 13px;
+  min-height: 18px;
+}
+.gll .chip {
+  font-size: 13px;
+}
+.glpt td,
+.glpt th {
+  vertical-align: top;
+  font-size: 0.85em;
+  padding: 2px 3px;
+}
+@media (min-width: 760px) {
+  .gll {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 44px;
+  }
+  .glla,
+  .gllt {
+    grid-column: auto;
+  }
+}
+@media (max-width: 759px) {
+  .glb .glo,
+  .glb .glm {
+    display: none;
+  }
+  .glb td {
+    padding: 8px 5px;
+  }
+}
 .bdt td.ps {
   color: var(--mut);
 }
@@ -4973,7 +5089,7 @@ main.v-login {
 //   8 Wizard and Settings · 9 Menu · 10 Report figures · 11 Cigale · 12 Reports and till close · 13 Correcting a receipt
 //   14 Dates and bill lines · 15 Resting screen · 16 Rooms: stays and moves · 17 Invoice PDF · 18 Bookings and blocks
 //   19 Exports · 20 Sync status, team · 21 Sync · 22 Drawing the screen · 23 Closing a bill · 24 Taps · 25 Fields · 26 Messages
-//   27 Search, account menu, charts (placed before 24) · 28 Services and trade · 29 Shops with stock (both before 27)
+//   27 Search, account menu, charts (placed before 24) · 28 Services and trade · 29 Shops with stock · 30 Books (all three before 27)
 // ============================================================================
 // 1. Setup: server connection, data saved on this device
 // ============================================================================
@@ -9284,6 +9400,16 @@ const subRO = () => {
   return !!s && s.st === "ro";
 };
 const ACCA = [
+  "glgo",
+  "glback",
+  "glt",
+  "glo",
+  "glti",
+  "glpc",
+  "glall",
+  "glr",
+  "glx",
+  "glpr",
   "kpo",
   "kpb",
   "kpcat",
@@ -11506,6 +11632,7 @@ const CGV = [
     "cgjr",
     "cgfut",
     "cgbud",
+    "cggl",
   ],
   inCig = () => CGV.includes(V),
   cigSee = () => cgRole();
@@ -11905,7 +12032,7 @@ const cgRead = (v) => {
   };
 // Records of Cigale's checks (section "Cigale checks"): a cash count, a bank check, a locked month. They have no "d"
 // and no "amt", so no total ever counts them.
-const CGK = ["cnt", "chk", "lock"];
+const CGK = ["cnt", "chk", "lock", "od", "glo", "acn"];
 // Each money-out gets a fixed number for filing and audits: YYMM of its date + 3 digits, from 001 each month
 // (2612001, 2612002 … 2701001). Given on the admin's device when saved (and to older outs, in date order) and
 // never changed after, even if the date moves or it is cancelled (a cancelled out with no number gets none). Two devices that gave the same number before syncing: the one
@@ -13514,7 +13641,7 @@ function vCigRep() {
     cgHead("cgtrep") +
     cgPer() +
     `<div class="smr">${smc("cgrrs", G.res, G.ca ? t("cgrpc").replace("{p}", cgPc(G.res, G.ca)) : "")}${smc("cgca", G.ca)}${smc("cgrco", G.ca - G.res)}</div>` +
-    `<div class="cgw"><div>${cgSigCard()}</div><div>${cgCatCard(cgOuts(CP.from, CP.to, 1))}<div class="card"><b>${t("cgracc")}</b><button class="btn" data-a="cgxp" style="margin-top:10px">${t("cgxacc")}</button><button class="btn s" data-a="cgxt">${t("cgxtxt")}</button><button class="btn s" data-a="cgpr">${t("cgprsig")}</button></div>${cgLkCard()}</div></div>`
+    `<div class="cgw"><div>${cgSigCard()}</div><div>${cgCatCard(cgOuts(CP.from, CP.to, 1))}<div class="card"><b>${t("lv_t")}</b><p class="mut" style="margin:4px 0 0">${t("lv_card")}</p><button class="btn" data-a="glgo" style="margin-top:10px">${t("lv_go")}</button></div><div class="card"><b>${t("cgracc")}</b><button class="btn" data-a="cgxp" style="margin-top:10px">${t("cgxacc")}</button><button class="btn s" data-a="cgxt">${t("cgxtxt")}</button><button class="btn s" data-a="cgpr">${t("cgprsig")}</button></div>${cgLkCard()}</div></div>`
   );
 }
 function cgPrint() {
@@ -13587,13 +13714,13 @@ function cgSheets() {
           "Type",
           "Chambre/Table",
           "Client",
-          "Marchandises HT " + CGAS.goods,
-          "Hébergement HT " + CGAS.room,
-          "Autres ventes HT " + CGAS.other,
-          "Frais de carte " + CGAS.fee,
+          "Marchandises HT " + glA(CGAS.goods),
+          "Hébergement HT " + glA(CGAS.room),
+          "Autres ventes HT " + glA(CGAS.other),
+          "Frais de carte " + glA(CGAS.fee),
           "Total ventes HT",
-          "TVA " + CGAS.tva,
-          "Taxe touristique " + CGAS.tour,
+          "TVA " + glA(CGAS.tva),
+          "Taxe touristique " + glA(CGAS.tour),
           "Total TTC",
         ]
       : [
@@ -13602,17 +13729,17 @@ function cgSheets() {
           "Type",
           "Room/Table",
           "Guest",
-          "Goods excl. VAT " + CGAS.goods,
-          "Rooms excl. VAT " + CGAS.room,
-          "Other sales excl. VAT " + CGAS.other,
-          "Card fees " + CGAS.fee,
+          "Goods excl. VAT " + glA(CGAS.goods),
+          "Rooms excl. VAT " + glA(CGAS.room),
+          "Other sales excl. VAT " + glA(CGAS.other),
+          "Card fees " + glA(CGAS.fee),
           "Total sales excl. VAT",
-          "VAT " + CGAS.tva,
-          "Tourist tax " + CGAS.tour,
+          "VAT " + glA(CGAS.tva),
+          "Tourist tax " + glA(CGAS.tour),
           "Total",
         ]
     )
-      .concat(mc.map((m) => t(m) + " " + (CGAT[cgIn(m)] || "")))
+      .concat(mc.map((m) => t(m) + " " + glA(CGAT[cgIn(m)] || "")))
       .map(HD),
   ];
   s.rows.forEach((w) => {
@@ -13675,11 +13802,11 @@ function cgSheets() {
   const feeL = (e, amt, note) => [
     dlabel(e.d),
     e.ref || "",
-    CGA.bnk,
+    glA(CGA.bnk),
     cgN("bnk"),
     cgG("serv"),
     e.payee || "",
-    (cgmL(e.m) + " " + (CGAT[e.m] || "")).trim(),
+    (cgmL(e.m) + " " + glA(CGAT[e.m] || "")).trim(),
     e.x ? 0 : amt,
     note,
     e.by || "",
@@ -13704,11 +13831,11 @@ function cgSheets() {
       s3.push([
         dlabel(e.d),
         e.ref || "",
-        CGA[e.cat] || "",
+        glA(CGA[e.cat] || ""),
         cgN(e.cat),
         c ? cgG(c[1]) : "",
         e.payee || "",
-        (cgmL(e.m) + " " + (CGAT[e.m] || "")).trim(),
+        (cgmL(e.m) + " " + glA(CGAT[e.m] || "")).trim(),
         e.x ? 0 : +e.amt || 0,
         e.note || "",
         e.by || "",
@@ -13724,7 +13851,7 @@ function cgSheets() {
           e.ty === "tr"
             ? t("cgtr1") +
                 " " +
-                (cgmL(e.m) + " " + (CGAT[e.m] || "")).trim() +
+                (cgmL(e.m) + " " + glA(CGAT[e.m] || "")).trim() +
                 " → " +
                 cgmL(e.m2) +
                 " (" +
@@ -13770,7 +13897,7 @@ function cgSheets() {
     if (!cgTills().includes(m) && !(r.in || r.out || r.tr || r.ec || r.fin || r.beg)) return;
     s5.push([
       cgmLN(m),
-      CGAT[m] || "",
+      glA(CGAT[m] || ""),
       r.beg === null ? "" : r.beg,
       r.in,
       -r.out,
@@ -13807,12 +13934,14 @@ function cgJournals(from, to) {
     n = {},
     M = cgSettle();
   const add = (j, d, ref, lines) => {
-    n[j] = (n[j] || 0) + 1;
-    const pc = j + "-" + d.slice(2, 4) + d.slice(5, 7) + "-" + String(n[j]).padStart(4, "0");
+    // numbered month by month, so a piece keeps its number whatever the dates asked for
+    const k = j + "-" + d.slice(2, 4) + d.slice(5, 7);
+    n[k] = (n[k] || 0) + 1;
+    const pc = k + "-" + String(n[k]).padStart(4, "0");
     (J[j] = J[j] || []).push(
       ...lines
         .filter((l) => l[2] || l[3])
-        .map((l) => [dlabel(d), j, pc, ref || "", l[0], l[4] || "", l[1], cur, l[2] || 0, l[3] || 0]),
+        .map((l) => [dlabel(d), j, pc, ref || "", glA(l[0]), l[4] || "", l[1], cur, l[2] || 0, l[3] || 0]),
     );
   };
   const T = (m) => CGAT[m] || "",
@@ -14053,14 +14182,18 @@ function cgJName(j) {
             : "Purchases"
           : j === "ST"
             ? "Stock"
-            : "")
+            : j === "EM"
+              ? t("lv_t_ent")
+              : j === "AN"
+                ? t("lv_t_open")
+                : "")
   );
 }
 function cgJSheets() {
   const HD = (x) => ({ v: x, s: 4 }),
     TL = (x) => ({ v: x, s: 5 }),
     TN = (x) => ({ v: x, s: 6 });
-  return cgJournals(CP.from, CP.to).map(([j, L]) => {
+  return glJ(CP.from, CP.to).map(([j, L]) => {
     const d = L.reduce((a, l) => a + l[8], 0),
       c = L.reduce((a, l) => a + l[9], 0);
     return [
@@ -14073,7 +14206,7 @@ function cgJSheets() {
 function cgExportTxt() {
   try {
     const L = [CGJH().join("\t")];
-    cgJournals(CP.from, CP.to).forEach(([j, R]) =>
+    glJ(CP.from, CP.to).forEach(([j, R]) =>
       R.forEach((l) => L.push(l.map((v) => String(v).replace(/[\t\r\n]+/g, " ")).join("\t"))),
     );
     const u = URL.createObjectURL(
@@ -17044,7 +17177,7 @@ const glWho = (x) => String(x.guest || (x.type === "acct" ? x.label : "") || "")
   glCat = (y, dir, k) => (bdRecs(y).find((z) => z.dir === dir && z.k === k && z.cat) || { cat: k }).cat,
   glAc = (y, e) => {
     const k = glCat(y, e.dir, e.k);
-    return e.c === "avs" ? CGA.avs : GLAC[k] || (e.dir === "in" ? cgINA(k) : CGA[k] || "471000");
+    return e.c === "avs" ? glA(CGA.avs) : GLAC[k] || glA(e.dir === "in" ? cgINA(k) : CGA[k] || "471000");
   },
   glNm = (y, dir, k) =>
     k === "b_sale" ? t("gl_sale") : bdName({ dir, k, r: bdRecs(y).find((z) => z.dir === dir && z.k === k) });
@@ -17092,7 +17225,7 @@ function glSheets(y) {
                   ? "gl_noc"
                   : "gl_none",
               )),
-    till = (e) => (e.m ? cgmL(e.m) + (CGAT[e.m] ? " · " + CGAT[e.m] : "") : ""),
+    till = (e) => (e.m ? cgmL(e.m) + (CGAT[e.m] ? " · " + glA(CGAT[e.m]) : "") : ""),
     // money in is a credit of its account and money out a debit; an amount given back is the other side
     dc = (e) => ((e.dir === "out") === e.a > 0 ? [Math.abs(e.a), ""] : ["", Math.abs(e.a)]),
     ms = bd0().map((_, i) => bdMs(i, y)),
@@ -25386,6 +25519,7 @@ function R() {
       "cgcash",
       "cgrep",
       "cgjr",
+      "cggl",
     ].includes(V)
   )
     V = "rep";
@@ -25397,9 +25531,20 @@ function R() {
     (V === "cgjr" && !CJ) ||
     (V === "cgpl" && (!CPL || !ad)) ||
     (V === "cgsal" && (!CSL || !ad)) ||
-    (["cgday", "cgmon", "cgfut", "cgbud", "cgpl", "cgsal", "cgf", "cgop", "cgcash", "cgrep", "cgjr"].includes(
-      V,
-    ) &&
+    ([
+      "cgday",
+      "cgmon",
+      "cgfut",
+      "cgbud",
+      "cgpl",
+      "cgsal",
+      "cgf",
+      "cgop",
+      "cgcash",
+      "cgrep",
+      "cgjr",
+      "cggl",
+    ].includes(V) &&
       !cigOn())
   )
     V = "cig";
@@ -25467,6 +25612,7 @@ function R() {
         (V === "cgf" && b.dataset.v === CGBK) ||
         ((V === "cgop" || V === "cgacc" || V === "cgjr") && b.dataset.v === "cgcash") ||
         (V === "cgfut" && b.dataset.v === "cgbud") ||
+        (V === "cggl" && b.dataset.v === "cgrep") ||
         (V === "cgpl" && b.dataset.v === (CGBK === "cgbud" || CGBK === "cgfut" ? "cgbud" : "cgmon")) ||
         (V === "cgsal" && b.dataset.v === "cgmon"),
     );
@@ -25538,11 +25684,13 @@ function R() {
                                                                 ? vCigAcc()
                                                                 : V === "cgsal"
                                                                   ? vCigSal()
-                                                                  : V === "cgjr"
-                                                                    ? vCigJr()
-                                                                    : V === "sub"
-                                                                      ? vSub()
-                                                                      : vSet()),
+                                                                  : V === "cggl"
+                                                                    ? vGl()
+                                                                    : V === "cgjr"
+                                                                      ? vCigJr()
+                                                                      : V === "sub"
+                                                                        ? vSub()
+                                                                        : vSet()),
   );
   // Lecture seule: no button that would change something (tiles stay: a tap on them does nothing)
   if (isVw())
@@ -28417,6 +28565,1263 @@ crApply();
 if (Object.keys(RCM).length) recSort();
 
 // ============================================================================
+// 30. Books (Cigale): opening balances, entries typed by hand, ledger, trial balance; stands before 27, like 28 and 29
+// ============================================================================
+// Nothing is booked twice: the books are the accountant's journals (cgJournals), plus two journals of their own: AN (the
+// opening balances, on the day Cigale starts) and EM (entries typed by hand). Three records of kind "exp", without "d"
+// nor "amt", so that no total of Cigale counts them:
+//   od   an entry by hand   {dd: its day, lb, rf, L: [{a: account, ti: third party, dr, cr}]}, x: 1 once cancelled
+//   glo  opening balances   {id: "glo", L: the same lines}, on top of what Cigale knows (glAuto)
+//   acn  accounts           {id: "acn", nb: {Cigale's account: the company's}, nm: {account: name}}
+// Accounts are 6 digits; a company's own numbers can have 3 to 8. Money accounts are never typed by hand: they move with
+// Cigale's expenses and transfers only, so the books and the Cash page always agree.
+Object.assign(L.fr, {
+  lv_t: "Comptabilité",
+  lv_card: "Balance des comptes, grand livre, soldes d’ouverture et écritures à la main.",
+  lv_go: "Ouvrir la comptabilité",
+  lv_t_bal: "Balance",
+  lv_t_acc: "Grand livre",
+  lv_t_ent: "Écritures à la main",
+  lv_t_open: "Ouverture",
+  lv_t_num: "Comptes",
+  lv_y: "Cette année",
+  lv_py: "Année dernière",
+  lv_pr: "Imprimer",
+  lv_x: "Excel",
+  lv_acct: "Compte",
+  lv_name: "Nom du compte",
+  lv_op: "Ouverture",
+  lv_mv: "Mouvements",
+  lv_cs: "Solde",
+  lv_d1: "D",
+  lv_c1: "C",
+  lv_cl1: "1 · Capitaux et emprunts",
+  lv_cl2: "2 · Immobilisations",
+  lv_cl3: "3 · Stocks",
+  lv_cl4: "4 · Clients, fournisseurs, État, associés",
+  lv_cl5: "5 · Banques et caisses",
+  lv_cl6: "6 · Charges",
+  lv_cl7: "7 · Produits",
+  lv_cl8: "8 · Hors activités ordinaires",
+  lv_an: "Solde d’ouverture",
+  lv_gap: "Ouverture à compléter",
+  lv_prev: "Résultat des années précédentes",
+  lv_ptn: "Compte courant",
+  lv_ok: "Tout concorde",
+  lv_see: "Voir",
+  lv_k_d: "Débits et crédits sont égaux",
+  lv_k_db: "Débits et crédits diffèrent de {a}",
+  lv_k_t: "Caisses et banques : mêmes soldes que dans Caisse",
+  lv_k_tb: "Solde différent de la page Caisse : {m}",
+  lv_k_s: "Les soldes de départ des caisses ne sont pas encore saisis",
+  lv_k_g: "Il manque {a} dans les soldes d’ouverture",
+  lv_k_c: "{a} à classer (compte d’attente)",
+  lv_k_v: "Virements entre comptes : {a} non soldés",
+  lv_none: "Aucun mouvement sur ces dates.",
+  lv_rt: "Résultat",
+  lv_rc: "Résultat dans Rapports",
+  lv_ra: "Avances au personnel (gardées à leur compte)",
+  lv_re: "Écarts de caisse (à classer)",
+  lv_rm: "Écritures à la main",
+  lv_ro: "Autres",
+  lv_rr: "Résultat de la balance",
+  lv_conf: "Numéros et noms des comptes à confirmer par votre comptable.",
+  lv_pick: "Compte à afficher",
+  lv_who: "Par nom",
+  lv_whoa: "Tous",
+  lv_who0: "Tout est soldé.",
+  lv_noti: "Sans nom",
+  lv_more: "Voir les {n} lignes précédentes",
+  lv_nomv: "Aucun mouvement sur ces dates.",
+  lv_enth:
+    "Pour ce que Cigale n’enregistre pas elle-même. L’argent qui entre ou sort se saisit toujours dans Dépenses ou Caisse.",
+  lv_ent0: "Aucune écriture à la main.",
+  lv_new: "+ Nouvelle écriture",
+  lv_new1: "Nouvelle écriture",
+  lv_ed1: "Modifier l’écriture",
+  lv_ed: "Modifier",
+  lv_rv: "Contre-passer",
+  lv_cp: "Copier",
+  lv_cxb0: "Annuler",
+  lv_cx: "Annulée",
+  lv_cxb: "Annulée par {n}, {d}",
+  lv_cxq: "Annuler cette écriture ?",
+  lv_cxy: "Oui, annuler",
+  lv_rvl: "Contre-passation de",
+  lv_op0: "Indiquez d’abord la date de départ de Cigale et le solde de chaque caisse.",
+  lv_opb: "Saisir les soldes de départ",
+  lv_opt: "Soldes d’ouverture au {d}",
+  lv_oph: "Ce que l’entreprise possédait et devait le jour où Cigale a commencé.",
+  lv_opc: "Il manque {a} au crédit",
+  lv_opd: "Il manque {a} au débit",
+  lv_opk: "L’ouverture est équilibrée",
+  lv_opa: "Ajouter des soldes",
+  lv_opm: "Modifier les soldes",
+  lv_opau: "Déjà connu de Cigale",
+  lv_opma: "Ajouté à la main",
+  lv_opn: "Rien pour l’instant.",
+  lv_opfh:
+    "Matériel, capital, emprunts, dettes et créances d’avant… Une ligne par compte. Vous pouvez enregistrer même si ce n’est pas encore équilibré.",
+  lv_w_t: "solde de départ",
+  lv_w_b: "avant Cigale",
+  lv_w_s: "stock",
+  lv_numh:
+    "Les comptes que Cigale utilise. Changez un numéro si votre comptable en utilise un autre : tout suit, aussi les anciennes écritures.",
+  lv_own: "Autres comptes",
+  lv_ownh: "Des noms à vous pour les comptes utilisés à la main.",
+  lv_add: "Ajouter",
+  lv_rf: "N° de pièce (facultatif)",
+  lv_pcn: "Pièce",
+  lv_lbp: "Ex. : amortissement de janvier",
+  lv_acp: "N° ou nom",
+  lv_ti: "Nom du tiers",
+  lv_ex: "Exemples",
+  lv_ex0: "Amortissement du matériel",
+  lv_ex1: "Facture à recevoir",
+  lv_ex2: "Dépense payée par un associé",
+  lv_la: "+ Ligne",
+  lv_lx: "Retirer la ligne",
+  lv_sv: "Enregistrer",
+  lv_eq: "Équilibrée",
+  lv_gc: "Reste {a} au crédit",
+  lv_gd: "Reste {a} au débit",
+  lv_e_a: "Ligne {n} : choisissez un compte.",
+  lv_e_t: "Ligne {n} : l’argent des caisses et banques se saisit dans Dépenses ou Caisse, pas ici.",
+  lv_e_t0: "Les caisses et banques se règlent dans Caisse.",
+  lv_e_n: "Ligne {n} : montant illisible.",
+  lv_e_1: "Ligne {n} : un montant, au débit ou au crédit.",
+  lv_e_lk: "Ce mois est verrouillé dans Rapports.",
+  lv_e_d: "Choisissez une date.",
+  lv_e_s: "La date est avant le début de Cigale ({n}).",
+  lv_e_l: "Écrivez un libellé.",
+  lv_e_2: "Il faut au moins deux lignes.",
+  lv_e_b: "Débit et crédit diffèrent de {n}.",
+  lv_e_nb: "{n} : un numéro de 3 à 8 chiffres, dans la même classe.",
+  lv_e_us: "{n} est déjà utilisé.",
+  lv_e_nn: "Écrivez un numéro et un nom.",
+  lv_cus: "Clients",
+  lv_sup: "Fournisseurs",
+});
+Object.assign(L.en, {
+  lv_t: "Books",
+  lv_card: "Trial balance, ledger, opening balances and entries by hand.",
+  lv_go: "Open the books",
+  lv_t_bal: "Trial balance",
+  lv_t_acc: "Ledger",
+  lv_t_ent: "Entries by hand",
+  lv_t_open: "Opening",
+  lv_t_num: "Accounts",
+  lv_y: "This year",
+  lv_py: "Last year",
+  lv_pr: "Print",
+  lv_x: "Excel",
+  lv_acct: "Account",
+  lv_name: "Account name",
+  lv_op: "Opening",
+  lv_mv: "Movements",
+  lv_cs: "Balance",
+  lv_d1: "Dr",
+  lv_c1: "Cr",
+  lv_cl1: "1 · Equity and loans",
+  lv_cl2: "2 · Fixed assets",
+  lv_cl3: "3 · Stock",
+  lv_cl4: "4 · Customers, suppliers, State, partners",
+  lv_cl5: "5 · Banks and cash",
+  lv_cl6: "6 · Costs",
+  lv_cl7: "7 · Income",
+  lv_cl8: "8 · Outside ordinary activity",
+  lv_an: "Opening balance",
+  lv_gap: "Opening still to complete",
+  lv_prev: "Result of earlier years",
+  lv_ptn: "Current account",
+  lv_ok: "Everything agrees",
+  lv_see: "See",
+  lv_k_d: "Debits and credits are equal",
+  lv_k_db: "Debits and credits differ by {a}",
+  lv_k_t: "Cash and banks: same balances as on the Cash page",
+  lv_k_tb: "Balance different from the Cash page: {m}",
+  lv_k_s: "The starting balances of the tills are not entered yet",
+  lv_k_g: "{a} is missing from the opening balances",
+  lv_k_c: "{a} to sort out (suspense account)",
+  lv_k_v: "Transfers between accounts: {a} not cleared",
+  lv_none: "Nothing on these dates.",
+  lv_rt: "Result",
+  lv_rc: "Result on Reports",
+  lv_ra: "Advances to staff (kept on their own account)",
+  lv_re: "Till differences (to sort out)",
+  lv_rm: "Entries by hand",
+  lv_ro: "Other",
+  lv_rr: "Result of the trial balance",
+  lv_conf: "Account numbers and names to be confirmed by your accountant.",
+  lv_pick: "Account to show",
+  lv_who: "By name",
+  lv_whoa: "All",
+  lv_who0: "Everything is settled.",
+  lv_noti: "No name",
+  lv_more: "Show the {n} earlier lines",
+  lv_nomv: "Nothing on these dates.",
+  lv_enth:
+    "For what Cigale does not record by itself. Money in or out is always entered on Expenses or Cash.",
+  lv_ent0: "No entries by hand.",
+  lv_new: "+ New entry",
+  lv_new1: "New entry",
+  lv_ed1: "Change the entry",
+  lv_ed: "Change",
+  lv_rv: "Reverse",
+  lv_cp: "Copy",
+  lv_cxb0: "Cancel",
+  lv_cx: "Cancelled",
+  lv_cxb: "Cancelled by {n}, {d}",
+  lv_cxq: "Cancel this entry?",
+  lv_cxy: "Yes, cancel it",
+  lv_rvl: "Reversal of",
+  lv_op0: "First enter Cigale’s start date and the balance of each till.",
+  lv_opb: "Enter the starting balances",
+  lv_opt: "Opening balances on {d}",
+  lv_oph: "What the company owned and owed on the day Cigale started.",
+  lv_opc: "{a} is missing on the credit side",
+  lv_opd: "{a} is missing on the debit side",
+  lv_opk: "The opening balances",
+  lv_opa: "Add balances",
+  lv_opm: "Change the balances",
+  lv_opau: "Already known to Cigale",
+  lv_opma: "Added by hand",
+  lv_opn: "Nothing yet.",
+  lv_opfh:
+    "Equipment, capital, loans, earlier debts and amounts owed to you… One line per account. You can save even when it does not balance yet.",
+  lv_w_t: "starting balance",
+  lv_w_b: "before Cigale",
+  lv_w_s: "stock",
+  lv_numh:
+    "The accounts Cigale uses. Change a number if your accountant uses another one: everything follows, earlier entries too.",
+  lv_own: "Other accounts",
+  lv_ownh: "Names of your own for the accounts used by hand.",
+  lv_add: "Add",
+  lv_rf: "Document no. (optional)",
+  lv_pcn: "Piece",
+  lv_lbp: "E.g. January depreciation",
+  lv_acp: "Number or name",
+  lv_ti: "Third party",
+  lv_ex: "Examples",
+  lv_ex0: "Depreciation of equipment",
+  lv_ex1: "Invoice still to come",
+  lv_ex2: "Expense paid by a partner",
+  lv_la: "+ Line",
+  lv_lx: "Remove line",
+  lv_sv: "Save",
+  lv_eq: "Balanced",
+  lv_gc: "{a} left to credit",
+  lv_gd: "{a} left to debit",
+  lv_e_a: "Line {n}: choose an account.",
+  lv_e_t: "Line {n}: money of the tills and banks is entered on Expenses or Cash, not here.",
+  lv_e_t0: "Tills and banks are set up on the Cash page.",
+  lv_e_n: "Line {n}: the amount can’t be read.",
+  lv_e_1: "Line {n}: one amount, either debit or credit.",
+  lv_e_lk: "This month is locked on Reports.",
+  lv_e_d: "Choose a date.",
+  lv_e_s: "The date is before Cigale started ({n}).",
+  lv_e_l: "Write a label.",
+  lv_e_2: "At least two lines are needed.",
+  lv_e_b: "Debit and credit differ by {n}.",
+  lv_e_nb: "{n}: a number of 3 to 8 digits, in the same class.",
+  lv_e_us: "{n} is already in use.",
+  lv_e_nn: "Write a number and a name.",
+  lv_cus: "Customers",
+  lv_sup: "Suppliers",
+});
+const GLT = ["bal", "acc", "ent", "open", "num"];
+// Names of the usual SYSCOHADA accounts, by the start of the number (the longest one that fits), to be confirmed by the
+// accountant: number|French|English
+const GLN =
+  "101|Capital social|Share capital;104|Compte de l’exploitant|Owner’s account;106|Écarts de réévaluation|Revaluation differences;11|Réserves|Reserves;12|Report à nouveau|Retained earnings;13|Résultat net|Net result;14|Subventions d’investissement|Investment grants;15|Provisions réglementées|Regulated provisions;16|Emprunts et dettes assimilées|Loans;162|Emprunts bancaires|Bank loans;17|Dettes de location-acquisition|Lease debts;19|Provisions pour risques et charges|Provisions for risks and charges;2|Immobilisations|Fixed assets;21|Immobilisations incorporelles|Intangible assets;213|Logiciels et sites internet|Software and websites;22|Terrains|Land;23|Bâtiments, installations et agencements|Buildings, fittings;24|Matériel, mobilier|Equipment and furniture;241|Matériel et outillage|Machinery and tools;244|Matériel et mobilier de bureau|Office equipment and furniture;245|Matériel de transport|Vehicles;27|Autres immobilisations financières|Other financial assets;275|Dépôts et cautionnements versés|Deposits paid;28|Amortissements|Accumulated depreciation;281|Amortissement des immobilisations incorporelles|Depreciation of intangible assets;283|Amortissement des bâtiments|Depreciation of buildings;284|Amortissement du matériel|Depreciation of equipment;29|Dépréciation des immobilisations|Impairment of fixed assets;31|Marchandises en stock|Goods in stock;32|Matières premières en stock|Raw materials in stock;33|Autres approvisionnements en stock|Other supplies in stock;39|Dépréciation des stocks|Stock write-downs;401|Fournisseurs|Suppliers;408|Fournisseurs, factures à recevoir|Suppliers, invoices to come;409|Avances aux fournisseurs|Advances to suppliers;411|Clients|Customers;416|Créances clients douteuses|Doubtful customers;418|Clients, factures à établir|Customers, invoices to issue;419|Avances reçues des clients|Advances from customers;421|Personnel, avances|Staff, advances;422|Personnel, salaires dus|Staff, wages due;431|Sécurité sociale (CNSS)|Social security (CNSS);441|État, impôt sur les bénéfices|State, income tax;442|État, autres impôts et taxes|State, other taxes;443|TVA facturée|VAT charged;444|TVA due|VAT due;445|TVA récupérable|VAT to recover;447|État, impôts retenus à la source|State, taxes withheld;4478|Autres taxes collectées|Other taxes collected;462|Associés, comptes courants|Partners’ current accounts;47|Débiteurs et créditeurs divers|Other debtors and creditors;471|À classer (compte d’attente)|To sort out (suspense account);476|Charges constatées d’avance|Prepaid expenses;477|Produits constatés d’avance|Deferred income;481|Fournisseurs d’investissements|Suppliers of fixed assets;49|Dépréciation des créances|Write-downs of receivables;52|Banque|Bank;55|Monnaie électronique|Mobile money;57|Caisse|Cash;585|Virements entre comptes|Transfers between accounts;601|Achats de marchandises|Goods bought for resale;602|Achats de matières premières|Raw materials bought;6031|Variation des stocks de marchandises|Change in stock of goods;6032|Variation des stocks de matières|Change in stock of materials;604|Achats de fournitures consommables|Consumable supplies;605|Autres achats|Other purchases;6051|Eau|Water;6052|Électricité|Electricity;6053|Carburant et autres énergies|Fuel and other energy;6054|Fournitures d’entretien|Maintenance supplies;6055|Fournitures de bureau|Office supplies;6056|Petit matériel et outillage|Small equipment and tools;6057|Prestations de services|Services bought;6058|Travaux, matériel et équipements|Works, equipment;608|Emballages|Packaging;61|Transports|Transport;618|Autres frais de transport|Other transport costs;621|Sous-traitance|Subcontracting;622|Loyers et locations|Rent;624|Entretien et réparations|Maintenance and repairs;625|Assurances|Insurance;626|Études, recherche et documentation|Studies, research and documentation;627|Publicité|Advertising;628|Téléphone et internet|Telephone and internet;631|Frais bancaires|Bank charges;632|Honoraires et commissions|Fees and commissions;633|Formation du personnel|Staff training;634|Licences et logiciels|Licences and software;637|Personnel extérieur|Outside staff;638|Autres charges externes|Other external costs;6383|Réceptions|Hospitality;64|Impôts et taxes|Taxes;65|Autres charges|Other costs;651|Pertes sur créances|Bad debts;658|Charges diverses|Sundry costs;66|Charges de personnel|Staff costs;661|Salaires|Wages;664|Charges sociales|Social charges;67|Frais financiers|Finance costs;671|Intérêts des emprunts|Loan interest;681|Dotations aux amortissements|Depreciation charge;691|Dotations aux provisions|Provisions charge;701|Ventes de marchandises|Sales of goods;702|Ventes de produits finis|Sales of finished products;706|Services vendus|Services sold;7061|Hébergement|Rooms;7011|Autres ventes|Other sales;707|Produits accessoires|Other income from customers;71|Subventions d’exploitation|Operating grants;75|Autres produits|Other income;77|Revenus financiers|Finance income;78|Transferts de charges|Transferred costs;79|Reprises de provisions|Provisions released;81|Valeurs des biens vendus|Book value of assets sold;82|Produits des cessions|Proceeds of assets sold;83|Charges hors activités ordinaires|Exceptional costs;84|Produits hors activités ordinaires|Exceptional income;87|Participation des travailleurs|Profit sharing;89|Impôt sur le résultat|Income tax"
+    .split(";")
+    .map((z) => z.split("|"))
+    .sort((a, b) => b[0].length - a[0].length);
+let GL = { t: "bal", a: "", ti: "", E: null, pc: "", q: "", all: 0, per: null },
+  GLM = null,
+  GLX = null;
+const glRec = (id) => (S.exps || []).find((e) => e.id === id) || null,
+  glCh = () => glRec("acn") || {},
+  // Cigale's account -> the number this company uses for it
+  glA = (n) => (glCh().nb || {})[n] || n,
+  glSee = () => cigOn() && cgRole(),
+  glEd = () => glSee() && cgAdm() && !isAcc(),
+  glSt = () => (S.cig || {}).start || "",
+  glTr = () => CGM.map((m) => glA(CGAT[m])),
+  glIsTr = (a) => glTr().includes(a) || /^(52|53|55|57)/.test(a),
+  // a money account: its till
+  glTill = (a) => cgTills().find((m) => glA(CGAT[m]) === a) || CGM.find((m) => glA(CGAT[m]) === a),
+  // accounts with a name on each line, followed one by one
+  glTi = (a) => /^(40|41|42)/.test(a) || a === glA("411000") || a === glA("401100"),
+  glPL = (a) => /^[678]/.test(a),
+  glGap = "—";
+// the account typed: as it is when it is known, else written on 6 digits (244 -> 244000); "" when it can't be one
+function glNo(v) {
+  const n = String(v || "").replace(/\s/g, "");
+  if (!/^[1-8]\d{1,7}$/.test(n)) return "";
+  if (glUsed().has(n) || (glCh().nm || {})[n]) return n;
+  return n.padEnd(6, "0");
+}
+// accounts Cigale books on by itself: [its account, what goes there]
+function glDef() {
+  const L = [],
+    add = (n, w) => {
+      const z = L.find((q) => q[0] === n);
+      if (z) w && !z[1].includes(w) && z[1].push(w);
+      else L.push([n, w ? [w] : []]);
+    };
+  CGC.forEach((c) => CGA[c[0]] && !(cgHid(c[0]) && isSvc()) && add(CGA[c[0]], cgN(c[0])));
+  if (!isShop()) L.splice(0, L.length, ...L.filter((z) => z[0] !== "vstk"));
+  add(CGAS.goods, t("cgvm"));
+  if (!isSvc()) add(CGAS.room, t("cgvroom"));
+  add(CGAS.other, t("cgvoth"));
+  add(CGAS.fee, t("cgvfee"));
+  add(CGAS.tva, t("cgtvac"));
+  if (!isSvc()) add(CGAS.tour, t("cgtourc"));
+  add("411000", "");
+  add("401100", "");
+  if (isShop()) ["408100", "311000", "603100"].forEach((n) => add(n, ""));
+  add("471000", "");
+  add("585000", "");
+  cgTills().forEach((m) => add(CGAT[m], cgmL(m)));
+  assocs().forEach((z) => add(z.acc, z.n));
+  return L.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+}
+const glUsed = () => new Set(glDef().map((z) => glA(z[0])));
+// the name of an account: the one typed by the company, a till or partner, else the usual name
+function glNa(a) {
+  if (a === glGap) return t("lv_gap");
+  if (a === "130000" && !(glCh().nm || {})[a]) return t("lv_prev");
+  const own = (glCh().nm || {})[a];
+  if (own) return own;
+  const m = glTill(a),
+    p = assocAll().find((z) => glA(z.acc) === a);
+  if (m) return cgmLN(m);
+  if (p) return t("lv_ptn") + " · " + p.n;
+  // a number changed by the company keeps the name of the account it stands for
+  const d = Object.keys(glCh().nb || {}).find((n) => glCh().nb[n] === a) || a,
+    z = GLN.find((q) => d.startsWith(q[0]));
+  return z ? z[cgFr() ? 1 : 2] : "";
+}
+const glOds = (all) => (S.exps || []).filter((e) => e.ty === "od" && (all || !e.x)),
+  // piece number: the entries of a month in the order they were made; a cancelled one keeps its number
+  glPc = (e) => {
+    const mo = e.dd.slice(0, 7),
+      L = glOds(1)
+        .filter((z) => z.dd.slice(0, 7) === mo)
+        .sort((a, b) => ((a.at || "") + a.id < (b.at || "") + b.id ? -1 : 1));
+    return "EM-" + mo.slice(2, 4) + mo.slice(5) + "-" + String(L.indexOf(e) + 1).padStart(4, "0");
+  };
+// a journal line as an object; dates come back from the way they are printed
+const glRow = (l) => ({
+  d: l[0].split("/").reverse().join("-"),
+  j: l[1],
+  pc: l[2],
+  ref: l[3],
+  a: l[4],
+  ti: l[5],
+  lb: l[6],
+  dr: l[8],
+  cr: l[9],
+});
+// What Cigale already knows on its first day: the starting balance of each till, what customers, suppliers and staff
+// owe or are owed from before (Colony's receipts, Cigale's supplier invoices), a shop's stock
+function glAuto() {
+  const st = glSt(),
+    L = [],
+    put = (a, ti, v, w) => v && L.push({ a, ti, dr: Math.max(0, v), cr: Math.max(0, -v), auto: 1, w });
+  if (!st) return L;
+  CGM.forEach((m) => put(glA(CGAT[m]), "", +((S.cig || {}).open || {})[m] || 0, t("lv_w_t")));
+  const by = {};
+  cgJournals("0000-01-01", prevDay(st)).forEach(([, R]) =>
+    R.forEach((l) => {
+      if (!glTi(l[4])) return;
+      const k = l[4] + "|" + cgNrm(l[5]);
+      (by[k] = by[k] || { a: l[4], ti: l[5], v: 0 }).v += l[8] - l[9];
+    }),
+  );
+  Object.values(by)
+    .sort((a, b) => (a.a + cgNrm(a.ti) < b.a + cgNrm(b.ti) ? -1 : 1))
+    .forEach((z) => put(z.a, z.ti, z.v, t("lv_w_b")));
+  if (isShop()) put(glA("311000"), "", kpOpen().v, t("lv_w_s"));
+  return L;
+}
+const glOpL = () => ((glRec("glo") || {}).x ? [] : (glRec("glo") || {}).L || []),
+  glSum = (L, k) => L.reduce((a, l) => a + (+l[k] || 0), 0);
+// journal AN; what is missing for it to balance is shown on a line of its own, never hidden in another account
+function glAN() {
+  const st = glSt(),
+    L = st ? glAuto().concat(glOpL().map((l) => ({ ...l, w: "" }))) : [],
+    g = glSum(L, "dr") - glSum(L, "cr");
+  if (g) L.push({ a: glGap, ti: "", dr: Math.max(0, -g), cr: Math.max(0, g) });
+  return L.map((l) => ({
+    d: st,
+    j: "AN",
+    pc: "AN-" + st.slice(2, 4) + st.slice(5, 7) + "-0001",
+    ref: "",
+    a: l.a,
+    ti: l.ti || "",
+    lb: t("lv_an"),
+    dr: +l.dr || 0,
+    cr: +l.cr || 0,
+  }));
+}
+const glEM = (from, to) =>
+  glOds()
+    .filter((e) => e.dd >= from && e.dd <= to)
+    .flatMap((e) => {
+      const pc = glPc(e);
+      return e.L.map((l) => ({
+        d: e.dd,
+        j: "EM",
+        pc,
+        ref: e.rf || "",
+        a: l.a,
+        ti: l.ti || "",
+        lb: e.lb,
+        dr: +l.dr || 0,
+        cr: +l.cr || 0,
+        od: e.id,
+      }));
+    });
+// the accountant's files: Cigale's journals, then the opening balances (once some were typed) and the entries by hand
+function glJ(from, to) {
+  const J = cgJournals(from, to),
+    st = glSt(),
+    row = (r) => [
+      dlabel(r.d),
+      r.j,
+      r.pc,
+      r.ref,
+      r.a === glGap ? glA("471000") : r.a,
+      r.ti,
+      r.lb,
+      S.cfg.cur,
+      r.dr,
+      r.cr,
+    ],
+    em = glEM(from, to);
+  if (em.length) J.push(["EM", em.sort((a, b) => (a.d + a.pc < b.d + b.pc ? -1 : 1)).map(row)]);
+  if (glOpL().length && st >= from && st <= to) J.unshift(["AN", glAN().map(row)]);
+  return J;
+}
+// Everything booked from Cigale's start to a day, in order. Kept for one drawing (GLM)
+function glAll(to) {
+  if (GLM && GLM.to === to) return GLM.R;
+  const st = glSt() || "0000-01-01",
+    R = glAN()
+      .concat(
+        cgJournals(st, to).flatMap(([, L]) => L.map(glRow)),
+        glEM(st, to),
+      )
+      .map((r, i) => ({ ...r, i }))
+      .filter((r) => r.d <= to);
+  R.sort((a, b) => (a.d !== b.d ? (a.d < b.d ? -1 : 1) : a.i - b.i));
+  GLM = { to, R };
+  return R;
+}
+// the dates shown, never before Cigale's start
+function glPer() {
+  const n = new Date(),
+    td = iso(n);
+  if (!GL.per) GL.per = { from: td.slice(0, 4) + "-01-01", to: td, k: "y" };
+  const st = glSt(),
+    p = GL.per;
+  return { from: st && p.from < st ? st : p.from, to: p.to < p.from ? p.from : p.to, k: p.k };
+}
+// Trial balance: by account, what it was at the start (o), what moved (dr, cr), what it is at the end (f). Sales and
+// costs start again from 0 each 1 January; what the years before left is on one line (130000)
+function glBal(from, to) {
+  const A = {},
+    y0 = from.slice(0, 4) + "-01-01",
+    at = (a) => (A[a] = A[a] || { a, o: 0, dr: 0, cr: 0, f: 0 });
+  glAll(to).forEach((r) => {
+    const v = r.dr - r.cr;
+    if (r.d < from || (r.j === "AN" && r.d <= from)) at(glPL(r.a) && r.d < y0 ? "130000" : r.a).o += v;
+    else {
+      const z = at(r.a);
+      z.dr += r.dr;
+      z.cr += r.cr;
+    }
+  });
+  return Object.values(A)
+    .map((z) => ({ ...z, f: z.o + z.dr - z.cr }))
+    .filter((z) => z.o || z.dr || z.cr)
+    .sort((a, b) => (a.a === glGap ? 1 : b.a === glGap ? -1 : a.a < b.a ? -1 : 1));
+}
+// one account: its lines in the period with the running balance; ti: one customer or supplier only
+function glAcc(a, ti, from, to) {
+  const y0 = from.slice(0, 4) + "-01-01",
+    k = ti ? cgNrm(ti) : null,
+    T = {};
+  let o = 0;
+  const R = [];
+  glAll(to).forEach((r) => {
+    const old = r.d < from || (r.j === "AN" && r.d <= from),
+      ac = old && glPL(r.a) && r.d < y0 ? "130000" : r.a;
+    if (ac !== a) return;
+    const v = r.dr - r.cr;
+    if (glTi(a)) {
+      const q = cgNrm(r.ti);
+      (T[q] = T[q] || { n: r.ti, o: 0, dr: 0, cr: 0, f: 0 }).f += v;
+      if (old) T[q].o += v;
+      else {
+        T[q].dr += r.dr;
+        T[q].cr += r.cr;
+      }
+      if (k !== null && q !== k) return;
+    }
+    if (old) o += v;
+    else R.push(r);
+  });
+  let b = o;
+  R.forEach((r) => (r.bal = b += r.dr - r.cr));
+  return {
+    o,
+    f: b,
+    R,
+    dr: glSum(R, "dr"),
+    cr: glSum(R, "cr"),
+    T: Object.values(T).sort((x, y) => Math.abs(y.f) - Math.abs(x.f) || (cgNrm(x.n) < cgNrm(y.n) ? -1 : 1)),
+  };
+}
+// The result of the books next to Cigale's: the same sales and costs, except what is booked elsewhere (advances to staff
+// and till differences), and the entries typed by hand
+function glRes(from, to) {
+  const B = glBal(from, to),
+    res = B.filter((z) => glPL(z.a)).reduce((a, z) => a - z.dr + z.cr, 0),
+    G = cgSig(from, to),
+    em = glEM(from, to)
+      .filter((r) => glPL(r.a))
+      .reduce((a, r) => a - r.dr + r.cr, 0),
+    av = G.by.avs || 0,
+    ec = -G.ec;
+  return { res, cg: G.res, em, av, ec, ot: Math.round(res - G.res - em - av - ec) };
+}
+// what is checked each time: [ok, text]
+function glChecks(from, to) {
+  const B = glBal(from, to),
+    of = (a) => (B.find((z) => z.a === a) || { f: 0 }).f,
+    L = [];
+  const d = Math.round(B.reduce((a, z) => a + z.f, 0));
+  L.push([!d, d ? t("lv_k_db").replace("{a}", nn(Math.abs(d))) : t("lv_k_d")]);
+  if (glSt()) {
+    const P = cigPos(to, to),
+      bad = CGM.filter((m) => P[m].fin !== null && Math.round(P[m].fin - of(glA(CGAT[m]))));
+    L.push([!bad.length, bad.length ? t("lv_k_tb").replace("{m}", bad.map(cgmL).join(", ")) : t("lv_k_t")]);
+  } else L.push([0, t("lv_k_s")]);
+  const g = of(glGap);
+  if (g) L.push([0, t("lv_k_g").replace("{a}", f(Math.abs(g))), "open"]);
+  const s = of(glA("471000"));
+  if (s) L.push([0, t("lv_k_c").replace("{a}", f(Math.abs(s))), "acc", glA("471000")]);
+  if (of(glA("585000"))) L.push([0, t("lv_k_v").replace("{a}", f(Math.abs(of(glA("585000")))))]);
+  return L;
+}
+
+// ---- pages ----
+function vGl() {
+  GLM = null;
+  const P = glPer(),
+    tb = `<div class="fch gltb" role="tablist">${GLT.map((k) => `<button role="tab" data-a="glt" data-v="${k}" aria-selected="${GL.t === k}"${GL.t === k ? ' class="on"' : ""}>${t("lv_t_" + k)}</button>`).join("")}</div>`,
+    per = () =>
+      `<div class="card per">${perBox(
+        "glp",
+        P,
+        `<div class="fch">${["m", "pm", "q", "y", "py"]
+          .map(
+            (k) =>
+              `<button data-a="glr" data-r="${k}"${GL.per.k === k ? ' class="on"' : ""}>${t({ m: "thism", pm: "cgprevm", q: "thisq", y: "lv_y", py: "lv_py" }[k])}</button>`,
+          )
+          .join("")}</div>`,
+      )}</div>`,
+    out = `<div class="pga"><button class="btn s" data-a="glpr">🖨 ${t("lv_pr")}</button><button class="btn s" data-a="glx">${t("lv_x")}</button></div>`;
+  let o = `<button class="btn s" data-a="glback">${t("back")}</button>` + cgHead("lv_t") + tb;
+  if (GL.E) return o + glForm();
+  if (GL.t === "bal") o += per() + out + vGlBal(P);
+  else if (GL.t === "acc") o += per() + (GL.a ? out : "") + vGlAcc(P);
+  else if (GL.t === "ent") o += vGlEnt();
+  else if (GL.t === "open") o += vGlOpen();
+  else o += vGlNum();
+  return o;
+}
+const glDC = (v) => [v > 0 ? nn(v) : "", v < 0 ? nn(-v) : ""],
+  glSd = (v) => (v ? nn(Math.abs(v)) + " " + t(v > 0 ? "lv_d1" : "lv_c1") : "0");
+function vGlBal(P) {
+  const B = glBal(P.from, P.to),
+    K = glChecks(P.from, P.to),
+    bad = K.filter((z) => !z[0]),
+    s = (k) => B.reduce((a, z) => a + z[k], 0),
+    pos = (k) => B.reduce((a, z) => a + Math.max(0, z[k]), 0),
+    neg = (k) => B.reduce((a, z) => a + Math.max(0, -z[k]), 0),
+    X = glRes(P.from, P.to);
+  let o = `<div class="card cgst">${bad.length ? "" : `<b style="color:var(--brc)">✓ ${t("lv_ok")}</b>`}${K.map(
+    ([ok, x, go, a]) =>
+      `<div class="glk${ok ? "" : " no"}"><span>${ok ? "✓" : "⚠"} ${esc(x)}</span>${go ? `<button class="chip" data-a="glt" data-v="${go}" data-n="${a || ""}">${t("lv_see")}</button>` : ""}</div>`,
+  ).join("")}</div>`;
+  if (!B.length) return o + `<div class="card"><p class="mut" style="margin:0">${t("lv_none")}</p></div>`;
+  const row = (z) => {
+      const [od, oc] = glDC(z.o),
+        [fd, fc] = glDC(z.f);
+      return `<tr><th scope="row"><button data-a="glo" data-n="${esc(z.a)}"${z.a === glGap ? " disabled" : ""}><b>${esc(z.a === glGap ? "" : z.a)}</b> ${esc(glNa(z.a))}</button></th><td class="glo">${od}</td><td class="glo">${oc}</td><td class="glm">${z.dr ? nn(z.dr) : ""}</td><td class="glm">${z.cr ? nn(z.cr) : ""}</td><td class="glf"><b>${fd}</b></td><td class="glf"><b>${fc}</b></td></tr>`;
+    },
+    cls = (n) => {
+      const L = B.filter((z) => z.a !== glGap && z.a[0] === n);
+      return L.length
+        ? `<tr class="gh"><th scope="rowgroup">${esc(t("lv_cl" + n))}</th><td class="glo"></td><td class="glo"></td><td class="glm"></td><td class="glm"></td><td class="glf"></td><td class="glf"></td></tr>` +
+            L.map(row).join("")
+        : "";
+    };
+  o += `<div class="card"><b>${t("lv_t_bal")}</b><div class="mut" style="font-size:13px;margin-bottom:6px">${dlabel(P.from)} → ${dlabel(P.to)} · ${esc(S.cfg.cur)}</div><div class="bdw"><table class="bdt glb"><thead><tr><th rowspan="2">${t("lv_acct")}</th><th colspan="2" class="glo">${t("lv_op")}</th><th colspan="2" class="glm">${t("lv_mv")}</th><th colspan="2" class="glf">${t("lv_cs")}</th></tr><tr>${["glo", "glm", "glf"].map((c) => `<th class="${c}">${t("cgjdr")}</th><th class="${c}">${t("cgjcr")}</th>`).join("")}</tr></thead><tbody>${"12345678".split("").map(cls).join("")}${B.filter(
+    (z) => z.a === glGap,
+  )
+    .map(row)
+    .join(
+      "",
+    )}<tr class="gh"><th scope="row">${t("cgjtot")}</th><td class="glo">${nn(pos("o"))}</td><td class="glo">${nn(neg("o"))}</td><td class="glm">${nn(s("dr"))}</td><td class="glm">${nn(s("cr"))}</td><td class="glf">${nn(pos("f"))}</td><td class="glf">${nn(neg("f"))}</td></tr></tbody></table></div></div>`;
+  const ln = (k, v, c) =>
+    `<div class="row${c || ""}"><span>${t(k)}</span><span style="white-space:nowrap">${cgSgn(v)}</span></div>`;
+  o +=
+    `<div class="card"><b>${t("lv_rt")}</b><div class="mut" style="font-size:13px;margin-bottom:4px">${dlabel(P.from)} → ${dlabel(P.to)}</div>` +
+    ln("lv_rc", X.cg) +
+    (X.av ? ln("lv_ra", X.av) : "") +
+    (X.ec ? ln("lv_re", X.ec) : "") +
+    (X.em ? ln("lv_rm", X.em) : "") +
+    (X.ot ? ln("lv_ro", X.ot) : "") +
+    ln("lv_rr", X.res, " tot") +
+    `</div><p class="mut" style="font-size:13px">${t("lv_conf")}</p>`;
+  return o;
+}
+function vGlAcc(P) {
+  const B = glBal(P.from, P.to).filter((z) => z.a !== glGap);
+  if (GL.a && !B.some((z) => z.a === GL.a)) B.push({ a: GL.a });
+  const pick = `<div class="card"><label for="glac">${t("lv_pick")}</label><select id="glac" data-glf="a"><option value="">${t("cgpick")}</option>${B.sort(
+    (a, b) => (a.a < b.a ? -1 : 1),
+  )
+    .map(
+      (z) =>
+        `<option value="${esc(z.a)}"${z.a === GL.a ? " selected" : ""}>${esc(z.a + " · " + glNa(z.a))}</option>`,
+    )
+    .join("")}</select></div>`;
+  if (!GL.a) return pick;
+  const A = glAcc(GL.a, GL.ti, P.from, P.to),
+    MX = 200,
+    cut = !GL.all && A.R.length > MX ? A.R.length - MX : 0,
+    num = (v) => (v ? nn(v) : ""),
+    // tapping a line shows the whole entry it belongs to
+    pc = (r) =>
+      `<div class="glpc"><b>${esc(r.pc)}</b> · ${dlabel(r.d)}${glAll(P.to)
+        .filter((z) => z.pc === r.pc)
+        .map(
+          (z) =>
+            `<div class="glpl"><span>${esc(z.a === glGap ? "" : z.a)} ${esc(glNa(z.a))}${z.ti ? " · " + esc(z.ti) : ""}</span><span>${num(z.dr)}</span><span>${num(z.cr)}</span></div>`,
+        )
+        .join("")}</div>`,
+    row = (r, i) => {
+      const id = r.pc + "|" + i;
+      return `<div class="cgjr" data-a="glpc" data-k="${esc(id)}" role="button" tabindex="0" aria-expanded="${GL.pc === id}"><span class="cgjn">${esc(r.j)}</span><span class="cgjd">${cgDm(r.d)}</span><span class="cgjb">${esc(r.lb)}${r.ref ? ` <span class="mut">${esc(r.ref)}</span>` : ""}</span><span class="cgjm in">${num(r.dr)}</span><span class="cgjm">${num(r.cr)}</span><span class="cgjm s">${glSd(r.bal)}</span></div>${GL.pc === id ? pc(r) : ""}`;
+    };
+  let o = pick;
+  if (glTi(GL.a) && A.T.length) {
+    const open = A.T.filter((z) => Math.round(z.f)),
+      L = GL.ti ? A.T.filter((z) => cgNrm(z.n) === cgNrm(GL.ti)) : open;
+    o += `<div class="card"><b>${t("lv_who")}</b>${
+      GL.ti
+        ? `<div class="row"><span>${esc(GL.ti)}</span><button class="chip" data-a="glti" data-n="">${t("lv_whoa")}</button></div>`
+        : L.length
+          ? L.slice(0, 60)
+              .map(
+                (z) =>
+                  `<button class="tdr glw" data-a="glti" data-n="${esc(z.n)}"${z.n ? "" : " disabled"}><span>${esc(z.n || t("lv_noti"))}</span><b>${glSd(z.f)}</b></button>`,
+              )
+              .join("")
+          : `<p class="mut" style="margin:6px 0 0">${t("lv_who0")}</p>`
+    }</div>`;
+  }
+  o +=
+    `<div class="card"><b>${esc(GL.a)} · ${esc(glNa(GL.a))}</b>${GL.ti ? `<div>${esc(GL.ti)}</div>` : ""}<div class="mut" style="font-size:13px;margin-bottom:6px">${dlabel(P.from)} → ${dlabel(P.to)}</div>` +
+    `<div class="cgjr cgjh"><span class="cgjn">J.</span><span class="cgjd">${t("cgdate")}</span><span class="cgjb">${t("cgjlb")}</span><span class="cgjm in">${t("cgjdr")}</span><span class="cgjm">${t("cgjcr")}</span><span class="cgjm s">${t("cgjs")}</span></div>` +
+    `<div class="cgjr"><span class="cgjn"></span><span class="cgjd">${cgDm(P.from)}</span><span class="cgjb"><b>${t("lv_op")}</b></span><span class="cgjm in"></span><span class="cgjm"></span><span class="cgjm s">${glSd(A.o)}</span></div>` +
+    (cut ? `<button class="btn s" data-a="glall">${t("lv_more").replace("{n}", nn(cut))}</button>` : "") +
+    (A.R.length
+      ? A.R.slice(cut)
+          .map((r, i) => row(r, i + cut))
+          .join("")
+      : `<p class="mut" style="margin:10px 0">${t("lv_nomv")}</p>`) +
+    `<div class="cgjr cgjh"><span class="cgjn"></span><span class="cgjd"></span><span class="cgjb">${t("cgjtot")}</span><span class="cgjm in">${nn(A.dr)}</span><span class="cgjm">${nn(A.cr)}</span><span class="cgjm s">${glSd(A.f)}</span></div></div>`;
+  return o;
+}
+const glLs = (L) =>
+  L.map(
+    (l) =>
+      `<div class="glpl"><span>${esc(l.a === glGap ? "" : l.a)} ${esc(glNa(l.a))}${l.ti ? " · " + esc(l.ti) : ""}${l.w ? ` <span class="mut">(${esc(l.w)})</span>` : ""}</span><span>${l.dr ? nn(l.dr) : ""}</span><span>${l.cr ? nn(l.cr) : ""}</span></div>`,
+  ).join("");
+const glLh = () =>
+  `<div class="glpl glph"><span>${t("lv_acct")}</span><span>${t("cgjdr")}</span><span>${t("cgjcr")}</span></div>`;
+function vGlEnt() {
+  const ed = glEd(),
+    L = glOds(1).sort((a, b) => (a.dd + a.at < b.dd + b.at ? 1 : -1));
+  return (
+    `<div class="card"><b>${t("lv_t_ent")}</b><p class="mut" style="margin:4px 0 8px">${t("lv_enth")}</p>${ed ? `<button class="btn" data-a="glnew">${t("lv_new")}</button>` : ""}</div>` +
+    (L.length ? "" : `<div class="card"><p class="mut" style="margin:0">${t("lv_ent0")}</p></div>`) +
+    L.slice(0, GL.all ? 1e9 : 60)
+      .map(
+        (e) =>
+          `<div class="card"${e.x ? ' style="opacity:.6"' : ""}><div class="row"><span><b>${esc(e.lb)}</b><br><span class="mut" style="font-size:13px">${glPc(e)} · ${dlabel(e.dd)}${e.rf ? " · " + esc(e.rf) : ""} · ${esc(e.by || "")}</span></span>${e.x ? `<span class="chip">${t("lv_cx")}</span>` : ""}</div>${glLh()}${glLs(e.L)}${
+            e.x
+              ? `<p class="mut" style="font-size:13px;margin:6px 0 0">${esc(
+                  t("lv_cxb")
+                    .replace("{n}", e.xb || "—")
+                    .replace("{d}", shDT(e.xa)),
+                )}</p>`
+              : ed
+                ? GL.q === e.id
+                  ? `<div class="bdok"><b>${t("lv_cxq")}</b><div class="two"><button class="btn s" data-a="glxn">${t("awcancel")}</button><button class="btn" data-a="glxy" data-z="${esc(e.id)}">${t("lv_cxy")}</button></div></div>`
+                  : `<div class="chips" style="margin-top:8px"><button class="chip" data-a="gled" data-z="${esc(e.id)}">${t("lv_ed")}</button><button class="chip" data-a="glrv" data-z="${esc(e.id)}">${t("lv_rv")}</button><button class="chip" data-a="glcp" data-z="${esc(e.id)}">${t("lv_cp")}</button><button class="chip" data-a="glxq" data-z="${esc(e.id)}">${t("lv_cxb0")}</button></div>`
+                : ""
+          }</div>`,
+      )
+      .join("") +
+    (!GL.all && L.length > 60
+      ? `<button class="btn s" data-a="glall">${t("lv_more").replace("{n}", L.length - 60)}</button>`
+      : "")
+  );
+}
+function vGlOpen() {
+  const st = glSt(),
+    ed = glEd();
+  if (!st)
+    return `<div class="card"><b>${t("lv_t_open")}</b><p style="margin:6px 0 10px">${t("lv_op0")}</p>${ed ? `<button class="btn" data-a="cgob">${t("lv_opb")}</button>` : ""}</div>`;
+  const A = glAuto(),
+    M = glOpL(),
+    L = A.concat(M),
+    g = glSum(L, "dr") - glSum(L, "cr");
+  return (
+    `<div class="card"><b>${t("lv_opt").replace("{d}", dlabel(st))}</b><p class="mut" style="margin:4px 0 8px">${t("lv_oph")}</p>${g ? `<div class="glk no"><span>⚠ ${t(g > 0 ? "lv_opc" : "lv_opd").replace("{a}", f(Math.abs(g)))}</span></div>` : L.length ? `<b style="color:var(--brc)">✓ ${t("lv_opk")}</b>` : ""}${ed ? `<button class="btn" data-a="glope" style="margin-top:8px">${t(M.length ? "lv_opm" : "lv_opa")}</button>` : ""}</div>` +
+    `<div class="card"><b>${t("lv_opau")}</b>${A.length ? glLh() + glLs(A) : `<p class="mut" style="margin:6px 0 0">${t("lv_opn")}</p>`}</div>` +
+    `<div class="card"><b>${t("lv_opma")}</b>${M.length ? glLh() + glLs(M) : `<p class="mut" style="margin:6px 0 0">${t("lv_opn")}</p>`}<div class="glpl glph"><span>${t("cgjtot")}</span><span>${nn(glSum(L, "dr"))}</span><span>${nn(glSum(L, "cr"))}</span></div></div>`
+  );
+}
+function vGlNum() {
+  const ed = glEd(),
+    c = glCh(),
+    D = glDef(),
+    own = Object.keys(c.nm || {}).filter((n) => !D.some((z) => glA(z[0]) === n));
+  return (
+    `<div class="card"><b>${t("lv_t_num")}</b><p class="mut" style="margin:4px 0 8px">${t(ed ? "lv_numh" : "lv_conf")}</p>${ERR && GL.ne ? `<div class="err" role="alert">${esc(t(ERR).replace("{n}", GL.ne))}</div>` : ""}` +
+    D.map(([n, w]) => {
+      const a = glA(n);
+      return `<div class="gln"><span><b>${esc(glNa(a) || w[0] || "")}</b>${w.length ? `<br><span class="mut" style="font-size:13px">${esc(w.join(", "))}</span>` : ""}</span>${ed ? `<input inputmode="numeric" maxlength="8" autocomplete="off" data-glf="nb" data-n="${n}" value="${esc(a)}" aria-label="${esc(t("lv_acct") + " · " + (glNa(a) || w[0] || n))}">` : `<b>${esc(a)}</b>`}</div>`;
+    }).join("") +
+    `</div><div class="card"><b>${t("lv_own")}</b><p class="mut" style="margin:4px 0 8px">${t("lv_ownh")}</p>${own
+      .sort()
+      .map(
+        (n) =>
+          `<div class="row"><span><b>${esc(n)}</b> ${esc(c.nm[n])}</span>${ed ? `<button class="chip" data-a="glnx" data-n="${esc(n)}" aria-label="${esc(t("lv_cxb0") + " " + n)}">×</button>` : ""}</div>`,
+      )
+      .join(
+        "",
+      )}${ed ? `<div class="two"><div><label for="glna">${t("lv_acct")}</label><input id="glna" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="244000"></div><div><label for="glnn">${t("lv_name")}</label><input id="glnn" maxlength="60" autocomplete="off"></div></div><button class="btn s" data-a="glna">${t("lv_add")}</button>` : ""}</div>`
+  );
+}
+// The form of an entry, or of the opening balances (op: 1)
+const glLn = () => ({ a: "", ti: "", dr: "", cr: "" }),
+  glNum = (v) => (String(v || "").trim() ? cgRead(v) : 0);
+function glForm() {
+  const E = GL.E,
+    dr = E.L.reduce((a, l) => a + (glNum(l.dr) || 0), 0),
+    cr = E.L.reduce((a, l) => a + (glNum(l.cr) || 0), 0);
+  return (
+    `<div class="card"><b>${t(E.op ? "lv_opma" : E.id ? "lv_ed1" : "lv_new1")}</b>` +
+    (E.op
+      ? `<p class="mut" style="margin:4px 0 8px">${t("lv_opfh")}</p>`
+      : `<div class="two"><div><label for="gled">${t("cgdate")}</label><input id="gled" type="date" data-glf="dd" value="${esc(E.dd)}"></div><div><label for="gler">${t("lv_rf")}</label><input id="gler" data-glf="rf" maxlength="40" autocomplete="off" value="${esc(E.rf)}"></div></div><label for="glel">${t("cgjlb")}</label><input id="glel" data-glf="lb" maxlength="120" autocomplete="off" value="${esc(E.lb)}" placeholder="${esc(t("lv_lbp"))}">` +
+        (E.id || E.L.some((l) => l.a)
+          ? ""
+          : `<div class="mut" style="font-size:13px;margin-top:10px">${t("lv_ex")}</div><div class="chips">${[0, 1, 2].map((i) => `<button class="chip" data-a="glexa" data-i="${i}">${t("lv_ex" + i)}</button>`).join("")}</div>`)) +
+    E.L.map(
+      (l, i) =>
+        `<div class="gll"><div class="glla"><label for="gla${i}">${t("lv_acct")} ${i + 1}</label><input id="gla${i}" data-glf="la" data-i="${i}" autocomplete="off" value="${esc(l.a)}" placeholder="${esc(t("lv_acp"))}"><div class="mut" id="gln${i}">${esc(glNo(l.a) ? glNa(glNo(l.a)) : "")}</div><div class="chips" id="gls${i}"></div></div><div class="gllt"><label for="glt${i}">${t("lv_ti")}</label><input id="glt${i}" data-glf="lt" data-i="${i}" maxlength="60" autocomplete="off" value="${esc(l.ti)}"></div><div class="glld"><label for="gld${i}">${t("cgjdr")}</label><input id="gld${i}" data-glf="ld" data-i="${i}" inputmode="text" autocomplete="off" placeholder="0" value="${esc(glNum(l.dr) ? nn(glNum(l.dr)) : l.dr)}"></div><div class="gllc"><label for="glc${i}">${t("cgjcr")}</label><input id="glc${i}" data-glf="lc" data-i="${i}" inputmode="text" autocomplete="off" placeholder="0" value="${esc(glNum(l.cr) ? nn(glNum(l.cr)) : l.cr)}"></div>${E.L.length > (E.op ? 1 : 2) ? `<button class="chip gllx" data-a="gllx" data-i="${i}" aria-label="${esc(t("lv_lx") + " " + (i + 1))}">×</button>` : ""}</div>`,
+    ).join("") +
+    `<button class="btn s" data-a="glla">${t("lv_la")}</button><div class="row tot" id="glsum">${glSumH(dr, cr)}</div>` +
+    (ERR ? `<div class="err" role="alert">${esc(t(ERR).replace("{n}", GL.ne || ""))}</div>` : "") +
+    `<div class="two"><button class="btn s" data-a="glfx">${t("awcancel")}</button><button class="btn" data-a="glsv">${t("lv_sv")}</button></div></div>`
+  );
+}
+function glSumH(dr, cr) {
+  const E = GL.E,
+    A = E && E.op ? glAuto() : [],
+    g = dr + glSum(A, "dr") - cr - glSum(A, "cr");
+  return `<span>${t("cgjdr")} ${nn(dr)}<br>${t("cgjcr")} ${nn(cr)}</span><span style="text-align:right;color:${g ? "var(--rd)" : "var(--brc)"}">${g ? t(g > 0 ? "lv_gc" : "lv_gd").replace("{a}", nn(Math.abs(g))) : dr || cr ? "✓ " + t("lv_eq") : ""}</span>`;
+}
+function glSumD() {
+  if (!GL.E || !$("glsum")) return;
+  $("glsum").innerHTML = glSumH(
+    GL.E.L.reduce((a, l) => a + (glNum(l.dr) || 0), 0),
+    GL.E.L.reduce((a, l) => a + (glNum(l.cr) || 0), 0),
+  );
+}
+// accounts that fit what is typed: by number or by name
+function glFind(v) {
+  const q = cgNrm(v),
+    S1 = new Map();
+  if (!q) return [];
+  [
+    ...glUsed(),
+    ...Object.keys(glCh().nm || {}),
+    ...GLN.map((z) => (z[0].length > 2 ? z[0].padEnd(6, "0") : "")),
+  ]
+    .filter((n) => n && !glIsTr(n))
+    .sort()
+    .forEach((n) => S1.has(n) || S1.set(n, glNa(n)));
+  return [...S1].filter(([n, m]) => (/^\d+$/.test(q) ? n.startsWith(q) : cgNrm(m).includes(q))).slice(0, 8);
+}
+function glSug(i, v) {
+  document.querySelectorAll('[id^="gls"].chips').forEach((e) => (e.innerHTML = ""));
+  const L = glFind(v);
+  if ($("gls" + i))
+    $("gls" + i).innerHTML =
+      L.length === 1 && L[0][0] === v
+        ? ""
+        : L.map(
+            ([n, m]) =>
+              `<button type="button" class="chip" data-a="glpk" data-i="${i}" data-n="${n}">${n} ${esc(m)}</button>`,
+          ).join("");
+  if ($("gln" + i)) $("gln" + i).textContent = glNo(v) ? glNa(glNo(v)) : "";
+}
+// the lines typed, checked: null and ERR when something is wrong
+function glLines(E) {
+  const L = [];
+  const no = (k, n) => {
+    ERR = k;
+    GL.ne = n || "";
+    return null;
+  };
+  for (let i = 0; i < E.L.length; i++) {
+    const l = E.L[i],
+      d = glNum(l.dr),
+      c = glNum(l.cr),
+      any = String(l.a || l.ti || "").trim() || d || c || d === null || c === null;
+    if (!any) continue;
+    const a = glNo(l.a);
+    if (!a) return no("lv_e_a", i + 1);
+    if (glIsTr(a)) return no("lv_e_t", i + 1);
+    if (d === null || c === null || d < 0 || c < 0) return no("lv_e_n", i + 1);
+    if (!d === !c) return no("lv_e_1", i + 1);
+    L.push({ a, ti: String(l.ti || "").trim(), dr: d, cr: c });
+  }
+  return L;
+}
+function glSave() {
+  const E = GL.E,
+    no = (k, n) => {
+      ERR = k;
+      GL.ne = n || "";
+    };
+  ERR = "";
+  const L = glLines(E);
+  if (!L) return;
+  S.exps = S.exps || [];
+  const now = new Date().toISOString();
+  if (E.op) {
+    if (cgLkAny()) return no("lv_e_lk");
+    const r = glRec("glo");
+    if (r) {
+      r.h = (r.h || []).concat([{ L: r.L, by: r.by, at: r.at }]).slice(-10);
+      Object.assign(r, { L, by: SES.name, at: now });
+    } else S.exps.push({ id: "glo", ty: "glo", L, by: SES.name, at: now });
+  } else {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(E.dd)) return no("lv_e_d");
+    if (glSt() && E.dd < glSt()) return no("lv_e_s", dlabel(glSt()));
+    const ex = E.id && glRec(E.id);
+    if (cgLkd(E.dd) || (ex && cgLkd(ex.dd))) return no("lv_e_lk");
+    if (!E.lb.trim()) return no("lv_e_l");
+    if (L.length < 2) return no("lv_e_2");
+    if (glSum(L, "dr") !== glSum(L, "cr")) return no("lv_e_b", nn(Math.abs(glSum(L, "dr") - glSum(L, "cr"))));
+    const v = { dd: E.dd, lb: E.lb.trim(), rf: E.rf.trim(), L };
+    if (ex) {
+      ex.h = (ex.h || [])
+        .concat([{ dd: ex.dd, lb: ex.lb, rf: ex.rf, L: ex.L, by: ex.mb || ex.by, at: ex.mt || ex.at }])
+        .slice(-10);
+      Object.assign(ex, v, { mb: SES.name, mt: now });
+    } else S.exps.push({ id: "od" + rnd(), ty: "od", ...v, by: SES.name, at: now });
+  }
+  GL.E = null;
+  toast("✓ " + t("saved"));
+  window.scrollTo(0, 0);
+}
+// a number changed or a name added
+function glChSet(o) {
+  S.exps = S.exps || [];
+  const r = glRec("acn"),
+    v = { by: SES.name, at: new Date().toISOString() };
+  if (r) Object.assign(r, o, v);
+  else S.exps.push({ id: "acn", ty: "acn", nb: {}, nm: {}, ...o, ...v });
+}
+function glNbSet(n, v) {
+  const D = glDef().map((z) => z[0]),
+    a = String(v || "").replace(/\s/g, "") || n,
+    was = glA(n),
+    c = glCh();
+  ERR = "";
+  if (a === was) return;
+  if (!/^[1-8]\d{2,7}$/.test(a) || a[0] !== n[0]) {
+    ERR = "lv_e_nb";
+    GL.ne = a;
+    return;
+  }
+  if (D.some((z) => z !== n && glA(z) === a) || (glIsTr(a) && !Object.values(CGAT).includes(n))) {
+    ERR = "lv_e_us";
+    GL.ne = a + (glNa(a) ? " " + glNa(a) : "");
+    return;
+  }
+  const nb = { ...(c.nb || {}) },
+    mv = (l) => (l.a === was ? { ...l, a } : l);
+  if (a === n) delete nb[n];
+  else nb[n] = a;
+  glChSet({ nb });
+  // what was typed by hand on the old number follows
+  (S.exps || []).forEach((e) => {
+    if ((e.ty === "od" || e.ty === "glo") && e.L.some((l) => l.a === was)) e.L = e.L.map(mv);
+  });
+  toast("✓ " + t("saved"));
+}
+// examples of entries: accounts only, the amounts are typed
+const GLEX = [
+  [
+    ["681300", "lv_ex0"],
+    ["284000", ""],
+  ],
+  [
+    ["605700", "lv_ex1"],
+    ["408100", ""],
+  ],
+  [
+    ["605000", "lv_ex2"],
+    ["462000", ""],
+  ],
+];
+// Buttons of this section. true: save and draw again; false: only draw again
+function glClick(a, b) {
+  if (!glSee()) return;
+  const z = b.dataset.z,
+    n = b.dataset.n || "",
+    top = () => window.scrollTo(0, 0),
+    E = GL.E,
+    ed = [
+      "glnew",
+      "gled",
+      "glrv",
+      "glcp",
+      "glxq",
+      "glxn",
+      "glxy",
+      "glope",
+      "glla",
+      "gllx",
+      "glsv",
+      "glpk",
+    ].concat(["glfx", "glexa", "glna", "glnx"]);
+  if (ed.includes(a) && !glEd()) return;
+  if (!["glsv", "glla", "gllx", "glpk"].includes(a)) ERR = GL.ne = "";
+  if (a === "glgo") {
+    GL = { t: "bal", a: "", ti: "", E: null, pc: "", q: "", all: 0, per: GL.per };
+    V = "cggl";
+    top();
+  } else if (a === "glback") {
+    if (GL.E) GL.E = null;
+    else if (GL.t === "acc" && GL.fb) {
+      GL.t = "bal";
+      GL.fb = 0;
+    } else V = "cgrep";
+    top();
+  } else if (a === "glt") {
+    Object.assign(GL, { t: b.dataset.v, E: null, all: 0, pc: "", q: "", ti: "", fb: 0 });
+    if (n) GL.a = n;
+  } else if (a === "glo") {
+    Object.assign(GL, { t: "acc", a: n, ti: "", all: 0, pc: "", fb: 1 });
+    top();
+  } else if (a === "glti") Object.assign(GL, { ti: n, all: 0, pc: "" });
+  else if (a === "glpc") GL.pc = GL.pc === b.dataset.k ? "" : b.dataset.k;
+  else if (a === "glall") GL.all = 1;
+  else if (a === "glr") {
+    const y = new Date().getFullYear(),
+      R0 = perR(new Date()),
+      k = b.dataset.r,
+      r =
+        k === "y"
+          ? [y + "-01-01", iso(new Date())]
+          : k === "py"
+            ? [y - 1 + "-01-01", y - 1 + "-12-31"]
+            : R0[k];
+    GL.per = { from: r[0], to: r[1], k };
+    GL.pc = "";
+  } else if (a === "glx") {
+    glExcel();
+    return;
+  } else if (a === "glpr") {
+    glPrint();
+    return;
+  } else if (a === "glnew") {
+    const st = glSt(),
+      td = iso(new Date());
+    GL.E = { dd: st > td ? st : td, lb: "", rf: "", L: [glLn(), glLn()] };
+    top();
+  } else if (a === "gled" || a === "glcp" || a === "glrv") {
+    const e = glRec(z);
+    if (!e || e.x) return;
+    const rv = a === "glrv",
+      s = (v) => (v ? String(v) : "");
+    GL.E = {
+      ...(a === "gled" ? { id: e.id } : {}),
+      dd: a === "gled" ? e.dd : iso(new Date()),
+      lb: (rv ? t("lv_rvl") + " " + glPc(e) + " · " : "") + e.lb,
+      rf: rv ? glPc(e) : e.rf || "",
+      L: e.L.map((l) => ({ a: l.a, ti: l.ti || "", dr: s(rv ? l.cr : l.dr), cr: s(rv ? l.dr : l.cr) })),
+    };
+    top();
+  } else if (a === "glxq") GL.q = z;
+  else if (a === "glxn") GL.q = "";
+  else if (a === "glxy") {
+    const e = glRec(z);
+    GL.q = "";
+    if (!e || e.x) return false;
+    if (cgLkd(e.dd)) {
+      toast("⛔ " + t("lv_e_lk"));
+      return false;
+    }
+    Object.assign(e, { x: 1, xb: SES.name, xa: new Date().toISOString() });
+    toast("✓ " + t("lv_cx"));
+    return true;
+  } else if (a === "glope") {
+    const L = glOpL().map((l) => ({
+      a: l.a,
+      ti: l.ti || "",
+      dr: l.dr ? String(l.dr) : "",
+      cr: l.cr ? String(l.cr) : "",
+    }));
+    GL.E = { op: 1, L: L.length ? L.concat(glLn()) : [glLn(), glLn(), glLn()] };
+    top();
+  } else if (a === "glfx") {
+    GL.E = null;
+    top();
+  } else if (a === "glexa" && E) {
+    const X = GLEX[+b.dataset.i];
+    E.L = X.map(([q]) => ({ ...glLn(), a: glA(q) }));
+    if (!E.lb) E.lb = t("lv_ex" + b.dataset.i);
+  } else if (a === "glla" && E) E.L.push(glLn());
+  else if (a === "gllx" && E) E.L.splice(+b.dataset.i, 1);
+  else if (a === "glpk" && E) {
+    // no redraw: the next box stays where the finger expects it
+    const i = +b.dataset.i;
+    E.L[i].a = n;
+    $("gla" + i).value = n;
+    glSug(i, n);
+    $("gls" + i).innerHTML = "";
+    return;
+  } else if (a === "glsv" && E) {
+    glSave();
+    return !ERR;
+  } else if (a === "glna") {
+    const no = glNo($("glna").value),
+      nm = $("glnn").value.trim();
+    if (!no || !nm) {
+      toast("✗ " + t("lv_e_nn"));
+      return;
+    }
+    if (glIsTr(no)) {
+      toast("✗ " + t("lv_e_t0"));
+      return;
+    }
+    glChSet({ nm: { ...(glCh().nm || {}), [no]: nm } });
+    toast("✓ " + no + " " + nm);
+    return true;
+  } else if (a === "glnx") {
+    const nm = { ...(glCh().nm || {}) };
+    delete nm[n];
+    glChSet({ nm });
+    return true;
+  }
+  return false;
+}
+// typing and choosing; true when it was one of this section's fields
+function glChange(el, d) {
+  if (d.glp !== undefined) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(el.value)) return true;
+    const p = glPer();
+    GL.per = { from: p.from, to: p.to, [d.glp]: el.value };
+    if (GL.per.to < GL.per.from) GL.per[d.glp === "from" ? "to" : "from"] = el.value;
+    R();
+    return true;
+  }
+  if (d.glf === undefined) return el.id === "glna" || el.id === "glnn";
+  const E = GL.E,
+    k = d.glf;
+  if (k === "a") {
+    Object.assign(GL, { a: el.value, ti: "", all: 0, pc: "" });
+    R();
+  } else if (k === "nb") {
+    if (glEd()) {
+      glNbSet(d.n, el.value);
+      save();
+    }
+    R();
+  } else if (E) {
+    glType(el, d);
+    if (k === "ld" || k === "lc") {
+      const v = glNum(el.value);
+      if (v) el.value = nn(v);
+    }
+  }
+  return true;
+}
+function glType(el, d) {
+  const E = GL.E,
+    l = E.L[+d.i],
+    k = d.glf;
+  if (k === "dd" || k === "lb" || k === "rf") E[k] = el.value;
+  else if (l) {
+    l[{ la: "a", lt: "ti", ld: "dr", lc: "cr" }[k]] = el.value;
+    if (k === "la") glSug(+d.i, el.value);
+    if (k === "ld" || k === "lc") glSumD();
+  }
+}
+document.addEventListener("input", (e) => {
+  const d = e.target.dataset;
+  if (d && d.glf && GL.E && /^(dd|lb|rf|l[atdc])$/.test(d.glf)) glType(e.target, d);
+});
+
+// ---- paper and Excel ----
+function glPrint() {
+  GLM = null;
+  const P = glPer(),
+    hd = (k) =>
+      `<div class="c"><b>${esc(S.cfg.name)}</b>${S.cfg.nif || S.cfg.cle ? `<div class="nif">${esc(nifTxt(S.cfg.nif, S.cfg.cle))}</div>` : "<br>"}${esc(k)}<br>${dlabel(P.from)} → ${dlabel(P.to)} · ${esc(S.cfg.cur)}</div><hr>`,
+    ft = `<p style="font-size:11px">${t("lv_conf")}</p>`,
+    td = (v, b) => `<td class="r">${b ? "<b>" : ""}${v}${b ? "</b>" : ""}</td>`;
+  if (GL.t === "acc" && GL.a) {
+    const A = glAcc(GL.a, GL.ti, P.from, P.to);
+    showHtml(
+      hd(t("lv_t_acc") + " · " + GL.a + " " + glNa(GL.a) + (GL.ti ? " · " + GL.ti : "")) +
+        `<table class="glpt"><tr>${[t("cgdate"), t("cgjlb")].map((k) => `<th>${k}</th>`).join("")}${[t("cgjdr"), t("cgjcr"), t("cgjs")].map((k) => `<th class="r">${k}</th>`).join("")}</tr><tr><td>${cgDm(P.from)}</td><td>${t("lv_op")}</td><td></td><td></td>${td(glSd(A.o))}</tr>${A.R.map((r) => `<tr><td>${cgDm(r.d)}</td><td>${esc(r.lb)}<br><span style="font-size:.85em">${esc(r.pc)}${r.ref ? " · " + esc(r.ref) : ""}</span></td>${td(r.dr ? nn(r.dr) : "")}${td(r.cr ? nn(r.cr) : "")}${td(glSd(r.bal))}</tr>`).join("")}<tr><td></td><td><b>${t("cgjtot")}</b></td>${td(nn(A.dr), 1)}${td(nn(A.cr), 1)}${td(glSd(A.f), 1)}</tr></table>` +
+        ft,
+      1,
+      null,
+      "",
+      "Grand-livre-" + GL.a + "-" + P.from + "_" + P.to,
+    );
+    return;
+  }
+  const B = glBal(P.from, P.to),
+    s = (g) => nn(B.reduce((a, z) => a + g(z), 0)),
+    c = (v) =>
+      glDC(v)
+        .map((x) => td(x))
+        .join("");
+  showHtml(
+    hd(t("lv_t_bal")) +
+      `<table class="glpt"><tr><th></th><th colspan="2" class="r">${t("lv_op")}</th><th colspan="2" class="r">${t("lv_mv")}</th><th colspan="2" class="r">${t("lv_cs")}</th></tr><tr><th>${t("lv_acct")}</th>${`<th class="r">${t("cgjdr")}</th><th class="r">${t("cgjcr")}</th>`.repeat(3)}</tr>${B.map((z) => `<tr><td><b>${esc(z.a === glGap ? "" : z.a)}</b> ${esc(glNa(z.a))}</td>${c(z.o)}${td(z.dr ? nn(z.dr) : "")}${td(z.cr ? nn(z.cr) : "")}${c(z.f)}</tr>`).join("")}<tr><td><b>${t("cgjtot")}</b></td>${[(z) => Math.max(0, z.o), (z) => Math.max(0, -z.o), (z) => z.dr, (z) => z.cr, (z) => Math.max(0, z.f), (z) => Math.max(0, -z.f)].map((g) => td(s(g), 1)).join("")}</tr></table>` +
+      ft,
+    1,
+    null,
+    "",
+    "Balance-" + P.from + "_" + P.to,
+  );
+}
+function glSheetsX() {
+  GLM = null;
+  const P = glPer(),
+    HD = (x) => ({ v: x, s: 4 }),
+    TL = (x) => ({ v: x, s: 5 }),
+    TN = (x) => ({ v: x, s: 6 }),
+    B = glBal(P.from, P.to),
+    no = (a) => (a === glGap ? "" : a),
+    pn = (v) => [Math.max(0, v), Math.max(0, -v)],
+    dc = [t("cgjdr"), t("cgjcr")],
+    six = [t("lv_op"), t("lv_mv"), t("lv_cs")].flatMap((k) => dc.map((q) => k + " · " + q)),
+    tot = (L, lead) =>
+      lead.concat(
+        [
+          (z) => pn(z.o)[0],
+          (z) => pn(z.o)[1],
+          (z) => z.dr,
+          (z) => z.cr,
+          (z) => pn(z.f)[0],
+          (z) => pn(z.f)[1],
+        ].map((g) => TN(L.reduce((a, z) => a + g(z), 0))),
+      ),
+    s1 = [
+      [{ v: S.cfg.name, s: 7 }, S.cfg.nif || S.cfg.cle ? nifTxt(S.cfg.nif, S.cfg.cle) : ""],
+      [t("lv_t_bal"), dlabel(P.from) + " -> " + dlabel(P.to) + " · " + S.cfg.cur],
+      [t("lv_conf")],
+      [],
+      [t("lv_acct"), t("lv_name")].concat(six).map(HD),
+      ...B.map((z) => [no(z.a), glNa(z.a), ...pn(z.o), z.dr, z.cr, ...pn(z.f)]),
+      tot(B, ["", TL("TOTAL")]),
+    ],
+    s2 = [
+      [
+        t("lv_acct"),
+        t("lv_name"),
+        t("cgdate"),
+        "Journal",
+        t("lv_pcn"),
+        t("cgref"),
+        t("lv_ti"),
+        t("cgjlb"),
+        ...dc,
+        t("cgjs"),
+      ].map(HD),
+    ],
+    third = (re) => {
+      const o = [[t("lv_acct"), t("lv_ti")].concat(six).map(HD)],
+        L = B.filter((z) => re.test(z.a)).flatMap((z) =>
+          glAcc(z.a, "", P.from, P.to).T.map((q) => ({ ...q, a: z.a })),
+        );
+      L.sort((a, b) => (a.a + cgNrm(a.n) < b.a + cgNrm(b.n) ? -1 : 1)).forEach((q) =>
+        o.push([q.a, q.n || t("lv_noti"), ...pn(q.o), q.dr, q.cr, ...pn(q.f)]),
+      );
+      o.push(tot(L, ["", TL("TOTAL")]));
+      return o;
+    };
+  B.forEach((z) => {
+    const A = glAcc(z.a, "", P.from, P.to),
+      nm = glNa(z.a);
+    s2.push([no(z.a), nm, dlabel(P.from), "", "", "", "", t("lv_op"), "", "", A.o]);
+    A.R.forEach((r) =>
+      s2.push([no(z.a), nm, dlabel(r.d), r.j, r.pc, r.ref, r.ti, r.lb, r.dr || "", r.cr || "", r.bal]),
+    );
+    s2.push(["", "", "", "", "", "", "", TL("TOTAL " + no(z.a)), TN(A.dr), TN(A.cr), TN(A.f)]);
+  });
+  const w6 = [15, 15, 15, 15, 15, 15];
+  return [
+    [t("lv_t_bal"), t("lv_t_acc"), t("lv_cus"), t("lv_sup")],
+    [s1, s2, third(/^41/), third(/^40/)],
+    [
+      [12, 38, ...w6],
+      [11, 30, 12, 9, 16, 14, 24, 50, 15, 15, 16],
+      [12, 34, ...w6],
+      [12, 34, ...w6],
+    ],
+  ];
+}
+function glExcel() {
+  try {
+    const [n, s, w] = glSheetsX(),
+      P = glPer(),
+      u = URL.createObjectURL(xlsxBlob(n, s, w, [{}, { fz: 1, z: 1 }, { fz: 1 }, { fz: 1 }])),
+      a = document.createElement("a");
+    a.href = u;
+    a.download = "cigale-grand-livre-" + P.from + "_" + P.to + ".xlsx";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast("✓ xlsx");
+  } catch (e) {
+    toast("✗ xlsx");
+  }
+}
+
+// ============================================================================
 // 27. Search, account menu, light or dark, charts (v111); stands here so that it exists at the first drawing
 // ============================================================================
 // Buttons of this section carry data-ui (they change nothing in the data); the app's own actions stay data-a (24).
@@ -29318,6 +30723,12 @@ document.addEventListener("click", async (e) => {
       save();
       R();
     }
+    return;
+  }
+  if (a.startsWith("gl")) {
+    const r = glClick(a, b);
+    if (r) save();
+    if (r !== undefined) R();
     return;
   }
   if (a.startsWith("kp")) {
@@ -31065,6 +32476,7 @@ document.addEventListener("change", (e) => {
     R();
     return;
   }
+  if (glChange(el, d)) return;
   if (isShop() && kpChange(el, d)) return;
   if (isSvc() && svChange(el, d)) return;
   if (d.ptn !== undefined) {

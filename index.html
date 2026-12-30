@@ -9972,7 +9972,8 @@ function calc(x, extra) {
       const tx = !!(l.t && on && !l.tour),
         strip = !!(l.t && on0 && !l.tour && c.ttc && !l.rm),
         base = Math.round(l.q * (strip ? l.p / (1 + r) : l.p)),
-        v = tx ? Math.round(base * r) : 0;
+        // services and shops: a price typed with VAT is what the client pays, to the franc (85 000, never 84 999)
+        v = !tx ? 0 : strip && isSvc() ? Math.round(l.q * l.p) - base : Math.round(base * r);
       ht += base;
       tva += v;
       return { ...l, tx, base, v };

@@ -85,7 +85,7 @@ begin
       raise exception 'cigale: month locked' using errcode = '42501';
     end if;
   elsif ty = 'yr' then
-    if (n->'is') is distinct from (o->'is') and public.cg_locked(new.company_id, (n->>'y') || '-12') then
+    if ((n->'is') is distinct from (o->'is') or (n->'st') is distinct from (o->'st')) and public.cg_locked(new.company_id, (n->>'y') || '-12') then
       raise exception 'cigale: month locked' using errcode = '42501';
     end if;
   elsif ty = 'glo' then

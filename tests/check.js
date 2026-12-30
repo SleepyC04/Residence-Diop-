@@ -35,6 +35,15 @@ function markers() {
   ok("code", "each data- marker is read in one place", Object.keys(n).length > 5 && !two.length, two);
 }
 
+// Two functions with the same name: the browser keeps the last one without a word (a shop's crApply had replaced the
+// hotel's, and changing a room did nothing any more)
+function names() {
+  const n = {};
+  for (const m of HTML.matchAll(/^(?:async )?function (\w+)/gm)) n[m[1]] = (n[m[1]] || 0) + 1;
+  const two = Object.keys(n).filter((k) => n[k] > 1);
+  ok("code", "each function has its own name", Object.keys(n).length > 100 && !two.length, two);
+}
+
 async function open(b, size, role) {
   const c = await b.newContext({
       viewport: { width: size[0], height: size[1] },
@@ -100,7 +109,7 @@ const tap = async (p, sel) => {
 // types like a person: the box is emptied, filled with the keyboard, then left
 async function type(p, sel, v) {
   const l = p.locator(sel).first();
-  if (/^\d{4}-/.test(v)) await l.fill(v);
+  if (/^\d{4}-|^\d\d:\d\d$/.test(v)) await l.fill(v);
   else {
     await l.fill("");
     await l.pressSequentially(v);
@@ -465,6 +474,404 @@ async function grenier(p, who) {
   ok(who, "Grenier, the count says one is missing", (await left()) === 17 && !!m && m.ls[0].w === 18, m);
 }
 
+// A company in services and trade: a client, a quote, its invoice, a payment; nothing of a hotel on its screens
+async function services(b, screen, role) {
+  const who = screen + ", services, " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await p.evaluate(() => {
+      Object.assign(S.cfg, { name: "Essai Services", btype: "svc", tvaAcct: 1, ttc: 0 });
+      S.menu = JSON.parse(JSON.stringify(SVM));
+      S.cats = SVC.slice();
+      S.rooms = [];
+      S.cloud.co = "essai";
+      V = "tabs";
+      R();
+    });
+    const nav = await p.evaluate(() =>
+      [...document.querySelectorAll("nav > button")].filter((e) => e.offsetParent).map((e) => e.dataset.v),
+    );
+    ok(who, "clients in the menu, no bookings", nav.includes("cli") && !nav.includes("res"), nav);
+    await p.locator("nav [data-v=cli]").click();
+    await wait(p);
+    await tap(p, "main [data-a=svcn]");
+    await type(p, "[data-clf=n]", "Kaba BTP");
+    await type(p, "[data-clf=nif]", "123456789");
+    await type(p, "[data-clf=tel]", "620000000");
+    await tap(p, "[data-a=svcs]");
+    ok(
+      who,
+      "client saved",
+      (await p.evaluate(() => kept().clis.map((c) => [c.n, c.nif, c.tel].join()))).join() ===
+        "Kaba BTP,123456789,620000000",
+    );
+    await tap(p, "[data-a=svcq]");
+    await type(p, "[data-qf=ob]", "Pose de deux climatiseurs");
+    await type(p, "#svn", "Installation");
+    await type(p, "#svq", "2");
+    await type(p, "#svp", "500000");
+    await tap(p, "[data-a=svl]");
+    await tap(p, "[data-a=svqm] >> nth=2");
+    let q = await p.evaluate(() => kept().quos.map((z) => [z.label, !!z.ci, z.items.length, calc(z).tot]));
+    // (2 x 500 000 + 250 000) + 18 %
+    ok(who, "quote saved with its lines and VAT", q.join() === "Kaba BTP,true,2,1475000", q);
+    ok(who, "a quote is no sale and no debt", (await p.evaluate(() => cliOwed(S.clis[0]))) === 0);
+    await tap(p, "[data-a=svqp]");
+    const doc = await p.evaluate(() => $("rb").textContent);
+    ok(
+      who,
+      "the printed quote names the client, the tax number and the subject",
+      ["DEVIS", "Kaba BTP", "123456789", "climatiseurs", "1 475 000"].every((z) =>
+        doc.replace(/[\u00a0\u202f]/g, " ").includes(z),
+      ),
+      doc.slice(0, 300),
+    );
+    const pdf = await p.evaluate(async () => {
+      const u = new Uint8Array(await buildInvoicePdf(quoDoc(quo())).arrayBuffer());
+      return Array.from(u, (c) => String.fromCharCode(c)).join("");
+    });
+    ok(
+      who,
+      "its PDF has a place to sign and no hotel words",
+      /Bon pour accord/.test(pdf) && !/jour r/.test(pdf),
+    );
+    await p.click("#rc .rcx");
+    await wait(p);
+    await tap(p, "[data-a=svqi]");
+    ok(
+      who,
+      "the accepted quote opens the client's bill",
+      await p.evaluate(() => V === "tab" && tab().ci === S.clis[0].id && due(tab()) === 1475000),
+    );
+    if (role === "admin") {
+      await tap(p, "main [data-a=ivgo]:not([data-ok])");
+      await tap(p, "main [data-a=ivgo][data-ok]");
+      const r = await p.evaluate(() => {
+        const k = kept();
+        return [k.tabs.length, k.rec.length, k.rec[0].inv, k.rec[0].cl.nif, invLeft(S.rec[0])];
+      });
+      ok(who, "invoice made, still to pay", r.join() === "0,1,1,123456789,1475000", r);
+      ok(who, "the client owes the invoice", (await p.evaluate(() => cliOwed(S.clis[0]))) === 1475000);
+      await tap(p, "#ipb");
+      await type(p, "#ipa", "475000");
+      await tap(p, "[data-a=ivsave]");
+      ok(
+        who,
+        "part payment taken off what the client owes",
+        (await p.evaluate(() => cliOwed(S.clis[0]))) === 1000000,
+      );
+      await p.evaluate(() => ($("rc").style.display = "none"));
+      await go(p, "set");
+      ok(
+        who,
+        "no partner of another company",
+        !(await p.evaluate(() => /Fagan|Zenab/.test($("app").innerHTML))),
+      );
+      await p.evaluate(() => (SETG = "biz"));
+      await go(p, "set");
+      await tap(p, "main [data-a=pta]");
+      await type(p, "[data-ptn]", "Associé Un");
+      ok(
+        who,
+        "own partner saved with an account",
+        await p.evaluate(
+          () =>
+            kept().cfg.ptn[0].n === "Associé Un" && assocs()[0].acc === "462001" && METS().includes("assoc"),
+        ),
+      );
+    } else {
+      const tot = await p.evaluate(() => Math.round(due(tab())));
+      await type(p, "#pa", String(tot));
+      await tap(p, "[data-a=ap]");
+      await tap(p, "[data-a=close]:not([data-ok])");
+      await tap(p, "[data-a=close][data-ok]");
+      ok(
+        who,
+        "paid at once, closed, nothing owed",
+        await p.evaluate(() => kept().rec.length === 1 && cliOwed(S.clis[0]) === 0),
+      );
+    }
+    ok(who, "the quote says invoiced", (await p.evaluate(() => quoSt(S.quos[0]))) === "inv");
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
+// A shop with the Grenier add-on: Colony sells (credit, invoice, delivery note), Grenier holds the stock and says what
+// runs short, Cigale shows the sale; one stock underneath, and not the hotel's kitchen stock
+async function store(b, screen, role) {
+  const who = screen + ", Grenier store " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await p.evaluate(() => {
+      Object.assign(S.cfg, { name: "Essai Magasin", btype: "shop", tvaDirect: 0, ttc: 1 });
+      Object.assign(S, { menu: [], cats: [], rooms: [], prds: [], stks: [] });
+      S.cloud.co = "essai";
+      S.cloud.add = ["cigale", "grenier"];
+      S.clis = [{ id: "c1", n: "Hôtel Essai", wh: 1, at: "2027-01-01T08:00:00.000Z" }];
+      const at = "2027-01-01T08:00:00.000Z";
+      S.prds = [
+        { id: "p1", n: "Oignons", u: "kg", p: 10000, p2: 8500, pc: 6000, min: 80, pkn: "sac", pkq: 25, at },
+      ];
+      S.stks = [{ id: "s1", ty: "cnt", at, by: "A", ls: [{ pid: "p1", q: 100, c: 6000 }] }];
+      V = "tabs";
+      R();
+    });
+    const nav = () =>
+        p.evaluate(() =>
+          [...document.querySelectorAll("nav > button")]
+            .filter((e) => e.offsetParent)
+            .map((e) => e.dataset.v)
+            .join(),
+        ),
+      low = () =>
+        p.evaluate(() => (document.querySelector("#apps .apn") || { textContent: "0" }).textContent),
+      ad = role === "admin";
+    ok(
+      who,
+      "Colony has no stock page any more",
+      (await nav()) === (ad ? "tabs,cli,rec,rep,set" : "tabs,cli,rec"),
+      await nav(),
+    );
+    ok(who, "nothing runs short yet", (await low()) === "0", await low());
+    await tap(p, "main [data-a=nb]");
+    await tap(p, "[data-a=kpadd]");
+    await p.selectOption("main [data-clp]", "c1");
+    await wait(p);
+    await tap(p, "[data-a=kppk]");
+    await tap(p, "main [data-a=ivgo]:not([data-ok])");
+    await tap(p, "main [data-a=ivgo][data-ok]");
+    const r = await p.evaluate(() => [S.rec[0].snap.tot, invLeft(S.rec[0]), (KM = null) || kpS(S.prds[0]).q]);
+    ok(who, "sold on credit, stock down", r[0] === r[1] && r[0] > 0 && r[2] === 100 - r[0] / 8500, r);
+    const iv = await p.evaluate(() => $("rb").innerText);
+    ok(who, "an invoice for the customer", /(FACTURE|INVOICE)/.test(iv) && /Hôtel Essai/.test(iv), iv);
+    await p.click("#blb");
+    await wait(p);
+    const bl = await p.evaluate(() => $("rb").innerText);
+    ok(
+      who,
+      "a delivery note with the quantities and no price",
+      /(LIVRAISON|DELIVERY)/.test(bl) && /Oignons/.test(bl) && /kg/.test(bl) && !/8.500|GNF/.test(bl),
+      bl,
+    );
+    await p.click("#rc .rcx");
+    await wait(p);
+    ok(who, "Colony says that something runs short", (await low()) === "1", await low());
+    await tap(p, "[data-app=grenier]");
+    ok(
+      who,
+      "Grenier opens on the stock, with its own menu",
+      (await nav()) === (ad ? "gss,gsin,gscnt,gsord" : "gss,gsord") &&
+        (await p.evaluate(() => /75/.test($("kpr").innerText) && !grOn())),
+      await nav(),
+    );
+    await tap(p, "nav [data-v=gsord]");
+    ok(who, "what to reorder", await p.evaluate(() => KP.v === "ord" && /Oignons/.test($("app").innerText)));
+    if (ad) {
+      await tap(p, "nav [data-v=gsin]");
+      await p.evaluate(() => kpDl(S.prds[0]));
+      await p.evaluate(() => R());
+      await type(p, "[data-kpd=q]", "4");
+      await type(p, "[data-kpd=c]", "150000");
+      await tap(p, "[data-a=kpds]");
+      ok(who, "a delivery fills the stock again", (await low()) === "0", await low());
+      await tap(p, "nav [data-v=gscnt]");
+      await type(p, "[data-kpd=n]", "170");
+      await tap(p, "[data-a=kpcs]");
+      ok(who, "counted", (await p.evaluate(() => ((KM = null), kpS(S.prds[0]).q))) === 170);
+      ok(
+        who,
+        "Cigale counts the sale once",
+        await p.evaluate(() => {
+          const d = wday();
+          return cgSales(d, d).ttc === S.rec[0].snap.tot;
+        }),
+        await p.evaluate(() => cgSales(wday(), wday())),
+      );
+    }
+    await tap(p, "[data-app=colony]");
+    ok(
+      who,
+      "back to the sales",
+      await p.evaluate(() => V === "tabs" && !document.documentElement.classList.contains("gs")),
+    );
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
+// Shops with stock: products, a delivery by the carton, sales at both prices, credit, a cancelled receipt, a count
+async function shop(b, screen, role) {
+  const who = screen + ", shop " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await p.evaluate(() => {
+      Object.assign(S.cfg, { name: "Essai Boutique", btype: "shop", tvaDirect: 0, ttc: 1 });
+      S.menu = [];
+      S.cats = [];
+      S.rooms = [];
+      S.cloud.co = "essai";
+      S.clis = [{ id: "c1", n: "Salon Bah", wh: 1, at: "2027-01-01T08:00:00.000Z" }];
+      V = "tabs";
+      R();
+    });
+    const nav = () =>
+        p.evaluate(() =>
+          [...document.querySelectorAll("nav > button")]
+            .filter((e) => e.offsetParent)
+            .map((e) => e.dataset.v),
+        ),
+      q = (n) =>
+        p.evaluate((n) => ((KM = null), [kpS(S.prds.find((z) => z.n === n)).q, S.stks.length].join()), n);
+    ok(
+      who,
+      "stock in the menu",
+      (await nav()).includes("stk") && !(await nav()).includes("res"),
+      await nav(),
+    );
+    if (role === "admin") {
+      await p.locator("nav [data-v=stk]").click();
+      await wait(p);
+      await tap(p, "main [data-a=kpnew]");
+      for (const [k, v] of [
+        ["n", "Savon"],
+        ["c", "Soins"],
+        ["p", "15 000"],
+        ["p2", "12000"],
+        ["q0", "10"],
+        ["pc", "8000"],
+        ["min", "5"],
+      ])
+        await type(p, `[data-kpp=${k}]`, v);
+      await tap(p, "summary:has-text('Carton')");
+      await p.selectOption("[data-kpp=pkn]", "ctn");
+      await wait(p);
+      await type(p, "[data-kpp=pkq]", "24");
+      await tap(p, "[data-a=kpsv]:not([data-n])");
+      ok(who, "product saved with its opening stock", (await q("Savon")) === "10,1", await q("Savon"));
+      await tap(p, "main [data-a=kpin]");
+      await type(p, "[data-kpd=q]", "2");
+      await type(p, "[data-kpd=c]", "240000");
+      await type(p, "[data-kpd=fr]", "48000");
+      await tap(p, "[data-a=kpds]");
+      // 10 at 8 000 and 48 at 10 000 + 1 000 of transport
+      ok(
+        who,
+        "delivery of 2 cartons: 48 units, average cost with transport",
+        await p.evaluate(() => kpS(S.prds[0]).q === 58 && Math.round(kpS(S.prds[0]).a) === 10483),
+        await p.evaluate(() => kpS(S.prds[0])),
+      );
+    } else
+      await p.evaluate(() => {
+        S.prds = [
+          {
+            id: "p1",
+            n: "Savon",
+            c: "Soins",
+            u: "pce",
+            p: 15000,
+            p2: 12000,
+            min: 5,
+            pc: 8000,
+            pkn: "ctn",
+            pkq: 24,
+            at: "2027-01-01T08:00:00.000Z",
+          },
+        ];
+        S.stks = [
+          {
+            id: "s1",
+            ty: "cnt",
+            at: "2027-01-01T08:00:00.000Z",
+            by: "A",
+            ls: [{ pid: "p1", q: 58, c: 8000 }],
+          },
+        ];
+        save();
+        R();
+      });
+    await p.locator("nav [data-v=tabs]").click();
+    await wait(p);
+    await tap(p, "main [data-a=nb]");
+    await type(p, "#kpq", "sav");
+    await tap(p, "[data-a=kpadd]");
+    await tap(p, "[data-a=kpp]");
+    ok(who, "retail price", (await p.evaluate(() => due(tab()))) === 30000);
+    await type(p, "[data-kpl=p]", "14000");
+    await tap(p, "main [data-a=ap]");
+    let r = await p.evaluate(() => {
+      const k = kept();
+      return [k.tabs.length, k.rec.length, k.rec[0].snap.tot, k.rec[0].snap.ls[0].q, $("rc").style.display];
+    });
+    ok(who, "paid in full: receipt made at once, at the agreed price", r.join() === "0,1,28000,2,flex", r);
+    ok(who, "stock down after the sale", (await q("Savon")).startsWith("56,"), await q("Savon"));
+    await p.click("#rc .rcx");
+    await wait(p);
+    await tap(p, "main [data-a=nb]");
+    await tap(p, "[data-a=kpadd]");
+    ok(who, "no credit without a customer", (await p.locator("main [data-a=ivgo]").count()) === 0);
+    await p.selectOption("main [data-clp]", "c1");
+    await wait(p);
+    ok(who, "wholesale customer, wholesale price", (await p.evaluate(() => due(tab()))) === 12000);
+    await tap(p, "[data-a=kppk]");
+    await type(p, "#pa", "88000");
+    await tap(p, "main [data-a=ap]");
+    await tap(p, "main [data-a=ivgo]:not([data-ok])");
+    await tap(p, "main [data-a=ivgo][data-ok]");
+    r = await p.evaluate(() => [S.rec[0].inv, S.rec[0].snap.tot, invLeft(S.rec[0]), cliOwed(S.clis[0])]);
+    ok(who, "a carton sold on credit, part paid", r.join() === "1,288000,200000,200000", r);
+    ok(who, "goods sold on credit left the stock", (await q("Savon")).startsWith("32,"), await q("Savon"));
+    if (role === "admin") {
+      await tap(p, "#ipb");
+      await type(p, "#ipa", "50000");
+      await tap(p, "[data-a=ivsave]");
+      ok(who, "credit payment", (await p.evaluate(() => cliOwed(S.clis[0]))) === 150000);
+      const d = await p.evaluate(() => kpFig(wday(), wday()));
+      ok(who, "profit = sales less average cost", d.s === 316000 && Math.round(d.c) === 272552, d);
+      await tap(p, "#vdb");
+      await p.locator("main textarea, main input").last().fill("essai");
+      await p.evaluate(() => (ER.reason = "essai"));
+      await p.evaluate(() => document.querySelector("[data-a=vok]").click());
+      await wait(p);
+      ok(
+        who,
+        "a cancelled receipt puts the goods back",
+        (await q("Savon")).startsWith("56,"),
+        await q("Savon"),
+      );
+      await p.evaluate(() => ($("rc").style.display = "none"));
+      await p.locator("nav [data-v=stk]").click();
+      await wait(p);
+      await tap(p, "main [data-a=kpcnt]");
+      await type(p, "[data-kpd=n]", "50");
+      await tap(p, "[data-a=kpcs]");
+      ok(who, "the count sets the stock", (await q("Savon")).startsWith("50,"), await q("Savon"));
+      await go(p, "rep");
+      await go(p, "set");
+    } else {
+      await p.evaluate(() => ($("rc").style.display = "none"));
+      await p.locator("nav [data-v=stk]").click();
+      await wait(p);
+      await tap(p, "main [data-a=kpo]");
+      const tx = await p.evaluate(() => $("app").textContent);
+      ok(
+        who,
+        "seller sees the stock, not the buying price",
+        tx.includes("32") && !/Coût moyen|Valeur du stock|Modifier/.test(tx),
+        tx,
+      );
+    }
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
 async function run(b, screen, role) {
   const who = screen + ", " + role;
   let p;
@@ -489,14 +896,915 @@ async function run(b, screen, role) {
   if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
 }
 
+// a shop with Cigale: a delivery is entered once and is right in the stock, the tills and the accounts
+async function shopCig(b, screen, role) {
+  const who = screen + ", shop + Cigale " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await p.evaluate(() => {
+      Object.assign(S.cfg, { name: "Essai Boutique", btype: "shop", tvaDirect: 0, ttc: 1 });
+      S.menu = [];
+      S.cats = [];
+      S.rooms = [];
+      S.cloud.co = "essai";
+      S.clis = [{ id: "c1", n: "Salon Bah", tel: "620000000", at: "2027-01-01T08:00:00.000Z" }];
+      S.prds = [
+        {
+          id: "p1",
+          n: "Savon",
+          u: "pce",
+          p: 15000,
+          p2: 12000,
+          min: 5,
+          pc: 8000,
+          at: "2027-01-01T08:00:00.000Z",
+        },
+      ];
+      S.stks = [
+        { id: "s1", ty: "cnt", at: "2027-01-01T08:00:00.000Z", by: "A", ls: [{ pid: "p1", q: 10, c: 8000 }] },
+      ];
+      save();
+      R();
+    });
+    // the same figures everywhere: Reports, Cigale's result, the journals and the stock itself
+    const same = (what) =>
+      p
+        .evaluate(() => {
+          KM = null;
+          const a = "2027-01-01",
+            z = wday(),
+            n = (x) => Math.round(x),
+            js = cgJournals(a, z).flatMap((q) => q[1]),
+            co = cgOuts(a, z, 1).reduce((s, l) => s + l.amt, 0);
+          let db = 0,
+            cr = 0,
+            c6 = 0;
+          js.forEach((l) => {
+            db += l[8];
+            cr += l[9];
+            if (/^6/.test(String(l[4]))) c6 += l[8] - l[9];
+          });
+          return { db: n(db), cr: n(cr), c6: n(c6), co: n(co), n: js.length };
+        })
+        .then((r) =>
+          ok(
+            who,
+            what + ": journals balanced, same costs",
+            r.n && Math.abs(r.db - r.cr) < 2 && Math.abs(r.c6 - r.co) < 2,
+            r,
+          ),
+        );
+    if (role !== "admin") {
+      // the accountant and the viewer read everything and change nothing
+      for (const v of ["tabs", "stk", "rep", "cig", "cgexp", "cgmon", "cgrep", "cgbud"]) await go(p, v);
+      await go(p, "stk");
+      const n = await p.locator("main [data-a=kpin]:visible, main [data-a=kpnew]:visible").count();
+      ok(who, "no button to change the stock", n === 0, n);
+      const x = await p.evaluate(() => $("app").textContent);
+      ok(who, "stock value shown", x.replace(/\s/g, "").includes("80000"), x.slice(0, 300));
+      ok(who, "no error in the page", !p.errs.length, p.errs);
+      return;
+    }
+    const pos = () => p.evaluate(() => cigPos(wday(), wday()).cash.fin);
+    const c0 = await pos();
+    await p.locator("nav [data-v=stk]").click();
+    await wait(p);
+    await tap(p, "main [data-a=kpin]");
+    await type(p, "[data-kpd=sup]", "Grossiste Madina");
+    if (!(await p.locator("[data-kpd=q]").count())) await tap(p, "[data-a=kpda]");
+    await type(p, "[data-kpd=q]", "20");
+    await type(p, "[data-kpd=c]", "9000");
+    await type(p, "[data-kpd=fr]", "20000");
+    await tap(p, '[data-a=kpdp][data-w="part"]');
+    await type(p, "[data-kpd=pa]", "60000");
+    await tap(p, "[data-a=kpds]");
+    let r = await p.evaluate(() => {
+      const s = S.stks.find((z) => z.ty === "in");
+      return [s && s.cg, S.exps.filter((e) => e.stk === s.id).length, s && kpDue(s), kpS(S.prds[0]).q];
+    });
+    ok(who, "delivery part paid: invoice, payment and transport", r.join() === "1,3,120000,30", r);
+    ok(who, "cash down by what was paid", c0 - (await pos()) === 80000, [c0, await pos()]);
+    await same("after a delivery");
+    // the line made by the delivery is changed on the delivery only
+    const id = await p.evaluate(() => S.exps.find((e) => e.stk && e.ty !== "inv").id);
+    r = await p.evaluate((id) => {
+      cigClick("cgo", { dataset: { z: id } });
+      R();
+      return [
+        $("app").querySelectorAll("[data-a=kpdo]").length,
+        $("app").querySelectorAll("[data-a=cgs]").length,
+      ];
+    }, id);
+    ok(who, "a delivery's payment is locked in Cigale", r[0] > 0, r);
+    // pay the rest from the delivery
+    await p.evaluate(() => {
+      V = "stk";
+      KP.v = "dlv";
+      KP.sid = S.stks.find((z) => z.ty === "in").id;
+      R();
+    });
+    await type(p, "#kpya", "120 000");
+    await tap(p, "[data-a=kpsp]");
+    r = await p.evaluate(() => [
+      kpDue(S.stks.find((z) => z.ty === "in")),
+      cgSup().reduce((s, z) => s + z.bal, 0),
+    ]);
+    ok(who, "supplier paid in full", r.join() === "0,0", r);
+    await same("after paying the supplier");
+    // sold on credit, paid back later by the customer
+    await p.locator("nav [data-v=tabs]").click();
+    await wait(p);
+    await tap(p, "main [data-a=nb]");
+    await tap(p, "[data-a=kpadd]");
+    await tap(p, "[data-a=kpp]");
+    await p.selectOption("main [data-clp]", "c1");
+    await wait(p);
+    await tap(p, "main [data-a=ivgo]:not([data-ok])");
+    await tap(p, "main [data-a=ivgo][data-ok]");
+    const c1 = await pos();
+    await tap(p, "#ipb");
+    await type(p, "#ipa", "10000");
+    await tap(p, "[data-a=ivsave]");
+    ok(who, "a credit paid back is in the till", (await pos()) - c1 === 10000, [c1, await pos()]);
+    r = await p.evaluate(() => {
+      const a = wday(),
+        d = kpFig(a, a),
+        k = kept();
+      return [d.s, Math.round(d.c), k.crps.length, (k.rec[0].pays || []).filter((q) => q.cr).length];
+    });
+    // 10 at 8 000 and 20 at 9 000 + 1 000 of transport
+    ok(who, "sales and cost of the goods", r[0] === 30000 && r[1] === 18667 && r[2] === 1, r);
+    await same("after a sale on credit");
+    // the delivery is cancelled: everything it wrote goes with it, the payment made later too or it is said
+    await p.evaluate(() => {
+      $("rc").style.display = "none";
+      V = "stk";
+      KP.v = "dlv";
+      KP.sid = S.stks.find((z) => z.ty === "in").id;
+      R();
+    });
+    await tap(p, "[data-a=kpxin]");
+    await tap(p, ".btn[data-a=kpxin][style]");
+    r = await p.evaluate(() => {
+      const s = S.stks.find((z) => z.ty === "in");
+      KM = null;
+      return [!!s.x, S.exps.filter((e) => e.stk === s.id && !e.x).length, kpS(S.prds[0]).q];
+    });
+    ok(who, "a cancelled delivery takes its lines back", r.join() === "true,0,8", r);
+    await same("after cancelling the delivery");
+    // a product list pasted from Excel or a notebook
+    await p.evaluate(() => {
+      KP = KP0();
+      V = "stk";
+      R();
+    });
+    await p.locator("main [data-a=kpimp]").first().click();
+    await wait(p);
+    await p.fill(
+      "#kpi",
+      "Produit\tPrix détail\tPrix gros\tPrix achat\tQuantité\nCrème\t25 000\t22 000\t15 000\t4\nSavon\t1\t1\t1\t1",
+    );
+    await tap(p, "[data-a=kpir]");
+    await tap(p, "[data-a=kpig]");
+    r = await p.evaluate(() => {
+      const z = S.prds.find((q) => q.n === "Crème");
+      KM = null;
+      return z ? [S.prds.length, z.p, z.p2, kpS(z).q, Math.round(kpS(z).a)] : S.prds;
+    });
+    ok(who, "list pasted, known product left alone", r.join() === "2,25000,22000,4,15000", r);
+    await same("after the list");
+    // months of receipts are kept packed and read back whole
+    r = await p.evaluate(() => {
+      const x = S.rec[0],
+        s = JSON.stringify(x);
+      for (let i = 0; i < 300; i++) {
+        const d = new Date(Date.UTC(2026, 6, 1 + (i % 150), 10)),
+          z = JSON.parse(s);
+        Object.assign(z, {
+          no: iso(d).replace(/-/g, "") + "-ZZ-" + i,
+          id: "old" + i,
+          at: d.toISOString(),
+          ts: d.toISOString(),
+          _s: 1,
+        });
+        delete z.inv;
+        S.rec.push(z);
+        S.cloud.h["rec|" + z.no] = cj(z);
+      }
+      recSort();
+      save();
+      const parts = Object.keys(localStorage).filter((k) => k.startsWith(KEY + "-r-")).length;
+      return [S.rec.length, kept().rec.length, parts];
+    });
+    ok(who, "old receipts packed", r[0] === 301 && r[2] > 1, r);
+    await p.reload();
+    await p.clock.runFor(1000);
+    const n = await p.evaluate(() => S.rec.length);
+    ok(who, "every receipt back after opening again", n === 301, n);
+    for (const v of ["tabs", "stk", "rep", "set", "cig", "cgexp", "cgmon", "cgrep", "cgbud", "cgfut"]) {
+      await go(p, v);
+      const w = await p.evaluate(
+        () => ($("app").textContent.match(/chambre|nuitée|hôtel|touristique|petit.déj/i) || [""])[0],
+      );
+      ok(who, "no hotel word on " + v, !w, w);
+    }
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+// Every kind of business (section 32): chosen in the set-up, every page drawn in both languages
+async function kinds(b, screen, role) {
+  const who = screen + ", kinds of business";
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    const all = await p.evaluate(() => {
+      S.menu = JSON.parse(DEF).menu;
+      return Object.keys(GNS);
+    });
+    for (const k of all) {
+      await p.evaluate(() => {
+        S.cfg.setup = "todo";
+        S.cloud.co = "essai";
+        S.rooms = [];
+        WZ = 0;
+        R();
+      });
+      await tap(p, `[data-a=wzt][data-v="${k}"]`);
+      await tap(p, "[data-a=wzn]");
+      const r = await p.evaluate(() => {
+        const o = [],
+          mods = [...document.querySelectorAll("[data-gnm]")].map((e) => +e.checked).join("");
+        S.cfg.setup = "done";
+        Object.assign(S.cfg, { name: "Essai", rsc: [{ id: "r1", n: "Fatou" }] });
+        S.clis = [{ id: "c1", n: "Mariam Sow", tel: "620000000", gr: "A", at: "1" }];
+        S.rdvs = [{ id: "a1", d: iso(new Date()), h: "10:00", du: 30, ci: "c1", rs: "r1", st: "", at: "1" }];
+        S.plns = [
+          {
+            id: "p1",
+            ci: "c1",
+            n: "Mois",
+            a: 100000,
+            t: 1,
+            ev: "m",
+            d0: "2026-12-05",
+            to: "",
+            ds: [],
+            dl: 5,
+            at: "1",
+          },
+        ];
+        S.jobs = [
+          {
+            id: "j1",
+            no: "1",
+            n: "Essai long",
+            ci: "c1",
+            d0: "2027-01-10",
+            d1: "2027-01-12",
+            am: 900000,
+            rs: "r1",
+            at: "1",
+          },
+        ];
+        S.quos = [];
+        const see = (n) => {
+          R();
+          const x = $("app").textContent + document.querySelector("nav").textContent,
+            w =
+              x.match(/undefined|NaN|\[[a-zA-Z]{1,2}\]|\b(gn|gna|gnp|gnj|gnc|kp|cl|sv|qt)_\w+/) ||
+              x.match(/chambre|nuitée|touristique|petit.déj/i),
+            sc = document.documentElement;
+          if (w) o.push(S.cfg.lang + " " + n + ": " + w[0]);
+          if (sc.scrollWidth > sc.clientWidth + 1) o.push(n + ": too wide " + sc.scrollWidth);
+        };
+        for (const lg of ["fr", "en"]) {
+          S.cfg.lang = lg;
+          for (const v of [
+            "tabs",
+            "cli",
+            "rec",
+            "rep",
+            "set",
+            "stk",
+            "agd",
+            "job",
+            "abo",
+            "cigday",
+            "cgmon",
+            "cgrep",
+          ]) {
+            gnTop();
+            V = v;
+            see(v);
+          }
+          CLE = { id: "c1" };
+          V = "cld";
+          see("client");
+          for (const [v, g] of [
+            ["agd", () => (GA.id = "a1")],
+            ["agd", () => (GA.w = { ci: "", d: "2027-01-21", h: "10:00", du: 30, rs: "" })],
+            ["job", () => (GJ.id = "j1")],
+            ["job", () => (GJ.w = { ci: "c1" })],
+            ["abo", () => (GP.id = "p1")],
+            ["abo", () => (GP.w = { ci: "", ev: "t", ds: [{ k: "1", d: "2027-02-01", a: 5 }], dl: 5, t: 1 })],
+          ]) {
+            gnTop();
+            g();
+            V = v;
+            see(v + " page");
+          }
+        }
+        S.cfg.lang = "fr";
+        gnTop();
+        S.tabs = [];
+        return { o, mods, b: S.cfg.btype, m: S.menu.length };
+      });
+      ok(who, k + ": every page, in French and English", !r.o.length, r.o.slice(0, 4));
+    }
+    // back to a hotel: nothing of the other kinds stays on the screen
+    await p.evaluate(() => {
+      S.cfg.setup = "todo";
+      WZ = 0;
+      R();
+    });
+    await tap(p, "[data-a=wzt][data-v=hotel]");
+    const h = await p.evaluate(() => {
+      S.cfg.setup = "done";
+      V = "agd";
+      R();
+      return [
+        V,
+        S.cfg.sect,
+        isSvc(),
+        $("nmore").hidden,
+        S.menu.length === JSON.parse(DEF).menu.length,
+      ].join();
+    });
+    ok(who, "back to a hotel", h === "tabs,,false,true,true", h);
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
+async function sector(p, k) {
+  await p.evaluate((k) => {
+    S.rooms = [];
+    S.cloud.co = "essai";
+    S.menu = JSON.parse(DEF).menu;
+    gnPick(k);
+    Object.assign(S.cfg, { name: "Essai", tvaAcct: 1, tvaDirect: 1, ttc: 0, setup: "done" });
+    S.clis = [
+      { id: "c1", n: "Aïssata Barry", tel: "620000001", gr: "6e A", at: "1" },
+      { id: "c2", n: "Ibrahima Camara", tel: "620000002", gr: "6e A", at: "1" },
+      { id: "c3", n: "Fanta Keïta", gr: "5e B", at: "1" },
+    ];
+    V = "tabs";
+    save();
+    R();
+  }, k);
+}
+// the menu: straight on it, or under "Plus" on a phone
+async function menu(p, v) {
+  if (await p.locator(`nav [data-v=${v}]`).isVisible()) await p.locator(`nav [data-v=${v}]`).click();
+  else {
+    await p.locator("#nmore").click();
+    await p.locator(`#mn [data-v=${v}]`).click();
+  }
+  await wait(p);
+}
+
+// A school: one class billed in one go, a payment, a statement; an appointment nobody planned
+async function school(b, screen, role) {
+  const who = screen + ", school, " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await sector(p, "ecole");
+    await menu(p, "abo");
+    await tap(p, "main [data-a=gnpn]");
+    await p.selectOption("[data-gnp=ci]", "g:6e A");
+    await type(p, "[data-gnp=n]", "Scolarité 2027");
+    await type(p, "[data-gnp=a]", "500 000");
+    if (await p.locator("[data-gnp=t]").count()) await p.selectOption("[data-gnp=t]", "0");
+    await type(p, "[data-gnp=d0]", "2026-12-31");
+    await tap(p, "[data-a=gnpv]");
+    let r = await p.evaluate(() => kept().plns.map((z) => [z.ci, z.n, z.a, z.ev, z.t].join()));
+    ok(
+      who,
+      "fees saved for the class, not for the others",
+      r.join(";") === "c1,Scolarité 2027,500000,m,0;c2,Scolarité 2027,500000,m,0",
+      r,
+    );
+    // 31 December only: the next one is on 31 January
+    ok(who, "one month to bill each", (await p.evaluate(() => gnDue(iso(new Date())).length)) === 2);
+    await tap(p, "[data-a=gnpg]");
+    ok(who, "nothing billed at the first tap", (await p.evaluate(() => kept().rec.length)) === 0);
+    await tap(p, "[data-a=gnpg]");
+    r = await p.evaluate(() =>
+      kept()
+        .rec.map((z) => [z.label, z.inv, z.snap.tot, z.pk, z.dl].join())
+        .sort(),
+    );
+    ok(
+      who,
+      "two invoices, to pay in 10 days",
+      r.join(";") ===
+        "Aïssata Barry,1,500000,2026-12,2027-01-21;Ibrahima Camara,1,500000,2026-12,2027-01-21" ||
+        r.join(";") ===
+          "Aïssata Barry,1,500000,2026-12,2027-01-10;Ibrahima Camara,1,500000,2026-12,2027-01-10",
+      r,
+    );
+    ok(who, "nothing left to bill", (await p.evaluate(() => gnDue(iso(new Date())).length)) === 0);
+    ok(
+      who,
+      "different invoice numbers",
+      (await p.evaluate(() => new Set(S.rec.map((z) => z.no)).size)) === 2,
+    );
+    await menu(p, "cli");
+    ok(who, "students, in the menu too", /Élèves/.test(await p.locator("nav [data-v=cli]").textContent()));
+    await tap(p, `[data-a=gncg][data-w="5e B"]`);
+    ok(who, "the list of one class", (await p.locator("#clr .rli").count()) === 1);
+    await tap(p, `[data-a=gncg][data-w=""]`);
+    await tap(p, "[data-a=svco][data-id=c1]");
+    await tap(p, "main [data-a=ivo]");
+    await tap(p, "#ipb");
+    await type(p, "#ipa", "200000");
+    await tap(p, "[data-a=ivsave]");
+    r = await p.evaluate(() => [cliOwed(cliOf("c1")), kept().crps.length, kept().crps[0].a].join());
+    ok(who, "part of the fees paid", r === "300000,1,200000", r);
+    await p.click("#rc .rcx");
+    await p.evaluate(() => {
+      CLE = { id: "c1" };
+      V = "cld";
+      R();
+    });
+    await tap(p, "[data-a=gncs]");
+    r = (await p.evaluate(() => $("rb").textContent)).replace(/[\u00a0\u202f]/g, " ");
+    ok(
+      who,
+      "statement: billed, paid, balance",
+      ["500 000", "200 000", "300 000", "Aïssata"].every((z) => r.includes(z)),
+      r,
+    );
+    await p.click("#rc .rcx");
+    // the invoice cancelled: the month can be billed again
+    r = await p.evaluate(() => {
+      const z = S.rec.find((q) => q.ci === "c2");
+      z.void = 1;
+      const n = gnDue(iso(new Date()))
+        .map((q) => q.p.ci + q.z.k)
+        .join();
+      delete z.void;
+      return n;
+    });
+    ok(who, "a cancelled invoice is to bill again", r === "c22026-12", r);
+    r = await p.evaluate(() =>
+      [gnMon("2027-01-31", 1), gnMon("2027-01-31", 2), gnMon("2028-02-29", 12)].join(),
+    );
+    ok(who, "the 31st, in shorter months", r === "2027-02-28,2027-03-31,2029-02-28", r);
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
+// A builder: a site from its quote, billed in part, with a Cigale expense, and its margin
+async function site(b, screen, role) {
+  const who = screen + ", builder, " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await sector(p, "btp");
+    await menu(p, "job");
+    await tap(p, "main [data-a=gnjn]");
+    await type(p, "[data-gnj=n]", "Villa Barry");
+    await p.selectOption("[data-gnj=ci]", "c1");
+    await wait(p);
+    await type(p, "[data-gnj=am]", "11 800 000");
+    await type(p, "[data-gnj=pl]", "Kipé");
+    await tap(p, "[data-a=gnjs]");
+    let r = await p.evaluate(() =>
+      kept()
+        .jobs.map((z) => [z.n, z.ci, z.am, z.pl, z.no].join())
+        .join(),
+    );
+    ok(who, "site saved", r === "Villa Barry,c1,11800000,Kipé,2027-AW-001", r);
+    await tap(p, "[data-a=gnjp][data-w='30']");
+    await tap(p, "[data-a=gnjb]");
+    r = await p.evaluate(() => [V, tab().jb === S.jobs[0].id, calc(tab()).tot, tab().items[0].n].join());
+    ok(
+      who,
+      "30 % of the agreed price, taxes included",
+      r === "tab,true,3540000,Avancement 30 % · Villa Barry",
+      r,
+    );
+    await tap(p, "main [data-a=ivgo]:not([data-ok])");
+    await tap(p, "main [data-a=ivgo][data-ok]");
+    ok(
+      who,
+      "invoice made and joined to the site",
+      await p.evaluate(() => kept().rec[0].jb === S.jobs[0].id && kept().rec[0].inv === 1),
+    );
+    await p.click("#rc .rcx");
+    await menu(p, "job");
+    await tap(p, "main [data-a=gnjo]");
+    if (role === "admin") {
+      await tap(p, "main [data-a=gnjx]");
+      await type(p, "[data-cg=amt]", "1000000");
+      await p.selectOption("[data-cg=cat]", "marc");
+      await tap(p, "main [data-a=cgs]");
+      if (await p.locator("main [data-a=cgpn]").count()) await tap(p, "main [data-a=cgpn]");
+      r = await p.evaluate(() => [V, kept().exps[0].jb === S.jobs[0].id, gnFigs()[S.jobs[0].id].exp].join());
+      ok(who, "expense entered in Cigale from the site, back on it", r === "job,true,1000000", r);
+      // 3 540 000 / 1.18 = 3 000 000, less 1 000 000
+      r = (await p.evaluate(() => $("app").textContent)).replace(/[\u00a0\u202f]/g, " ");
+      ok(who, "margin", r.includes("Marge2 000 000"), r.slice(0, 900));
+    } else {
+      r = await p.evaluate(() => $("app").textContent);
+      ok(who, "no cost nor margin for staff", !/Marge|Coûts/.test(r), r.slice(0, 300));
+    }
+    await tap(p, "[data-a=gnjz]");
+    ok(who, "asked first while something is left to bill", await p.evaluate(() => !kept().jobs[0].end));
+    await tap(p, "[data-a=gnjz]");
+    ok(who, "site finished", await p.evaluate(() => !!kept().jobs[0].end));
+    // a quote becomes a site
+    r = await p.evaluate(() => {
+      quoNew(cliOf("c2"));
+      const q = quo();
+      q.ob = "Clôture";
+      svPut(q, { n: "Mur", p: 1000000, t: 1, q: 1 });
+      R();
+      return !!quo().no;
+    });
+    await tap(p, "main [data-a=gnjq]");
+    r = await p.evaluate(() => [V, gnJob(GJ.id).n, gnJob(GJ.id).am, gnJob(GJ.id).ci].join());
+    ok(who, "a site opened from a quote", r === "job,Clôture,1180000,c2", r);
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
+// A garage: an appointment, the car's bill with labour and a part, goods taken from the stock for a repair
+async function garage(b, screen, role) {
+  const who = screen + ", garage, " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await sector(p, "garage");
+    await p.evaluate(() => {
+      S.cfg.rsc = [{ id: "r1", n: "Sékou" }];
+      S.prds = [{ id: "p1", n: "Filtre", p: 80000, t: 1, u: "pce", at: "1" }];
+      S.stks = [
+        { id: "s1", ty: "cnt", at: "2027-01-02T08:00:00.000Z", ls: [{ pid: "p1", q: 10, c: 50000 }] },
+      ];
+      save();
+      R();
+    });
+    await menu(p, "agd");
+    await tap(p, "main [data-a=gnan]");
+    await type(p, "[data-gna=nm]", "Client de passage");
+    await type(p, "[data-gna=h]", "10:00");
+    await type(p, "[data-gna=wh]", "Vidange");
+    await p.selectOption("[data-gna=rs]", "r1");
+    await tap(p, "[data-a=gnas]");
+    let r = await p.evaluate(() =>
+      kept()
+        .rdvs.map((z) => [z.nm, z.d, z.h, z.wh, z.p, z.rs].join())
+        .join(),
+    );
+    ok(who, "appointment saved", r === "Client de passage,2027-01-21,10:00,Vidange,80000,r1", r);
+    await tap(p, "main [data-a=gnan]");
+    await p.selectOption("[data-gna=ci]", "c1");
+    await wait(p);
+    await type(p, "[data-gna=h]", "10:15");
+    await p.selectOption("[data-gna=rs]", "r1");
+    await tap(p, "[data-a=gnas]");
+    ok(
+      who,
+      "same mechanic, same time: asked first",
+      await p.evaluate(() => kept().rdvs.length === 1 && !!GA.ck),
+    );
+    await tap(p, "[data-a=gnas][data-ok]");
+    ok(who, "saved anyway", (await p.evaluate(() => kept().rdvs.length)) === 2);
+    await tap(p, "main [data-a=gnao]");
+    await tap(p, "[data-a=gnak]");
+    r = await p.evaluate(() =>
+      [
+        V,
+        tab().id === "a" + S.rdvs[0].id,
+        tab()
+          .items.map((l) => l.n + l.p)
+          .join("+"),
+      ].join(),
+    );
+    ok(who, "arrived: the sale is ready", r === "tab,true,Vidange80000", r);
+    await tap(p, "main [data-a=kpadd]");
+    r = await p.evaluate(() => S.menu.findIndex((m) => m.n === "Diagnostic"));
+    await tap(p, `main [data-a=gnm][data-i="${r}"]`);
+    r = await p.evaluate(() =>
+      kept()
+        .tabs[0].items.map((l) => [l.n, l.p, l.q, l.pid || ""].join())
+        .join(";"),
+    );
+    ok(
+      who,
+      "a part and labour on the same sale",
+      r === "Vidange,80000,1,;Filtre,80000,1,p1;Diagnostic,150000,1,",
+      r,
+    );
+    if (role === "admin") {
+      await p.evaluate(() => {
+        S.jobs = [{ id: "j1", no: "1", n: "Toyota RC 1234", ci: "c1", am: 0, at: "1" }];
+        KP = { ...KP0(), v: "prd", id: "p1" };
+        OPN.kpls = 1;
+        V = "stk";
+        R();
+      });
+      await p.fill("#kplq", "2");
+      await p.selectOption("#kplw", "6");
+      await p.selectOption("#kplj", "j1");
+      await tap(p, "[data-a=kplo]");
+      r = await p.evaluate(() => [kpS(kpOf("p1")).q, kept().stks[1].jb, gnFigs().j1.gd].join());
+      ok(who, "two parts taken from the stock for a repair", r === "8,j1,100000", r);
+    }
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
+// Who only looks: sees the pages of section 32, and no button that changes anything
+async function look(b, screen, role) {
+  const who = screen + ", every kind, " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await p.evaluate(() => {
+      gnPick("garage");
+      S.cfg.md.rec = 1;
+      S.rdvs = [{ id: "a1", d: iso(new Date()), h: "10:00", du: 30, nm: "X", st: "", at: "1" }];
+      S.clis = [{ id: "c1", n: "Y", tel: "620000000", at: "1" }];
+      S.plns = [
+        { id: "p1", ci: "c1", n: "Mois", a: 100000, t: 1, ev: "m", d0: "2027-01-05", ds: [], dl: 5, at: "1" },
+      ];
+      S.jobs = [{ id: "j1", no: "1", n: "Z", am: 900000, at: "1" }];
+    });
+    const r = await p.evaluate(() => {
+      const o = [],
+        ed = /^(gnan|gnae|gnas|gnak|gnam|gnax|gnp[1egnsvx]|gnt[ax]|gnj[bensvxzq]|gnra|gnrx|svc[nesxqt])$/,
+        see = (n) => {
+          R();
+          document.querySelectorAll("main [data-a]").forEach((e) => {
+            if (e.offsetParent && ed.test(e.dataset.a)) o.push(n + ":" + e.dataset.a);
+          });
+          if (document.querySelector("main [data-gna],main [data-gnp],main [data-gnj],main [data-gnm]"))
+            o.push(n + ": field");
+        };
+      for (const [v, g] of [
+        ["agd", () => 0],
+        ["agd", () => (GA.id = "a1")],
+        ["agd", () => (GA.w = { d: "", h: "" })],
+        ["job", () => 0],
+        ["job", () => (GJ.id = "j1")],
+        ["abo", () => 0],
+        ["abo", () => (GP.id = "p1")],
+      ]) {
+        gnTop();
+        g();
+        V = v;
+        see(v);
+        if (V !== v) o.push(v + " not shown");
+      }
+      const n0 = cj([S.rdvs, S.plns, S.jobs, S.rec]);
+      gnTop();
+      GP.id = "p1";
+      GA.id = "a1";
+      GJ.id = "j1";
+      ["gnp1", "gnps", "gnpx", "gnpx", "gnam", "gnak", "gnjz", "gnjz", "gnjv"].forEach((a) =>
+        gnClick(a, { dataset: { k: "2027-01", w: "no" } }),
+      );
+      if (cj([S.rdvs, S.plns, S.jobs, S.rec]) !== n0) o.push("changed");
+      return o;
+    });
+    ok(who, "sees everything, changes nothing", !r.length, r);
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
+// The books of a services company, by hand: opening balances, an entry, equipment, a month's payroll, its taxes, the year.
+// Then the same pages for the accountant, who reads and changes nothing
+async function ledger(b, screen, role) {
+  const who = screen + ", books " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await p.evaluate((role) => {
+      Object.assign(S.cfg, { name: "Essai Services", btype: "svc", tvaDirect: 1 });
+      S.cloud.co = "essai";
+      const y = wday().slice(0, 4),
+        at = y + "-01-02T10:00:00.000Z";
+      S.cig = { id: "cfg", start: y + "-01-01", open: { cash: 2000000, bank: 10000000 } };
+      S.cig.sal = {
+        cfg: {},
+        st: [{ id: "s1", n: "Bah Aminata", base: 2000000, cn: 1, ct: "CDI", m: "bank" }],
+        mo: {},
+      };
+      S.exps = [
+        {
+          id: "a1",
+          no: "1",
+          d: y + "-01-01",
+          cat: "invt",
+          amt: 5900000,
+          tva: 900000,
+          m: "bank",
+          payee: "Groupe",
+          at,
+        },
+        { id: "a2", no: "2", d: y + "-01-01", cat: "entr", amt: 300000, m: "cash", payee: "Garage", at },
+      ];
+      if (role !== "admin")
+        S.exps.push({
+          id: "od1",
+          ty: "od",
+          dd: y + "-01-01",
+          lb: "Essai",
+          rf: "",
+          L: [
+            { a: "658000", ti: "", dr: 1000, cr: 0 },
+            { a: "401100", ti: "X", dr: 0, cr: 1000 },
+          ],
+          by: "A",
+          at,
+        });
+      save();
+      R();
+    }, role);
+    await go(p, "cgrep");
+    await tap(p, "main [data-a=glgo]");
+    const right = (what) =>
+      p
+        .evaluate(() => {
+          const y = wday().slice(0, 4),
+            a = y + "-01-01",
+            z = y + "-12-31",
+            Y = acYear(+y),
+            c = {};
+          glAll(z).forEach((r) => (c[r.pc] = (c[r.pc] || 0) + r.dr - r.cr));
+          return {
+            piece: Object.keys(c).filter((k) => Math.round(c[k])),
+            chk: glChecks(a, z)
+              .slice(0, 2)
+              .map((q) => !!q[0]),
+            ot: glRes(a, z).ot,
+            bil: Math.round(Y.N.BZ.v - Y.N.DZ.v - ((Y.N.GAP || {}).v || 0)),
+            flx: Y.gap,
+          };
+        })
+        .then((r) =>
+          ok(
+            who,
+            what + ": the books agree",
+            !r.piece.length && r.chk.every(Boolean) && !r.ot && !r.bil && !r.flx,
+            r,
+          ),
+        );
+    if (role !== "admin") {
+      for (const k of ["bal", "acc", "yr", "dmu", "pay", "im", "ent", "open", "num"]) {
+        await tap(p, `main .gltb [data-v=${k}]`);
+        const n = await p
+          .locator(
+            ["glnew", "gled", "glxq", "glope", "glna", "acin", "acpv", "acds", "acwa", "acys"]
+              .map((q) => `main [data-a=${q}]:visible`)
+              .join(","),
+          )
+          .count();
+        ok(who, k + ": nothing to change", !n, n);
+      }
+      await right("read only");
+      ok(who, "no error in the page", !p.errs.length, p.errs);
+      return;
+    }
+    // opening balances
+    await tap(p, "main .gltb [data-v=open]");
+    await tap(p, "main [data-a=glope]");
+    await type(p, "#gla0", "101");
+    await type(p, "#glc0", "12M");
+    await tap(p, "main [data-a=glsv]");
+    ok(who, "opening balances", await p.evaluate(() => !glBal(glSt(), wday()).some((z) => z.a === glGap)));
+    // an entry: refused while it does not balance, then kept
+    await tap(p, "main .gltb [data-v=ent]");
+    await tap(p, "main [data-a=glnew]");
+    await type(p, "#gled", await p.evaluate(() => wday()));
+    await type(p, "#glel", "Facture à recevoir");
+    await type(p, "#gla0", "605700");
+    await type(p, "#gld0", "250 000");
+    await type(p, "#gla1", "408100");
+    await type(p, "#glc1", "200 000");
+    await tap(p, "main [data-a=glsv]");
+    ok(who, "an entry that does not balance is refused", await p.evaluate(() => !glOds().length));
+    await type(p, "#glc1", "250 000");
+    await tap(p, "main [data-a=glsv]");
+    ok(
+      who,
+      "an entry by hand is kept",
+      await p.evaluate(() => glOds().length === 1 && glOds()[0].L[1].cr === 250000),
+    );
+    await right("entry");
+    // equipment from the expense that paid it
+    await tap(p, "main .gltb [data-v=im]");
+    await tap(p, "main [data-a=acin][data-z=a1]");
+    await tap(p, "main [data-a=acis]");
+    ok(
+      who,
+      "equipment kept",
+      await p.evaluate(() => acIms().length === 1 && acIms()[0].v === 5000000 && !acWait().length),
+    );
+    await right("equipment");
+    // payroll and taxes of the month
+    await p.evaluate(() => {
+      AC.mo = wday().slice(0, 7);
+    });
+    await tap(p, "main .gltb [data-v=pay]");
+    await tap(p, "main [data-a=acpv]");
+    ok(who, "payroll kept", await p.evaluate(() => acPays().length === 1 && acPays()[0].L[0].br === 2500000));
+    await right("payroll");
+    await tap(p, "main .gltb [data-v=dmu]");
+    await tap(p, "main [data-a=acds]");
+    ok(who, "taxes marked as declared", await p.evaluate(() => !!glRec("dmu" + AC.mo).dn));
+    ok(
+      who,
+      "the VAT of a declared month goes to VAT due",
+      await p.evaluate(() => {
+        const mo = AC.mo,
+          q = glRec("dmu" + mo).dn.T,
+          L = glAll(acMe(mo)).filter((r) => r.j === "TV"),
+          v = (a) => L.filter((r) => r.a === glA(a)).reduce((x, r) => x + r.dr - r.cr, 0);
+        return v("443000") === q.col && v("445000") === -q.ded && v("444100") === q.ded - q.col;
+      }),
+    );
+    for (const k of ["dmu", "yr", "pay"]) {
+      await tap(p, `main .gltb [data-v=${k}]`);
+      ok(
+        who,
+        k + ": says that an accountant must check",
+        (await p.locator("main .acn:visible").count()) === 1,
+      );
+    }
+    await tap(p, "main .gltb [data-v=yr]");
+    await type(p, "#ac-is", "100 000");
+    await tap(p, "main [data-a=acys]");
+    ok(who, "tax of the year kept", await p.evaluate(() => acYr(+wday().slice(0, 4)).is === 100000));
+    await right("year");
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
 (async () => {
   markers();
+  names();
   const b = await chromium.launch(),
-    jobs = Object.keys(SCREENS).flatMap((s) =>
-      ["admin", "staff", "bar", "barsup", "rooms"].map((r) => [s, r]),
-    );
+    jobs = Object.keys(SCREENS)
+      .flatMap((s) => ["admin", "staff", "bar", "barsup", "rooms"].map((r) => [run, s, r]))
+      .concat([
+        [services, "phone", "admin"],
+        [services, "tablet", "staff"],
+        [shop, "phone", "admin"],
+        [shop, "tablet", "staff"],
+        [store, "phone", "admin"],
+        [store, "tablet", "staff"],
+        [shopCig, "phone", "admin"],
+        [shopCig, "tablet", "accountant"],
+        [shopCig, "phone", "viewer"],
+        [kinds, "phone", "admin"],
+        [kinds, "tablet", "admin"],
+        [school, "phone", "admin"],
+        [school, "tablet", "staff"],
+        [site, "phone", "admin"],
+        [site, "tablet", "staff"],
+        [garage, "phone", "admin"],
+        [garage, "tablet", "staff"],
+        [look, "phone", "accountant"],
+        [look, "tablet", "viewer"],
+        [ledger, "phone", "admin"],
+        [ledger, "tablet", "accountant"],
+        [ledger, "phone", "viewer"],
+      ]);
+  // ONLY=garage,site node tests/check.js: only these, while working. A release needs the whole run
+  if (process.env.ONLY) {
+    const w = process.env.ONLY.split(",");
+    jobs.splice(0, jobs.length, ...jobs.filter((j) => w.includes(j[0].name)));
+  }
   const next = async () => {
-    for (let j; (j = jobs.shift());) await run(b, ...j);
+    for (let j; (j = jobs.shift());) await j[0](b, j[1], j[2]);
   };
   await Promise.all([next(), next(), next()]);
   await b.close();

@@ -4511,6 +4511,127 @@ button.smc {
   font: inherit;
   cursor: pointer;
 }
+.kpgm > summary {
+  list-style: none;
+}
+.kpgm > summary::-webkit-details-marker {
+  display: none;
+}
+.kpst {
+  align-self: end;
+  padding-bottom: 12px;
+  font-size: 14px;
+}
+.kpoi {
+  flex: none;
+  width: 92px;
+  text-align: right;
+}
+.kpoi input {
+  text-align: right;
+}
+.kpoi .mut {
+  font-size: 12px;
+}
+/* the camera button in a search box, and the page that reads a barcode */
+.srch .scb,
+.scb {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 42px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ac);
+  cursor: pointer;
+}
+.scb svg,
+.srch .scb svg {
+  position: static;
+  color: inherit;
+}
+.scw {
+  position: relative;
+}
+.scw input {
+  padding-right: 48px;
+}
+#scn {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  color: #fff;
+}
+#scn .scv {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+#scn video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#scn .scf {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(80%, 420px);
+  aspect-ratio: 2 / 1;
+  transform: translate(-50%, -50%);
+  border: 3px solid #fff;
+  border-radius: 14px;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45);
+}
+#scn .scf.ok {
+  border-color: #5fd38d;
+}
+#scn .sct {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+}
+#scn .sct button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font: 600 15px var(--ff);
+  cursor: pointer;
+}
+#scn .scm {
+  flex: none;
+  max-height: 62%;
+  overflow: auto;
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--card);
+  color: var(--tx);
+}
+#scn .scm > p {
+  margin: 0;
+  text-align: center;
+}
+#scn .scm > * {
+  max-width: 560px;
+  margin-inline: auto;
+}
 .kpv .mut {
   display: block;
   font-size: 13px;
@@ -5701,6 +5822,8 @@ let S = {
   clis: [],
   quos: [],
   prds: [],
+  pcos: [],
+  stqs: [],
   stks: [],
   crps: [],
   rdvs: [],
@@ -10073,6 +10196,7 @@ const ACCA = [
   "kpdo",
   "kpall",
   "kpor",
+  "kppo",
   "kpsup",
   "svco",
   "svb",
@@ -12371,7 +12495,7 @@ const GRLG = (sz) =>
     )
     .join("")}</g></svg>`;
 // how many products are running short, shown beside Grnier in the list of the apps
-const grLowN = () => (isGre() ? kpL().filter(kpLow).length : grSee() ? grItems().filter(grState).length : 0);
+const grLowN = () => (isGre() ? kpL().filter(kpNeed).length : grSee() ? grItems().filter(grState).length : 0);
 // The apps of the person signed in. With Grnier, only the one in use shows at the top and its name opens the list; with
 // Colony and Cigale alone (Résidence Diop), the two names side by side stay as they are.
 const swApps = () =>
@@ -25928,7 +26052,7 @@ function cfgMerge(b, l, r) {
       rv = r[k],
       mine = bv === undefined ? lv !== undefined && cj(lv) !== cj(d[k]) : cj(lv) !== cj(bv),
       v =
-        mine && k === "md" && rv
+        mine && (k === "md" || k === "kpld") && rv
           ? mergeKeys(bv, lv, rv)
           : mine && k === "rsc" && rv
             ? mergeList((z) => z.id, bv || [], lv || [], rv)
@@ -27128,7 +27252,7 @@ function R() {
       (b.dataset.g || "") !== (gm ? "1" : gs ? "2" : "") ||
       (gs &&
         (GSV[b.dataset.v] !== undefined
-          ? !isGre() || (!kpAd() && (b.dataset.v === "gsin" || b.dataset.v === "gscnt"))
+          ? !isGre() || (!kpSell() && (b.dataset.v === "gsin" || b.dataset.v === "gscnt"))
           : !grOn() || (!!GRTY[b.dataset.v] && !grCan()))) ||
       (gm && !cigOn()) ||
       (b.dataset.v === "set" && !ad) ||
@@ -27147,7 +27271,8 @@ function R() {
     b.classList.toggle(
       "on",
       b.dataset.v === V ||
-        (inGs() && GSV[b.dataset.v] === (["in", "cnt", "ord"].includes(KP.v) ? KP.v : "")) ||
+        (inGs() &&
+          GSV[b.dataset.v] === (KP.v === "po" ? "ord" : ["in", "cnt", "ord"].includes(KP.v) ? KP.v : "")) ||
         (V === "tab" && b.dataset.v === (tab() && tab().type === "room" && !isBar() ? "res" : "tabs")) ||
         ((V === "edit" || V === "ivpay") && b.dataset.v === "rec") ||
         (V === "sub" && b.dataset.v === "set") ||
@@ -27559,6 +27684,9 @@ const SVK = [
     // products and stock movements of a shop (section 29)
     ["prd", "prds"],
     ["stk", "stks"],
+    // orders to suppliers, and what an employee counted or received, until the owner confirms it
+    ["pco", "pcos"],
+    ["stq", "stqs"],
     // payments on what was sold on credit, one record each (crdApply)
     ["crp", "crps"],
     // appointments, regular billing and files (section 32)
@@ -28139,6 +28267,16 @@ function svChange(el, d) {
 //                       entered it there by hand
 //                   cnt a count: ls [{pid, q, c}], the quantity really there (c: buying price, first count only)
 //                   out goods lost: ls [{pid, q}], why
+//                   A delivery of an order carries po (the order), and ms [{pid, o ordered, q, bd}] for what was
+//                   missing or damaged; q is what arrived in good condition, the only part put in stock and paid.
+//                   What an employee wrote and the owner confirmed carries rq, cb (who wrote it); its id is "s" + rq,
+//                   so two devices confirming it make one record. A line counted earlier has its own time, t
+//   "pco" (S.pcos)  one per order to a supplier, by admins: d, sup, ls [{pid, q}], eta when the delay is known; x =
+//                   cancelled, end 1 = the rest will not come. What is still on the way is worked out from the
+//                   deliveries (kpPoR). No amount in it: everyone reads it
+//   "stq" (S.stqs)  one per count or delivery written by an employee: ty cnt | in, ls [{pid, q, bd, ex, t}], d, sup, ref,
+//                   po; ok {at, by} once the owner confirmed it, x {at, by} when it is to do again. It changes nothing
+//                   in the stock before that, and has no amount in it
 //   "crp" (S.crps)  one per payment on something sold on credit, written by whoever takes the money: no and rid (the
 //                   receipt and its bill id), m, a, ts, by, wd/vd/as like any payment, x {at, by} = cancelled by an
 //                   admin. crdApply puts them in the receipt's pays (cr = the record), so everything else sees a normal
@@ -28147,7 +28285,7 @@ function svChange(el, d) {
 // made offline or cancelled later is always right. Goods leave when the receipt is made (r.at) and come back when it
 // is cancelled. The value of the stock and the cost of what is sold use the average buying price.
 // The buttons of this section start with "kp" (kpClick), its fields are data-kpl (sale), data-kpp (product),
-// data-kpd (delivery, count, loss).
+// data-kpd (delivery, count, loss), data-kpo (order).
 Object.assign(L.fr, {
   stk: "Stock",
   gs_modc: "Ventes, factures et clients",
@@ -28360,7 +28498,7 @@ Object.assign(L.fr, {
   kp_impp: "prix manquant, laissé",
   kp_ord: "Liste de commande",
   kp_ordh:
-    "Ce qui est bas ou finira bientôt, avec de quoi tenir {n} jours, selon vos ventes des 30 derniers jours.",
+    "Ce qui est bas ou finira bientôt, avec de quoi tenir {n} jours après la livraison. Vos ventes des 30 derniers jours, sans les jours de rupture, et sans ce qui est déjà en route.",
   kp_ord0: "Rien à commander pour l’instant.",
   kp_dl: "encore {n} j environ",
   kp_ord1: "Commander",
@@ -28368,6 +28506,95 @@ Object.assign(L.fr, {
   kp_ordi: "Marchandises arrivées",
   kp_ordn: "Autres produits",
   kp_ordt: "Bonjour, je voudrais commander :",
+  kp_need: "À commander",
+  kp_way: "En route",
+  kp_wayt: "Commandes en route",
+  kp_wayq: "{n} en route",
+  kp_od: "commandé le {d}",
+  kp_onp: "{n} produits",
+  kp_on1: "1 produit",
+  kp_eta: "attendu le {d}",
+  kp_late: "En retard",
+  kp_prt: "Reste à venir",
+  kp_anw: "Arrivé, à confirmer",
+  kp_po: "Commande",
+  kp_poo: "Commandé",
+  kp_por: "Reçu",
+  kp_pow: "Manque",
+  kp_poc: "Vérifier l’arrivée",
+  kp_pox: "Annuler la commande",
+  kp_poxr: "Le reste ne viendra pas",
+  kp_poxc: "Toucher encore pour confirmer",
+  kp_poxd: "Commande annulée",
+  kp_poxe: "Commande terminée",
+  kp_pod: "Terminée",
+  kp_pows: "Renvoyer par WhatsApp",
+  kp_osv: "Commande enregistrée, en route",
+  kp_osv2: "Commandé autrement",
+  kp_osup: "Écrivez le fournisseur de cette commande.",
+  kp_oqt: "Écrivez au moins une quantité.",
+  kp_oad: "Ajouter un autre produit",
+  kp_oest: "Environ, au dernier prix d’achat",
+  kp_old: "Livre en (jours)",
+  kp_oldm: "{n} j en moyenne",
+  kp_ooq: "à commander",
+  kp_oout: "rupture {n} j sur 30",
+  kp_aok: "Reçu en bon état",
+  kp_abd: "Abîmé",
+  kp_amis: "Il manque {n}",
+  kp_abad: "{n} abîmé, pas mis en stock ni compté dans le prix",
+  kp_afull: "Tout est là",
+  kp_a0: "Rien n’est arrivé : il n’y a pas de réception à enregistrer.",
+  kp_msq: "Écrivez la quantité reçue (0 si rien) : {n}",
+  kp_mst: "Manquant ou abîmé",
+  kp_msw: "Le dire au fournisseur",
+  kp_msm: "Bonjour, à la livraison du {d} :",
+  kp_msa: "{n} manquant",
+  kp_msb: "{n} abîmé",
+  kp_sc: "Scanner un code-barres",
+  kp_scw: "Placez le code-barres dans le cadre.",
+  kp_scl: "Préparation de l’appareil photo…",
+  kp_sce:
+    "L’appareil photo n’est pas autorisé. Autorisez-le pour Colony dans les réglages de l’appareil, puis réessayez.",
+  kp_scn: "Le lecteur n’a pas pu se charger. Vérifiez la connexion internet et réessayez.",
+  kp_scu: "Aucun produit ne porte ce code :",
+  kp_scs: "Demandez au responsable de l’ajouter à un produit.",
+  kp_scc: "Créer ce produit",
+  kp_sca: "Ou c’est un produit déjà dans la liste :",
+  kp_scr: "Scanner encore",
+  kp_sct: "Lampe",
+  kp_scz: "Fermer",
+  kp_scd: "Code-barres ajouté à {n}",
+  kp_bcd: "Ce code-barres est déjà sur un autre produit.",
+  kp_xs: "Périme bientôt",
+  kp_xo: "Périmé",
+  kp_xl: "Dates de péremption",
+  kp_xb: "avant le {d}",
+  kp_xp: "périmé le {d}",
+  kp_xr: "Au rythme des ventes, environ {n} ne seront pas vendus à temps.",
+  kp_few: "{n} à compter",
+  kp_fewh: "Les produits comptés il y a le plus longtemps. Écrivez ce qu’il y a vraiment.",
+  kp_csend: "Envoyer au responsable",
+  kp_csent: "Envoyé. Le responsable doit confirmer.",
+  kp_cwait: "Le stock ne change qu’après la confirmation du responsable.",
+  kp_qt: "À confirmer",
+  kp_qth: "Compté ou reçu par un employé. Rien ne change dans le stock avant votre accord.",
+  kp_qcnt: "Inventaire",
+  kp_qin: "Réception",
+  kp_qby: "Par {n}, {d}",
+  kp_qcf: "Confirmer",
+  kp_qrf: "À refaire",
+  kp_qrfd: "Renvoyé à {n} : à refaire",
+  kp_qok: "Confirmé",
+  kp_qwt: "En attente",
+  kp_qmy: "Ce que vous avez envoyé",
+  kp_qinh: "Vérifiez les quantités et indiquez les prix.",
+  kp_qchk: "Le stock attendu est celui du moment où le produit a été compté.",
+  kp_gm: "Ce qui manque, mois par mois",
+  kp_gm1: "Manquant aux inventaires",
+  kp_gm2: "Trouvé en plus",
+  kp_gm3: "Cassé, périmé ou volé",
+  kp_gm0: "Rien pour l’instant : les écarts des prochains inventaires seront ici.",
 });
 Object.assign(L.en, {
   stk: "Stock",
@@ -28578,7 +28805,8 @@ Object.assign(L.en, {
   kp_imps: "already there, left out",
   kp_impp: "no price, left out",
   kp_ord: "Order list",
-  kp_ordh: "What is low or will run out soon, with enough for {n} days, from your sales of the last 30 days.",
+  kp_ordh:
+    "What is low or will run out soon, with enough for {n} days after the delivery. From your sales of the last 30 days, leaving out the days out of stock and what is already on the way.",
   kp_ord0: "Nothing to order for now.",
   kp_dl: "about {n} days left",
   kp_ord1: "Order",
@@ -28586,6 +28814,94 @@ Object.assign(L.en, {
   kp_ordi: "Goods arrived",
   kp_ordn: "Other products",
   kp_ordt: "Hello, I would like to order:",
+  kp_need: "To reorder",
+  kp_way: "On the way",
+  kp_wayt: "Orders on the way",
+  kp_wayq: "{n} on the way",
+  kp_od: "ordered on {d}",
+  kp_onp: "{n} products",
+  kp_on1: "1 product",
+  kp_eta: "expected on {d}",
+  kp_late: "Late",
+  kp_prt: "Rest to come",
+  kp_anw: "Arrived, to confirm",
+  kp_po: "Order",
+  kp_poo: "Ordered",
+  kp_por: "Received",
+  kp_pow: "Missing",
+  kp_poc: "Check the arrival",
+  kp_pox: "Cancel the order",
+  kp_poxr: "The rest will not come",
+  kp_poxc: "Tap again to confirm",
+  kp_poxd: "Order cancelled",
+  kp_poxe: "Order finished",
+  kp_pod: "Finished",
+  kp_pows: "Send again on WhatsApp",
+  kp_osv: "Order saved, on the way",
+  kp_osv2: "Ordered another way",
+  kp_osup: "Enter the supplier of this order.",
+  kp_oqt: "Enter at least one quantity.",
+  kp_oad: "Add another product",
+  kp_oest: "About, at the last buying price",
+  kp_old: "Delivers in (days)",
+  kp_oldm: "{n} days on average",
+  kp_ooq: "to order",
+  kp_oout: "out of stock {n} of 30 days",
+  kp_aok: "Received in good condition",
+  kp_abd: "Damaged",
+  kp_amis: "{n} missing",
+  kp_abad: "{n} damaged, not put in stock nor counted in the price",
+  kp_afull: "All there",
+  kp_a0: "Nothing arrived: there is no delivery to save.",
+  kp_msq: "Enter the quantity received (0 if none): {n}",
+  kp_mst: "Missing or damaged",
+  kp_msw: "Tell the supplier",
+  kp_msm: "Hello, in the delivery of {d}:",
+  kp_msa: "{n} missing",
+  kp_msb: "{n} damaged",
+  kp_sc: "Scan a barcode",
+  kp_scw: "Place the barcode inside the frame.",
+  kp_scl: "Starting the camera…",
+  kp_sce: "The camera is not allowed. Allow it for Colony in the device’s settings, then try again.",
+  kp_scn: "The reader could not load. Check the internet connection and try again.",
+  kp_scu: "No product has this code:",
+  kp_scs: "Ask the owner to add it to a product.",
+  kp_scc: "Create this product",
+  kp_sca: "Or it is a product already in the list:",
+  kp_scr: "Scan again",
+  kp_sct: "Light",
+  kp_scz: "Close",
+  kp_scd: "Barcode added to {n}",
+  kp_bcd: "This barcode is already on another product.",
+  kp_xs: "Expires soon",
+  kp_xo: "Expired",
+  kp_xl: "Expiry dates",
+  kp_xb: "before {d}",
+  kp_xp: "expired on {d}",
+  kp_xr: "At the pace of your sales, about {n} will not be sold in time.",
+  kp_few: "{n} to count",
+  kp_fewh: "The products counted longest ago. Write what is really there.",
+  kp_csend: "Send to the owner",
+  kp_csent: "Sent. The owner has to confirm it.",
+  kp_cwait: "The stock only changes once the owner confirms.",
+  kp_qt: "To confirm",
+  kp_qth: "Counted or received by an employee. Nothing changes in the stock before you agree.",
+  kp_qcnt: "Stock count",
+  kp_qin: "Delivery",
+  kp_qby: "By {n}, {d}",
+  kp_qcf: "Confirm",
+  kp_qrf: "Do it again",
+  kp_qrfd: "Sent back to {n}, to do again",
+  kp_qok: "Confirmed",
+  kp_qwt: "Waiting",
+  kp_qmy: "What you sent",
+  kp_qinh: "Check the quantities and enter the prices.",
+  kp_qchk: "The expected stock is the one at the time the product was counted.",
+  kp_gm: "What goes missing, month by month",
+  kp_gm1: "Missing at the counts",
+  kp_gm2: "Found in excess",
+  kp_gm3: "Broken, expired or stolen",
+  kp_gm0: "Nothing yet: the differences of the next counts will be here.",
 });
 // a shop's own words, looked up before those of services (LSV)
 const LSH = {
@@ -28774,7 +29090,8 @@ function kpCalc() {
       d = (s.ty === "in" && s.d) || iso(new Date(s.at));
     s.ls.forEach((l) =>
       ev(l.pid, {
-        t: at,
+        // a line counted a little before the count was saved: the sales made in between count after it
+        t: (s.ty === "cnt" && l.t) || at,
         d,
         k: s.ty,
         q: l.q,
@@ -28842,7 +29159,7 @@ function kpCalc() {
       // a cancelled sale and its return cancel each other, except when the average cost has moved on an empty stock
       else if (e.k === "void") put(e.d, "void", e.r, w - e.q * out[e.r.no]);
       else if (!(e.k === "sale" && e.r.void)) put(e.d, e.k, e.s || e.r, w);
-      mv.push({ ...e, d: dq, v: w, z: q, op: o ? 1 : 0 });
+      mv.push({ ...e, d: dq, d0: e.d, v: w, z: q, op: o ? 1 : 0 });
       if (e.k === "in" || e.k === "cnt") base = 1;
     });
     // which deliveries are still on the shelf, when the oldest goods are sold first: the last ones received
@@ -28851,14 +29168,17 @@ function kpCalc() {
       let r = q;
       for (let i = mv.length - 1; i >= 0 && r > 0; i--)
         if (mv[i].k === "in") {
-          lots.unshift({ q: Math.min(r, mv[i].q), ex: mv[i].l.ex || "" });
+          lots.unshift({ q: kpQ(Math.min(r, mv[i].q)), ex: mv[i].l.ex || "", d: mv[i].d0 });
           r -= mv[i].q;
         }
     }
+    // the first to expire is sold first
+    lots.sort((x, y) => ((x.ex || "9") < (y.ex || "9") ? -1 : 1));
     P[p.id] = {
       q,
       a: a || p.pc || 0,
       mv,
+      lots,
       ex:
         lots
           .map((l) => l.ex)
@@ -28967,7 +29287,7 @@ function crAdd(r, p) {
   crdApply();
   return id;
 }
-const kpS = (p) => kpCalc().P[p.id] || { q: 0, a: p.pc || 0, mv: [], ex: "" },
+const kpS = (p) => kpCalc().P[p.id] || { q: 0, a: p.pc || 0, mv: [], lots: [], ex: "" },
   // what is in sales not finished yet
   kpHeld = (id, no) =>
     S.tabs.reduce(
@@ -28978,10 +29298,28 @@ const kpS = (p) => kpCalc().P[p.id] || { q: 0, a: p.pc || 0, mv: [], ex: "" },
     const q = kpS(p).q;
     return q <= 0 ? 2 : p.min > 0 && q <= p.min ? 1 : 0;
   },
-  kpExp = (p) => {
-    const d = p.ex && kpS(p).ex;
-    return !d ? 0 : d <= iso(new Date()) ? 2 : d <= iso(new Date(Date.now() + 30 * 864e5)) ? 1 : 0;
+  // low, and nothing on the way yet
+  kpNeed = (p) => kpLow(p) && !kpOnW(p.id),
+  // a lot still on the shelf: 2 past its date, 1 close to it: in the last third of the time between its delivery and its
+  // date (at most 30 days), or less than 30 days before it when it will not all be sold by then
+  kpLot = (p, l) => {
+    if (!l.ex) return 0;
+    if (l.ex <= iso(new Date())) return 2;
+    const n = Math.min(30, Math.max(2, Math.round((Date.parse(l.ex) - Date.parse(l.d)) / 864e5 / 3))),
+      dy = (Date.parse(l.ex) - Date.now()) / 864e5;
+    return dy <= n || (dy <= 30 && kpLeft(p)[kpS(p).lots.indexOf(l)] >= 1) ? 1 : 0;
   },
+  kpExp = (p) => (p.ex ? kpS(p).lots.reduce((a, l) => Math.max(a, kpLot(p, l)), 0) : 0),
+  // what is past its date or close to it: {p, l: its lots, q, v: value at average cost, w: 2 when some is past}
+  kpSoon = () =>
+    kpL()
+      .filter(kpExp)
+      .map((p) => {
+        const l = kpS(p).lots.filter((z) => kpLot(p, z)),
+          q = kpQ(l.reduce((a, z) => a + z.q, 0));
+        return { p, l, q, v: q * kpS(p).a, w: kpExp(p) };
+      })
+      .sort((a, b) => (a.l[0].ex < b.l[0].ex ? -1 : 1)),
   kpBdg = (p) =>
     [
       kpLow(p)
@@ -28990,27 +29328,47 @@ const kpS = (p) => kpCalc().P[p.id] || { q: 0, a: p.pc || 0, mv: [], ex: "" },
       kpExp(p)
         ? `<span class="bdg ${kpExp(p) > 1 ? "d" : "lo"}">${t(kpExp(p) > 1 ? "kp_exo" : "kp_exs")}</span>`
         : "",
+      kpLow(p) && kpOnW(p.id) ? `<span class="bdg p">${t("kp_way")}</span>` : "",
     ].join(" "),
   kpInV = (s) => Math.round(kpGoods(s) + (s.fr || 0)),
   kpBuy = (a, b) =>
     S.stks.filter((s) => s.ty === "in" && !s.x && s.d >= a && s.d <= b).reduce((z, s) => z + kpPur(s), 0),
-  // units sold in the last 30 days, per day (since the first movement when it is newer)
-  kpSpd = (p) => {
-    const mv = kpS(p).mv,
-      lo = new Date(Date.now() - 30 * 864e5).toISOString(),
-      n = mv.reduce((a, e) => a + (e.k === "sale" && !e.r.void && e.t >= lo ? e.q : 0), 0),
-      dy = mv.length ? (Date.now() - Date.parse(mv[0].t > lo ? mv[0].t : lo)) / 864e5 : 0;
-    return n / Math.max(7, dy);
+  // v: units sold in the last 30 days, per day it was in stock (since the first movement when it is newer, and never
+  // fewer than 7 days); out: how many of these days there was none left. A day without stock is not a day without buyers
+  kpRun = (p) => {
+    const s = kpS(p),
+      mv = s.mv,
+      now = Date.now();
+    if (s.run) return s.run;
+    if (!mv.length) return { v: 0, out: 0 };
+    const lo = Math.max(now - 30 * 864e5, Date.parse(mv[0].t));
+    let n = 0,
+      out = 0,
+      at = lo,
+      z = 0;
+    mv.forEach((e) => {
+      const u = Math.min(now, Date.parse(e.t));
+      if (u >= lo && e.k === "sale" && !e.r.void) n += e.q;
+      if (u > at) {
+        if (z <= 0) out += u - at;
+        at = u;
+      }
+      z = e.z;
+    });
+    if (z <= 0) out += Math.max(0, now - at);
+    out /= 864e5;
+    return (s.run = { v: n / Math.max(7, (now - lo) / 864e5 - out), out: Math.floor(out) });
   },
-  // the supplier of its last delivery
-  kpSup = (p) =>
-    (
-      (
-        kpS(p)
-          .mv.filter((e) => e.k === "in" && e.s.sup)
-          .pop() || {}
-      ).s || {}
-    ).sup || "",
+  // the stock of a product at a past moment
+  kpAt = (p, at) => kpS(p).mv.reduce((q, e) => (e.t <= at ? e.z : q), 0),
+  // the supplier of its last delivery, or else of its last order
+  kpSup = (p) => {
+    const e = kpS(p)
+        .mv.filter((z) => z.k === "in" && z.s.sup)
+        .pop(),
+      o = e ? null : S.pcos.filter((z) => !z.x && z.ls.some((l) => l.pid === p.id)).pop();
+    return e ? e.s.sup : o ? o.sup : "";
+  },
   kpHit = (p, q) => {
     const k = nmKey(q);
     return !k || nmKey([p.n, p.c, p.bc].join(" ")).includes(k);
@@ -29020,11 +29378,12 @@ const kpS = (p) => kpCalc().P[p.id] || { q: 0, a: p.pc || 0, mv: [], ex: "" },
   kpHd = (ti, sub, bt) =>
     `<div class="pgh tbh"><button class="lgb bkb" data-a="kpb" aria-label="${t("back")}">‹</button><div class="pgt"><h1>${esc(ti)}</h1>${sub ? `<div class="mut">${sub}</div>` : ""}</div>${bt || ""}</div>`,
   kpSrch = (id, v) =>
-    `<div class="srch">${UI.find}<input id="${id}" type="text" autocomplete="off" enterkeyhint="done" value="${esc(v)}" placeholder="${esc(t("kp_find"))}" aria-label="${esc(t("kp_find"))}"></div>`,
-  kpChips = (w, cur) => {
+    `<div class="srch">${UI.find}<input id="${id}" type="text" autocomplete="off" enterkeyhint="done" value="${esc(v)}" placeholder="${esc(t("kp_find"))}" aria-label="${esc(t("kp_find"))}">${scBtn(id)}</div>`,
+  // pre: buttons before the categories
+  kpChips = (w, cur, pre) => {
     const c = kpCats();
-    return c.length > 1
-      ? `<div class="fch"><button data-a="kpcat" data-w="${w}" data-c=""${cur ? "" : ' class="on"'}>${t("kp_all")}</button>${c.map((z) => `<button data-a="kpcat" data-w="${w}" data-c="${esc(z)}"${z === cur ? ' class="on"' : ""}>${esc(z)}</button>`).join("")}</div>`
+    return c.length > 1 || pre
+      ? `<div class="fch">${pre || ""}<button data-a="kpcat" data-w="${w}" data-c=""${cur ? "" : ' class="on"'}>${t("kp_all")}</button>${c.map((z) => `<button data-a="kpcat" data-w="${w}" data-c="${esc(z)}"${z === cur ? ' class="on"' : ""}>${esc(z)}</button>`).join("")}</div>`
       : "";
   },
   // a selling price below what the product costs
@@ -29037,7 +29396,7 @@ function vShHome() {
     rs = S.rec.filter((r) => !r.void && recDay(r) === k),
     op = S.tabs.filter((x) => x.type !== "dpo" && x.items.length),
     iv = invOpen(),
-    low = kpL().filter(kpLow),
+    low = kpL().filter(kpNeed),
     ro = isAcc(),
     ovr = S.rec.filter((r) => r.inv && !r.void && r.pays.reduce((a, p) => a + p.a, 0) > r.snap.tot),
     pf = kpMon() ? kpFig(td, td) : null;
@@ -29057,6 +29416,7 @@ function vShHome() {
           `<button class="rli" data-a="ivo" data-no="${esc(r.no)}"><span><b style="color:var(--rd)">${t("kp_ovr")} · ${esc(r.label)}</b><span class="mut">${t("kp_ovrh")}</span></span><b class="rr">${f(r.pays.reduce((a, p) => a + p.a, 0) - r.snap.tot)}</b></button>`,
       )
       .join("") +
+    kpQH() +
     kpAskH() +
     gnHome() +
     (S.prds.length || ro
@@ -29228,8 +29588,9 @@ function kpWh(x, wh) {
 // ---- stock page ----
 function vStk() {
   if (KP.v === "form" && kpAd()) return vKpForm();
-  if (KP.v === "in" && kpAd()) return vKpIn();
-  if (KP.v === "cnt" && kpAd()) return vKpCnt();
+  if (KP.v === "in" && kpSell()) return vKpIn();
+  if (KP.v === "cnt" && kpSell()) return vKpCnt();
+  if (KP.v === "po" && kpPoO(KP.oid)) return vKpPo(kpPoO(KP.oid));
   if (KP.v === "imp" && kpAd()) return vKpImp();
   if (KP.v === "ord") return vKpOrd();
   if (KP.v === "dlv" && kpMon() && S.stks.some((s) => s.id === KP.sid))
@@ -29243,7 +29604,7 @@ function vStk() {
     owe = kpMon() && cigOn() ? cgSup().reduce((a, z) => a + Math.max(0, z.bal), 0) : 0,
     imp = `<button class="btn s" data-a="kpimp">${t("kp_imp")}</button>`;
   return (
-    `<div class="pgh"><div class="pgt">${isGre() ? `<div class="mut">${esc(dlong(td))}</div>` : ""}<h1>${t("stk")}</h1></div>${ad ? `<div class="pga"><button class="btn s" data-a="kpcnt">${t("kp_cnt")}</button><button class="btn" data-a="kpin">${t("kp_in")}</button></div>` : ""}</div>` +
+    `<div class="pgh"><div class="pgt">${isGre() ? `<div class="mut">${esc(dlong(td))}</div>` : ""}<h1>${t("stk")}</h1></div>${kpSell() ? `<div class="pga"><button class="btn s" data-a="kpcnt">${t("kp_cnt")}</button><button class="btn" data-a="kpin">${t("kp_in")}</button></div>` : ""}</div>` +
     `<div class="smr s4">` +
     (kpMon()
       ? kpSc(
@@ -29254,11 +29615,16 @@ function vStk() {
         kpSc(t("kp_buy"), nn(kpBuy(td.slice(0, 8) + "01", td)), esc(S.cfg.cur)) +
         (owe ? kpSc(t("kp_owe"), nn(owe), esc(S.cfg.cur), ' data-a="kpsup"') : "")
       : kpSc(t("kp_ty"), all.length)) +
-    kpSc(t("kp_low"), all.filter(kpLow).length, "", ` data-a="kplow" aria-pressed="${!!KP.low}"`) +
+    kpSc(t("kp_low"), all.filter(kpNeed).length, "", ` data-a="kplow" aria-pressed="${KP.low === 1}"`) +
     `</div>` +
+    kpQH() +
     kpAskH() +
+    kpMyH() +
+    kpSoonH() +
     `<div style="margin-top:12px">${kpSrch("kpf", KP.q)}</div><div class="grch">${kpChips("k", KP.c)}</div>` +
-    (KP.low ? `<div class="fch"><button class="on" data-a="kplow">${t("kp_low")} ✕</button></div>` : "") +
+    (KP.low
+      ? `<div class="fch"><button class="on" data-a="kplow" data-w="${KP.low}">${t(KP.low === 2 ? "kp_xs" : "kp_low")} ✕</button></div>`
+      : "") +
     `<div id="kpr">${kpRows()}</div>` +
     (isGre()
       ? ad
@@ -29284,9 +29650,11 @@ function vStk() {
 }
 function kpRows() {
   const l = kpL().filter(
-      (p) => (KP.q ? kpHit(p, KP.q) : !KP.c || p.c === KP.c) && (!KP.low || kpLow(p) || kpExp(p)),
+      (p) =>
+        (KP.q ? kpHit(p, KP.q) : !KP.c || p.c === KP.c) && (!KP.low || (KP.low === 2 ? kpExp(p) : kpNeed(p))),
     ),
     off = kpAd() && !KP.low && !KP.q ? S.prds.filter((p) => p.x) : [];
+  if (KP.low === 2 && l.length) return kpSoonL(l);
   if (!l.length && !off.length) return `<p class="mut">${t(S.prds.length ? "kp_nil" : "kp_empty")}</p>`;
   return `<div class="rlist">${l
     .concat(off)
@@ -29319,7 +29687,14 @@ function vKpPrd(p) {
         r(t("kp_val"), f(Math.max(0, s.q) * s.a))
       : "") +
     (p.min ? r(t("kp_min"), kpN(p.min)) : "") +
-    (p.ex && s.ex ? r(t("kp_exd"), dlabel(s.ex), kpExp(p) ? "color:var(--rd)" : "") : "") +
+    (p.ex && s.ex
+      ? `<div style="margin-top:8px;font-weight:600">${t("kp_xl")}</div>` +
+        s.lots
+          .filter((l) => l.ex)
+          .map((l) => r(dlabel(l.ex), kpQt(p, l.q), kpLot(p, l) ? "color:var(--rd);font-weight:600" : ""))
+          .join("") +
+        (kpRisk(p) ? `<p class="kpw">${t("kp_xr").replace("{n}", kpQt(p, kpRisk(p)))}</p>` : "")
+      : "") +
     (p.bc ? r(t("kp_bc"), esc(p.bc)) : "") +
     (ad
       ? `<div class="two" style="margin-top:8px"><button class="btn" data-a="kpin" data-id="${esc(p.id)}">${t("kp_in")}</button><button class="btn s" data-a="kped">${t("edit")}</button></div>`
@@ -29360,20 +29735,34 @@ function vKpForm() {
       ? ""
       : `<div class="two"><div>${g("q0", t("kp_q0"), 'inputmode="decimal"')}</div><div>${g("pc", t("kp_pc"), nu)}</div></div>`) +
     g("min", t("kp_min"), 'inputmode="decimal"') +
-    `<details class="fold" data-keep="kpmo"${OPN.kpmo || w.pkn || w.bc || w.ex ? " open" : ""} style="margin-top:14px"><summary>${t("kp_more")}</summary><div class="two"><div><label>${t("kp_pkn")}</label>${op("pkn", KPK, "kp_pk_", `<option value="">${t("kp_pkno")}</option>`)}</div><div>${w.pkn ? g("pkq", t("kp_pkq").replace("{u}", u), 'inputmode="decimal"') : ""}</div></div>${g("bc", t("kp_bc"), nu)}<label class="kpck"><input type="checkbox" data-kpp="ex"${w.ex ? " checked" : ""}> ${t("kp_ex")}</label></details>` +
-    `</div></div>${ERR ? `<p style="color:var(--rd);font-weight:600">${t(ERR)}</p>` : ""}<div class="two" style="margin-top:8px"><button class="btn" data-a="kpsv">${t("kp_sv")}</button>${KP.id ? "<span></span>" : `<button class="btn s" data-a="kpsv" data-n="1">${t("kp_svn")}</button>`}</div></div>`
+    `<details class="fold" data-keep="kpmo"${OPN.kpmo || w.pkn || w.bc || w.ex ? " open" : ""} style="margin-top:14px"><summary>${t("kp_more")}</summary><div class="two"><div><label>${t("kp_pkn")}</label>${op("pkn", KPK, "kp_pk_", `<option value="">${t("kp_pkno")}</option>`)}</div><div>${w.pkn ? g("pkq", t("kp_pkq").replace("{u}", u), 'inputmode="decimal"') : ""}</div></div><label for="kpbc">${t("kp_bc")}</label><div class="scw"><input id="kpbc" data-kpp="bc" value="${esc(w.bc || "")}" autocomplete="off" inputmode="numeric">${scBtn("bc")}</div><label class="kpck"><input type="checkbox" data-kpp="ex"${w.ex ? " checked" : ""}> ${t("kp_ex")}</label></details>` +
+    `</div></div>${ERR ? `<p style="color:var(--rd);font-weight:600">${t(ERR)}</p>` : ""}<div class="two" style="margin-top:8px"><button class="btn" data-a="kpsv">${t("kp_sv")}</button>${KP.id || KP.bk ? "<span></span>" : `<button class="btn s" data-a="kpsv" data-n="1">${t("kp_svn")}</button>`}</div></div>`
   );
 }
 // a line of the delivery being entered: q and c as typed, pk 1 = by the carton; what it makes in units
 const kpLn = (l) => {
   const p = kpOf(l.pid),
     m = l.pk && p.pkq > 1 ? p.pkq : 1,
-    q = svNum(l.q) * m,
+    q = kpQ(svNum(l.q) * m),
+    bd = kpQ(svNum(l.bd) * m),
     c = svNum(l.c) / m;
-  return { p, q: kpQ(q), c, v: svNum(l.q) * svNum(l.c) };
+  // o: still expected of its order; mi: missing; no: nothing typed yet
+  return {
+    p,
+    q,
+    bd,
+    c,
+    v: svNum(l.q) * svNum(l.c),
+    mi: l.o ? kpQ(Math.max(0, l.o - q - bd)) : 0,
+    no: !String(l.q).trim(),
+  };
 };
 function vKpIn() {
   const w = KP.w,
+    // an employee writes quantities only: no price, no payment, and not what was ordered
+    ad = kpAd(),
+    rq = w.rq && S.stqs.find((z) => z.id === w.rq),
+    o = w.po && kpPoO(w.po),
     go = w.ls.reduce((a, l) => a + kpLn(l).v, 0),
     fr = svNum(w.fr),
     sups = [
@@ -29386,7 +29775,8 @@ function vKpIn() {
       ).values(),
     ];
   return (
-    kpHd(t("kp_del")) +
+    kpHd(t("kp_del"), o ? esc(t("kp_po") + " · " + dshort(o.d)) : "") +
+    (rq ? kpQB(rq, "kp_qinh") : w.po ? "" : kpWayH() + kpMyH()) +
     `<div class="tw"><div class="tl"><div class="card"><div class="two"><div><label>${t("cgdate")}</label><input type="date" data-kpd="d" value="${esc(w.d)}" max="${wday()}"></div><div><label>${t("kp_sup")}</label><input data-kpd="sup" value="${esc(w.sup)}" list="kpsl" autocomplete="off"><datalist id="kpsl">${sups.map((z) => `<option value="${esc(z)}">`).join("")}</datalist></div></div><label>${t("kp_ref")}</label><input data-kpd="ref" value="${esc(w.ref)}" autocomplete="off"></div>` +
     `<div class="card"><b>${t("kp_add")}</b><div style="margin-top:8px">${kpSrch("kpa", w.s || "")}</div><div id="kpal">${kpPick()}</div></div></div><div class="tr"><div class="card">` +
     (w.ls.length
@@ -29397,20 +29787,31 @@ function vKpIn() {
               c = z.c * (1 + (go ? fr / go : 0));
             return (
               `<div class="kpl"><div class="row"><b>${esc(p.n)}</b><button class="lgb" data-a="kpdx" data-i="${i}" aria-label="${t("sv_lx")}">×</button></div>` +
+              (ad && l.o ? `<div class="mut">${t("kp_poo")} : ${kpQt(p, l.o)}</div>` : "") +
               (p.pkn && p.pkq > 1
                 ? `<div class="fch" style="margin:4px 0"><button data-a="kpdk" data-i="${i}" data-w="1"${l.pk ? ' class="on"' : ""}>${kpK(p, 2)} (${kpN(p.pkq)} ${kpU(p, p.pkq)})</button><button data-a="kpdk" data-i="${i}" data-w="0"${l.pk ? "" : ' class="on"'}>${kpU(p, 2)}</button></div>`
                 : "") +
-              `<div class="two"><div><label>${t("qty")}</label><input data-kpd="q" data-i="${i}" inputmode="decimal" value="${esc(l.q)}" autocomplete="off"></div><div><label>${t("kp_unit").replace("{u}", l.pk ? kpK(p) : kpU(p))}</label><input data-kpd="c" data-i="${i}" inputmode="numeric" value="${esc(l.c)}" autocomplete="off"></div></div>` +
+              `<div class="two"><div><label>${t(ad && !l.o && !w.rq ? "qty" : "kp_aok")}</label><input data-kpd="q" data-i="${i}" inputmode="decimal" value="${esc(l.q)}" autocomplete="off"></div>${ad ? `<div><label>${t("kp_unit").replace("{u}", l.pk ? kpK(p) : kpU(p))}</label><input data-kpd="c" data-i="${i}" inputmode="numeric" value="${esc(l.c)}" autocomplete="off"></div>` : kpBdI(l, i)}</div>` +
+              (ad && (l.o || w.rq)
+                ? `<div class="two"><div>${kpBdI(l, i).replace(/^<div>|<\/div>$/g, "")}</div><div class="kpst">${z.no ? "" : z.mi || z.bd ? (z.mi ? `<b style="color:var(--rd)">${t("kp_amis").replace("{n}", kpQt(p, z.mi))}</b>` : "") : l.o ? "✓ " + t("kp_afull") : ""}</div></div>`
+                : "") +
+              (ad && z.bd
+                ? `<p class="mut" style="font-size:13px;margin:4px 0 0">${t("kp_abad").replace("{n}", kpQt(p, z.bd))}</p>`
+                : "") +
               (p.ex
                 ? `<label>${t("kp_exd")}</label><input type="date" data-kpd="ex" data-i="${i}" value="${esc(l.ex || "")}">`
                 : "") +
-              `<div class="row"><span class="mut">${z.q && z.c ? t("kp_eq").replace("{a}", kpN(z.q)).replace("{u}", kpU(p, z.q)).replace("{p}", nn(c)) : "&nbsp;"}</span><b>${nn(z.v)}</b></div>${kpBad(p, c) ? `<p class="kpw">${t("kp_under")} (${nn(p.p2 && p.p2 < c ? p.p2 : p.p)})</p>` : ""}</div>`
+              (!ad
+                ? "</div>"
+                : `<div class="row"><span class="mut">${z.q && z.c ? t("kp_eq").replace("{a}", kpN(z.q)).replace("{u}", kpU(p, z.q)).replace("{p}", nn(c)) : "&nbsp;"}</span><b>${nn(z.v)}</b></div>${kpBad(p, c) ? `<p class="kpw">${t("kp_under")} (${nn(p.p2 && p.p2 < c ? p.p2 : p.p)})</p>` : ""}</div>`)
             );
           })
           .join("")
       : `<p class="mut" style="margin:0 0 8px">${t("kp_none")}</p>`) +
-    `<label>${t("kp_fr")}</label><input data-kpd="fr" inputmode="numeric" value="${esc(w.fr)}" autocomplete="off"><p class="mut" style="font-size:13px;margin:4px 0 8px">${t("kp_frh")}</p>` +
-    `<div class="row"><span>${t("kp_lt")}</span><span>${f(go)}</span></div><div class="row tot big"><span>${t("tot")}</span><span>${f(go + fr)}</span></div></div>${cigOn() ? kpPayH(w, go, fr) : ""}<div class="card">${errh()}${w.ask ? kpPlH(w) : `<button class="btn" data-a="kpds"${w.ls.length ? "" : " disabled"}>${t("kp_go")}</button>`}</div></div></div>`
+    (!ad
+      ? `<p class="mut" style="font-size:14px;margin:12px 0 8px">${t("kp_cwait")}</p>${errh()}<button class="btn" data-a="kpds"${w.ls.length ? "" : " disabled"}>${t("kp_csend")}</button></div></div></div>`
+      : `<label>${t("kp_fr")}</label><input data-kpd="fr" inputmode="numeric" value="${esc(w.fr)}" autocomplete="off"><p class="mut" style="font-size:13px;margin:4px 0 8px">${t("kp_frh")}</p>` +
+        `<div class="row"><span>${t("kp_lt")}</span><span>${f(go)}</span></div><div class="row tot big"><span>${t("tot")}</span><span>${f(go + fr)}</span></div></div>${cigOn() ? kpPayH(w, go, fr) : ""}<div class="card">${errh()}${w.ask ? kpPlH(w) : `<button class="btn" data-a="kpds"${w.ls.length ? "" : " disabled"}>${t(rq ? "kp_qcf" : "kp_go")}</button>`}</div></div></div>`)
   );
 }
 // how a delivery is paid (Cigale on): all now, a part, or later; w = what is typed
@@ -29554,13 +29955,14 @@ function vKpDlv(s) {
       })
       .join(
         "",
-      )}<div class="row" style="border-top:1px solid var(--bd)"><span>${t("kp_lt")}</span><span>${f(go)}</span></div>${s.fr ? `<div class="row"><span>${t("kp_fr")}</span><span style="white-space:nowrap">${f(s.fr)}</span></div>` : ""}<div class="row tot big"><span>${t("tot")}</span><span>${f(kpInV(s))}</span></div><div class="mut" style="font-size:13px">${t("cgby")} ${esc(s.by || "—")} · ${shDT(s.at)}</div></div>` +
+      )}<div class="row" style="border-top:1px solid var(--bd)"><span>${t("kp_lt")}</span><span>${f(go)}</span></div>${s.fr ? `<div class="row"><span>${t("kp_fr")}</span><span style="white-space:nowrap">${f(s.fr)}</span></div>` : ""}<div class="row tot big"><span>${t("tot")}</span><span>${f(kpInV(s))}</span></div><div class="mut" style="font-size:13px">${t("cgby")} ${esc(s.cb || s.by || "—")} · ${shDT(s.at)}${s.cb ? " · " + t("kp_qok").toLowerCase() + " : " + esc(s.by) : ""}</div></div>` +
     (ad
       ? KP.xi === s.id
         ? `<div class="card"><b>${t("kp_x")}</b><p style="margin:4px 0 0">${t("kp_xh")}${s.sup && s.cg === 1 ? " " + t("kp_xh2") : ""}</p><div class="two"><button class="btn s" data-a="kpxn">${t("awcancel")}</button><button class="btn" style="background:var(--rd)" data-a="kpxin" data-id="${esc(s.id)}">${t("kp_x")}</button></div></div>`
         : `<button class="btn s" data-a="kpxin" data-id="${esc(s.id)}">${t("kp_x")}</button>`
       : "") +
     `</div><div class="tr">` +
+    kpMsH(s) +
     (!on
       ? ""
       : kpAsk().includes(s)
@@ -29588,52 +29990,326 @@ function vKpDlv(s) {
     `</div></div>`
   );
 }
+// ---- expiry dates, lot by lot ----
+// what will probably not be sold before its date, lot by lot, at the pace of the last 30 days, the first to expire first.
+// Nothing is said of a product followed for less than a week and not sold yet
+function kpLeft(p) {
+  const s = kpS(p),
+    v = kpRun(p).v;
+  if (s.lf) return s.lf;
+  if (!v && !(s.mv.length && Date.now() - Date.parse(s.mv[0].t) > 7 * 864e5)) return s.lots.map(() => 0);
+  let sold = 0;
+  return (s.lf = s.lots.map((l) => {
+    const can = l.ex ? Math.max(0, (v * (Date.parse(l.ex) - Date.now())) / 864e5 - sold) : l.q,
+      q = Math.min(l.q, can);
+    sold += q;
+    return l.q - q;
+  }));
+}
+const kpRisk = (p) => Math.floor(kpLeft(p).reduce((a, z) => a + z, 0) + 1e-6);
+// one line on Stock, only when something is close to its date
+function kpSoonH() {
+  const l = KP.low === 2 ? [] : kpSoon();
+  if (!l.length) return "";
+  const v = l.reduce((a, z) => a + z.v, 0),
+    o = l.some((z) => z.w > 1);
+  return `<div class="rlist" style="margin-top:12px"><button class="rli" data-a="kplow" data-w="2"><span><b${o ? ' style="color:var(--rd)"' : ""}>${t(o ? "kp_xo" : "kp_xs")}</b><span class="mut">${l
+    .slice(0, 2)
+    .map((z) => esc(z.p.n) + " : " + kpQt(z.p, z.q))
+    .join(
+      ", ",
+    )}${l.length > 2 ? " +" + (l.length - 2) : ""}</span></span><b class="rr">${kpMon() ? f(v) : l.length} ›</b></button></div>`;
+}
+function kpSoonL(ps) {
+  return `<div class="rlist">${kpSoon()
+    .filter((z) => ps.includes(z.p))
+    .map(
+      (z) =>
+        `<button class="rli" data-a="kpo" data-id="${esc(z.p.id)}"><span><b>${esc(z.p.n)}</b>${z.l
+          .map(
+            (l) =>
+              `<span class="mut"${kpLot(z.p, l) > 1 ? ' style="color:var(--rd)"' : ""}>${kpQt(z.p, l.q)} ${t(kpLot(z.p, l) > 1 ? "kp_xp" : "kp_xb").replace("{d}", dshort(l.ex))}</span>`,
+          )
+          .join("")}</span>${kpMon() ? `<b class="rr">${f(z.v)}</b>` : ""}</button>`,
+    )
+    .join("")}</div>`;
+}
+// ---- orders on the way ----
+const kpPoO = (id) => S.pcos.find((z) => z.id === id),
+  // what arrived in good condition for each order: {order: {product: units}}
+  kpPoG = () => {
+    const K = kpCalc();
+    if (!K.po) {
+      K.po = {};
+      S.stks.forEach((s) => {
+        if (s.x || !s.po) return;
+        const g = (K.po[s.po] = K.po[s.po] || {});
+        s.ls.forEach((l) => (g[l.pid] = (g[l.pid] || 0) + l.q));
+      });
+    }
+    return K.po;
+  },
+  // an order line by line: o ordered, r still to come
+  kpPoR = (o) => {
+    const g = kpPoG()[o.id] || {};
+    return o.ls.map((l) => ({ pid: l.pid, o: l.q, r: Math.max(0, kpQ(l.q - (g[l.pid] || 0))) }));
+  },
+  kpPoOn = (o) => !o.x && !o.end && kpPoR(o).some((l) => l.r > 0),
+  kpPos = () => S.pcos.filter(kpPoOn).sort((a, b) => (a.d + a.at < b.d + b.at ? -1 : 1)),
+  // units of a product on the way
+  kpOnW = (id) => {
+    const K = kpCalc();
+    if (!K.ow) {
+      K.ow = {};
+      kpPos().forEach((o) => kpPoR(o).forEach((l) => (K.ow[l.pid] = kpQ((K.ow[l.pid] || 0) + l.r))));
+    }
+    return K.ow[id] || 0;
+  },
+  // an employee wrote its arrival, the owner has not confirmed it yet
+  kpPoW = (o) => S.stqs.some((z) => z.po === o.id && !z.ok && !z.x),
+  kpPoB = (o) =>
+    o.x
+      ? `<span class="bdg e">${t("kp_poxd")}</span>`
+      : !kpPoOn(o)
+        ? `<span class="bdg p">${t("kp_pod")}</span>`
+        : kpPoW(o)
+          ? `<span class="bdg lo">${t("kp_anw")}</span>`
+          : o.eta && o.eta < iso(new Date())
+            ? `<span class="bdg d">${t("kp_late")}</span>`
+            : kpPoG()[o.id]
+              ? `<span class="bdg lo">${t("kp_prt")}</span>`
+              : `<span class="bdg p">${t("kp_way")}</span>`,
+  // days a supplier needs: typed on the order page, or worked out from its last five orders (m: 1); null: not known yet
+  kpLd = (sup) => {
+    const k = cgSpK(sup),
+      n = (S.cfg.kpld || {})[k];
+    if (!k) return null;
+    if (n !== undefined) return { n };
+    const l = S.pcos
+      .filter((o) => !o.x && cgSpK(o.sup) === k)
+      .sort((a, b) => (a.d < b.d ? 1 : -1))
+      .map((o) => {
+        const d = S.stks
+          .filter((s) => s.po === o.id && !s.x)
+          .map((s) => s.d)
+          .sort()[0];
+        return d ? Math.max(0, Math.round((Date.parse(d) - Date.parse(o.d)) / 864e5)) : null;
+      })
+      .filter((z) => z !== null)
+      .slice(0, 5);
+    return l.length ? { n: Math.round(l.reduce((a, z) => a + z, 0) / l.length), m: 1 } : null;
+  },
+  // an order written for WhatsApp
+  kpPoWa = (o, rest) =>
+    "https://wa.me/?text=" +
+    encodeURIComponent(
+      t("kp_ordt") +
+        "\n" +
+        (rest ? kpPoR(o).map((l) => ({ pid: l.pid, q: l.r })) : o.ls)
+          .filter((l) => l.q > 0)
+          .map((l) => {
+            const p = kpOf(l.pid) || { n: "?" };
+            return "- " + p.n + " : " + kpOrdQ(p, l.q);
+          })
+          .join("\n") +
+        "\n" +
+        S.cfg.name,
+    ),
+  kpWaL = (href, k, at) =>
+    `<a class="btn${at ? "" : " s"}" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" target="_blank" rel="noopener" href="${href}"${at || ""}>${t(k)}</a>`;
+function kpWayH() {
+  const l = kpPos();
+  return l.length
+    ? `<div class="card"><b>${t("kp_wayt")}</b><div class="rlist" style="margin-top:8px">${l
+        .map(
+          (o) =>
+            `<button class="rli" data-a="kppo" data-id="${esc(o.id)}"><span><b>${esc(o.sup)}</b> ${kpPoB(o)}<span class="mut">${t("kp_od").replace("{d}", dshort(o.d))}${o.eta ? " · " + t("kp_eta").replace("{d}", dshort(o.eta)) : ""}</span></span><span class="rr mut">${o.ls.length > 1 ? t("kp_onp").replace("{n}", o.ls.length) : t("kp_on1")} ›</span></button>`,
+        )
+        .join("")}</div></div>`
+    : "";
+}
+// one order: what was ordered, what came. An employee sees the products and not how many, so that they really count
+function vKpPo(o) {
+  const l = kpPoR(o),
+    on = kpPoOn(o),
+    any = !!kpPoG()[o.id],
+    qt = SES.role !== "staff",
+    dl = S.stks.filter((s) => s.po === o.id && !s.x);
+  return (
+    kpHd(
+      o.sup,
+      t("kp_od").replace("{d}", dlabel(o.d)) +
+        (o.eta && on ? " · " + t("kp_eta").replace("{d}", dshort(o.eta)) : ""),
+      kpPoB(o),
+    ) +
+    `<div class="tw"><div class="tl"><div class="card">${l
+      .map((z) => {
+        const p = kpOf(z.pid) || { n: "?" };
+        return `<div class="row" style="border-top:1px solid var(--bd)"><span><b>${esc(p.n)}</b>${qt && any ? `<br><span class="mut" style="font-size:13px">${t("kp_por")} ${kpQt(p, kpQ(z.o - z.r))}${z.r ? ` · <b style="color:var(--rd)">${t("kp_pow")} ${kpQt(p, z.r)}</b>` : ""}</span>` : ""}</span>${qt ? `<b style="text-align:right">${kpOrdQ(p, z.o)}</b>` : ""}</div>`;
+      })
+      .join(
+        "",
+      )}<div class="mut" style="font-size:13px;margin-top:8px">${t("cgby")} ${esc(o.by || "—")} · ${shDT(o.at)}</div></div></div><div class="tr">` +
+    (on && kpSell()
+      ? `<div class="card">${kpPoW(o) ? `<p style="margin:0 0 8px">${t("kp_anw")}</p>` : `<button class="btn" data-a="kppa" data-id="${esc(o.id)}">${t("kp_poc")}</button>`}${kpAd() ? kpWaL(kpPoWa(o, 1), "kp_pows") + `<button class="btn s"${KP.xi === o.id ? ' style="background:var(--rd);color:#fff"' : ""} data-a="kppx" data-id="${esc(o.id)}">${t(KP.xi === o.id ? "kp_poxc" : any ? "kp_poxr" : "kp_pox")}</button>` : ""}</div>`
+      : "") +
+    (kpMon() && dl.length
+      ? `<div class="card"><b>${t("kp_ins_t")}</b>${dl.map((s) => `<button class="rli kpa" data-a="kpdo" data-id="${esc(s.id)}"><span>${dlabel(s.d)}</span><b class="rr">${f(kpInV(s))} ›</b></button>`).join("")}</div>`
+      : "") +
+    `</div></div>`
+  );
+}
+// what was missing or damaged in a delivery, with a message for the supplier
+function kpMsH(s) {
+  if (!s.ms || !s.ms.length) return "";
+  const l = s.ms.map((z) => {
+    const p = kpOf(z.pid) || { n: "?" },
+      mi = z.o ? kpQ(Math.max(0, z.o - z.q - (z.bd || 0))) : 0;
+    return {
+      n: p.n,
+      x: [
+        mi ? t("kp_msa").replace("{n}", kpOrdQ(p, mi)) : "",
+        z.bd ? t("kp_msb").replace("{n}", kpOrdQ(p, z.bd)) : "",
+      ]
+        .filter(Boolean)
+        .join(", "),
+    };
+  });
+  return `<div class="card"><b>${t("kp_mst")}</b>${l.map((z) => `<div class="row" style="border-top:1px solid var(--bd)"><span>${esc(z.n)}</span><b style="color:var(--rd);text-align:right;white-space:normal">${z.x}</b></div>`).join("")}${
+    kpAd()
+      ? kpWaL(
+          "https://wa.me/?text=" +
+            encodeURIComponent(
+              t("kp_msm").replace("{d}", dlabel(s.d)) +
+                "\n" +
+                l.map((z) => "- " + z.n + " : " + z.x).join("\n") +
+                "\n" +
+                S.cfg.name,
+            ),
+          "kp_msw",
+        )
+      : ""
+  }</div>`;
+}
 // ---- what to order, from the sales of the last 30 days ----
-const KPDY = 14;
+// Enough for KPDY days once the goods are here, so the days the supplier needs are added; what is already on the way is
+// taken off. KP.o keeps what is typed on this page: q quantities, add products added by hand, ns the supplier's name of
+// the products without one
+const KPDY = 14,
+  kpO = () => (KP.o = KP.o || { q: {}, add: [], ns: "", s: "" }),
+  kpKp = (p) => (p.pkn && p.pkq > 1 ? p.pkq : 1);
 function kpOrdL() {
+  const add = (KP.o && KP.o.add) || [];
   return kpL()
     .map((p) => {
       const q = Math.max(0, kpS(p).q),
-        v = kpSpd(p),
+        { v, out } = kpRun(p),
+        sup = kpSup(p),
+        ld = kpLd(sup) || { n: 0 },
+        w = kpOnW(p.id),
         dl = v ? Math.floor(q / v) : null,
-        n = Math.max(v * KPDY, (p.min || 0) * 2, 1) - q,
-        k = p.pkn && p.pkq > 1 ? p.pkq : 1;
-      return { p, q, dl, n: Math.max(k, Math.ceil(n / k - 1e-9) * k), sup: kpSup(p) };
+        n = Math.max(v * (KPDY + ld.n), (p.min || 0) * 2, 1) - q - w,
+        k = kpKp(p),
+        nd = (kpLow(p) || (dl !== null && dl < Math.max(7, ld.n + 3))) && n > 1e-9;
+      return { p, q, dl, out, w, n: Math.max(k, Math.ceil(n / k - 1e-9) * k), sup, nd };
     })
-    .filter((z) => kpLow(z.p) || (z.dl !== null && z.dl < 7));
+    .filter((z) => z.nd || add.includes(z.p.id));
 }
-const kpOrdQ = (z) =>
-  z.p.pkn && z.p.pkq > 1
-    ? kpN(z.n / z.p.pkq) + " " + kpK(z.p, z.n / z.p.pkq)
-    : kpN(z.n) + " " + kpU(z.p, z.n);
+// how many to order, in units: what is typed, or the quantity worked out
+const kpOq = (z) => {
+    const v = KP.o && KP.o.q[z.p.id];
+    return v === undefined ? z.n : kpQ(svNum(v) * kpKp(z.p));
+  },
+  // "3 cartons", or "30 kg" when it does not make full cartons
+  kpOrdQ = (p, n) => {
+    const k = kpKp(p);
+    return k > 1 && !kpQ((n / k) % 1) ? kpN(n / k) + " " + kpK(p, n / k) : kpN(n) + " " + kpU(p, n);
+  };
+function kpOAdd(p) {
+  const o = kpO();
+  if (p && !o.add.includes(p.id)) o.add.push(p.id);
+  o.s = "";
+}
+function kpOPick() {
+  const s = kpO().s,
+    has = kpOrdL().map((z) => z.p.id),
+    l = s ? kpL().filter((p) => !has.includes(p.id) && kpHit(p, s)) : [];
+  return l
+    .slice(0, 6)
+    .map(
+      (p) =>
+        `<button class="rli kpa" data-a="kpoa" data-id="${esc(p.id)}"><span><b>${esc(p.n)}</b> ${kpBdg(p)}</span><span class="rr mut">${kpAd() ? kpN(kpS(p).q) + " " + t("kp_left") + " " : ""}+</span></button>`,
+    )
+    .join("");
+}
 function vKpOrd() {
-  const by = {};
+  const by = {},
+    ad = kpAd(),
+    o = kpO();
   kpOrdL().forEach((z) => (by[z.sup] = by[z.sup] || []).push(z));
   const ks = Object.keys(by).sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b)));
   return (
     kpHd(t("kp_ord")) +
+    kpWayH() +
     `<p class="mut">${t(ks.length ? "kp_ordh" : "kp_ord0").replace("{n}", KPDY)}</p><div class="sd">` +
     ks
       .map((k) => {
-        const tx =
-          t("kp_ordt") +
-          "\n" +
-          by[k].map((z) => "- " + z.p.n + " : " + kpOrdQ(z)).join("\n") +
-          "\n" +
-          S.cfg.name;
-        return `<div class="card"><b>${esc(k || t("kp_ordn"))}</b>${by[k]
-          .map(
-            (z) =>
-              `<div class="row" style="border-top:1px solid var(--bd)"><span><b>${esc(z.p.n)}</b><br><span class="mut" style="font-size:13px">${t("kp_rs")} ${kpN(z.q)} ${kpU(z.p, z.q)}${z.dl ? " · " + t("kp_dl").replace("{n}", z.dl) : ""}</span></span><b style="text-align:right">${kpOrdQ(z)}</b></div>`,
-          )
-          .join(
-            "",
-          )}<a class="btn s" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(tx)}">${t("kp_ordw")}</a>${kpAd() ? `<button class="btn s" data-a="kpoi" data-w="${esc(k)}">${t("kp_ordi")}</button>` : ""}</div>`;
+        const l = by[k],
+          ld = kpLd(k),
+          ls = l.map((z) => ({ pid: z.p.id, q: kpOq(z) })),
+          c = kpMon() ? ls.reduce((a, z) => a + z.q * (kpOf(z.pid).pc || 0), 0) : 0;
+        return `<div class="card"><b>${esc(k || t("kp_ordn"))}</b>${l
+          .map((z) => {
+            const pk = kpKp(z.p) > 1,
+              n = kpOq(z),
+              u = pk ? kpK(z.p, n / z.p.pkq) : kpU(z.p, n);
+            return `<div class="row" style="border-top:1px solid var(--bd);align-items:center"><span><b>${esc(z.p.n)}</b><br><span class="mut" style="font-size:13px">${[
+              t("kp_rs") + " " + kpN(z.q) + " " + kpU(z.p, z.q),
+              z.dl ? t("kp_dl").replace("{n}", z.dl) : "",
+              z.w ? t("kp_wayq").replace("{n}", kpN(z.w)) : "",
+              z.out >= 2 ? t("kp_oout").replace("{n}", z.out) : "",
+            ]
+              .filter(Boolean)
+              .join(
+                " · ",
+              )}</span></span>${ad ? `<span class="kpoi"><input data-kpo="q" data-id="${esc(z.p.id)}" inputmode="decimal" value="${esc(o.q[z.p.id] === undefined ? kpN(z.n / kpKp(z.p)) : o.q[z.p.id])}" aria-label="${esc(z.p.n)}, ${t("kp_ooq")}" autocomplete="off"><span class="mut">${u}</span></span>` : `<b style="text-align:right">${kpOrdQ(z.p, z.n)}</b>`}</div>`;
+          })
+          .join("")}${
+          c
+            ? `<div class="row mut" style="border-top:1px solid var(--bd)"><span>${t("kp_oest")}</span><span style="white-space:nowrap">${f(Math.round(c))}</span></div>`
+            : ""
+        }${
+          !ad
+            ? ""
+            : (k
+                ? `<div class="row" style="align-items:center"><label style="margin:0" for="kpld${ks.indexOf(k)}">${t("kp_old")}${ld && ld.m ? `<br><span class="mut" style="font-weight:400;font-size:13px">${t("kp_oldm").replace("{n}", ld.n)}</span>` : ""}</label><input id="kpld${ks.indexOf(k)}" data-kpo="ld" data-w="${esc(k)}" inputmode="numeric" value="${ld && !ld.m ? ld.n : ""}" placeholder="${ld ? ld.n : "?"}" autocomplete="off" style="width:92px;flex:none;text-align:right"></div>`
+                : `<label>${t("kp_sup")}</label><input data-kpo="ns" value="${esc(o.ns)}" list="kpsl" autocomplete="off">${kpSupL()}`) +
+              (ERR && o.er === k ? errh() : "") +
+              kpWaL(kpPoWa({ ls }), "kp_ordw", ` data-a="kpos" data-w="${esc(k)}"`) +
+              `<button class="btn s" data-a="kpos" data-w="${esc(k)}">${t("kp_osv2")}</button>`
+        }</div>`;
       })
       .join("") +
-    `</div>`
+    `</div>` +
+    (ad
+      ? `<div class="card"><b>${t("kp_oad")}</b><div style="margin-top:8px">${kpSrch("kpoq", o.s)}</div><div id="kpoal">${kpOPick()}</div></div>`
+      : "")
   );
 }
+// the suppliers already written, as they were written
+const kpSupL = () =>
+  `<datalist id="kpsl">${[
+    ...new Map(
+      S.stks
+        .concat(S.pcos)
+        .map((s) => s.sup)
+        .concat(cigOn() && kpMon() ? cgSup().map((z) => z.n) : [])
+        .filter(Boolean)
+        .map((n) => [cgSpK(n), n]),
+    ).values(),
+  ]
+    .map((z) => `<option value="${esc(z)}">`)
+    .join("")}</datalist>`;
 // ---- a list of products pasted from a table or typed ----
 function kpImpL(tx) {
   const L2 = String(tx || "")
@@ -29724,42 +30400,170 @@ function kpWaB(c, ow) {
 }
 // the products that match what is typed, to add to the delivery
 function kpPick() {
-  const w = KP.w,
-    l = kpL()
-      .filter((p) => !w.ls.some((z) => z.pid === p.id) && kpHit(p, w.s || ""))
-      .sort((a, b) => kpLow(b) - kpLow(a))
-      .slice(0, 8);
+  const w = KP.w;
+  // the goods of an order, or what an employee received, are already listed: others only when searched
+  if ((w.po || w.rq) && !w.s) return "";
+  const l = kpL()
+    .filter((p) => !w.ls.some((z) => z.pid === p.id) && kpHit(p, w.s || ""))
+    .sort((a, b) => kpLow(b) - kpLow(a))
+    .slice(0, 8);
   return l.length
     ? l
         .map(
           (p) =>
-            `<button class="rli kpa" data-a="kpda" data-id="${esc(p.id)}"><span><b>${esc(p.n)}</b> ${kpBdg(p)}</span><span class="rr mut">${kpN(kpS(p).q)} ${t("kp_left")} +</span></button>`,
+            `<button class="rli kpa" data-a="kpda" data-id="${esc(p.id)}"><span><b>${esc(p.n)}</b> ${kpBdg(p)}</span><span class="rr mut">${kpAd() ? kpN(kpS(p).q) + " " + t("kp_left") + " " : ""}+</span></button>`,
         )
         .join("")
     : `<p class="mut">${t("kp_nil")}</p>`;
 }
+// ---- what an employee counted or received, until the owner confirms it ----
+const kpBdI = (l, i) =>
+    `<div><label>${t("kp_abd")}</label><input data-kpd="bd" data-i="${i}" inputmode="decimal" value="${esc(l.bd || "")}" placeholder="0" autocomplete="off"></div>`,
+  kpQT = (q) => t(q.ty === "cnt" ? "kp_qcnt" : "kp_qin") + (q.sup ? " · " + esc(q.sup) : ""),
+  kpQN = (q) =>
+    esc(
+      q.ls
+        .map((l) => (kpOf(l.pid) || {}).n || "?")
+        .join(", ")
+        .slice(0, 70),
+    ),
+  // when a line was counted: as typed on this device, or as the employee's device wrote it
+  kpCt = (w, rq, id) =>
+    (w.tm || {})[id] || (rq ? (rq.ls.find((l) => l.pid === id) || {}).t || rq.at : new Date().toISOString());
+// for the owner, on the sales page and on Stock
+function kpQH() {
+  const l = kpAd() ? S.stqs.filter((q) => !q.ok && !q.x) : [];
+  return l.length
+    ? `<div class="card" style="border:2px solid var(--ac)"><b>${t("kp_qt")} (${l.length})</b><p class="mut" style="margin:4px 0 8px;font-size:14px">${t("kp_qth")}</p>${l
+        .slice(0, 8)
+        .map(
+          (q) =>
+            `<button class="rli" data-a="kpqo" data-id="${esc(q.id)}"><span><b>${kpQT(q)}</b><span class="mut">${t("kp_qby").replace("{n}", esc(q.by)).replace("{d}", shDT(q.at))}<br>${kpQN(q)}</span></span><span class="rr">›</span></button>`,
+        )
+        .join("")}</div>`
+    : "";
+}
+// for the employee: the last things sent, and what became of them
+function kpMyH() {
+  if (!SES || SES.role !== "staff") return "";
+  const l = S.stqs
+    .filter((q) => q.by === SES.name)
+    .sort((a, b) => (a.at < b.at ? 1 : -1))
+    .slice(0, 3);
+  return l.length
+    ? `<div class="card"><b>${t("kp_qmy")}</b>${l
+        .map(
+          (q) =>
+            `<div class="row" style="border-top:1px solid var(--bd)"><span>${kpQT(q)}<br><span class="mut" style="font-size:13px">${shDT(q.at)} · ${kpQN(q)}</span></span><span class="bdg ${q.x ? "d" : q.ok ? "p" : "lo"}" style="flex:none">${t(q.x ? "kp_qrf" : q.ok ? "kp_qok" : "kp_qwt")}</span></div>`,
+        )
+        .join("")}</div>`
+    : "";
+}
+// at the top of what the owner is checking
+const kpQB = (q, k) =>
+  `<div class="card"><b>${t("kp_qby").replace("{n}", esc(q.by)).replace("{d}", shDT(q.at))}</b><p class="mut" style="margin:4px 0 0;font-size:14px">${t(k)}</p><button class="btn s" data-a="kpqx" data-id="${esc(q.id)}">${t("kp_qrf")}</button></div>`;
+// ---- the count ----
+const KPFW = 5,
+  // the products counted longest ago (never first), then the ones that sell the most: a few at a time, every product
+  // has its turn. What was already sent and waits for the owner counts as counted
+  kpFew = () => {
+    const last = {};
+    S.stks.concat(S.stqs.filter((q) => !q.ok && !q.x)).forEach((s) => {
+      if (s.x || s.ty !== "cnt") return;
+      s.ls.forEach((l) => (last[l.pid] = !last[l.pid] || last[l.pid] < s.at ? s.at : last[l.pid]));
+    });
+    return kpL()
+      .map((p) => ({ p, a: last[p.id] || "", v: kpRun(p).v * p.p }))
+      .sort((x, y) => (x.a !== y.a ? (x.a < y.a ? -1 : 1) : y.v - x.v))
+      .slice(0, KPFW)
+      .map((z) => z.p);
+  };
+function kpCntL() {
+  const w = KP.w,
+    ad = kpAd(),
+    rq = w.rq && S.stqs.find((z) => z.id === w.rq),
+    few = w.few === undefined ? !ad : w.few,
+    l = rq
+      ? rq.ls.map((z) => kpOf(z.pid)).filter(Boolean)
+      : w.s
+        ? kpL().filter((p) => kpHit(p, w.s))
+        : few
+          ? kpFew()
+          : kpL().filter((p) => !KP.c || p.c === KP.c);
+  return l.length
+    ? `<div class="rlist">${l
+        .map((p) => {
+          const q = w.q[p.id],
+            no = q === undefined || q === "",
+            s = no && !rq ? kpS(p).q : kpAt(p, kpCt(w, rq, p.id)),
+            d = no ? null : kpQ(kpZ(q) - s);
+          return `<div class="rli"><span><b>${esc(p.n)}</b><span class="mut">${ad ? `${kpQt(p, s)} ${t("kp_exp")}${d ? ` · <b style="color:var(--rd)">${t("kp_gap")} ${d > 0 ? "+" : ""}${kpN(d)}${rq && kpS(p).a ? " · " + f(Math.round(d * kpS(p).a)) : ""}</b>` : d === 0 ? " · ✓" : ""}` : kpU(p, 2)}</span></span><input data-kpd="n" data-id="${esc(p.id)}" inputmode="decimal" value="${esc(q || "")}" aria-label="${t("kp_real")} ${esc(p.n)}" autocomplete="off" style="width:96px;flex:none;text-align:right"></div>`;
+        })
+        .join("")}</div>`
+    : `<p class="mut">${t("kp_nil")}</p>`;
+}
 function vKpCnt() {
   const w = KP.w,
-    l = kpL().filter((p) => !KP.c || p.c === KP.c);
+    ad = kpAd(),
+    rq = w.rq && S.stqs.find((z) => z.id === w.rq),
+    few = !w.s && (w.few === undefined ? !ad : w.few);
   let gap = 0,
     n = 0;
-  kpL().forEach((p) => {
+  S.prds.forEach((p) => {
     if (w.q[p.id] === undefined || w.q[p.id] === "") return;
     n++;
-    gap += (kpZ(w.q[p.id]) - kpS(p).q) * kpS(p).a;
+    if (ad) gap += (kpZ(w.q[p.id]) - kpAt(p, kpCt(w, rq, p.id))) * kpS(p).a;
   });
   return (
     kpHd(t("kp_cnt")) +
-    `<p class="mut">${t("kp_cnth")}</p>${kpChips("k", KP.c)}<div class="rlist">${l
-      .map((p) => {
-        const q = w.q[p.id],
-          s = kpS(p).q,
-          d = q === undefined || q === "" ? null : kpQ(kpZ(q) - s);
-        return `<div class="rli"><span><b>${esc(p.n)}</b><span class="mut">${kpQt(p, s)} ${t("kp_exp")}${d ? ` · <b style="color:var(--rd)">${t("kp_gap")} ${d > 0 ? "+" : ""}${kpN(d)}</b>` : d === 0 ? " · ✓" : ""}</span></span><input data-kpd="n" data-id="${esc(p.id)}" inputmode="decimal" value="${esc(q || "")}" aria-label="${t("kp_real")} ${esc(p.n)}" autocomplete="off" style="width:96px;flex:none;text-align:right"></div>`;
-      })
-      .join("")}</div>` +
-    `<div class="card" style="margin-top:12px"><div class="row"><span>${t("kp_real")}</span><span>${n} / ${kpL().length}</span></div><div class="row"><span>${t("kp_gap")}</span><b${gap < 0 ? ' style="color:var(--rd)"' : ""}>${gap > 0 ? "+" : ""}${f(gap)}</b></div><button class="btn" data-a="kpcs"${n ? "" : " disabled"}>${t("kp_cgo")}</button></div>`
+    (rq
+      ? kpQB(rq, "kp_qchk")
+      : `<p class="mut">${t(few ? "kp_fewh" : "kp_cnth")}</p><div>${kpSrch("kpcq", w.s || "")}</div><div style="margin-top:10px">${kpChips(
+          "k",
+          few || w.s ? "-" : KP.c,
+          `<button data-a="kpfw"${few ? ' class="on"' : ""}>${t("kp_few").replace("{n}", Math.min(KPFW, kpL().length))}</button>`,
+        )}</div>`) +
+    `<div id="kpcl2">${kpCntL()}</div>` +
+    `<div class="card" style="margin-top:12px"><div class="row"><span>${t("kp_real")}</span><span>${n} / ${rq ? rq.ls.length : kpL().length}</span></div>${ad ? `<div class="row"><span>${t("kp_gap")}</span><b${gap < 0 ? ' style="color:var(--rd)"' : ""}>${gap > 0 ? "+" : ""}${f(Math.round(gap))}</b></div>` : `<p class="mut" style="font-size:14px;margin:6px 0 0">${t("kp_cwait")}</p>`}<button class="btn" data-a="kpcs"${n ? "" : " disabled"}>${t(!ad ? "kp_csend" : rq ? "kp_qcf" : "kp_cgo")}</button></div>` +
+    (rq ? "" : ad ? kpGapH() : kpMyH())
   );
+}
+// what goes missing each month, at the average buying price: count differences and losses written by hand
+function kpGapH() {
+  const m = {};
+  S.prds.forEach((p) =>
+    kpS(p).mv.forEach((e) => {
+      const lo = e.k === "out" && [1, 2, 3].includes(e.s.why);
+      if (e.op || !(lo || (e.k === "cnt" && e.v))) return;
+      const z = (m[e.d0.slice(0, 7)] = m[e.d0.slice(0, 7)] || { a: 0, b: 0, c: 0, p: {} });
+      if (lo) z.c += e.v;
+      else {
+        if (e.v < 0) z.a += e.v;
+        else z.b += e.v;
+        const q = (z.p[p.id] = z.p[p.id] || { p, q: 0, v: 0 });
+        q.q += e.d;
+        q.v += e.v;
+      }
+    }),
+  );
+  const ks = Object.keys(m).sort().reverse().slice(0, 12),
+    r = (l, v) =>
+      Math.round(v) ? `<div class="row"><span>${l}</span><span>${f(Math.round(v))}</span></div>` : "";
+  return `<div class="card"><b>${t("kp_gm")}</b>${
+    ks.length
+      ? ks
+          .map((k, i) => {
+            const z = m[k],
+              top = Object.values(z.p)
+                .filter((q) => q.v < 0)
+                .sort((x, y) => x.v - y.v)
+                .slice(0, 5),
+              o = OPN["kpg" + k] === undefined ? !i : OPN["kpg" + k];
+            return `<details class="fold kpgm" data-keep="kpg${k}"${o ? " open" : ""} style="margin-top:10px"><summary><span style="display:flex;justify-content:space-between;gap:10px"><span>${esc(cgMoL(k))} ›</span><b${z.a + z.b + z.c < 0 ? ' style="color:var(--rd)"' : ""}>${f(Math.round(z.a + z.b + z.c))}</b></span></summary>${r(t("kp_gm1"), z.a)}${r(t("kp_gm2"), z.b)}${r(t("kp_gm3"), z.c)}${top.map((q) => `<div class="row mut" style="font-size:14px"><span>${esc(q.p.n)} : ${kpQt(q.p, kpQ(-q.q))}</span><span>${f(Math.round(q.v))}</span></div>`).join("")}</details>`;
+          })
+          .join("")
+      : `<p class="mut" style="margin:6px 0 0">${t("kp_gm0")}</p>`
+  }</div>`;
 }
 // a counted quantity: 0 counts too
 const kpZ = (v) => svNum(v);
@@ -29854,10 +30658,13 @@ function kpClick(a, b) {
   const x = V === "tab" ? tab() : null,
     i = +b.dataset.i,
     top = () => window.scrollTo(0, 0),
-    see = ["kpo", "kpb", "kpcat", "kplow", "kpdo", "kpall", "kpor", "kpsup"];
+    see = ["kpo", "kpb", "kpcat", "kplow", "kpdo", "kpall", "kpor", "kppo", "kpsup"],
+    // what an employee may do on the stock pages: it waits for the owner
+    emp = ["kpin", "kpda", "kpdx", "kpdk", "kpds", "kpcnt", "kpcs", "kppa", "kpfw"];
   // a payment on an invoice, cancelled: every company of section 28
   if (a === "kpcrx" && isSvc() && SES && SES.role === "admin") return kpCrx(b);
   if (!kpSee() || (isAcc() && !see.includes(a))) return;
+  if (a === "kpsc") return void scOpen(b.dataset.w);
   // the sale
   if (["kpadd", "kpm", "kpp", "kppk", "kpx", "kpwh", "kpend"].includes(a)) {
     if (!x) return;
@@ -29889,10 +30696,15 @@ function kpClick(a, b) {
     else {
       KP.c = b.dataset.c;
       if (KP.v !== "cnt") KP.q = "";
+      else {
+        KP.w.few = 0;
+        KP.w.s = "";
+      }
     }
   } else if (a === "kplow") {
-    const on = V === "stk" && !KP.v && KP.low;
-    KP = { ...KP0(), low: on ? 0 : 1 };
+    const w = +b.dataset.w || 1,
+      on = V === "stk" && !KP.v && KP.low === w;
+    KP = { ...KP0(), low: on ? 0 : w };
     V = "stk";
     if (!on) top();
   } else if (a === "kpo") {
@@ -29900,10 +30712,17 @@ function kpClick(a, b) {
     V = "stk";
     top();
   } else if (a === "kpb") {
-    KP = KP.id && KP.v !== "prd" ? { ...KP, v: "prd", w: null } : { ...KP, v: "", id: "", w: null };
+    if (KP.bk) return kpBk();
+    if (KP.v === "po") KP = { ...KP0(), v: "ord" };
+    else KP = KP.id && KP.v !== "prd" ? { ...KP, v: "prd", w: null } : { ...KP, v: "", id: "", w: null };
     top();
   } else if (a === "kpor") {
     KP = { ...KP0(), v: "ord" };
+    top();
+  } else if (a === "kppo") {
+    if (!kpPoO(b.dataset.id)) return;
+    KP = { ...KP0(), v: "po", oid: b.dataset.id };
+    V = "stk";
     top();
   } else if (a === "kpdo") {
     if (!kpMon() || !S.stks.some((s) => s.id === b.dataset.id)) return;
@@ -29917,8 +30736,96 @@ function kpClick(a, b) {
     if (!kpMon() || !cigOn()) return;
     V = "cgmon";
     top();
-  } else if (!kpAd()) return;
-  else if (a === "kpimp") {
+  } else if (!kpAd() && !(kpSell() && emp.includes(a))) return;
+  else if (a === "kppa") {
+    // the goods of an order are here: everything still expected, to check one by one
+    const o = kpPoO(b.dataset.id);
+    if (!o || !kpPoOn(o)) return;
+    KP = { ...KP0(), v: "in", w: { d: wday(), sup: o.sup, ref: "", fr: "", po: o.id, ls: [] } };
+    kpPoR(o).forEach((l) => l.r > 0 && kpDlQ(kpOf(l.pid), kpAd() ? l.r : "", l.r));
+    V = "stk";
+    top();
+  } else if (a === "kpfw") {
+    KP.w.few = 1;
+    KP.w.s = KP.c = "";
+  } else if (a === "kpos") {
+    // an order: saved, and written in WhatsApp when that button was tapped
+    const sup = b.dataset.w || String(kpO().ns || "").trim(),
+      l = kpOrdL()
+        .filter((z) => z.sup === b.dataset.w)
+        .map((z) => ({ pid: z.p.id, q: kpOq(z) }))
+        .filter((z) => z.q > 0);
+    if (!sup) ERR = "kp_osup";
+    else if (!l.length) ERR = "kp_oqt";
+    if (ERR) {
+      KP.o.er = b.dataset.w;
+      b.removeAttribute("href");
+      return true;
+    }
+    const ld = kpLd(sup),
+      o = {
+        id: "o" + rnd(),
+        at: new Date().toISOString(),
+        by: SES.name,
+        d: wday(),
+        sup,
+        ls: l,
+        ...(ld ? { eta: iso(new Date(Date.now() + ld.n * 864e5)) } : {}),
+      };
+    S.pcos.push(o);
+    KM = null;
+    if (b.href) b.href = kpPoWa(o);
+    l.forEach((z) => {
+      delete KP.o.q[z.pid];
+      KP.o.add = KP.o.add.filter((q) => q !== z.pid);
+    });
+    KP.o.ns = "";
+    toast("✓ " + t("kp_osv"));
+    top();
+  } else if (a === "kpoa") {
+    kpOAdd(kpOf(b.dataset.id));
+  } else if (a === "kppx") {
+    // cancelled when nothing came, finished when a part did; the second tap does it
+    const o = kpPoO(b.dataset.id);
+    if (!o) return;
+    if (KP.xi !== o.id) KP.xi = o.id;
+    else {
+      const n = kpPoG()[o.id];
+      if (n) o.end = 1;
+      else o.x = { at: new Date().toISOString(), by: SES.name };
+      KM = null;
+      toast("✓ " + t(n ? "kp_poxe" : "kp_poxd"));
+      KP = { ...KP0(), v: "ord" };
+      top();
+    }
+  } else if (a === "kpqo") {
+    // what an employee wrote, to check
+    const q = S.stqs.find((z) => z.id === b.dataset.id),
+      o = q && q.po && kpPoO(q.po);
+    if (!q || q.ok || q.x) return;
+    if (q.ty === "cnt")
+      KP = { ...KP0(), v: "cnt", w: { rq: q.id, q: Object.fromEntries(q.ls.map((l) => [l.pid, kpN(l.q)])) } };
+    else {
+      KP = {
+        ...KP0(),
+        v: "in",
+        w: { d: q.d, sup: q.sup || "", ref: q.ref || "", fr: "", po: q.po || "", rq: q.id, ls: [] },
+      };
+      const rs = o ? kpPoR(o) : [];
+      q.ls.forEach((l) =>
+        kpDlQ(kpOf(l.pid), l.q, (rs.find((z) => z.pid === l.pid) || {}).r || 0, l.bd || "", l.ex),
+      );
+    }
+    V = "stk";
+    top();
+  } else if (a === "kpqx") {
+    const q = S.stqs.find((z) => z.id === b.dataset.id);
+    if (!q || q.ok || q.x) return;
+    q.x = { at: new Date().toISOString(), by: SES.name };
+    toast("✓ " + t("kp_qrfd").replace("{n}", q.by));
+    KP = KP0();
+    top();
+  } else if (a === "kpimp") {
     KP = { ...KP0(), v: "imp", w: {} };
     top();
   } else if (a === "kpir") {
@@ -29951,16 +30858,6 @@ function kpClick(a, b) {
     if (ls.length) kpStk({ ty: "cnt", ls });
     toast("✓ " + t("kp_impd").replace("{n}", l.length));
     KP = KP0();
-    top();
-  } else if (a === "kpoi") {
-    // the goods ordered have arrived: a delivery with these products and quantities
-    const l = kpOrdL().filter((z) => z.sup === b.dataset.w);
-    KP = { ...KP0(), v: "in", w: { d: wday(), sup: b.dataset.w, ref: "", fr: "", ls: [] } };
-    l.forEach((z) => {
-      kpDl(z.p);
-      const q = KP.w.ls[KP.w.ls.length - 1];
-      q.q = kpN(q.pk ? z.n / z.p.pkq : z.n);
-    });
     top();
   } else if (a === "kpdp") {
     KP.w.pm = b.dataset.w;
@@ -30024,6 +30921,7 @@ function kpClick(a, b) {
     if (!n) ERR = "reqname";
     else if (S.prds.some((p) => p.id !== KP.id && !p.x && nmKey(p.n) === nmKey(n))) ERR = "kp_dup";
     else if (!num("p")) ERR = "kp_nop";
+    else if (kpByBc(w.bc) && kpByBc(w.bc).id !== KP.id) ERR = "kp_bcd";
     if (ERR) return true;
     const p = kpOf(KP.id) || { id: "p" + rnd(), at: new Date().toISOString(), by: SES.name },
       nw = !KP.id,
@@ -30046,6 +30944,7 @@ function kpClick(a, b) {
       if (num("q0")) kpStk({ ty: "cnt", ls: [{ pid: p.id, q: num("q0"), c: p.pc }] });
     }
     toast("✓ " + n);
+    if (KP.bk) return kpBk(p);
     KP = b.dataset.n
       ? { ...KP0(), v: "form", w: { u: p.u, c: p.c } }
       : { ...KP, v: "prd", id: p.id, w: null };
@@ -30072,11 +30971,53 @@ function kpClick(a, b) {
   else if (a === "kpdk") KP.w.ls[i].pk = +b.dataset.w;
   else if (a === "kpds") {
     const w = KP.w,
-      bad = w.ls.map(kpLn).find((z) => !z.q || !z.c);
+      L2 = w.ls.map((l) => ({ l, z: kpLn(l) })),
+      ad = kpAd(),
+      // of an order, or written by an employee, a product may have nothing in good condition; it has to be written
+      ck = L2.find(({ l, z }) => (l.o || w.rq || !ad ? z.no || (!z.q && !z.bd && !l.o) : !z.q)),
+      bad = ck || (ad && L2.find(({ z }) => z.q && !z.c));
     if (bad) {
-      toast("✗ " + t("kp_miss").replace("{n}", bad.p.n));
+      toast("✗ " + t(ck && (bad.l.o || !ad) ? "kp_msq" : "kp_miss").replace("{n}", bad.z.p.n));
       return;
     }
+    if (!ad) {
+      S.stqs.push({
+        id: "q" + rnd(),
+        at: new Date().toISOString(),
+        by: SES.name,
+        ty: "in",
+        d: w.d,
+        sup: w.sup.trim(),
+        ref: w.ref.trim(),
+        ...(w.po ? { po: w.po } : {}),
+        ls: L2.map(({ l, z }) => ({
+          pid: l.pid,
+          q: z.q,
+          ...(z.bd ? { bd: z.bd } : {}),
+          ...(l.ex ? { ex: l.ex } : {}),
+        })),
+      });
+      toast("✓ " + t("kp_csent"));
+      KP = KP0();
+      top();
+      return true;
+    }
+    const rq = w.rq && S.stqs.find((z) => z.id === w.rq);
+    // confirmed on another device in the meantime
+    if (rq && (rq.ok || rq.x || S.stks.some((z) => z.id === "s" + rq.id))) {
+      KP = KP0();
+      return true;
+    }
+    if (!L2.some(({ z }) => z.q)) {
+      ERR = "kp_a0";
+      return true;
+    }
+    const ms = L2.filter(({ z }) => z.mi || z.bd).map(({ l, z }) => ({
+      pid: l.pid,
+      ...(l.o ? { o: l.o } : {}),
+      q: z.q,
+      ...(z.bd ? { bd: z.bd } : {}),
+    }));
     let v = null;
     if (cigOn()) {
       // the supplier as already written in Cigale or on another delivery
@@ -30102,11 +31043,17 @@ function kpClick(a, b) {
       sup: w.sup.trim(),
       ref: w.ref.trim(),
       fr: Math.round(svNum(w.fr)),
-      ls: w.ls.map((l) => {
-        const z = kpLn(l);
-        return { pid: l.pid, q: z.q, c: z.c, ...(l.ex ? { ex: l.ex } : {}) };
-      }),
+      ...(w.po ? { po: w.po } : {}),
+      ...(ms.length ? { ms } : {}),
+      ...(rq ? { id: "s" + rq.id, at: rq.at, rq: rq.id, cb: rq.by } : {}),
+      ls: L2.filter(({ z }) => z.q).map(({ l, z }) => ({
+        pid: l.pid,
+        q: z.q,
+        c: z.c,
+        ...(l.ex ? { ex: l.ex } : {}),
+      })),
     });
+    if (rq) rq.ok = { at: new Date().toISOString(), by: SES.name };
     s.ls.forEach((l) => {
       kpOf(l.pid).pc = Math.round(l.c);
     });
@@ -30143,12 +31090,31 @@ function kpClick(a, b) {
     top();
   } else if (a === "kpcs") {
     const w = KP.w,
-      ls = kpL()
-        .filter((p) => w.q[p.id] !== undefined && w.q[p.id] !== "")
-        .map((p) => ({ pid: p.id, q: kpZ(w.q[p.id]), c: p.pc || 0 }));
+      rq = w.rq && S.stqs.find((z) => z.id === w.rq),
+      now = new Date().toISOString(),
+      ls = S.prds
+        .filter((p) => (rq || !p.x) && w.q[p.id] !== undefined && w.q[p.id] !== "")
+        .map((p) => ({ pid: p.id, q: kpZ(w.q[p.id]), t: kpCt(w, rq, p.id) }));
     if (!ls.length) return;
-    kpStk({ ty: "cnt", ls });
-    toast("✓ " + t("kp_cnts"));
+    if (!kpAd()) {
+      S.stqs.push({ id: "q" + rnd(), at: now, by: SES.name, ty: "cnt", ls });
+      toast("✓ " + t("kp_csent"));
+    } else if (!rq || !(rq.ok || rq.x || S.stks.some((z) => z.id === "s" + rq.id))) {
+      kpStk({
+        ty: "cnt",
+        ...(rq ? { id: "s" + rq.id, at: rq.at, rq: rq.id, cb: rq.by } : {}),
+        ls: ls.map((l) => {
+          const p = kpOf(l.pid),
+            c = p.pc || 0;
+          // counted in a month finished since: the difference is written today, that month does not move
+          return cigOn() && cgLkd(iso(new Date(l.t)))
+            ? { ...l, q: Math.max(0, kpQ(kpS(p).q + l.q - kpAt(p, l.t))), t: now, c }
+            : { ...l, c };
+        }),
+      });
+      if (rq) rq.ok = { at: now, by: SES.name };
+      toast("✓ " + t("kp_cnts"));
+    }
     KP = KP0();
     top();
   }
@@ -30161,9 +31127,27 @@ function kpDl(p) {
   KP.w.ls.push({ pid: p.id, q: "", c: p.pc ? String(Math.round(p.pc * (pk ? p.pkq : 1))) : "", pk });
   KP.w.s = "";
 }
+// the same with a quantity in units, what is expected of its order, what is damaged and its date
+function kpDlQ(p, q, o, bd, ex) {
+  if (!p) return;
+  kpDl(p);
+  const l = KP.w.ls[KP.w.ls.length - 1],
+    k = p.pkq || 1;
+  // by the carton only when it makes full cartons
+  if (l.pk && [q, o, bd].some((z) => z && kpQ((z / k) % 1))) {
+    l.pk = 0;
+    l.c = p.pc ? String(Math.round(p.pc)) : "";
+  }
+  const u = (z) => (z === "" ? "" : kpN(l.pk ? z / k : z));
+  l.q = u(q);
+  if (o) l.o = o;
+  if (bd) l.bd = u(bd);
+  if (ex) l.ex = ex;
+}
 // What is typed or chosen here. true when it was one of this section's fields
 function kpChange(el, d) {
-  if (["kpq", "kpf", "kpa", "kplq", "kplw", "kpya", "kpym", "kpi"].includes(el.id)) return true;
+  if (["kpq", "kpf", "kpa", "kpcq", "kpoq", "scq", "kplq", "kplw", "kpya", "kpym", "kpi"].includes(el.id))
+    return true;
   if (d.kpl !== undefined) {
     const x = tab(),
       l = x && x.items[+d.i],
@@ -30181,11 +31165,29 @@ function kpChange(el, d) {
     if (d.kpp === "u" || d.kpp === "pkn") R();
     return true;
   }
+  if (d.kpo !== undefined) {
+    if (!kpAd()) return true;
+    const o = kpO();
+    if (d.kpo === "q") o.q[d.id] = el.value.trim();
+    else if (d.kpo === "ns") o.ns = el.value;
+    else if (d.kpo === "ld") {
+      const n = Math.min(365, Math.round(svNum(el.value))),
+        k = { ...(S.cfg.kpld || {}) };
+      if (el.value.trim()) k[cgSpK(d.w)] = n;
+      else delete k[cgSpK(d.w)];
+      S.cfg.kpld = k;
+      save();
+    }
+    R();
+    return true;
+  }
   if (d.kpd !== undefined && KP.w) {
     const w = KP.w;
     if (d.kpd === "n") {
       const v = el.value.trim();
       w.q[d.id] = v && !/^\d[\d\s.,]*$/.test(v) ? "" : v;
+      // when it was counted: a sale made after that is not a difference
+      (w.tm = w.tm || {})[d.id] = new Date().toISOString();
     } else if (d.i !== undefined) w.ls[+d.i][d.kpd] = el.value;
     else if (d.kpd !== "d" || (/^\d{4}-\d{2}-\d{2}$/.test(el.value) && el.value <= wday())) {
       w[d.kpd] = el.value;
@@ -30209,24 +31211,295 @@ document.addEventListener("input", (e) => {
   } else if (i === "kpa" && KP.w) {
     KP.w.s = v;
     $("kpal").innerHTML = kpPick();
+  } else if (i === "kpcq" && KP.w) {
+    KP.w.s = v;
+    $("kpcl2").innerHTML = kpCntL();
+  } else if (i === "kpoq") {
+    kpO().s = v;
+    $("kpoal").innerHTML = kpOPick();
   }
 });
-// Enter in the search of the sale: the product with this barcode (a scanner types it, then Enter), or the only one found
-document.addEventListener("keydown", (e) => {
-  if (e.key !== "Enter" || !["kpq", "kpa"].includes(e.target.id)) return;
-  e.preventDefault();
-  const v = e.target.value.trim(),
-    id = e.target.id,
-    l = kpL().filter((p) => v && kpHit(p, v)),
-    p = kpL().find((z) => v && z.bc === v) || (l.length === 1 ? l[0] : null);
-  if (!p) return;
-  if (id === "kpq") {
-    KS.q = "";
+// ---- a barcode read by the camera, or typed by a scanner ----
+// Chrome on Android reads barcodes by itself. Safari does not: there a small reader is loaded the first time (about
+// 1 MB, kept on the device after that by sw.js), always these exact files
+const SCJS = "https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/dist/iife/ponyfill.js",
+  SCJH = "sha384-SC+eeXw6D/wcY+7WXZ/FOrAewXC8KjstorLGl/wE/i/pnh5n3WzfaIuDyOHylAof",
+  SCWA = "https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.9/dist/reader/zxing_reader.wasm",
+  SCWH = "sha384-e1dVFHrX4R8BrSuqYyKC65taezRJ6znlrUR+y30+08/evqUQM6lF441rMNJmrBbu",
+  SCF = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "itf", "qr_code"],
+  scCam = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+  // the button in a search box; not shown on a device without a camera to use
+  scBtn = (w) =>
+    scCam()
+      ? `<button type="button" class="scb" data-a="kpsc" data-w="${w}" aria-label="${t("kp_sc")}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5a1 1 0 0 1 1-1h3M17 4h3a1 1 0 0 1 1 1v3M21 16v3a1 1 0 0 1-1 1h-3M7 20H4a1 1 0 0 1-1-1v-3M8 8v8M12 8v8M16 8v8"/></svg></button>`
+      : "",
+  // the same code with or without its first zeros (UPC and EAN)
+  scN = (v) =>
+    String(v || "")
+      .trim()
+      .replace(/^0+(?=\d+$)/, ""),
+  kpByBc = (v) => (scN(v) ? kpL().find((p) => p.bc && scN(p.bc) === scN(v)) : undefined);
+let SCL = null,
+  // the page of the camera while it is open: {w: where the code goes, st: the camera, el, det}
+  SCN = null;
+function scLib() {
+  if (!SCL)
+    SCL = Promise.all([
+      new Promise((ok, ko) => {
+        const s = document.createElement("script");
+        s.src = SCJS;
+        s.integrity = SCJH;
+        s.crossOrigin = "anonymous";
+        s.onload = ok;
+        s.onerror = () => ko(new Error("reader"));
+        document.head.appendChild(s);
+      }),
+      fetch(SCWA, { integrity: SCWH }).then((r) => r.arrayBuffer()),
+    ])
+      .then(async ([, wasmBinary]) => {
+        const B = window.BarcodeDetectionAPI;
+        await B.prepareZXingModule({ overrides: { wasmBinary }, fireImmediately: true });
+        return B.BarcodeDetector;
+      })
+      .catch((e) => {
+        SCL = null;
+        throw e;
+      });
+  return SCL;
+}
+async function scDet() {
+  if ("BarcodeDetector" in window)
+    try {
+      const l = await window.BarcodeDetector.getSupportedFormats();
+      if (l.includes("ean_13"))
+        return new window.BarcodeDetector({ formats: SCF.filter((z) => l.includes(z)) });
+    } catch (e) {}
+  return new (await scLib())({ formats: SCF });
+}
+function scOff() {
+  if (!SCN) return;
+  if (SCN.st) SCN.st.getTracks().forEach((k) => k.stop());
+  SCN.st = null;
+}
+function scClose() {
+  scOff();
+  if (SCN) SCN.el.remove();
+  SCN = null;
+}
+// w: the search box it was opened from. code: already read by a scanner, unknown: no camera then
+async function scOpen(w, code) {
+  scClose();
+  const el = document.createElement("div");
+  el.id = "scn";
+  el.className = "no";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-label", t("kp_sc"));
+  el.innerHTML = `<div class="scv"><div class="sct"><button type="button" data-sc="x">✕ ${t("kp_scz")}</button><button type="button" data-sc="l" hidden>${t("kp_sct")}</button></div><video playsinline muted autoplay></video><div class="scf"></div></div><div class="scm" role="status" aria-live="polite"></div>`;
+  document.body.appendChild(el);
+  const me = (SCN = { w, el, st: null, last: "", at: 0 });
+  el.addEventListener("click", scTap);
+  el.addEventListener("input", (e) => {
+    if (e.target.id === "scq") el.querySelector(".scal").innerHTML = scPick(e.target.value);
+  });
+  if (code) return scUnk(code);
+  scSay(t("kp_scl"));
+  try {
+    me.st = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+    });
+  } catch (e) {
+    if (SCN === me) scSay(t("kp_sce"));
+    return;
+  }
+  // closed while the device was asking
+  if (SCN !== me) return void me.st.getTracks().forEach((k) => k.stop());
+  const v = el.querySelector("video"),
+    tk = me.st.getVideoTracks()[0];
+  v.srcObject = me.st;
+  v.play().catch(() => {});
+  try {
+    if (tk.getCapabilities && tk.getCapabilities().torch) el.querySelector("[data-sc=l]").hidden = false;
+  } catch (e) {}
+  try {
+    me.det = await scDet();
+  } catch (e) {
+    if (SCN !== me) return;
+    scOff();
+    return scSay(t("kp_scn"));
+  }
+  if (SCN !== me) return;
+  scSay(t("kp_scw"));
+  scLoop(me);
+}
+const scSay = (h) => SCN && (SCN.el.querySelector(".scm").innerHTML = `<p>${h}</p>`);
+// reads a picture about eight times a second; a code counts once read twice in a row
+async function scLoop(me) {
+  if (SCN !== me || !me.st) return;
+  const v = me.el.querySelector("video");
+  if (!me.stop && v.readyState >= 2 && !document.hidden) {
+    let c = "";
+    try {
+      const l = await me.det.detect(v);
+      c = l.length ? String(l[0].rawValue).trim() : "";
+    } catch (e) {}
+    if (SCN !== me) return;
+    // on the sale screen the camera stays open: the same article again only after it left the picture
+    if (!c) {
+      me.pre = "";
+      if (Date.now() - me.at > 1200) {
+        me.last = "";
+        me.el.querySelector(".scf").classList.remove("ok");
+      }
+    } else if (c !== me.pre) me.pre = c;
+    else if (c !== me.last) {
+      me.last = c;
+      me.at = Date.now();
+      if (navigator.vibrate) navigator.vibrate(60);
+      scGot(c);
+    } else me.at = Date.now();
+  }
+  setTimeout(() => scLoop(me), 120);
+}
+function scGot(c) {
+  const w = SCN.w,
+    p = w === "bc" ? null : kpByBc(c);
+  if (w === "bc") {
+    if (KP.w) KP.w.bc = c;
+    scClose();
+    R();
+  } else if (p) scHit(w, p);
+  else scUnk(c);
+}
+// the product was found: what happens depends on the page
+function scHit(w, p) {
+  let q = "";
+  if (w === "kpq") {
+    const x = tab();
     kpAdd(p);
     save();
-  } else kpDl(p);
+    R();
+    if (SCN && SCN.st) {
+      SCN.el.querySelector(".scf").classList.add("ok");
+      const l = x && x.items.filter((z) => z.pid === p.id).pop();
+      return void scSay(`<b>✓ ${esc(p.n)}</b>${l ? " × " + kpN(l.q) : ""}`);
+    }
+    return scClose();
+  }
+  scClose();
+  if (w === "kpa" && KP.w && KP.w.ls) {
+    let i = KP.w.ls.findIndex((l) => l.pid === p.id);
+    if (i < 0) {
+      kpDl(p);
+      i = KP.w.ls.length - 1;
+    }
+    KP.w.s = "";
+    q = `[data-kpd=q][data-i="${i}"]`;
+  } else if (w === "kpcq" && KP.w && KP.w.q) {
+    KP.w.s = p.n;
+    q = `[data-kpd=n][data-id="${p.id}"]`;
+  } else if (w === "kpoq") {
+    kpOAdd(p);
+    q = `[data-kpo=q][data-id="${p.id}"]`;
+  } else {
+    KP = { ...KP, v: "prd", id: p.id };
+    V = "stk";
+    window.scrollTo(0, 0);
+  }
+  // drawn now, not after the box that was just left (gnR), so that the quantity gets the keyboard
+  gnRno();
+  GNCH = 0;
   R();
-  if ($(id)) $(id).focus();
+  const e = q && document.querySelector(q);
+  if (e) {
+    e.scrollIntoView({ block: "center" });
+    e.focus();
+  }
+}
+const scPick = (s) =>
+  kpL()
+    .filter((p) => s && kpHit(p, s))
+    .slice(0, 5)
+    .map(
+      (p) =>
+        `<button type="button" class="rli kpa" data-sc="p" data-id="${esc(p.id)}"><span><b>${esc(p.n)}</b></span></button>`,
+    )
+    .join("");
+// nobody has this code: the owner creates the product, or gives the code to one that is already there
+function scUnk(c) {
+  SCN.stop = 1;
+  SCN.code = c;
+  SCN.el.querySelector(".scm").innerHTML =
+    `<p>${t("kp_scu")} <b>${esc(c)}</b></p>` +
+    (kpAd()
+      ? `<button type="button" class="btn" data-sc="n">${t("kp_scc")}</button>${kpL().length ? `<label for="scq">${t("kp_sca")}</label><input id="scq" autocomplete="off" placeholder="${esc(t("kp_find"))}"><div class="scal"></div>` : ""}`
+      : `<p class="mut">${t("kp_scs")}</p>`) +
+    (SCN.st ? `<button type="button" class="btn s" data-sc="r">${t("kp_scr")}</button>` : "");
+}
+function scTap(e) {
+  const b = e.target.closest("[data-sc]"),
+    k = b && b.dataset.sc;
+  if (!k || !SCN) return;
+  if (k === "x") return scClose();
+  if (k === "r") {
+    SCN.stop = 0;
+    SCN.last = SCN.pre = "";
+    return scSay(t("kp_scw"));
+  }
+  if (k === "l") {
+    SCN.lt = !SCN.lt;
+    SCN.st &&
+      SCN.st
+        .getVideoTracks()[0]
+        .applyConstraints({ advanced: [{ torch: SCN.lt }] })
+        .catch(() => {});
+    return;
+  }
+  if (!kpAd()) return;
+  const { w, code } = SCN;
+  if (k === "p") {
+    const p = kpOf(b.dataset.id);
+    if (!p) return;
+    p.bc = code;
+    save();
+    toast("✓ " + t("kp_scd").replace("{n}", p.n));
+    SCN.stop = 0;
+    return scHit(w, p);
+  }
+  // a new product: what was being done is kept, and comes back once it is saved
+  scClose();
+  KP = { ...KP0(), v: "form", w: { u: "pce", c: "", bc: code }, bk: { V, KP, w } };
+  V = "stk";
+  R();
+  window.scrollTo(0, 0);
+}
+// back to what was being done when the product was created
+function kpBk(p) {
+  const b = KP.bk;
+  V = b.V;
+  KP = b.KP;
+  KM = null;
+  if (p) scHit(b.w, p);
+  return true;
+}
+document.addEventListener("visibilitychange", () => document.hidden && scClose());
+document.addEventListener("keydown", (e) => e.key === "Escape" && SCN && scClose());
+// Enter in a search: the product with this barcode (a scanner types it, then Enter), or the only one found
+document.addEventListener("keydown", (e) => {
+  const id = e.target.id;
+  if (e.key !== "Enter" || !["kpq", "kpa", "kpf", "kpcq", "kpoq"].includes(id)) return;
+  e.preventDefault();
+  const v = e.target.value.trim(),
+    l = kpL().filter((p) => v && kpHit(p, v)),
+    c = kpByBc(v),
+    p = c || (l.length === 1 && id !== "kpf" ? l[0] : null);
+  if (!p) {
+    if (!l.length && /^\d{8,14}$/.test(v)) scOpen(id, v);
+    return;
+  }
+  if (id === "kpq") KS.q = "";
+  scHit(id, p);
+  if (["kpq", "kpa"].includes(id) && $(id)) $(id).focus();
 });
 
 // at the start: the receipts kept apart (rcSplit) are back in order, with the payments on credits

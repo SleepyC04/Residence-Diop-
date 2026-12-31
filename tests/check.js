@@ -784,7 +784,7 @@ async function store(b, screen, role) {
     ok(
       who,
       "Grnier opens on the stock with its own menu",
-      (await nav()) === (ad ? "gss,gsin,gscnt,gsord" : "gss,gsord") &&
+      (await nav()) === "gss,gsin,gscnt,gsord" &&
         (await p.evaluate(() => /75/.test($("kpr").innerText) && !grOn())),
       await nav(),
     );
@@ -843,6 +843,190 @@ async function store(b, screen, role) {
       ].join();
     });
     ok(who, "daily backup of a shop", bk === (ad ? "false,true,%PDF-" : "none"), bk);
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
+// Grnier: an order saved, its arrival written by an employee and confirmed by the owner, a count the same way, what
+// expires, and the reorder quantities (days out of stock, supplier's delay, what is on the way)
+async function supply(b, screen, role) {
+  const who = screen + ", Grnier orders " + role,
+    ad = role === "admin";
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    await p.evaluate((ad) => {
+      const D = (n) => new Date(Date.now() - n * 864e5).toISOString();
+      Object.assign(S.cfg, { name: "Essai Magasin", btype: "shop", tvaDirect: 0, ttc: 1 });
+      Object.assign(S, { menu: [], cats: [], rooms: [], rec: [], tabs: [], stqs: [], pcos: [] });
+      S.cloud.co = "essai";
+      S.cloud.add = ["cigale", "grenier"];
+      const c = (o) => (ad ? o : {});
+      S.prds = [
+        {
+          id: "p1",
+          n: "Oignons",
+          u: "kg",
+          p: 10000,
+          min: 20,
+          pkn: "sac",
+          pkq: 25,
+          bc: "0611",
+          at: D(30),
+          ...c({ pc: 6000 }),
+        },
+        { id: "p2", n: "Yaourts", u: "pce", p: 9000, min: 0, ex: 1, at: D(30), ...c({ pc: 5000 }) },
+      ];
+      const day = (n) => iso(new Date(Date.now() + n * 864e5));
+      S.stks = [
+        {
+          id: "s1",
+          ty: "in",
+          cg: "x",
+          d: iso(new Date(D(28))),
+          at: D(28),
+          by: "A",
+          sup: "Ferme",
+          ls: [{ pid: "p1", q: 100, ...c({ c: 6000 }) }],
+        },
+        {
+          id: "s2",
+          ty: "in",
+          cg: "x",
+          d: iso(new Date(D(10))),
+          at: D(10),
+          by: "A",
+          sup: "Ferme",
+          ls: [{ pid: "p2", q: 40, ex: day(5), ...c({ c: 5000 }) }],
+        },
+        // everything went in 8 days, then nothing left for 20
+        { id: "s3", ty: "cnt", at: D(20), by: "A", ls: [{ pid: "p1", q: 0 }] },
+      ];
+      S.rec = [];
+      V = "stk";
+      KP = KP0();
+      KM = null;
+      R();
+    }, ad);
+    const see = () => p.evaluate(() => $("app").innerText),
+      nav = (v) => tap(p, `nav [data-v=${v}]`);
+    ok(who, "what expires is on Stock", /Yaourts : 40/.test(await see()), await see());
+    ok(
+      who,
+      "days without stock are left out",
+      await p.evaluate(() => kpRun(S.prds[0]).out >= 19 && kpRun(S.prds[0]).out <= 21),
+      await p.evaluate(() => kpRun(S.prds[0])),
+    );
+    if (ad) {
+      await nav("gsord");
+      await type(p, "[data-kpo=q][data-id=p1]", "4");
+      await type(p, "[data-kpo=ld]", "6");
+      await tap(p, "button[data-a=kpos]");
+      ok(
+        who,
+        "order saved with its date, not suggested again",
+        await p.evaluate(() => {
+          const o = kept().pcos[0];
+          return o.ls[0].q === 100 && !!o.eta && !kpOrdL().length && kpOnW("p1") === 100 && grLowN() === 0;
+        }),
+        await p.evaluate(() => S.pcos),
+      );
+      // what an employee sent
+      await p.evaluate(() => {
+        const at = new Date().toISOString();
+        S.stqs = [
+          {
+            id: "q1",
+            at,
+            by: "Binta",
+            ty: "in",
+            d: wday(),
+            sup: "Ferme",
+            ref: "",
+            po: S.pcos[0].id,
+            ls: [{ pid: "p1", q: 50, bd: 25 }],
+          },
+          { id: "q2", at, by: "Binta", ty: "cnt", ls: [{ pid: "p2", q: 38, t: at }] },
+        ];
+        R();
+      });
+      await nav("gss");
+      ok(who, "nothing moved yet", await p.evaluate(() => kpS(S.prds[0]).q === 0 && kpS(S.prds[1]).q === 40));
+      await tap(p, "[data-a=kpqo][data-id=q1]");
+      ok(who, "missing and damaged are said", /100 kg[^]*(manque|missing)/i.test(await see()), await see());
+      await tap(p, "[data-a=kpds]");
+      ok(
+        who,
+        "good ones in stock, only they are paid, the rest still on the way",
+        await p.evaluate(() => {
+          const s = S.stks.find((z) => z.id === "sq1");
+          return kpS(S.prds[0]).q === 50 && kpInV(s) === 300000 && kpOnW("p1") === 50 && !!kept().stqs[0].ok;
+        }),
+        await p.evaluate(() => S.stks),
+      );
+      await nav("gss");
+      await tap(p, "[data-a=kpqo][data-id=q2]");
+      await tap(p, "[data-a=kpcs]");
+      ok(who, "count confirmed", await p.evaluate(() => kpS(S.prds[1]).q === 38 && !!kept().stqs[1].ok));
+      await nav("gscnt");
+      ok(who, "what is missing this month, in francs", /10.000/.test(await see()), await see());
+      await nav("gsin");
+      await tap(p, "[data-a=kppo]");
+      await tap(p, "[data-a=kppx]");
+      await tap(p, "[data-a=kppx]");
+      ok(who, "the rest will not come", await p.evaluate(() => !kpPos().length && kept().pcos[0].end === 1));
+    } else {
+      await p.evaluate(() => {
+        S.pcos = [
+          {
+            id: "o1",
+            at: new Date().toISOString(),
+            by: "A",
+            d: wday(),
+            sup: "Ferme",
+            ls: [{ pid: "p1", q: 100 }],
+          },
+        ];
+        KM = null;
+      });
+      await nav("gsin");
+      await tap(p, "[data-a=kppo]");
+      await tap(p, "[data-a=kppa]");
+      const tx = await see();
+      ok(who, "no price nor quantity ordered", !/GNF|100|Prix|Price|Transport/.test(tx), tx);
+      await type(p, "[data-kpd=q]", "3");
+      await type(p, "[data-kpd=bd]", "1");
+      await tap(p, "[data-a=kpds]");
+      await nav("gscnt");
+      const cn = await see();
+      ok(who, "the expected number is not shown", !/attendu|expected|40/.test(cn), cn);
+      await type(p, "[data-kpd=n][data-id=p2]", "38");
+      await tap(p, "[data-a=kpcs]");
+      ok(
+        who,
+        "both sent, the stock has not moved",
+        await p.evaluate(() => {
+          const q = kept().stqs;
+          return (
+            q.length === 2 &&
+            q[0].ls[0].q === 75 &&
+            q[0].ls[0].bd === 25 &&
+            q[1].ls[0].q === 38 &&
+            kept().stks.length === 3 &&
+            kpS(S.prds[1]).q === 40
+          );
+        }),
+        await p.evaluate(() => S.stqs),
+      );
+    }
+    // a barcode typed by a scanner, with or without its first zero
+    await nav("gsin");
+    await p.fill("#kpa", "611");
+    await p.press("#kpa", "Enter");
+    await wait(p);
+    ok(who, "barcode found", await p.evaluate(() => KP.w.ls.length === 1 && KP.w.ls[0].pid === "p1"));
   } catch (e) {
     ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
   }
@@ -2800,6 +2984,8 @@ async function ledger(b, screen, role) {
         [services, "tablet", "staff"],
         [shop, "phone", "admin"],
         [shop, "tablet", "staff"],
+        [supply, "phone", "admin"],
+        [supply, "tablet", "staff"],
         [store, "phone", "admin"],
         [store, "tablet", "staff"],
         [family, "phone", "admin"],

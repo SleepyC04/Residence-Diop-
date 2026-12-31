@@ -2095,6 +2095,14 @@ nav,
   font-size: 14px;
   line-height: 1.3;
 }
+/* nobody signed in: part of the page, under the sign-in form, so that it never covers a box or a button */
+#upd.out {
+  position: static;
+  width: calc(100% - 24px);
+  margin: 0 auto 16px;
+  transform: none;
+  box-shadow: none;
+}
 /* what an update brings (from version.json "notes") */
 #upd ul {
   margin: 6px 0 0;
@@ -7595,6 +7603,36 @@ Object.assign(L.fr, {
   cgfut: "Mois à venir",
   cgfuth:
     "Ce qui doit sortir et entrer ces 12 prochains mois, rempli tout seul : vos prévus qui se répètent, les factures non payées à leur échéance, les salaires et charges (repris des derniers calculés dans Salaires), la TVA (moyenne des 3 derniers mois de Colony) et la taxe touristique (celle encaissée ce mois dans Colony, prolongée au même rythme). ≈ veut dire estimé.",
+  imf_t: "Impôt sur les ventes de l’année (IMF)",
+  imf_h: "Calculé chaque jour, à payer en janvier de l’année suivante.",
+  imf_due: "Sur les ventes de {y}, à payer en {m}",
+  imf_ok: "✓ Payé",
+  imf_paid: "déjà payé {a}",
+  imf_now: "Sur les ventes de {y} à ce jour",
+  imf_of: "{r} % de {a} de ventes, hors TVA et taxe touristique",
+  imf_mo: "dont {m}",
+  imf_exp: "Prévu en {m}",
+  imf_pace: "au rythme des 12 derniers mois",
+  imf_lo: "montant minimum",
+  imf_hi: "montant maximum",
+  imf_sv: "À mettre de côté par mois",
+  imf_e1:
+    "Les ventes de {m}, avant Cigale, viennent du budget : {a} hors TVA, une estimation. Le chiffre exact peut être tapé dans « Taux et limites ».",
+  imf_e2: "Les ventes de {m}, avant Cigale : {a} hors TVA, chiffre tapé dans « Taux et limites ».",
+  imf_e0:
+    "Les ventes de {m}, avant Cigale, ne sont pas comptées. Le chiffre peut être tapé dans « Taux et limites ».",
+  imf_ms: "Mois par mois",
+  imf_b: "Taux et limites",
+  imf_why: "{r} % des ventes de {y} hors TVA",
+  imf_l: "Impôt sur les ventes de {y} (IMF)",
+  imf_sh:
+    "Un pourcentage des ventes de l’année, hors TVA et taxe touristique, ajouté aux sorties prévues de janvier. Taux 0 : pas de calcul.",
+  imf_r: "Taux (%)",
+  imf_min: "Minimum",
+  imf_max: "Maximum",
+  imf_pre: "Ventes de {m}, hors TVA",
+  imf_preh: "Vide : estimé d’après le budget.",
+  imf_q: "Le minimum est plus grand que le maximum.",
   cgtourw: "Encaissé dans Colony en {m} : {a} à ce jour, le reste du mois au même rythme",
   cgtourw2: "Même montant que {m}",
   cgfutt: "Sorties prévues sur 12 mois",
@@ -8028,6 +8066,35 @@ Object.assign(L.en, {
   cgfut: "Coming months",
   cgfuth:
     "What has to go out and come in over the next 12 months, filled in by itself: your repeating planned items, unpaid invoices on their due date, salaries and charges (from the latest ones worked out in Salaries), VAT (average of the last 3 months in Colony) and tourist tax (what Colony collected this month, carried on at the same pace). ≈ means estimated.",
+  imf_t: "Tax on the year’s sales (IMF)",
+  imf_h: "Worked out every day, to pay in January of the next year.",
+  imf_due: "On {y} sales, to pay in {m}",
+  imf_ok: "✓ Paid",
+  imf_paid: "{a} already paid",
+  imf_now: "On {y} sales so far",
+  imf_of: "{r}% of {a} of sales, before VAT and tourist tax",
+  imf_mo: "of which {m}",
+  imf_exp: "Expected in {m}",
+  imf_pace: "at the pace of the last 12 months",
+  imf_lo: "minimum amount",
+  imf_hi: "maximum amount",
+  imf_sv: "To put aside each month",
+  imf_e1:
+    "The sales of {m}, before Cigale, come from the budget: {a} before VAT, an estimate. The exact figure can be typed in “Rate and limits”.",
+  imf_e2: "The sales of {m}, before Cigale: {a} before VAT, the figure typed in “Rate and limits”.",
+  imf_e0: "The sales of {m}, before Cigale, are not counted. The figure can be typed in “Rate and limits”.",
+  imf_ms: "Month by month",
+  imf_b: "Rate and limits",
+  imf_why: "{r}% of {y} sales before VAT",
+  imf_l: "Tax on {y} sales (IMF)",
+  imf_sh:
+    "A percentage of the year’s sales, before VAT and tourist tax, added to what is planned out in January. Rate 0: not worked out.",
+  imf_r: "Rate (%)",
+  imf_min: "Minimum",
+  imf_max: "Maximum",
+  imf_pre: "Sales of {m}, before VAT",
+  imf_preh: "Empty: estimated from the budget.",
+  imf_q: "The minimum is above the maximum.",
   cgtourw: "Collected in Colony in {m}: {a} so far, rest of the month at the same pace",
   cgtourw2: "Same amount as {m}",
   cgfutt: "Money out planned over 12 months",
@@ -9657,11 +9724,14 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 147;
+const APPV = 149;
 // Services and trade: the same screens with a company's words. LSV has the texts written for it; in the others, "note"
 // and "menu" (a hotel's words) are replaced, except in SVKP where "note" is a remark.
 const LSV = {
   fr: {
+    imf_of: "{r} % de {a} de ventes, hors TVA",
+    imf_sh:
+      "Un pourcentage des ventes de l’année, hors TVA, ajouté aux sorties prévues de janvier. Taux 0 : pas de calcul. Taux et limites : à demander à votre comptable.",
     sbk_h:
       "Un seul bouton pour garder toute la journée hors de Colony : un PDF prêt à imprimer (rapport, reçus et factures, ce qui reste ouvert), le rapport en Excel et une copie de toutes les données.",
     sbk_openh: "Ouverts au moment de la sauvegarde",
@@ -9726,6 +9796,9 @@ const LSV = {
       "« Comptable » : voit les rapports, les factures et les clients (impression et export), sans aucune modification.",
   },
   en: {
+    imf_of: "{r}% of {a} of sales, before VAT",
+    imf_sh:
+      "A percentage of the year’s sales, before VAT, added to January’s planned money out. Rate 0: nothing is worked out. Rate and limits: ask your accountant.",
     sbk_h:
       "One button to keep the whole day outside Colony: a PDF ready to print (report, receipts and invoices, what is still open), the report in Excel and a copy of all the data.",
     sbk_openh: "Open at the time of the backup",
@@ -15150,11 +15223,12 @@ function cgPlCand(v) {
     });
   });
   return L.filter(
-    ({ p }) =>
+    ({ p, mo }) =>
       bdK(p.cat) === bdK(v.cat) &&
-      (cgNear(v.amt, +p.amt) ||
-        (cgLike(p.lb, v.payee) && v.amt >= p.amt * 0.1) ||
-        (!p.rep && v.amt >= p.amt * 0.25 && v.amt <= p.amt * 1.1)),
+      ((a) =>
+        cgNear(v.amt, a) ||
+        (cgLike(p.lb, v.payee) && v.amt >= a * 0.1) ||
+        (!p.rep && v.amt >= a * 0.25 && v.amt <= a * 1.1))(cgPlAmt(p, mo)),
   )
     .slice(0, 3)
     .map(({ p, mo }) => ({ id: p.id, mo }));
@@ -15813,6 +15887,201 @@ function cgSpRen(k, name) {
   SPO = cgSpK(to);
   return c;
 }
+// Tax on the year's sales (IMF), paid in January of the next year (Ken, 31/12). A percentage of the sales before VAT and
+// tourist tax, never below lo nor above hi: S.cig.imf = {r, lo, hi, b: {year: sales before Cigale, typed}}. Résidence Diop
+// has its own figures without typing anything; for any other company it is off until an admin gives a rate.
+const cgImC = () => {
+    const z =
+      (S.cig || {}).imf || (S.cloud && S.cloud.co === RDCO ? { r: 2, lo: 20000000, hi: 300000000 } : {});
+    return +z.r > 0 ? { r: +z.r, lo: +z.lo || 0, hi: +z.hi || 0, b: z.b || {} } : null;
+  },
+  cgImN = (v) => /\bimf\b|minimum forfaitaire|minimum tax/.test(cgNrm(v)),
+  // a planned item that is this tax: it keeps its name, day and account, and takes the amount worked out
+  cgImP = (p, mo) =>
+    p.dir === "out" &&
+    p.cat === "impo" &&
+    mo.slice(5) === "01" &&
+    !cgMul(p) &&
+    cgImN(p.lb) &&
+    !!cgImC() &&
+    cgIm(+mo.slice(0, 4) - 1).tax > 0,
+  // a payment of this tax: linked to its planned item, or its name in the payee or the note (also read by the books, acKind)
+  cgImE = (e) =>
+    e.cat === "impo" &&
+    (cgImN((e.payee || "") + " " + (e.note || "")) ||
+      (S.exps || []).some(
+        (p) =>
+          p.ty === "pl" &&
+          !p.x &&
+          p.dir === "out" &&
+          p.cat === "impo" &&
+          cgImN(p.lb) &&
+          Object.values(p.dn || {}).includes(e.id),
+      )),
+  // what a planned item comes to in a month
+  cgPlAmt = (p, mo) => (cgImP(p, mo) ? cgIm(+mo.slice(0, 4) - 1).left : +p.amt || 0),
+  // from January to the month before Cigale started, in words ("" when it started in January)
+  cgImPre = () => {
+    const st = ((S.cig || {}).start || "").slice(0, 7);
+    if (!st || st.slice(5) === "01") return "";
+    const a = st.slice(0, 4) + "-01",
+      b = cgMoAdd(st, -1);
+    return a === b ? cgMoL(a) : cgMoL(a) + " – " + cgMoL(b);
+  };
+// sales of a year by month, before VAT and tourist tax: Colony's receipts on their day (purchases made for a client left
+// out) and payments of invoices made outside Colony. Months before Cigale started: the figure typed (b), else the sales of
+// the budget, which are money received, less the share of VAT and tourist tax seen in Colony. pre = their total,
+// how: 2 typed, 1 from the budget, 0 nothing known, "" none
+function cgImBase(y) {
+  return bdMem("imb" + y, () => {
+    const a = bd0(),
+      st = ((S.cig || {}).start || "").slice(0, 7),
+      c = cgImC() || { b: {} };
+    let ttc = 0,
+      ht = 0;
+    S.rec.forEach((r) => {
+      if (r.void || !r.snap) return;
+      const d = iso(new Date(r.ts)),
+        q = r.snap;
+      let g = +q.tot || 0,
+        tour = 0;
+      (q.ls || []).forEach((l) => {
+        if (l.tour) tour += +l.base || 0;
+        else if (l.db) g -= +l.base || 0;
+      });
+      const n = g - (+q.tva || 0) - tour;
+      ttc += g;
+      ht += n;
+      if (+d.slice(0, 4) === y) a[+d.slice(5, 7) - 1] += n;
+    });
+    const k = ttc > 0 ? ht / ttc : 1;
+    cgR().forEach((e) => {
+      if (!e.x && e.ty === "in" && e.cat === "encl" && +(e.d || "").slice(0, 4) === y)
+        a[+e.d.slice(5, 7) - 1] += (+e.amt || 0) * k;
+    });
+    const H = a.map((_, i) => i).filter((i) => st && bdMo(y, i) < st);
+    if (!H.length || y !== +st.slice(0, 4)) return { a: a.map(Math.round), pre: 0, how: "" };
+    const R = bdRecs(y).filter((z) => z.dir === "in" && ["b_room", "b_bar", "encl"].includes(z.cat || z.k)),
+      v = H.map((i) => bdSum(R.map((z) => (z.v || [])[i]))),
+      sum = bdSum(v),
+      ty = +c.b[y] || 0;
+    if (ty || sum) H.forEach((i, j) => (a[i] = ty ? (sum ? (ty * v[j]) / sum : ty / H.length) : v[j] * k));
+    return { a: a.map(Math.round), pre: Math.round(bdSum(H.map((i) => a[i]))), how: ty ? 2 : sum ? 1 : 0 };
+  });
+}
+// the tax on the sales of a year: got = sales so far, now = the tax on them, all = the whole year's sales (the days and
+// months still to come at the average of the last 12 months over), tax = the amount for January, paid and left
+function cgIm(y) {
+  return bdMem("im" + y, () => {
+    const c = cgImC(),
+      B = cgImBase(y),
+      cm = cgMo(),
+      d = new Date(),
+      n = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(),
+      at = (mo) => cgImBase(+mo.slice(0, 4)).a[+mo.slice(5) - 1],
+      got = bdSum(B.a);
+    if (!c) return { got, all: got, now: 0, tax: 0, paid: 0, left: 0, ms: B.a, pre: B.pre, how: B.how };
+    let L = [];
+    if (bdMo(y, 11) >= cm) {
+      L = Array.from({ length: 12 }, (_, i) => at(cgMoAdd(cm, i - 12)));
+      L = L.slice(L.findIndex((v) => v > 0) < 0 ? 12 : L.findIndex((v) => v > 0));
+    }
+    const avg = L.length ? bdSum(L) / L.length : (at(cm) * n) / d.getDate(),
+      all = Math.round(
+        bdSum(
+          B.a.map((v, i) => {
+            const mo = bdMo(y, i);
+            return mo < cm ? v : mo > cm ? avg : v + (avg * (n - d.getDate())) / n;
+          }),
+        ),
+      ),
+      raw = Math.round((all * c.r) / 100),
+      tax = all > 0 ? Math.max(c.lo, c.hi ? Math.min(c.hi, raw) : raw) : 0,
+      // paid: what is linked to its planned item, or an expense under Taxes with IMF in its name
+      jan = y + 1 + "-01",
+      dn = (S.exps || [])
+        .filter((p) => p.ty === "pl" && !p.x && p.dir === "out" && p.cat === "impo" && cgImN(p.lb))
+        .map((p) => (p.dn || {})[jan])
+        .filter(Boolean),
+      paid = bdSum(
+        cgR()
+          .filter(
+            (e) =>
+              !e.x &&
+              !e.ty &&
+              +(e.d || "").slice(0, 4) === y + 1 &&
+              (dn.includes(e.id) || (e.cat === "impo" && cgImN((e.payee || "") + " " + (e.note || "")))),
+          )
+          .map((e) => e.amt),
+      );
+    return {
+      got,
+      all,
+      now: Math.round((got * c.r) / 100),
+      tax,
+      lim: tax > raw ? "imf_lo" : tax < raw ? "imf_hi" : "",
+      paid,
+      left: dn.includes("ok") ? 0 : Math.max(0, tax - paid),
+      ms: B.a,
+      pre: B.pre,
+      how: B.how,
+    };
+  });
+}
+const cgImPc = () => String(cgImC().r).replace(".", cgFr() ? "," : "."),
+  cgImW = (y) => t("imf_why").replace("{r}", cgImPc()).replace("{y}", y);
+// Month page: the tax so far, what to expect in January, month by month; from January to March, last year's to pay
+function cgImCard() {
+  const c = cgImC();
+  if (!c) return "";
+  const cm = cgMo(),
+    y = +cm.slice(0, 4),
+    ad = SES && SES.role === "admin",
+    z = cgIm(y),
+    q = +cm.slice(5) <= 3 ? cgIm(y - 1) : null,
+    of = (v) =>
+      `<div class="mut" style="font-size:13px">${esc(t("imf_of").replace("{r}", cgImPc()).replace("{a}", nn(v)))}</div>`,
+    pre = (w) =>
+      w.how === ""
+        ? ""
+        : `<p class="mut" style="font-size:13px;margin:8px 0 0">${esc(
+            t("imf_e" + w.how)
+              .replace("{m}", cgImPre())
+              .replace("{a}", nn(w.pre)),
+          )}</p>`;
+  const tab = (yy, w) =>
+    `<details data-keep="imf${yy}"${OPN["imf" + yy] ? " open" : ""} style="margin-top:8px"><summary>${t("imf_ms")} · ${yy}</summary>${w.ms
+      .map((v, i) =>
+        v
+          ? `<div class="row" style="border-top:1px solid var(--bd)"><span>${esc(cgMoL(bdMo(yy, i)))}<br><span class="mut" style="font-size:13px">${nn(v)}</span></span><b>${nn(Math.round((v * c.r) / 100))}</b></div>`
+          : "",
+      )
+      .join("")}</details>`;
+  return (
+    `<div class="card" id="imfc"><b>${t("imf_t")}</b><p class="mut" style="font-size:13px;margin:2px 0 8px">${t("imf_h")}</p>` +
+    (q && q.tax
+      ? `<div class="row" style="border-top:1px solid var(--bd)"><span>${esc(
+          t("imf_due")
+            .replace("{y}", y - 1)
+            .replace("{m}", cgMoL(y + "-01")),
+        )}${q.paid && q.left ? `<br><span class="mut" style="font-size:13px">${esc(t("imf_paid").replace("{a}", nn(q.paid)))}</span>` : ""}</span><b style="white-space:nowrap;color:var(${q.left ? "--rd" : "--brc"})">${q.left ? nn(q.left) : t("imf_ok")}</b></div>` +
+        of(q.all) +
+        (q.lim ? `<div class="mut" style="font-size:13px">${t(q.lim)}</div>` : "") +
+        pre(q) +
+        tab(y - 1, q) +
+        `<div style="height:10px"></div>`
+      : "") +
+    `<div class="row" style="border-top:1px solid var(--bd)"><span>${esc(t("imf_now").replace("{y}", y))}</span><b style="font-size:20px;white-space:nowrap">${nn(z.now)}</b></div>` +
+    of(z.got) +
+    `<div class="row"><span>${esc(t("imf_mo").replace("{m}", cgMoL(cm)))}</span><span>${nn(Math.round((z.ms[+cm.slice(5) - 1] * c.r) / 100))}</span></div>` +
+    `<div class="row" style="border-top:1px solid var(--bd)"><span>${esc(t("imf_exp").replace("{m}", cgMoL(y + 1 + "-01")))}<br><span class="mut" style="font-size:13px">${t(z.lim || "imf_pace")}</span></span><b style="white-space:nowrap">≈ ${nn(z.tax)}</b></div>` +
+    `<div class="row"><span>${t("imf_sv")}</span><span style="white-space:nowrap">≈ ${nn(Math.round(z.tax / 12))}</span></div>` +
+    pre(z) +
+    tab(y, z) +
+    (ad ? `<button class="btn s" data-a="cgac" style="margin-top:10px">${t("imf_b")}</button>` : "") +
+    `</div>`
+  );
+}
 // tourist tax of this month from Colony's receipts: got = collected so far, all = expected for the whole month, at
 // the daily pace of the last 30 days (or since the first receipt); rounded to the tax of one person for one night
 function cgTour() {
@@ -15944,6 +16213,10 @@ function cgAhead() {
   // a planned item of the tourist tax category takes the amount really collected last month (the typed one only
   // when Colony has none), and is left out once this month's payment is recorded
   let own = 0;
+  // the tax on last year's sales, in January: its planned item takes the amount worked out, else a line of its own
+  const im = mo.slice(5) === "01" && cgImC() ? cgIm(+mo.slice(0, 4) - 1) : null,
+    imw = im && cgImW(+mo.slice(0, 4) - 1);
+  let imo = 0;
   cgPlans(mo).forEach((p) => {
     const done = cgPlDone(p, mo),
       txs = !done && p.dir === "out" && p.cat === "txs",
@@ -15954,6 +16227,14 @@ function cgAhead() {
       if (own || (s.tour > 0 ? !tt : paid("txs") > 0)) return;
       own = 1;
       if (s.tour > 0) it.src = "tax";
+    }
+    if (im && cgImP(p, mo)) {
+      if (!done && (imo || !im.left)) return;
+      imo = 1;
+      A.push(
+        Object.assign(it, { m: p.m, a: -(done ? im.paid || amt : im.left), src: "tax", why: imw, im: 1 }),
+      );
+      return;
     }
     if (p.dir === "in") A.push(Object.assign(it, { m: p.m, a: amt }));
     else if (p.dir === "tr") A.push(Object.assign(it, { m: p.m, m2: p.m2, a: amt }));
@@ -15978,6 +16259,18 @@ function cgAhead() {
       lb: t("cgtourl").replace("{m}", cgMoL(pm)),
       src: "tax",
       c: "txs",
+    });
+  if (im && im.left > 0 && !imo)
+    A.push({
+      g: "out",
+      m: "bank",
+      a: -im.left,
+      day: 15,
+      lb: t("imf_l").replace("{y}", +mo.slice(0, 4) - 1),
+      src: "tax",
+      c: "impo",
+      why: imw,
+      im: 1,
     });
   A.push(...cgSupIn(mo));
   return A;
@@ -16076,6 +16369,20 @@ function cgFut(n) {
             est: 1,
             why,
           });
+      }
+      // January: the tax on the sales of the year before (cgIm)
+      const iy = +mo.slice(0, 4) - 1,
+        im = mo.slice(5) === "01" && cgImC() ? cgIm(iy) : null;
+      if (im && im.left > 0 && !cgPlans(mo).some((p) => cgImP(p, mo) && cgPlDone(p, mo))) {
+        const own = L.find((q) => q.pl && cgImP(q.pl, mo)),
+          z = { a: -im.left, est: 1, why: cgImW(iy), im: 1 };
+        if (own) {
+          L = L.filter((q) => q === own || !(q.pl && cgImP(q.pl, mo)));
+          Object.assign(own, z);
+        } else
+          L.push(
+            Object.assign({ g: "out", m: "bank", day: 15, lb: t("imf_l").replace("{y}", iy), c: "impo" }, z),
+          );
       }
     }
     L.sort((a, b) => (+a.day || 99) - (+b.day || 99));
@@ -16385,9 +16692,9 @@ function bdLate() {
         ? [3, 2, 1].map((n) => cgMoAdd(cm, -n)).filter((m) => m >= st && cgPlOn(e, m))
         : [e.mo];
       ms.forEach((mo) => {
-        if (mo >= cm || cgPlDone(e, mo)) return;
-        const am = cgPlLeft(e, mo),
-          wk = cgMul(e),
+        if (mo >= cm || cgPlDone(e, mo) || (cgImP(e, mo) && !cgPlAmt(e, mo))) return;
+        const wk = cgMul(e),
+          am = wk ? cgPlLeft(e, mo) : cgPlAmt(e, mo),
           f =
             e.dir === "out" &&
             !wk &&
@@ -16400,7 +16707,7 @@ function bdLate() {
                 bdK(z.cat) === bdK(e.cat) &&
                 !cgLk().has(z.id) &&
                 !(e.nf || []).includes(z.id) &&
-                (cgNear(+z.amt, +e.amt) || (cgLike(z.payee, e.lb) && +z.amt >= e.amt * 0.9)),
+                (cgNear(+z.amt, wk ? +e.amt : am) || (cgLike(z.payee, e.lb) && +z.amt >= am * 0.9)),
             );
         // every week or day: the payments of that month that look like it, added up
         const ws =
@@ -16455,7 +16762,7 @@ function bdPlans(y, X) {
       if (q.g === "tr") return;
       const c = q.c || (q.pl && q.pl.cat) || "",
         au = q.g === "out" && bdTax(c),
-        o = X && q.pl && !au ? X.it[q.pl.id] : null;
+        o = X && q.pl && !au && !q.im ? X.it[q.pl.id] : null;
       if (o && o.off) return;
       const it = {
         lb: q.lb,
@@ -17107,7 +17414,7 @@ function bdTryPl() {
   for (let n = 0; n <= 12; n++) {
     const mo = cgMoAdd(cm, n);
     cgPlans(mo).forEach((p) => {
-      if (p.dir === "tr" || bdTax(p.cat) || cgPlDone(p, mo) || M.has(p)) return;
+      if (p.dir === "tr" || bdTax(p.cat) || cgImP(p, mo) || cgPlDone(p, mo) || M.has(p)) return;
       M.set(p, mo);
     });
   }
@@ -18727,7 +19034,7 @@ function vCigMonth() {
             ? `<button class="chip" data-a="cgpu" data-z="${esc(q.pl.id)}" style="min-height:34px">↺</button>`
             : `<span style="display:inline-flex;flex-direction:column;gap:4px"><button class="chip on" data-a="cgpp" data-z="${esc(q.pl.id)}" style="min-height:34px">${t(q.g === "in" ? "cgrcvd" : tr ? "cgdone" : "cgpay")}</button>${q.wk && q.wk.pd ? `<button class="chip" data-a="cgpu" data-z="${esc(q.pl.id)}" style="min-height:34px">↺</button>` : ""}</span>`
           : "";
-    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px;${q.done ? "opacity:.5;" : ""}"><span style="min-width:0;flex:1${((q.pl || q.tb) && ad) || q.iv ? ";cursor:pointer" : ""}"${q.pl && ad ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : q.iv ? ` data-a="ivo" data-no="${esc(q.iv.no)}"` : q.tb && ad ? ` data-a="open" data-id="${esc(q.tb.id)}"` : ""}><span style="${q.done ? "text-decoration:line-through" : ""}">${esc(q.lb)}</span><br><span class="mut" style="font-size:13px">${tr ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.iv ? cgInvS(q.iv) : q.tb ? cgTabS(q.tb) : cgDayQ(q)}${cgRepQ(q)}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}</span></span><b style="white-space:nowrap;${q.a > 0 && !tr ? "color:var(--brc)" : ""}">${tr ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>${acts}</div>`;
+    return `<div class="row" style="border-top:1px solid var(--bd);align-items:center;gap:8px;${q.done ? "opacity:.5;" : ""}"><span style="min-width:0;flex:1${((q.pl || q.tb) && ad) || q.iv ? ";cursor:pointer" : ""}"${q.pl && ad ? ` data-a="cgo" data-z="${esc(q.pl.id)}"` : q.iv ? ` data-a="ivo" data-no="${esc(q.iv.no)}"` : q.tb && ad ? ` data-a="open" data-id="${esc(q.tb.id)}"` : ""}><span style="${q.done ? "text-decoration:line-through" : ""}">${esc(q.lb)}</span><br><span class="mut" style="font-size:13px">${tr ? esc(cgmL(q.m)) + " → " + esc(cgmL(q.m2)) : esc(cgmL(q.m))}${q.iv ? cgInvS(q.iv) : q.tb ? cgTabS(q.tb) : cgDayQ(q)}${cgRepQ(q)}${q.src === "col" ? " · Colony" : ""}${q.src === "tax" ? " · " + t("cgauto") : ""}${q.why ? "<br>" + esc(q.why) : ""}</span></span><b style="white-space:nowrap;${q.a > 0 && !tr ? "color:var(--brc)" : ""}">${tr ? "⇄ " : q.a < 0 ? "−" : "+"}${nn(Math.abs(q.a))}</b>${acts}</div>`;
   };
   // invoices and open bills due after this month: shown, not counted in this month's totals
   const nx = cgInvIn().sort((a, b) => ((a.iv || a.tb).dl < (b.iv || b.tb).dl ? -1 : 1)),
@@ -18777,7 +19084,7 @@ function vCigMonth() {
   }
   return (
     cgHead("cgtmon") +
-    `<div class="cgw"><div>${ad ? `<div class="two"><button class="btn" data-a="cgpn">${t("cgplnew")}</button><button class="btn s" data-a="cgsal">${t("cgsal")}</button></div>` : ""}<button class="btn s" data-a="cgfut">📅 ${t("cgfut")}</button>${sum}${grp("in", "cgexpin")}${grp("out", "cgexpout")}${grp("tr", "cgexptr")}</div><div>${isRD() ? cgRdCard() : ""}${svc}${avc}${spc}</div></div>`
+    `<div class="cgw"><div>${ad ? `<div class="two"><button class="btn" data-a="cgpn">${t("cgplnew")}</button><button class="btn s" data-a="cgsal">${t("cgsal")}</button></div>` : ""}<button class="btn s" data-a="cgfut">📅 ${t("cgfut")}</button>${sum}${cgImCard()}${grp("in", "cgexpin")}${grp("out", "cgexpout")}${grp("tr", "cgexptr")}</div><div>${isRD() ? cgRdCard() : ""}${svc}${avc}${spc}</div></div>`
   );
 }
 // all accounts together today, then what is left after each month (z.left; transfers between accounts change
@@ -19740,6 +20047,11 @@ function vCigAcc() {
           `<div class="two"><div>${i ? "" : `<label>${t("cgsavn")}</label>`}<input data-ca="sn${i}" value="${esc(o["sn" + i])}" placeholder="${i === 0 ? esc(t("cgsavex")) : ""}" autocomplete="off"></div><div>${i ? "" : `<label>${t("cgsavt")} (${esc(S.cfg.cur)})</label>`}<input data-ca="st${i}" inputmode="numeric" value="${esc(o["st" + i])}" autocomplete="off"></div></div>`,
       )
       .join("") +
+    `</div><div class="card"><div class="ttl">${t("imf_t")}</div><p class="mut" style="font-size:14px;margin:4px 0 0">${t("imf_sh")}</p>` +
+    `<label>${t("imf_r")}</label><input data-ca="ir" inputmode="decimal" value="${esc(o.ir)}"><div class="two"><div><label>${t("imf_min")} (${esc(S.cfg.cur)})</label><input data-ca="il" value="${esc(o.il)}" autocomplete="off"></div><div><label>${t("imf_max")} (${esc(S.cfg.cur)})</label><input data-ca="ih" value="${esc(o.ih)}" autocomplete="off"></div></div>` +
+    (cgImPre()
+      ? `<label>${esc(t("imf_pre").replace("{m}", cgImPre()))}</label><input data-ca="ib" value="${esc(o.ib)}" autocomplete="off"><p class="mut" style="font-size:13px;margin:6px 0 0">${t("imf_preh")}</p>`
+      : "") +
     errh() +
     `<button class="btn" data-a="cgas">${t("save")}</button></div>`
   );
@@ -19872,8 +20184,9 @@ function cigSave() {
         return false;
       }
     }
-    const left = pl && pl.dir === "out" && !bdTax(pl.cat) ? +pl.amt - amt : 0;
-    if (pl && left >= Math.max(1000, pl.amt * 0.1) && !c.rs) {
+    const pa = pl ? (c.mo ? cgPlAmt(pl, c.mo) : +pl.amt) : 0,
+      left = pl && pl.dir === "out" && !bdTax(pl.cat) ? pa - amt : 0;
+    if (pl && left >= Math.max(1000, pa * 0.1) && !c.rs) {
       c.rq = left;
       c.rm = c.rm || cgMoAdd(cgMo(), cgMul(pl) ? 0 : 1);
       ERR = "";
@@ -20315,6 +20628,12 @@ function cigClick(a, b) {
       ct: c.ct !== undefined ? String(c.ct) : "18",
       svb: c.svb || "bank2",
     };
+    const im = cgImC(),
+      iy = +((S.cig || {}).start || "").slice(0, 4);
+    CA.ir = im ? String(im.r) : "0";
+    CA.il = im && im.lo ? nn(im.lo) : "";
+    CA.ih = im && im.hi ? nn(im.hi) : "";
+    CA.ib = im && im.b[iy] ? nn(im.b[iy]) : "";
     [0, 1, 2, 3, 4].forEach((i) => {
       const z = (c.sv || [])[i] || {};
       CA["sn" + i] = z.n || "";
@@ -20333,9 +20652,17 @@ function cigClick(a, b) {
         return isFinite(n) && n >= 0 && n <= 100 ? Math.round(n * 100) / 100 : null;
       },
       cc = pc(CA.cc),
-      ct = pc(CA.ct);
-    if (cc === null || ct === null) {
+      ct = pc(CA.ct),
+      ir = pc(CA.ir),
+      il = cgAmt(CA.il),
+      ih = cgAmt(CA.ih),
+      ib = cgAmt(CA.ib);
+    if (cc === null || ct === null || ir === null) {
       ERR = "cgpcq";
+      return true;
+    }
+    if (il === null || ih === null || ib === null || (ih && il > ih)) {
+      ERR = il !== null && ih !== null && ib !== null ? "imf_q" : "cgamtu";
       return true;
     }
     const o = cgA();
@@ -20365,7 +20692,10 @@ function cigClick(a, b) {
         by: SES.name,
         at: new Date().toISOString(),
       };
-    S.cig = Object.assign({ id: "cfg" }, S.cig || {}, { acc });
+    const iy = +((S.cig || {}).start || "").slice(0, 4),
+      b = Object.assign({}, ((S.cig || {}).imf || {}).b);
+    if (iy) b[iy] = ib;
+    S.cig = Object.assign({ id: "cfg" }, S.cig || {}, { acc, imf: { r: ir, lo: il, hi: ih, b } });
     CA = null;
     V = CGBK || "cgcash";
     ERR = "";
@@ -27002,7 +27332,7 @@ function R() {
   document.documentElement.classList.toggle("sw", sw);
   $("ttl").textContent =
     SES && !(V === "wiz" && S.cfg.setup === "todo" && !S.cfg.btype) ? S.cfg.name || "Colony" : "Colony";
-  if (window.UPD && UPD.v) updShow();
+  if (window.UPD) updShow();
   $("lg").textContent = S.cfg.lang === "fr" ? "EN" : "FR";
   rcBtns();
   const ad = SES && SES.role === "admin",
@@ -31860,6 +32190,8 @@ Object.assign(L.fr, {
   ac_is_ad: "À réintégrer (− à déduire)",
   ac_is_r: "Taux %",
   ac_is_mn: "Minimum",
+  ac_is_im: "Minimum laissé vide : l’impôt sur les ventes de {y} (IMF) calculé dans Mois, {a}.",
+  ac_is_ime: "Une partie des ventes est estimée ou manque : voir Mois.",
   ac_is_s: "Montant calculé",
   ac_is_k: "Impôt retenu dans les comptes",
   ac_t_op: "Soldes d’ouverture complets",
@@ -32086,6 +32418,8 @@ Object.assign(L.en, {
   ac_is_ad: "To add back (− to take off)",
   ac_is_r: "Rate %",
   ac_is_mn: "Minimum",
+  ac_is_im: "Minimum left empty: the tax on {y} sales (IMF) worked out in Month, {a}.",
+  ac_is_ime: "Part of the sales is estimated or missing: see Month.",
   ac_is_s: "Amount worked out",
   ac_is_k: "Tax kept in the books",
   ac_t_op: "Opening balances complete",
@@ -32271,7 +32605,7 @@ const acPay = (mo) => {
     const k = ((glRec("payk") || {}).k || {})[e.id],
       f = (acPays()[0] || {}).mo;
     if (k) return k;
-    if (e.cat === "impo" && acIsT.test(acTx(e))) return "i";
+    if (e.cat === "impo" && (acIsT.test(acTx(e)) || cgImE(e))) return "i";
     if (!f) return "x";
     // "impôt" alone is the payroll taxes under Salaries; under Taxes it can be anything (business licence, property…)
     const tx = (
@@ -33894,13 +34228,15 @@ function vAcYr() {
       is: r.is === undefined ? "" : nn(r.is),
     },
     av = Y.I.XI - Y.I.RS,
+    // the tax on the year's sales (Cigale › Mois) is the minimum of this tax, once the year is over and unless one is typed
+    im = cgImC() && y < new Date().getFullYear() && cgIm(y).tax ? cgIm(y) : null,
     vw = AC.yv,
     pc = String(e.ir).trim() === "" ? null : +String(e.ir).replace(",", "."),
     sug =
       pc === null || isNaN(pc)
         ? null
         : Math.max(
-            cgRead(e.mn || "0") || 0,
+            e.mn ? cgRead(e.mn) || 0 : im ? im.tax : 0,
             Math.round((Math.max(0, av + (cgRead(e.ad || "0") || 0)) * pc) / 100),
           );
   AC.yf = null;
@@ -33919,7 +34255,7 @@ function vAcYr() {
     acStC(Y) +
     `<div class="card"><b>${t("ac_is")}</b><p class="mut" style="margin:4px 0 8px;font-size:13px">${t("ac_ish")}</p>${acRw(t("ac_is_a"), av)}` +
     (glEd()
-      ? `<div class="two"><div><label for="ac-ad">${t("ac_is_ad")}</label><input id="ac-ad" data-acf="yad" value="${esc(e.ad)}" autocomplete="off" placeholder="0"></div><div><label for="ac-ir">${t("ac_is_r")}</label><input id="ac-ir" data-acf="yir" inputmode="decimal" value="${esc(e.ir)}" autocomplete="off"></div></div><div class="two"><div><label for="ac-mn">${t("ac_is_mn")}</label><input id="ac-mn" data-acf="ymn" value="${esc(e.mn)}" autocomplete="off" placeholder="0"></div><div><label for="ac-is">${t("ac_is_k")}</label><input id="ac-is" data-acf="yis" value="${esc(e.is)}" autocomplete="off" placeholder="${sug === null ? "0" : nn(sug)}"></div></div>${sug === null ? "" : acRw(t("ac_is_s"), nn(sug), 1)}${AC.sf ? "" : acErr()}<button class="btn" data-a="acys">${t("lv_sv")}</button>`
+      ? `<div class="two"><div><label for="ac-ad">${t("ac_is_ad")}</label><input id="ac-ad" data-acf="yad" value="${esc(e.ad)}" autocomplete="off" placeholder="0"></div><div><label for="ac-ir">${t("ac_is_r")}</label><input id="ac-ir" data-acf="yir" inputmode="decimal" value="${esc(e.ir)}" autocomplete="off"></div></div><div class="two"><div><label for="ac-mn">${t("ac_is_mn")}</label><input id="ac-mn" data-acf="ymn" value="${esc(e.mn)}" autocomplete="off" placeholder="${im ? nn(im.tax) : 0}"></div><div><label for="ac-is">${t("ac_is_k")}</label><input id="ac-is" data-acf="yis" value="${esc(e.is)}" autocomplete="off" placeholder="${sug === null ? "0" : nn(sug)}"></div></div>${im ? `<p class="mut" style="font-size:13px;margin:6px 0 0">${esc(t("ac_is_im").replace("{y}", y).replace("{a}", nn(im.tax)))}${im.how === 1 || im.how === 0 ? " " + t("ac_is_ime") : ""}</p>` : ""}${sug === null ? "" : acRw(t("ac_is_s"), nn(sug), 1)}${AC.sf ? "" : acErr()}<button class="btn" data-a="acys">${t("lv_sv")}</button>`
       : acRw(t("ac_is_k"), nn(r.is || 0), 1)) +
     acIsPd(Y) +
     `</div><p class="mut" style="font-size:13px">${t("ac_y_cf")} ${t("ac_chk")}</p>`;
@@ -42390,14 +42726,17 @@ function updNotes(l) {
 function updShow() {
   const e = $("upd");
   if (!e) return;
+  // signed out: only that there is an update, under the form; what is new waits until someone is signed in
+  e.classList.toggle("out", !SES);
   if (UPD.v && (UPD.must || Date.now() >= UPD.hide)) {
     const l = UPD.notes.filter((n) => n.v > APPV && n.v <= UPD.v);
-    $("updt").innerHTML = `<b>${t(UPD.must ? "updmust" : "updnew")}</b>` + (l.length ? updNotes(l) : "");
+    $("updt").innerHTML =
+      `<b>${t(UPD.must ? "updmust" : "updnew")}</b>` + (SES && l.length ? updNotes(l) : "");
     $("updb").textContent = t("updgo");
     $("updx").style.display = UPD.must ? "none" : "";
     e.dataset.m = "upd";
     e.style.display = "flex";
-  } else if (!UPD.v && UPD.news) {
+  } else if (SES && !UPD.v && UPD.news) {
     $("updt").innerHTML = `<b>✨ ${t("newst").replace("{v}", APPV)}</b>` + updNotes(UPD.news);
     $("updb").textContent = "OK";
     $("updx").style.display = "none";

@@ -2584,6 +2584,62 @@ async function ledger(b, screen, role) {
     );
     ok(
       who,
+      "IMF: one line in January, a payment linked to it is seen by Month and by the books, and it is the year's minimum",
+      await p.evaluate(() => {
+        const keep = [S.exps, S.rec, S.cig, AC.y, V],
+          y = +wday().slice(0, 4),
+          jan = y + "-01",
+          fresh = () => (GLM = ACV = null),
+          one = () => cgFut(1)[0].L.filter((q) => q.im).length;
+        S.cig = { ...S.cig, imf: { r: 2, lo: 0, hi: 0 } };
+        S.rec = [
+          { no: "z", ts: y - 1 + "-12-10T12:00:00.000Z", pays: [], snap: { tot: 1e7, tva: 0, ls: [] } },
+        ];
+        const o = [one()];
+        S.exps = S.exps.concat([
+          {
+            id: "zp",
+            ty: "pl",
+            dir: "out",
+            cat: "impo",
+            lb: "IMF",
+            m: "bank",
+            amt: 1,
+            mo: jan,
+            day: 15,
+            dn: {},
+          },
+        ]);
+        fresh();
+        o.push(one(), cgIm(y - 1).left);
+        const e = {
+          id: "ze",
+          no: "99",
+          cat: "impo",
+          m: "bank",
+          d: jan + "-20",
+          amt: 2e5,
+          payee: "DGI",
+          note: "",
+        };
+        S.exps = S.exps.concat([e]);
+        fresh();
+        o.push(acKind(e));
+        S.exps.find((q) => q.id === "zp").dn = { [jan]: "ze" };
+        fresh();
+        o.push(acKind(e), cgIm(y - 1).left, one());
+        S.cig.start = y - 1 + "-01-01";
+        AC.y = y - 1;
+        o.push(new RegExp('id="ac-mn"[^>]*placeholder="' + nn(2e5) + '"').test(vAcYr()));
+        [S.exps, S.rec, S.cig, AC.y, V] = keep;
+        fresh();
+        window.imfT = o;
+        return o.join() === [1, 1, 2e5, "x", "i", 0, 0, true].join();
+      }),
+      await p.evaluate(() => window.imfT),
+    );
+    ok(
+      who,
       "every Excel file of the books can be made",
       await p.evaluate(() => {
         const mo = AC.mo || cgMo();
@@ -2789,6 +2845,64 @@ async function ledger(b, screen, role) {
   }
   if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
 }
+
+// Signed out: an update message never covers the sign-in form (Ken was locked out by it, 31/12/2026)
+async function signIn(b, size) {
+  const who = "sign-in " + size.join("x"),
+    p = await open(b, size, "admin");
+  try {
+    const see = () =>
+      p.evaluate(() => {
+        const cov = ["#em", "#pw", "[data-a=li]", "[data-a=su]"].filter((q) => {
+          const e = document.querySelector(q);
+          e.scrollIntoView({ block: "center" });
+          const r = e.getBoundingClientRect(),
+            z = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return !(z && (z === e || e.contains(z)));
+        });
+        scrollTo(0, 0);
+        return { cov, upd: $("upd").style.display !== "none" };
+      });
+    const ver = (v) =>
+      p.evaluate((v) => {
+        const w = "Une phrase assez longue qui dit ce que cette version apporte au personnel de l’hôtel. ";
+        window.fetch = async () => ({
+          ok: true,
+          json: async () => ({
+            v,
+            min: v,
+            notes: [0, 1, 2, 3].map((i) => ({ v: v - i, fr: w + w, en: w + w })),
+          }),
+        });
+        UPD = { v: 0, must: false, at: 0, hide: 0, notes: [], news: null };
+        localStorage.setItem(KEY + "-seenv", APPV - 4);
+        return updCheck(1);
+      }, v);
+    const appv = await p.evaluate(() => {
+      window.me = SES;
+      SES = null;
+      R();
+      return APPV;
+    });
+    await ver(appv + 4);
+    let r = await see();
+    ok(who, "required update shown, covers nothing", r.upd && !r.cov.length, r);
+    await ver(appv);
+    r = await see();
+    ok(who, "what is new waits until signed in", !r.upd && !r.cov.length, r);
+    await p.evaluate(() => {
+      SES = me;
+      R();
+    });
+    ok(who, "then it is shown", await p.locator("#upd ul").isVisible());
+    await p.click("#updb");
+    ok(who, "and OK closes it", !(await p.locator("#upd").isVisible()));
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
 (async () => {
   markers();
   names();
@@ -2834,6 +2948,14 @@ async function ledger(b, screen, role) {
     for (let j; (j = jobs.shift());) await j[0](b, j[1], j[2]);
   };
   await Promise.all([next(), next(), next()]);
+  for (const z of [
+    [320, 568],
+    [390, 664],
+    [601, 962],
+    [962, 601],
+    [1440, 900],
+  ])
+    await signIn(b, z);
   await b.close();
   console.log(lines.sort().join("\n"));
   console.log(bad ? `\n${bad} of ${done} checks FAILED: do not release` : `\nALL OK (${done} checks)`);

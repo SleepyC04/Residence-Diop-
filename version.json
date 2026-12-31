@@ -1,7 +1,12 @@
 {
-  "v": 145,
-  "min": 145,
+  "v": 146,
+  "min": 146,
   "notes": [
+    {
+      "v": 146,
+      "fr": "Gestion des chambres : un message s’affiche quand une réservation est ajoutée, modifiée ou supprimée, même pendant qu’on coche les chambres nettoyées.",
+      "en": "Room management: a message shows when a booking is added, changed or deleted, also while ticking the rooms that are cleaned."
+    },
     {
       "v": 145,
       "fr": "Quand on réunit des chambres sur une même note depuis la réservation, la note prend le nom de la réservation, et le séjour imprimé va jusqu’au dernier départ.",

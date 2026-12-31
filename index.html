@@ -9558,7 +9558,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 145;
+const APPV = 146;
 // Services and trade: the same screens with a company's words. LSV has the texts written for it; in the others, "note"
 // and "menu" (a hotel's words) are replaced, except in SVKP where "note" is a remark.
 const LSV = {
@@ -9692,9 +9692,9 @@ function isSvc() {
 function isShop() {
   return S.cfg.btype === "shop";
 }
-// The Grnier add-on in a shop: its products and stock (section 29) are called Grnier, one button of Colony's menu with
-// its own logo and colour. Colony sells, Cigale has the money. The records stay the same, so there is one stock only and a sale in Colony takes it out of Grnier
-// at once. In a hotel the same add-on is the kitchen's stock (section 33).
+// The Grnier add-on in a shop: its products and stock (section 29) are called Grnier, an app with its
+// own menu, logo and colour. Colony sells, Cigale has the money. The records stay the same, so there is one stock only and
+// a sale in Colony takes it out of Grnier at once. In a hotel the same add-on is the kitchen's stock (section 33).
 const isGre = () => isShop() && ((S.cloud && S.cloud.add) || []).includes("grenier"),
   inGs = () => isGre() && V === "stk";
 const SVTX = {};
@@ -41655,7 +41655,11 @@ try {
 // ============================================================================
 // 26. Messages: booking changes, new version
 // ============================================================================
-// Booking changes made on another device: a message for the admins, kept until they look or close it
+// Booking changes made on another device: a message for the admins, kept until they look or close it. Since v146 also
+// for "Gestion des chambres" (who cleans the rooms): the same message without "Voir", it opens nothing, only the x
+function bknCan() {
+  return !!SES && (SES.role === "admin" || isRm());
+}
 const BKF = ["room", "from", "to", "name", "ttc"];
 // "by" = who made the last change, also when it was made from the bill (room change, longer stay, split): the message
 // names them. o: the booking as last synced (JSON), nothing for a new one
@@ -41665,13 +41669,14 @@ function bkStamp(b, o) {
 }
 // w: who deleted it (kept on the deleted row; unknown for one deleted before v96)
 function bkNote(k, a, b, w) {
-  if (!SES || SES.role !== "admin" || !S.cloud || !S.cloud.lp) return;
+  if (!bknCan() || !S.cloud || !S.cloud.lp) return;
   const x = b || a;
   if (!x) return;
   // the same account on another device counts too (people share accounts); this device's own changes never come back here
   const who = k === "del" ? w || "" : x.by || "";
   const v = (o, f) => (o && o[f] !== undefined && o[f] !== null ? String(o[f]) : "");
-  if (k === "mod" && !BKF.some((f) => v(a, f) !== v(b, f))) return;
+  // no amounts for the rooms role: a change of price alone is not announced to it
+  if (k === "mod" && !BKF.some((f) => (f !== "ttc" || !isRm()) && v(a, f) !== v(b, f))) return;
   const L = (S.bkn = S.bkn || []),
     j = L.findIndex((z) => z.id === x.id);
   if (j >= 0) {
@@ -41702,7 +41707,7 @@ function bkNote(k, a, b, w) {
 function bknShow() {
   const e = $("bkn");
   if (!e) return;
-  const L = (SES && SES.role === "admin" && S.bkn) || [];
+  const L = (bknCan() && S.bkn) || [];
   if (!L.length) {
     e.style.display = "none";
     return;
@@ -41733,12 +41738,14 @@ function bknShow() {
   $("bknt").innerHTML =
     `<b>${L.length > 1 ? t("bkn_titlen").replace("{n}", L.length) : t("bkn_title")}</b><ul>${L.slice(-4).reverse().map(line).join("")}</ul>${L.length > 4 ? `<span class="bm">+ ${L.length - 4}</span>` : ""}`;
   $("bknb").textContent = t("bkn_go");
+  $("bknb").style.display = isRm() ? "none" : "";
   const u = $("upd");
   e.style.bottom =
     u && u.style.display === "flex" ? `calc(${u.offsetHeight + 70}px + env(safe-area-inset-bottom,0px))` : "";
   e.style.display = "flex";
 }
 $("bknb").addEventListener("click", () => {
+  if (isRm()) return;
   S.bkn = [];
   V = "res";
   BK = null;

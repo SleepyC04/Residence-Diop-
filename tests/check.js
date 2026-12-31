@@ -1050,6 +1050,52 @@ async function shop(b, screen, role) {
   if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
 }
 
+// a booking changed on another device: the message for the admins and for who cleans the rooms (who opens nothing with
+// it and is not told about prices), nobody else
+async function bookMsg(p, who, role) {
+  await go(p, "res");
+  const note = (k, x, y) =>
+    p.evaluate(
+      ([k, x, y]) => {
+        S.cloud.lp = "2027-01-21T00:00:00Z";
+        bkNote(k, x, y);
+        R();
+      },
+      [k, x, y],
+    );
+  const B = {
+      id: "bmsg",
+      room: "3",
+      name: "Mme Bah",
+      from: "2027-01-21",
+      to: "2027-01-22",
+      ttc: 660000,
+      by: "Ken",
+    },
+    see = () => p.locator("#bkn").isVisible();
+  await note("mod", B, { ...B, ttc: 700000 });
+  ok(who, "message for a price changed", (await see()) === (role === "admin"), await see());
+  await p.evaluate(() => {
+    S.bkn = [];
+  });
+  await note("new", null, B);
+  ok(who, "message for a new booking", (await see()) === ["admin", "rooms"].includes(role), await see());
+  if (role === "rooms") {
+    ok(who, "the message opens nothing", !(await p.locator("#bknb").isVisible()));
+    await tap(p, "main [data-a=cln]");
+    ok(who, "the message stays while rooms are ticked", await see());
+    await tap(p, "#bknx");
+    ok(who, "the message closes", !(await see()));
+  }
+  await p.evaluate(() => {
+    S.bkn = [];
+    S.clean = {};
+    S.cloud.lp = "";
+    save();
+    R();
+  });
+}
+
 async function run(b, screen, role) {
   const who = screen + ", " + role;
   let p;
@@ -1068,6 +1114,7 @@ async function run(b, screen, role) {
     if (role === "admin" || role === "staff") await leaving(p, who);
     if (role === "admin") await closeDay(p, who);
     if (role === "admin") await cigale(p, who);
+    await bookMsg(p, who, role);
     if (role === "admin") await grenier(p, who);
   } catch (e) {
     ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));

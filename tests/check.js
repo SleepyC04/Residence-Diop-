@@ -964,6 +964,139 @@ async function family(b, screen, role) {
 }
 
 // Shops with stock: products, a delivery by the carton, sales at both prices, credit, a cancelled receipt, a count
+// The counter terminal: its second screen shows the sale to the customer (section 34). Without the terminal nothing shows
+async function terminal(b, screen, role) {
+  const who = screen + ", terminal " + role;
+  let p;
+  try {
+    p = await open(b, SCREENS[screen], role);
+    const cs = () => p.evaluate(() => window.CSLOG[window.CSLOG.length - 1] || {});
+    await p.evaluate(() => {
+      window.CSLOG = [];
+      Object.assign(S.cfg, {
+        name: "Essai Boutique",
+        btype: "shop",
+        tvaDirect: 0,
+        ttc: 1,
+        omc: "123456",
+        cardFee: 3.6,
+      });
+      S.menu = S.cats = S.rooms = [];
+      S.cloud.co = "essai";
+      S.clis = [{ id: "c1", n: "Salon Bah", at: "2027-01-01T08:00:00.000Z" }];
+      S.prds = [
+        {
+          id: "p1",
+          n: "Savon",
+          c: "Soins",
+          u: "pce",
+          p: 15000,
+          min: 5,
+          pc: 8123,
+          at: "2027-01-01T08:00:00.000Z",
+        },
+      ];
+      S.stks = [
+        { id: "s1", ty: "cnt", at: "2027-01-01T08:00:00.000Z", by: "A", ls: [{ pid: "p1", q: 58, c: 8123 }] },
+      ];
+      V = "tabs";
+      R();
+    });
+    await tap(p, "main [data-a=nb]");
+    await tap(p, "[data-a=kpadd]");
+    ok(who, "nothing is sent without the terminal", (await p.evaluate(() => CSLOG.length)) === 0);
+    await p.evaluate(() => {
+      window.BigAntTerm = { show: (j) => CSLOG.push(JSON.parse(j)) };
+      R();
+    });
+    let o = await cs();
+    ok(
+      who,
+      "customer sees the sale",
+      o.k === "sale" && o.left === 15000 && o.ls[0].n === "Savon" && o.om === "123456",
+      o,
+    );
+    await tap(p, "[data-a=kpp]");
+    ok(who, "one more item follows at once", (o = await cs()).left === 30000 && o.ls[0].q === 2, o);
+    await p.locator('.pmc [data-v="card"]').click();
+    ok(who, "by card: the fee is shown", (o = await cs()).m === "card" && o.fee === 1080, o);
+    await p.locator('.pmc [data-v="cash"]').click();
+    await type(p, "#pa", "50000");
+    ok(who, "cash: the change to give", (o = await cs()).chg === 20000, o);
+    await p.selectOption("main [data-clp]", "c1");
+    await wait(p);
+    await type(p, "#pa", "50000");
+    await tap(p, "main [data-a=ap]");
+    o = await cs();
+    ok(who, "paid: thank you, with the change", o.k === "done" && o.tot === 30000 && o.chg === 20000, o);
+    ok(
+      who,
+      "no customer, employee, cost or stock is sent",
+      !/Salon Bah|8123|"by"|Zenab|Fagan/.test(await p.evaluate(() => JSON.stringify(CSLOG))),
+    );
+    await p.clock.runFor(21000);
+    ok(who, "then the welcome page", (o = await cs()).k === "idle", o);
+    // Cigale stays off the terminal, also for the owner; the same page without the terminal has it
+    ok(
+      who,
+      "no Cigale on the terminal",
+      await p.evaluate(() => {
+        const o = [cigSee()];
+        V = "cgday";
+        R();
+        o.push(V);
+        const w = window.BigAntTerm;
+        delete window.BigAntTerm;
+        o.push(cigSee() === cgRole());
+        window.BigAntTerm = w;
+        R();
+        return o.join() === "false,tabs,true";
+      }),
+    );
+    // a hotel room: only once the seller asks for it
+    await p.evaluate(() => {
+      uiShut();
+      $("rc").style.display = "none";
+      Object.assign(S.cfg, { btype: "hotel" });
+      S.prds = S.stks = [];
+      S.rooms = [{ n: "1", r: 550847, ttc: 650000 }];
+      const x = {
+        id: "tr1",
+        type: "room",
+        label: "1",
+        guest: "Client Secret",
+        persons: 1,
+        nights: 1,
+        rate: 550847,
+        ttc: 650000,
+        nm: 1,
+        ar: iso(new Date()),
+        items: [],
+        pays: [],
+      };
+      S.tabs.push(x);
+      CUR = x.id;
+      V = "tab";
+      R();
+    });
+    ok(who, "a room bill does not show by itself", (o = await cs()).k === "idle", o);
+    await p.locator("#csb").click();
+    o = await cs();
+    ok(
+      who,
+      "a room bill shows when asked",
+      o.k === "sale" && o.left > 0 && !JSON.stringify(o).includes("Secret"),
+      o,
+    );
+    await tap(p, "main [data-a=back]");
+    ok(who, "and leaves with the bill", (o = await cs()).k === "idle", o);
+    ok(who, "no error", !p.errs.length, p.errs);
+  } catch (e) {
+    ok(who, "the flow runs to the end", false, e.message.split("\n")[0]);
+  }
+  if (p) await p.context().close();
+}
+
 async function shop(b, screen, role) {
   const who = screen + ", shop " + role;
   let p;
@@ -2800,6 +2933,8 @@ async function ledger(b, screen, role) {
         [services, "tablet", "staff"],
         [shop, "phone", "admin"],
         [shop, "tablet", "staff"],
+        [terminal, "phone", "admin"],
+        [terminal, "tablet", "staff"],
         [store, "phone", "admin"],
         [store, "tablet", "staff"],
         [family, "phone", "admin"],

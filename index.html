@@ -2066,6 +2066,14 @@ nav,
   font-size: 14px;
   line-height: 1.3;
 }
+/* nobody signed in: part of the page, under the sign-in form, so that it never covers a box or a button */
+#upd.out {
+  position: static;
+  width: calc(100% - 24px);
+  margin: 0 auto 16px;
+  transform: none;
+  box-shadow: none;
+}
 /* what an update brings (from version.json "notes") */
 #upd ul {
   margin: 6px 0 0;
@@ -8667,7 +8675,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 147;
+const APPV = 148;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -25383,7 +25391,7 @@ function R() {
   )
     store();
   $("ttl").textContent = SES ? S.cfg.name || "Colony" : "Colony";
-  if (window.UPD && UPD.v) updShow();
+  if (window.UPD) updShow();
   $("lg").textContent = S.cfg.lang === "fr" ? "EN" : "FR";
   rcBtns();
   const ad = SES && SES.role === "admin",
@@ -29093,14 +29101,16 @@ function updNotes(l) {
 function updShow() {
   const e = $("upd");
   if (!e) return;
+  // signed out: only that there is an update, under the form; what is new waits until someone is signed in
+  e.classList.toggle("out", !SES);
   if (UPD.v && (UPD.must || Date.now() >= UPD.hide)) {
     const l = UPD.notes.filter((n) => n.v > APPV && n.v <= UPD.v);
-    $("updt").innerHTML = `<b>${t(UPD.must ? "updmust" : "updnew")}</b>` + (l.length ? updNotes(l) : "");
+    $("updt").innerHTML = `<b>${t(UPD.must ? "updmust" : "updnew")}</b>` + (SES && l.length ? updNotes(l) : "");
     $("updb").textContent = t("updgo");
     $("updx").style.display = UPD.must ? "none" : "";
     e.dataset.m = "upd";
     e.style.display = "flex";
-  } else if (!UPD.v && UPD.news) {
+  } else if (SES && !UPD.v && UPD.news) {
     $("updt").innerHTML = `<b>✨ ${t("newst").replace("{v}", APPV)}</b>` + updNotes(UPD.news);
     $("updb").textContent = "OK";
     $("updx").style.display = "none";

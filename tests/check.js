@@ -613,6 +613,63 @@ async function run(b, screen, role) {
   if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
 }
 
+// Signed out: an update message never covers the sign-in form (Ken was locked out by it, 31/12/2026)
+async function signIn(b, size) {
+  const who = "sign-in " + size.join("x"),
+    p = await open(b, size, "admin");
+  try {
+    const see = () =>
+      p.evaluate(() => {
+        const cov = ["#em", "#pw", "[data-a=li]", "[data-a=su]"].filter((q) => {
+          const e = document.querySelector(q);
+          e.scrollIntoView({ block: "center" });
+          const r = e.getBoundingClientRect(),
+            z = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return !(z && (z === e || e.contains(z)));
+        });
+        scrollTo(0, 0);
+        return { cov, upd: $("upd").style.display !== "none" };
+      });
+    const ver = (v) =>
+      p.evaluate((v) => {
+        const w = "Une phrase assez longue qui dit ce que cette version apporte au personnel de l’hôtel. ";
+        window.fetch = async () => ({
+          ok: true,
+          json: async () => ({
+            v,
+            min: v,
+            notes: [0, 1, 2, 3].map((i) => ({ v: v - i, fr: w + w, en: w + w })),
+          }),
+        });
+        UPD = { v: 0, must: false, at: 0, hide: 0, notes: [], news: null };
+        localStorage.setItem(KEY + "-seenv", APPV - 4);
+        return updCheck(1);
+      }, v);
+    const appv = await p.evaluate(() => {
+      window.me = SES;
+      SES = null;
+      R();
+      return APPV;
+    });
+    await ver(appv + 4);
+    let r = await see();
+    ok(who, "required update shown, covers nothing", r.upd && !r.cov.length, r);
+    await ver(appv);
+    r = await see();
+    ok(who, "what is new waits until signed in", !r.upd && !r.cov.length, r);
+    await p.evaluate(() => {
+      SES = me;
+      R();
+    });
+    ok(who, "then it is shown", await p.locator("#upd ul").isVisible());
+    await p.click("#updb");
+    ok(who, "and OK closes it", !(await p.locator("#upd").isVisible()));
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
 (async () => {
   markers();
   const b = await chromium.launch(),
@@ -623,6 +680,14 @@ async function run(b, screen, role) {
     for (let j; (j = jobs.shift());) await run(b, ...j);
   };
   await Promise.all([next(), next(), next()]);
+  for (const z of [
+    [320, 568],
+    [390, 664],
+    [601, 962],
+    [962, 601],
+    [1440, 900],
+  ])
+    await signIn(b, z);
   await b.close();
   console.log(lines.sort().join("\n"));
   console.log(bad ? `\n${bad} of ${done} checks FAILED: do not release` : `\nALL OK (${done} checks)`);

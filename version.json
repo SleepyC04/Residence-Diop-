@@ -1,7 +1,12 @@
 {
-  "v": 147,
-  "min": 147,
+  "v": 148,
+  "min": 148,
   "notes": [
+    {
+      "v": 148,
+      "fr": "Le message de mise à jour ne cache plus le bouton de connexion.",
+      "en": "The update message no longer covers the sign-in button."
+    },
     {
       "v": 147,
       "fr": "Rapports : « Sauvegarde du jour » garde en un seul appui le rapport, les reçus et factures avec leurs bons, les notes ouvertes et les réservations, dans le dossier de votre choix (administrateurs).",

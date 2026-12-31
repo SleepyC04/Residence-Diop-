@@ -723,14 +723,15 @@ html.cg[data-theme="dark"] {
 #apps .apb[data-app="cigale"] {
   color: var(--brg);
 }
-#apps .apb[data-app="grenier"] {
-  color: var(--brs);
-}
 #apps .apb.on {
   background: var(--ac);
   color: var(--acx);
 }
-#apps .apb .apn {
+nav > button .apn {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 7px);
+  font-style: normal;
   min-width: 18px;
   padding: 3px 5px;
   border-radius: 999px;
@@ -739,102 +740,9 @@ html.cg[data-theme="dark"] {
   font: 700 11px/1 var(--ff);
   text-align: center;
 }
-/* the three apps as one family (every company but Résidence Diop): the job under the name, then a line from the others */
-#apps .apt {
-  display: block;
-  text-align: left;
-}
-#apps .apt small {
-  display: block;
-  margin-top: 3px;
-  font: 500 12px/1 var(--ff);
-}
-.fam {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 0 12px;
-  margin: 12px 0;
-}
-.fmb {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 56px;
-  padding: 8px 14px;
-  border: 1px solid var(--bd);
-  border-radius: 14px;
-  background: var(--card);
-  color: var(--tx);
-  font: 500 15px/1.3 var(--ff);
-  text-align: left;
-  cursor: pointer;
-}
-.fmb > b {
-  white-space: nowrap;
-}
-.fmb .fmt {
-  flex: 1;
-  min-width: 0;
-}
-.fmb .fmt > span {
-  display: block;
-}
-.fmb .fmt > span:first-child {
-  font-weight: 700;
-}
-.fmb .fmt .mut {
-  font-size: 13px;
-}
-.fmb .fmi {
-  display: flex;
-}
-.fmb[data-app="colony"] .fmi,
-.fmb[data-app="colony"] .fmt > span:first-child {
-  color: var(--brc);
-}
-.fmb[data-app="grenier"] .fmi,
-.fmb[data-app="grenier"] .fmt > span:first-child {
-  color: var(--brs);
-}
-.fmb[data-app="cigale"] .fmi,
-.fmb[data-app="cigale"] .fmt > span:first-child {
-  color: var(--brg);
-}
-.fmb .fmw {
-  color: var(--rd);
-}
-.smr.s4.s2 {
-  grid-template-columns: 1fr 1fr;
-}
-@media (max-width: 599px) {
-  /* four cards two by two: hundreds of millions stay on one line */
-  .smr.fam4 .smc {
-    padding: 12px;
-  }
-  .smr.fam4 .smv {
-    font-size: 19px;
-    white-space: nowrap;
-  }
-}
 @media (max-width: 389px) {
-  .smr.fam4 .smv {
-    font-size: 17px;
-  }
   .pga.sv3 {
     flex-wrap: wrap;
-  }
-}
-@media (max-width: 599px) {
-  .fam {
-    grid-template-columns: 1fr;
-  }
-  .fmb + .fmb {
-    border-top: 0;
-    border-radius: 0 0 14px 14px;
-  }
-  .fmb:first-child:not(:last-child) {
-    border-radius: 14px 14px 0 0;
   }
 }
 #apps .apb .lk {
@@ -4820,16 +4728,22 @@ html.pb #tst {
 main.v-res .pgt {
   flex-basis: 170px;
 }
-/* ---- Grenier (section 33) ---- */
-@media (min-width: 600px) and (max-width: 759px) and (min-height: 440px) {
-  #apps:has([data-app="grenier"]):has([data-app="cigale"]) .apb {
-    padding: 7px 9px;
-    gap: 5px;
-    font-size: 13px;
-  }
-  header:has([data-app="grenier"]) #syp span {
-    display: none;
-  }
+/* ---- Grnier (section 33) ---- */
+/* Grnier is one button in Colony's own menu, with its logo; only its page is blue, the menu and the header stay Colony's */
+html.gb #app {
+  --ac: var(--brs);
+}
+html.gb[data-theme="dark"] #app {
+  --acx: #06202f;
+}
+nav > button.grn {
+  position: relative;
+  --ac: var(--brs);
+}
+.grlg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .rli[hidden],
 .grs[hidden] {
@@ -4913,14 +4827,6 @@ main.v-res .pgt {
     grid-template-columns: 1fr 1fr;
     gap: 0 24px;
     align-items: start;
-  }
-}
-@media (max-width: 599px) {
-  #apps:has([data-app="grenier"]):has([data-app="cigale"]) .apb {
-    padding-left: 6px;
-    padding-right: 6px;
-    gap: 5px;
-    font-size: 13px;
   }
 }
 #rc .grp {
@@ -5238,6 +5144,10 @@ main.v-login {
   html.nv nav button.on::after {
     display: none;
   }
+  html.nv nav > button .apn {
+    position: static;
+    margin-left: auto;
+  }
   html.nv nav::before {
     content: "Colony";
     position: absolute;
@@ -5257,7 +5167,7 @@ main.v-login {
     content: "Cigale";
   }
   html.gs.nv nav::before {
-    content: "Grenier";
+    content: "Grnier";
   }
   html.nv header,
   html.nv #stl {
@@ -5556,7 +5466,7 @@ main.v-login {
 <div id="stl" data-a="syncnow" class="mut" style="padding:6px 16px;font-size:12px;border-bottom:1px solid var(--bd);cursor:pointer"></div>
 <main id="app"></main>
 <div id="brandf" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 16px 28px;font-family:'Space Grotesk',system-ui,sans-serif"><svg viewBox="-1.5 -1.4 100 100" width="20" height="20" aria-hidden="true" style="flex:none"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><span style="font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ac)">Colony</span><span id="brandby" style="font-size:9px;font-weight:500;letter-spacing:.16em;color:var(--mut)">BY BIGANT SOLUTIONS</span></div>
-<nav><button data-v="tabs"></button><button data-v="res"></button><button data-v="agd" style="display:none"></button><button data-v="job" style="display:none"></button><button data-v="abo" style="display:none"></button><button data-v="stk" style="display:none"></button><button data-v="cli" style="display:none"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button><button data-v="cgday" data-l="cgtday" data-g="1"></button><button data-v="cgmon" data-l="cgtmon" data-g="1"></button><button data-v="cig" data-l="cgtexp" data-g="1"></button><button data-v="cgcash" data-l="cgtcash" data-g="1"></button><button data-v="cgbud" data-l="bd_t" data-g="1"></button><button data-v="cgrep" data-l="cgtrep" data-g="1"></button><button data-v="gr" data-l="gr_t" data-g="2"></button><button data-v="grin" data-l="gr_in" data-g="2"></button><button data-v="grout" data-l="gr_out" data-g="2"></button><button data-v="grcnt" data-l="gr_cnt" data-g="2"></button><button data-v="grh" data-l="gr_h" data-g="2"></button><button data-v="gss" data-l="gs_t" data-g="2"></button><button data-v="gsin" data-l="gs_in" data-g="2"></button><button data-v="gscnt" data-l="kp_cnt" data-g="2"></button><button data-v="gsord" data-l="kp_low" data-g="2"></button><button id="nmore" data-ui="gnmore" hidden></button></nav>
+<nav><button data-v="tabs"></button><button data-v="res"></button><button data-v="agd" style="display:none"></button><button data-v="job" style="display:none"></button><button data-v="abo" style="display:none"></button><button data-v="stk" style="display:none"></button><button data-v="gr" style="display:none"></button><button data-v="cli" style="display:none"></button><button data-v="rec"></button><button data-v="rep"></button><button data-v="set"></button><button data-v="cgday" data-l="cgtday" data-g="1"></button><button data-v="cgmon" data-l="cgtmon" data-g="1"></button><button data-v="cig" data-l="cgtexp" data-g="1"></button><button data-v="cgcash" data-l="cgtcash" data-g="1"></button><button data-v="cgbud" data-l="bd_t" data-g="1"></button><button data-v="cgrep" data-l="cgtrep" data-g="1"></button><button data-v="gr" data-l="gr_t" data-g="2"></button><button data-v="grin" data-l="gr_in" data-g="2"></button><button data-v="grout" data-l="gr_out" data-g="2"></button><button data-v="grcnt" data-l="gr_cnt" data-g="2"></button><button data-v="grh" data-l="gr_h" data-g="2"></button><button id="nmore" data-ui="gnmore" hidden></button></nav>
 <div id="mn" hidden></div>
 <div id="fnd" hidden></div>
 <div id="tst" role="status" aria-live="polite"></div>
@@ -5574,7 +5484,7 @@ main.v-login {
 //   14 Dates and bill lines · 15 Resting screen · 16 Rooms: stays and moves · 17 Invoice PDF · 18 Bookings and blocks
 //   19 Exports · 20 Sync status, team · 21 Sync · 22 Drawing the screen · 23 Closing a bill · 24 Taps · 25 Fields · 26 Messages
 //   27 Search, account menu, charts (placed before 24) · 28 Services and trade · 29 Shops with stock · 30 and 31 Books · 32 Every kind of business
-//   33 Grenier (28 to 33 all stand before 27)
+//   33 Grnier (28 to 33 all stand before 27)
 // ============================================================================
 // 1. Setup: server connection, data saved on this device
 // ============================================================================
@@ -8365,6 +8275,7 @@ Object.assign(L.fr, {
   bkg_1: "Une seule note pour ces chambres",
   bkg_t: "Sur la même note",
   bkg_add: "Joindre une autre chambre réservée",
+  bkg_nm: "note au nom de",
   bkg_h: "À l’arrivée, une seule note s’ouvre pour toutes ces chambres.",
   bkg_open: "La note est déjà ouverte : séparez les chambres sur la note.",
   joinnone: "Aucune autre chambre occupée à joindre.",
@@ -8410,6 +8321,7 @@ Object.assign(L.en, {
   bkg_1: "One bill for these rooms",
   bkg_t: "On the same bill",
   bkg_add: "Join another booked room",
+  bkg_nm: "bill in the name of",
   bkg_h: "At check-in, one bill opens for all these rooms.",
   bkg_open: "The bill is already open: separate the rooms on the bill.",
   joinnone: "No other occupied room to add.",
@@ -9550,7 +9462,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 143;
+const APPV = 144;
 // Services and trade: the same screens with a company's words. LSV has the texts written for it; in the others, "note"
 // and "menu" (a hotel's words) are replaced, except in SVKP where "note" is a remark.
 const LSV = {
@@ -9684,8 +9596,8 @@ function isSvc() {
 function isShop() {
   return S.cfg.btype === "shop";
 }
-// The Grenier add-on in a shop: its products and stock (section 29) are an app of their own, Grenier, beside Colony, which
-// sells, and Cigale. The records stay the same, so there is one stock only and a sale in Colony takes it out of Grenier
+// The Grnier add-on in a shop: its products and stock (section 29) are called Grnier, one button of Colony's menu with
+// its own logo and colour. Colony sells, Cigale has the money. The records stay the same, so there is one stock only and a sale in Colony takes it out of Grnier
 // at once. In a hotel the same add-on is the kitchen's stock (section 33).
 const isGre = () => isShop() && ((S.cloud && S.cloud.add) || []).includes("grenier"),
   inGs = () => isGre() && V === "stk";
@@ -10423,10 +10335,8 @@ function vTabs() {
     }
     o +=
       `<div class="smr${isSvc() && noQt() ? " s2" : ""}">${h}</div>` +
-      famRow("colony") +
       (isSvc() ? gnSteps() + gnEnc() : "") +
-      dayCard() +
-      (famOn() ? "" : grBuyH());
+      dayCard();
   }
   if (isSvc()) o += gnHome() + (noQt() ? "" : quoSec());
   for (const ty of isSvc() ? ["acct", "bar"] : ["bar", "acct"]) {
@@ -12197,8 +12107,7 @@ const ANTI = `<svg viewBox="-1.5 -1.4 100 100" width="18" height="18" aria-hidde
 // menu icons (drawn with lines, same weight everywhere)
 const nvIco = (d) =>
   `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-// the pages of Grenier in a shop: menu button, then what the Stock page shows (KP.v)
-const GSV = { gss: "", gsin: "in", gscnt: "cnt", gsord: "ord" };
+
 const NAVI = {
   tabs: nvIco('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
   res: nvIco('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
@@ -12230,91 +12139,43 @@ const NAVI = {
   grout: nvIco('<path d="M12 14V3M7 8l5-5 5 5"/><path d="M4 17v4h16v-4"/>'),
   grcnt: nvIco('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 13l2 2 4-4"/>'),
   grh: nvIco('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-  gss: nvIco('<path d="M3 10l9-6 9 6v10H3z"/><path d="M8 20v-7h8v7M8 16.500h8"/>'),
-  gsin: nvIco('<path d="M12 3v11M7 9l5 5 5-5"/><path d="M4 17v4h16v-4"/>'),
-  gscnt: nvIco('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.500h6V4M9 13l2 2 4-4"/>'),
-  gsord: nvIco(
-    '<path d="M3 4h2l2.500 11h10L20 7H6"/><circle cx="9" cy="19.500" r="1.500"/><circle cx="16.500" cy="19.500" r="1.500"/>',
-  ),
 };
 const antIco = (sz) => ANTI.replace('width="18" height="18"', `width="${sz}" height="${sz}"`);
 const grIco = (sz) => NAVI.gr.replace(/width="22" height="22"/, `width="${sz}" height="${sz}"`);
 const cigIco = (sz) =>
   `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true" style="flex:none"><g fill="currentColor"><ellipse cx="22.5" cy="38" rx="8" ry="21" transform="rotate(16 22.5 38)" opacity=".45"/><ellipse cx="41.5" cy="38" rx="8" ry="21" transform="rotate(-16 41.5 38)" opacity=".45"/><ellipse cx="32" cy="33" rx="7" ry="17"/><ellipse cx="32" cy="15" rx="10" ry="6"/><circle cx="22.5" cy="13.5" r="3.4"/><circle cx="41.5" cy="13.5" r="3.4"/></g></svg>`;
 const LOCK = `<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M5 7V5a3 3 0 0 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v5A1.5 1.5 0 0 1 11.5 15h-7A1.5 1.5 0 0 1 3 13.5v-5A1.5 1.5 0 0 1 4.5 7zm1.5 0h3V5a1.5 1.5 0 0 0-3 0z"/></svg>`;
-// a shop's Grenier says in Colony and Cigale too how many products are running short
-const gsLow = () => {
-  const n = isGre() ? kpL().filter(kpLow).length : 0;
-  return n
-    ? `<span class="apn" title="${esc(t("kp_low"))}" aria-label="${esc(t("kp_low"))} : ${n}">${n}</span>`
-    : "";
+// Grnier's logo, chosen by DEE (31/12/2026): a granary roof over rows of grain
+const GRLG = (sz) =>
+  `<svg viewBox="1 1 62 62" width="${sz}" height="${sz}" aria-hidden="true" style="flex:none"><path d="M32 5.5L58 21.5H6z" fill="var(--brs)" stroke="var(--brs)" stroke-width="5" stroke-linejoin="round"/><g fill="#f0b429">${[
+    [5, 30.4],
+    [4, 39],
+    [5, 47.6],
+    [4, 56.2],
+  ]
+    .map(([n, y]) =>
+      Array.from(
+        { length: n },
+        (_, k) => `<circle cx="${(32 + (k - (n - 1) / 2) * 9.8).toFixed(1)}" cy="${y}" r="4.1"/>`,
+      ).join(""),
+    )
+    .join("")}</g></svg>`;
+// how many products are running short, on Grnier's button
+const grLow = () => {
+  const n = isGre() ? kpL().filter(kpLow).length : grSee() ? grItems().filter(grState).length : 0;
+  return n ? `<i class="apn">${n}</i>` : "";
 };
+const grTtl = () => `<h1 class="grlg">${GRLG(30)}${t("gr")}</h1>`;
 function appsHtml() {
   const g = inCig(),
-    gs = inGr() || inGs(),
     on = cigOn();
-  return `<button class="apb${g || gs ? "" : " on"}" data-a="cgapp" data-app="colony" aria-pressed="${!g && !gs}">${ANTI}${famN("colony", "Colony")}</button>${famG() ? `<button class="apb${gs ? " on" : ""}" data-a="cgapp" data-app="grenier" aria-pressed="${gs}">${grIco(18)}${famN("grenier", t("gr"))}${gsLow()}</button>` : ""}${!cigSee() ? "" : `<button class="apb${g ? " on" : ""}" data-a="cgapp" data-app="cigale" aria-pressed="${g}">${cigIco(18)}${famN("cigale", "Cigale")}${on ? "" : `<span class="lk">${LOCK}</span>`}</button>`}`;
+  return `<button class="apb${g ? "" : " on"}" data-a="cgapp" data-app="colony" aria-pressed="${!g}">${ANTI}Colony</button><button class="apb${g ? " on" : ""}" data-a="cgapp" data-app="cigale" aria-pressed="${g}">${cigIco(18)}Cigale${on ? "" : `<span class="lk">${LOCK}</span>`}</button>`;
 }
-// ---- the three apps as one family: Colony sells, Grenier holds the stock, Cigale has the money ----
-// Every company but Résidence Diop, whose screens stay as they are until its owner has seen this (isRD).
-// Each app has one job, said under its name (famW); each home page shows one line from the two others (famRow), always
-// the same figure as on the page it opens.
+// ---- the three apps: Colony sells, Grnier holds the stock, Cigale has the money ----
+// The switch at the top has Colony and Cigale only (DEE does not want three there): Grnier is a button of Colony's menu.
 const famOn = () => !!SES && !isRD(),
-  famHas = () => ((S.cloud && S.cloud.add) || []).includes("grenier"),
-  famG = () => grSee() || (isGre() && kpSee()),
-  famW = (k) =>
-    t(
-      k === "grenier"
-        ? "fam_g"
-        : k === "cigale"
-          ? "fam_m"
-          : isHotel()
-            ? "fam_h"
-            : isShop() || !isSvc()
-              ? "fam_v"
-              : "fam_f",
-    ),
-  famN = (k, n) => (famOn() ? `<span class="apt">${n}<small>${famW(k)}</small></span>` : n);
-// what each app says on the home page of the two others: [text, figure, is it a warning]
-const FAMF = {
-  colony() {
-    if (isShop()) {
-      const k = wday().replace(/-/g, "");
-      return [
-        t("kp_tdy"),
-        f(S.rec.filter((r) => !r.void && recDay(r) === k).reduce((a, r) => a + r.snap.tot, 0)),
-      ];
-    }
-    if (isSvc()) return [t("sm_ivo"), f(invOpen().reduce((a, r) => a + invLeft(r), 0))];
-    return [t("sm_due"), f(S.tabs.filter((x) => !isJoined(x)).reduce((a, x) => a + due(x), 0))];
-  },
-  grenier() {
-    const n = isShop() ? kpL().filter(kpLow).length : grItems().filter(grState).length;
-    return n ? [t("kp_low"), nn(n), 1] : [t("fam_ok"), "✓"];
-  },
-  cigale() {
-    const td = iso(new Date()),
-      l = Object.values(cigPos(td, td)).map((z) => z.fin);
-    return l.includes(null) ? [t("fam_st"), ""] : [t("fam_pos"), f(l.reduce((a, v) => a + v, 0))];
-  },
-};
-function famRow(me) {
-  if (!famOn()) return "";
-  const l = [
-    ["colony", "Colony", antIco(22), !isAcc() || isVw()],
-    ["grenier", t("gr"), grIco(22), famG()],
-    ["cigale", "Cigale", cigIco(22), cigSee() && cigOn()],
-  ].filter((z) => z[0] !== me && z[3]);
-  return l.length
-    ? `<div class="fam">${l
-        .map(([k, n, ic]) => {
-          const [tx, v, w] = FAMF[k]();
-          return `<button class="fmb" data-a="${w && isShop() ? "kplow" : "cgapp"}" data-app="${k}"><span class="fmi">${ic}</span><span class="fmt"><span>${n}</span><span class="mut">${esc(tx)}</span></span><b class="${w ? "fmw" : ""}">${v}</b><span class="mut" aria-hidden="true">›</span></button>`;
-        })
-        .join("")}</div>`
-    : "";
-}
-// the three jobs in words: end of the set-up, and Settings, where Grenier can be put aside by a business without stock
+  famHas = () => ((S.cloud && S.cloud.add) || []).includes("grenier");
+// the three jobs in words: end of the set-up, and Settings, where Grnier can be put aside by a business without stock
 const famUse = () => (isSvc() ? isShop() : !S.cfg.grof);
 function famCard(set) {
   const r = (k, n, c, ic, tx, st) =>
@@ -13307,15 +13168,11 @@ function vCigDay() {
           mv = r.in + r.tr + r.ec - r.out;
         return `<div class="smc"><div class="mut">${esc(cgmL(m))}</div><div class="smv">${r.fin !== null ? nn(r.fin) : sg(mv)}</div><div style="font-size:12px;margin-top:4px;color:${mv > 0 ? "var(--brc)" : mv < 0 ? "var(--rd)" : "var(--mut)"}">${mv ? sg(mv) : "—"}</div></div>`;
       })
-      .join(""),
-    pf = famOn() && kpMon() ? kpFig(d, d) : null;
+      .join("");
   return (
     `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(d))}</div><h1>${t("cgtday")}</h1></div>${ad ? `<div class="pga"><button class="btn s" data-a="cgt">${t("cgtrb")}</button><button class="btn" data-a="cgn">${t("cgnew")}</button></div>` : ""}</div>` +
     (cgGuideOn() ? cgGuide() : "") +
-    (famOn() && kpMon()
-      ? `<div class="smr s4 fam4">${tc}${kpSc(t("fam_pf"), nn(pf.s - pf.c + pf.l), "")}</div>`
-      : `<div class="smr">${tc}</div>`) +
-    famRow("cigale") +
+    `<div class="smr">${tc}</div>` +
     grAskH() +
     `<div class="cgw"><div>${nav}${cgCntCard(d)}${sum}</div><div>${cgDayChart(d)}<div class="card"><b>${t("cgmvts")} (${L.length})</b>${L.length ? L.map(row).join("") : `<p class="mut" style="margin:6px 0 0">${t("cgnomv")}</p>`}</div></div></div>` +
     (cgGuideOn() ? "" : `<button class="btn s" data-a="cggo" style="margin-top:4px">${t("cggb")}</button>`)
@@ -19830,7 +19687,7 @@ function cigClick(a, b) {
     }
     return true;
   }
-  // Settings: a business without stock puts Grenier aside, or takes it; what it holds stays
+  // Settings: a business without stock puts Grnier aside, or takes it; what it holds stays
   if (a === "cgfam") {
     if (!ad || !famOn() || !famHas()) return false;
     if (isSvc()) return gnSetM("stk", true);
@@ -19898,22 +19755,7 @@ function cigClick(a, b) {
   }
   if (a === "cgapp") {
     const g = b.dataset.app === "cigale";
-    if (b.dataset.app === "grenier") {
-      if (isGre()) {
-        if (!kpSee() || inGs()) return false;
-        if (!KP.w) KP = KP0();
-        V = "stk";
-        ERR = "";
-        window.scrollTo(0, 0);
-        return true;
-      }
-      if (!grSee() || inGr()) return false;
-      V = LASTR;
-      ERR = "";
-      window.scrollTo(0, 0);
-      return true;
-    }
-    if (g === inCig() && !inGr() && !inGs()) return true;
+    if (g === inCig()) return true;
     V = g ? (cigOn() ? LASTG || "cgday" : "cig") : LASTC || (isAcc() && !isVw() ? "rep" : "tabs");
     CE = null;
     CO = null;
@@ -20130,7 +19972,7 @@ function cigClick(a, b) {
       CE.dq = null;
       if (b.dataset.v === "e") return true;
       if (b.dataset.v === "x") {
-        // a delivery of the Grenier whose money was already there: joined to it
+        // a delivery of Grnier whose money was already there: joined to it
         const e = CE.gm && dq.length === 1 && S.exps.find((z) => z.id === dq[0].id);
         if (e) {
           grJoin(e, CE.gm[0]);
@@ -22756,7 +22598,7 @@ function pfSnap(c) {
   });
   return { ...c, ls: Object.values(m) };
 }
-// before the name on a receipt: the kind of bill, or "Customer" on the invoice of a shop with Grenier (it supplies other businesses)
+// before the name on a receipt: the kind of bill, or "Customer" on the invoice of a shop with Grnier (it supplies other businesses)
 const tyL = (x) => (isGre() && x.inv && x.ci ? t("cl_1") + " : " : t(x.type) + " ");
 const docT = (x) =>
   x.qt
@@ -23631,6 +23473,21 @@ const bkGrp = (g) =>
         x.ar < b.to &&
         stayEnd(x) > b.from &&
         nmKey(x.guest) === nmKey(b.name),
+    ),
+  // the same, or else the open bill of that room whose nights are all in this booking, whatever name it carries (v144).
+  // Only for what a person asks for with a tap, never by itself at check-in.
+  bkBillAt = (b) =>
+    bkBillOf(b) ||
+    S.tabs.find(
+      (x) =>
+        x.type === "room" &&
+        !x.xo &&
+        !x.mv &&
+        String(x.label) === String(b.room) &&
+        !!x.ar &&
+        x.ar >= b.from &&
+        x.ar < b.to &&
+        stayEnd(x) <= b.to,
     );
 function grpDrop(k) {
   const g = k.grp,
@@ -23642,8 +23499,10 @@ function grpDrop(k) {
   if (l.length === 1) delete l[0].grp;
   if (o) dl.forEach((x) => dpSet(x, x.bk === k.id ? o : S.books.find((b) => b.id === x.bk)));
 }
-function grpJoin(g) {
-  const l = bkGrp(g).map(bkBillOf).filter(Boolean),
+function grpJoin(g, at) {
+  const l = bkGrp(g)
+      .map(at ? bkBillAt : bkBillOf)
+      .filter(Boolean),
     jn = l.find(isJoined),
     p = jn
       ? S.tabs.find((z) => z.id === jn.into)
@@ -23653,7 +23512,8 @@ function grpJoin(g) {
   });
   return p;
 }
-// bookings that can go on the same bill as B: in the hotel on some of the same nights, not over, not fully paid
+// bookings that can go on the same bill as B: in the hotel on some of the same nights, not fully paid, and not over
+// or with their bill still open (v144: on the morning they leave, guests ask for one bill)
 const grpCand = (B) =>
   S.books
     .filter(
@@ -23662,7 +23522,7 @@ const grpCand = (B) =>
         !(B.grp && b.grp === B.grp) &&
         b.from < B.to &&
         b.to > B.from &&
-        b.to > iso(new Date()) &&
+        (b.to > iso(new Date()) || !!bkBillAt(b)) &&
         !!b.notva === !!B.notva &&
         !bkPaid(b).all,
     )
@@ -23676,8 +23536,11 @@ function grpCard(B) {
   if (!k) return "";
   const l = bkGrp(k.grp).filter((b) => b !== k),
     cd = bkPaid(k).all ? [] : grpCand(k),
-    ln = (b) =>
-      `${esc(rl(b.room))} · ${esc(b.name || "—")} <span class="mut">${dshort(b.from)} → ${dshort(b.to)}</span>`;
+    ln = (b) => {
+      const y = bkBillAt(b),
+        o = y && nmKey(y.guest) !== nmKey(b.name) ? " · " + t("bkg_nm") + " " + esc(y.guest || "—") : "";
+      return `${esc(rl(b.room))} · ${esc(b.name || "—")} <span class="mut">${dshort(b.from)} → ${dshort(b.to)}${o}</span>`;
+    };
   if (!l.length && !cd.length) return "";
   return (
     `<label>${t("bkg_t")}</label>` +
@@ -23747,7 +23610,12 @@ const dpBill = (B) => dpBks(B).map(bkBillOf).find(Boolean);
 // the client's other bookings on the same dates, not on the same bill yet
 const dpMore = (B) =>
   grpCand(B).filter(
-    (b) => nmKey(b.name) === nmKey(B.name) && b.from === B.from && b.to === B.to && !dpBill(b),
+    (b) =>
+      nmKey(b.name) === nmKey(B.name) &&
+      b.from === B.from &&
+      b.to === B.to &&
+      b.to > iso(new Date()) &&
+      !dpBill(b),
   );
 // check-in: the deposits of booking k go onto bill x
 function dpTake(k, x) {
@@ -25665,7 +25533,7 @@ async function sync() {
       delete S.cloud.cgw;
       S.cloud.cgd = cgd;
     }
-    // the Grenier's records, all of them once: a version without it read past them without keeping them
+    // Grnier's records, all of them once: a version without it read past them without keeping them
     if (grOn() && !S.cloud.grf) {
       for (let pg = 0, from = 0; pg < 20; pg++, from += 1000) {
         const r = await sb
@@ -26454,7 +26322,7 @@ function R() {
     if (V === "tab" && !tab()) V = "tabs";
   }
   if (isRm() && !["res", "book"].includes(V)) V = "res";
-  // the Grenier: who sees it, who writes in it; the storekeeper sees nothing else
+  // Grnier: who sees it, who writes in it; the storekeeper sees nothing else
   if (isSt() && !inGr()) V = "gr";
   if (inGr() && !grSee() && !isSt()) V = bar || !acc || isVw() ? "tabs" : "rep";
   if ((GRTY[V] && !grCan()) || (V === "gri" && (!GI || (GI.id ? !grIt(GI.id) : !grCan())))) V = "gr";
@@ -26467,32 +26335,39 @@ function R() {
   document.querySelector("nav").style.display = SES && V !== "wiz" && !lock ? "" : "none";
   const gm = inCig() && !!SES;
   document.documentElement.classList.toggle("cg", gm);
-  const gs = (inGr() || inGs()) && !!SES;
+  // the storekeeper has Grnier alone, with its own menu; for the others it is one button of Colony's
+  const gs = inGr() && isSt(),
+    gb = !!SES && (inGr() || inGs());
+  document.documentElement.classList.toggle("gb", gb);
   document.documentElement.classList.toggle("gs", gs);
-  if (gs && inGr() && V !== "gri" && V !== "grd") LASTR = V;
   if (SES && V !== "wiz") {
     if (gm) {
       if (["cgday", "cgmon", "cig", "cgcash", "cgbud", "cgrep"].includes(V)) LASTG = V;
-    } else if (!gs && ["tabs", "res", "agd", "job", "abo", "stk", "cli", "rec", "rep", "set"].includes(V))
+    } else if (
+      !gs &&
+      ["tabs", "res", "agd", "job", "abo", "stk", "gr", "cli", "rec", "rep", "set"].includes(V)
+    )
       LASTC = V;
   }
   if (gm && !cigOn()) document.querySelector("nav").style.display = "none";
   {
     const ap = $("apps");
     if (ap) {
-      const sh = !!SES && (cigSee() || (famG() && !isSt())) && V !== "wiz" && !lock;
+      const sh = !!SES && cigSee() && V !== "wiz" && !lock;
       ap.style.display = sh ? "" : "none";
       if (sh) ap.innerHTML = appsHtml();
     }
   }
   document.querySelectorAll("nav > button[data-v]").forEach((b) => {
-    b.innerHTML = `${NAVI[b.dataset.v] || ""}<span>${t(b.dataset.l || b.dataset.v)}</span>`;
+    const gn = !b.dataset.g && (b.dataset.v === "gr" || (b.dataset.v === "stk" && isGre()));
+    b.classList.toggle("grn", gn);
+    b.innerHTML = gn
+      ? `${GRLG(22)}<span>${t("gr")}</span>${grLow()}`
+      : `${NAVI[b.dataset.v] || ""}<span>${t(b.dataset.l || b.dataset.v)}</span>`;
     b.style.display =
       (b.dataset.g || "") !== (gm ? "1" : gs ? "2" : "") ||
-      (gs &&
-        (GSV[b.dataset.v] !== undefined
-          ? !isGre() || (!kpAd() && (b.dataset.v === "gsin" || b.dataset.v === "gscnt"))
-          : !grOn() || (!!GRTY[b.dataset.v] && !grCan()))) ||
+      (gs && (!grOn() || (!!GRTY[b.dataset.v] && !grCan()))) ||
+      (!b.dataset.g && b.dataset.v === "gr" && (!grSee() || isSt())) ||
       (gm && !cigOn()) ||
       (b.dataset.v === "set" && !ad) ||
       (b.dataset.v === "rep" && !ad && !bar && !acc) ||
@@ -26502,7 +26377,7 @@ function R() {
       (isRm() && b.dataset.v !== "res") ||
       (b.dataset.v === "res" && !isHotel()) ||
       (b.dataset.v === "cli" && !cliSee()) ||
-      (b.dataset.v === "stk" && (!kpSee() || isGre())) ||
+      (b.dataset.v === "stk" && !kpSee()) ||
       (gnPg[b.dataset.v] && !(gnSee() && gnM(gnPg[b.dataset.v]))) ||
       (b.dataset.g === "1" && !cgRole())
         ? "none"
@@ -26510,7 +26385,7 @@ function R() {
     b.classList.toggle(
       "on",
       b.dataset.v === V ||
-        (gs && GSV[b.dataset.v] === (["in", "cnt", "ord"].includes(KP.v) ? KP.v : "")) ||
+        (gb && !gs && !b.dataset.g && inGr() && b.dataset.v === "gr") ||
         (V === "tab" && b.dataset.v === (tab() && tab().type === "room" && !isBar() ? "res" : "tabs")) ||
         ((V === "edit" || V === "ivpay") && b.dataset.v === "rec") ||
         (V === "sub" && b.dataset.v === "set") ||
@@ -27520,31 +27395,20 @@ function svChange(el, d) {
 // data-kpd (delivery, count, loss).
 Object.assign(L.fr, {
   stk: "Stock",
-  gs_t: "Stock",
-  gs_in: "Réception",
   gs_modc: "Ventes, factures et clients",
   gs_mod: "Produits et stock : ce qui arrive, ce qui reste, ce qu’il faut commander",
-  fam_v: "Ventes",
-  fam_f: "Factures",
-  fam_h: "Hôtel",
-  fam_g: "Stock",
-  fam_m: "Argent",
-  fam_ok: "Rien à commander",
-  fam_st: "Solde de départ à noter",
-  fam_pos: "En caisse et en banque",
   fam_t: "Vos trois applications",
-  fam_p: "Elles sont liées : une vente faite dans Colony sort du stock dans Grenier et arrive dans Cigale.",
+  fam_p: "Elles sont liées : une vente faite dans Colony sort du stock dans Grnier et arrive dans Cigale.",
   fam_1: "Vendre et encaisser : clients, factures, reçus",
   fam_2: "Garder le stock : ce qui arrive, ce qui reste, ce qui va manquer",
   fam_2n: "Le stock. Vous ne l’utilisez pas : il ne s’affiche pas.",
   fam_3: "Suivre l’argent : caisses, dépenses, salaires, résultat",
   fam_no: "Pas utilisé",
-  fam_use: "Utiliser Grenier",
-  fam_off: "Je ne garde pas de stock : cacher Grenier",
-  fam_pf: "Bénéfice sur les ventes",
+  fam_use: "Utiliser Grnier",
+  fam_off: "Je ne garde pas de stock : cacher Grnier",
   fam_all:
-    "Colony, Grenier et Cigale compris. Prix hors TVA. Utilisateurs et appareils illimités, assistance WhatsApp.",
-  fam_stk: "Un stock de produits, dans Grenier",
+    "Colony, Grnier et Cigale compris. Prix hors TVA. Utilisateurs et appareils illimités, assistance WhatsApp.",
+  fam_stk: "Un stock de produits, dans Grnier",
   kp_iv: "FACTURE",
   kp_bl: "Bon de livraison",
   kp_blh: "BON DE LIVRAISON",
@@ -27750,31 +27614,20 @@ Object.assign(L.fr, {
 });
 Object.assign(L.en, {
   stk: "Stock",
-  gs_t: "Stock",
-  gs_in: "Delivery in",
   gs_modc: "Sales, invoices and customers",
   gs_mod: "Products and stock: what comes in, what is left, what to reorder",
-  fam_v: "Sales",
-  fam_f: "Invoices",
-  fam_h: "Hotel",
-  fam_g: "Stock",
-  fam_m: "Money",
-  fam_ok: "Nothing to reorder",
-  fam_st: "Starting balance to enter",
-  fam_pos: "In the tills and the bank",
   fam_t: "Your three apps",
-  fam_p: "They are linked: a sale made in Colony leaves the stock in Grenier and arrives in Cigale.",
+  fam_p: "They are linked: a sale made in Colony leaves the stock in Grnier and arrives in Cigale.",
   fam_1: "Sell and get paid: clients, invoices, receipts",
   fam_2: "Keep the stock: what comes in, what is left, what will run short",
   fam_2n: "The stock. You don’t use it, so it is not shown.",
   fam_3: "Follow the money: tills, expenses, wages, results",
   fam_no: "Not used",
-  fam_use: "Use Grenier",
-  fam_off: "I keep no stock: hide Grenier",
-  fam_pf: "Profit on sales",
+  fam_use: "Use Grnier",
+  fam_off: "I keep no stock: hide Grnier",
   fam_all:
-    "Colony, Grenier and Cigale included. Prices excluding VAT. Unlimited users and devices, WhatsApp support.",
-  fam_stk: "Products in stock, in Grenier",
+    "Colony, Grnier and Cigale included. Prices excluding VAT. Unlimited users and devices, WhatsApp support.",
+  fam_stk: "Products in stock, in Grnier",
   kp_iv: "INVOICE",
   kp_bl: "Delivery note",
   kp_blh: "DELIVERY NOTE",
@@ -28432,14 +28285,12 @@ function vShHome() {
   return (
     `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(td))}</div><h1>${t("tabs")}</h1></div>${ro ? "" : `<div class="pga">${noQt() ? "" : `<button class="btn s" data-a="svqnew">${t("qt_new")}</button>`}<button class="btn" data-a="nb">${t("nb")}</button></div>`}</div>` +
     nightBar() +
-    `<div class="smr s4${famOn() && isGre() && (!pf || cigOn()) ? " s2" : ""}">` +
+    `<div class="smr s4">` +
     kpSc(t("kp_tdy") + " (" + rs.length + ")", nn(rs.reduce((a, r) => a + r.snap.tot, 0)), esc(S.cfg.cur)) +
-    // with Cigale, the profit is said there (vCigDay) and what runs short on Grenier's line
-    (pf && !(famOn() && cigOn()) ? kpSc(t("kp_pft"), nn(pf.s - pf.c + pf.l), esc(S.cfg.cur)) : "") +
+    (pf ? kpSc(t("kp_pft"), nn(pf.s - pf.c + pf.l), esc(S.cfg.cur)) : "") +
     kpSc(t("kp_cre"), nn(iv.reduce((a, r) => a + invLeft(r), 0)), esc(S.cfg.cur), ' data-a="ivl"') +
-    (famOn() && isGre() ? "" : kpSc(t("kp_low"), low.length, "", ' data-a="kplow"')) +
+    kpSc(t("kp_low"), low.length, "", ' data-a="kplow"') +
     `</div>` +
-    famRow("colony") +
     gnEnc() +
     ovr
       .map(
@@ -28631,11 +28482,9 @@ function vStk() {
     dls = S.stks.filter((s) => s.ty === "in" && !s.x).sort((a, b) => (a.d + a.at < b.d + b.at ? 1 : -1)),
     ins = dls.slice(0, KP.all ? 300 : 5),
     owe = kpMon() && cigOn() ? cgSup().reduce((a, z) => a + Math.max(0, z.bal), 0) : 0,
-    // as an app of its own: the count and the order list are in its menu, a list is added at the start or from the end
-    gre = isGre() && famOn(),
-    imp = `<button class="btn s" data-a="kpimp"${gre ? ' style="margin-top:12px"' : ""}>${t("kp_imp")}</button>`;
+    imp = `<button class="btn s" data-a="kpimp">${t("kp_imp")}</button>`;
   return (
-    `<div class="pgh"><div class="pgt">${gre ? `<div class="mut">${esc(dlong(td))}</div>` : ""}<h1>${t("stk")}</h1></div>${ad ? `<div class="pga"><button class="btn s" data-a="kpnew">${t("kp_new")}</button>${gre ? "" : `<button class="btn s" data-a="kpcnt">${t("kp_cnt")}</button>`}<button class="btn" data-a="kpin">${t("kp_in")}</button></div>` : ""}</div>` +
+    `<div class="pgh"><div class="pgt">${isGre() ? `<div class="mut">${t("stk")}</div>${grTtl()}` : `<h1>${t("stk")}</h1>`}</div>${ad ? `<div class="pga"><button class="btn s" data-a="kpnew">${t("kp_new")}</button><button class="btn s" data-a="kpcnt">${t("kp_cnt")}</button><button class="btn" data-a="kpin">${t("kp_in")}</button></div>` : ""}</div>` +
     `<div class="smr s4">` +
     (kpMon()
       ? kpSc(
@@ -28648,13 +28497,8 @@ function vStk() {
       : kpSc(t("kp_ty"), all.length)) +
     kpSc(t("kp_low"), all.filter(kpLow).length, "", ` data-a="kplow" aria-pressed="${!!KP.low}"`) +
     `</div>` +
-    (gre ? famRow("grenier") : "") +
     kpAskH() +
-    (gre
-      ? ad && !S.prds.length
-        ? imp
-        : ""
-      : `<div class="two" style="margin-top:12px"><button class="btn s" data-a="kpor">${t("kp_ord")}</button>${ad ? imp : "<span></span>"}</div>`) +
+    `<div class="two" style="margin-top:12px"><button class="btn s" data-a="kpor">${t("kp_ord")}</button>${ad ? imp : "<span></span>"}</div>` +
     `<div style="margin-top:12px">${kpSrch("kpf", KP.q)}</div>${kpChips("k", KP.c)}` +
     (KP.low ? `<div class="fch"><button class="on" data-a="kplow">${t("kp_low")} ✕</button></div>` : "") +
     `<div id="kpr">${kpRows()}</div>` +
@@ -28672,8 +28516,7 @@ function vStk() {
           .join(
             "",
           )}</div>${dls.length > 5 ? `<button class="lgb" data-a="kpall">${t(KP.all ? "kp_few2" : "kp_all2")} (${dls.length})</button>` : ""}`
-      : "") +
-    (gre && ad && S.prds.length ? imp : "")
+      : "")
   );
 }
 function kpRows() {
@@ -37134,7 +36977,7 @@ document.addEventListener("input", (e) => {
 });
 
 // ============================================================================
-// 33. Grenier: the food store (add-on, switched on per company); stands before 27, it must exist at the first drawing
+// 33. Grnier: the food store (add-on, switched on per company); stands before 27, it must exist at the first drawing
 // ============================================================================
 // Items (kind "gri", S.gri): {id, n, u (unit), low (warn at), pk: {n, q} (bought by the bag: 1 bag = q units),
 //   lk: [{ms: [dish names, the last one is today's], q (units per dish sold), at, to}]}. Never deleted (x: 1).
@@ -37149,12 +36992,12 @@ document.addEventListener("input", (e) => {
 // link never changes an amount. A delivery with no answer yet is asked to the admin (grAsk); cg: "x" on it = nothing
 // to write. Prices so stay out of the store's records: only those who see Cigale have them.
 Object.assign(L.fr, {
-  gr: "Grenier",
-  gr_role: "Magasin (Grenier)",
+  gr: "Grnier",
+  gr_role: "Magasin (Grnier)",
   gr_rolh:
-    "« Magasin (Grenier) » : cette personne voit seulement le Grenier. Elle note ce qui entre, ce qui sort et les comptages, et peut ajouter un article. Seul un administrateur modifie un article ou annule une ligne.",
+    "« Magasin (Grnier) » : cette personne voit seulement Grnier. Elle note ce qui entre, ce qui sort et les comptages, et peut ajouter un article. Seul un administrateur modifie un article ou annule une ligne.",
   gr_mod: "Le stock de nourriture : ce qui entre, ce qui sort, ce qui reste",
-  gr_off: "Le Grenier n’est pas encore activé pour votre entreprise. Demandez à l’administrateur.",
+  gr_off: "Grnier n’est pas encore activé pour votre entreprise. Demandez à l’administrateur.",
   gr_t: "Stock",
   gr_in: "Entrée",
   gr_out: "Sortie",
@@ -37192,7 +37035,7 @@ Object.assign(L.fr, {
   gr_lka: "Ajouter",
   gr_lkc: "Choisir…",
   gr_lk1: "par vente",
-  gr_del: "Retirer du Grenier",
+  gr_del: "Retirer de Grnier",
   gr_delq: "Toucher encore pour retirer",
   gr_who: "Qui l’a pris ?",
   gr_sup: "Fournisseur",
@@ -37239,7 +37082,7 @@ Object.assign(L.fr, {
   gr_ckh: "Ces entrées sont dans le stock. Dites comment elles ont été payées, une seule fois.",
   gr_cl: "Relié à Cigale",
   gr_clh:
-    "Oui : chaque entrée vous demande comment elle a été payée, et la réponse va dans Cigale. Non : le Grenier compte seulement les quantités. Les montants déjà dans Cigale ne changent pas.",
+    "Oui : chaque entrée vous demande comment elle a été payée, et la réponse va dans Cigale. Non : Grnier compte seulement les quantités. Les montants déjà dans Cigale ne changent pas.",
   gr_pay: "Payé : noter la dépense",
   gr_lat: "Facture à payer plus tard",
   gr_no1: "Rien à noter",
@@ -37259,18 +37102,17 @@ Object.assign(L.fr, {
   gr_pxb: "avant",
   gr_xcg:
     "Cette entrée est annulée, mais la dépense reste dans Cigale. Annulez-la aussi si rien n’a été payé.",
-  gr_put: "Mettre dans le Grenier",
+  gr_put: "Mettre dans Grnier",
   gr_puth: "Pour ajouter au stock ce que cette dépense a acheté.",
   gr_for: "Pour la dépense",
-  gr_nc: "Grenier : {n} article(s) à racheter",
 });
 Object.assign(L.en, {
-  gr: "Grenier",
-  gr_role: "Storekeeper (Grenier)",
+  gr: "Grnier",
+  gr_role: "Storekeeper (Grnier)",
   gr_rolh:
-    "“Storekeeper (Grenier)”: this person sees the Grenier only. They write down what comes in, what goes out and the counts, and may add an item. Only an admin changes an item or cancels a line.",
+    "“Storekeeper (Grnier)”: this person sees Grnier only. They write down what comes in, what goes out and the counts, and may add an item. Only an admin changes an item or cancels a line.",
   gr_mod: "The food store: what comes in, what goes out, what is left",
-  gr_off: "The Grenier is not switched on for your business yet. Ask your admin.",
+  gr_off: "Grnier is not switched on for your business yet. Ask your admin.",
   gr_t: "Stock",
   gr_in: "In",
   gr_out: "Out",
@@ -37308,7 +37150,7 @@ Object.assign(L.en, {
   gr_lka: "Add",
   gr_lkc: "Choose…",
   gr_lk1: "per sale",
-  gr_del: "Remove from the Grenier",
+  gr_del: "Remove from Grnier",
   gr_delq: "Tap again to remove",
   gr_who: "Who took it?",
   gr_sup: "Supplier",
@@ -37354,7 +37196,7 @@ Object.assign(L.en, {
   gr_ckh: "These deliveries are in the stock. Say how they were paid, just once.",
   gr_cl: "Joined to Cigale",
   gr_clh:
-    "Yes: each delivery asks you how it was paid, and the answer goes in Cigale. No: the Grenier counts quantities only. Amounts already in Cigale do not change.",
+    "Yes: each delivery asks you how it was paid, and the answer goes in Cigale. No: Grnier counts quantities only. Amounts already in Cigale do not change.",
   gr_pay: "Paid: write the expense",
   gr_lat: "Invoice to pay later",
   gr_no1: "Nothing to write",
@@ -37373,17 +37215,16 @@ Object.assign(L.en, {
   gr_pxl: "Last buying price",
   gr_pxb: "before",
   gr_xcg: "This delivery is cancelled, but the expense stays in Cigale. Cancel it too if nothing was paid.",
-  gr_put: "Put in the Grenier",
+  gr_put: "Put in Grnier",
   gr_puth: "To add to the stock what this expense bought.",
   gr_for: "For the expense",
-  gr_nc: "Grenier: {n} item(s) to buy",
 });
 const GRV = ["gr", "grin", "grout", "grcnt", "grh", "gri", "grd"],
   inGr = () => GRV.includes(V),
-  // not in a shop: there Grenier shows the stock of section 29 (isGre)
+  // not in a shop: there Grnier shows the stock of section 29 (isGre)
   // grof: put aside in Settings by a business that keeps no stock
   grOn = () => !isSvc() && !S.cfg.grof && ((S.cloud && S.cloud.add) || []).includes("grenier"),
-  // role "store": the Grenier and nothing else
+  // role "store": Grnier and nothing else
   isSt = () => !!SES && SES.role === "store" && !subRO(),
   STA = ["cl", "pr", "dl", "wa", "out", "lang", "syncnow", "sub", "subchk"],
   grSee = () => !!SES && grOn() && !isBar() && !isRm(),
@@ -37411,8 +37252,7 @@ let GMS = {},
   GX = "",
   GN = 14,
   GRC = null,
-  GD = null,
-  LASTR = "gr";
+  GD = null;
 const grId = () => rnd().slice(0, 14),
   // 2,5 or 2.5 or 1 500; null when it can't be read
   grNum = (v) => {
@@ -37555,7 +37395,7 @@ const grState = (z) => {
   return q < 0 ? "neg" : q === 0 ? "zero" : z.low && q <= z.low ? "lowb" : "";
 };
 const grHead = (k, h) =>
-    `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(wday()))}</div><h1>${t(k)}</h1></div>${h || ""}</div>`,
+    `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(wday()))}</div>${k === "gr_t" ? grTtl() : `<h1>${t(k)}</h1>`}</div>${h || ""}</div>`,
   grFind = () =>
     `<div class="srch" style="margin:0 0 12px">${UI.find}<input id="grq" type="text" autocomplete="off" value="${esc(GQ)}" placeholder="${esc(t("gr_q"))}" aria-label="${esc(t("gr_q"))}"><button class="sclr" data-a="grqx" aria-label="${esc(t("q_clr"))}">✕</button></div>`;
 // the search hides rows on the spot, what is typed in the boxes stays
@@ -37610,13 +37450,6 @@ const GRF = ["ingr", "marc"],
               `<button class="rli" data-a="grd" data-z="${esc(m.id)}"><span><b>${esc(m.who || t("gr_in"))}</b><span class="mut">${dshort(grDay(m.at))} · ${esc(grLsT(m))}</span></span><span class="rr">›</span></button>`,
           )
           .join("")}</div>`
-      : "";
-  },
-  // on Colony's first page: what must be bought
-  grBuyH = () => {
-    const n = grSee() ? grItems().filter(grState).length : 0;
-    return n
-      ? `<button class="card row" data-a="grgs" style="width:100%;text-align:left;color:var(--tx);font:inherit"><b>${t("gr_nc").replace("{n}", n)}</b><span>›</span></button>`
       : "";
   };
 // the record that says what a delivery cost: its invoice first, else its expense
@@ -37774,17 +37607,19 @@ function vGr() {
     grHead(
       "gr_t",
       can
-        ? `<div class="pga">${l.length ? `<button class="btn s" data-a="grgo" data-v="grin">${t("gr_in")}</button><button class="btn s" data-a="grgo" data-v="grout">${t("gr_out")}</button>` : ""}<button class="btn${l.length ? " s" : ""}" data-a="grnew">${t("gr_new")}</button></div>`
+        ? `<div class="pga"><button class="btn${l.length ? " s" : ""}" data-a="grnew">${t("gr_new")}</button>${l.length ? `<button class="btn s" data-a="grgo" data-v="grout">${t("gr_out")}</button><button class="btn" data-a="grgo" data-v="grin">${t("gr_in")}</button>` : ""}</div>`
         : "",
     ) +
-    famRow("grenier") +
     grAskH() +
     (l.length
       ? grFind() +
         `<p class="mut" id="grno" hidden>${t("gr_nof")}</p>` +
         grSec(t("gr_buy"), lo.length, lo.map(row).join("")) +
         grSec(t("gr_ok"), ok.length, ok.map(row).join("")) +
-        `<button class="btn s" data-a="grpr" style="margin-top:18px">${t("gr_pr")}</button>`
+        (isSt()
+          ? ""
+          : `<div class="two" style="margin-top:18px">${can ? `<button class="btn s" data-a="grgo" data-v="grcnt">${t("gr_cnt")}</button>` : "<span></span>"}<button class="btn s" data-a="grgo" data-v="grh">${t("gr_h")}</button></div>`) +
+        `<button class="btn s" data-a="grpr" style="margin-top:${isSt() ? 18 : 8}px">${t("gr_pr")}</button>`
       : `<div class="card"><p class="mut">${t("gr_none")}</p></div>`) +
     (grAdm() && cigOn() && cgRole()
       ? `<div class="card" style="margin-top:18px"><b>${t("gr_cl")}</b><p class="mut" style="font-size:14px;margin:4px 0 8px">${t("gr_clh")}</p><div class="fch">${[1, 0].map((k) => `<button data-a="grcg" data-v="${k}"${+grCg() === k ? ' class="on"' : ""}>${t(k ? "yes" : "no")}</button>`).join("")}</div></div>`
@@ -38186,11 +38021,6 @@ function grClick(a, b) {
     grPrint();
     return false;
   }
-  if (a === "grgs") {
-    V = "gr";
-    window.scrollTo(0, 0);
-    return true;
-  }
   if (a === "grdb") {
     V = (GD && GD.bk) || "gr";
     GD = null;
@@ -38248,7 +38078,7 @@ function grClick(a, b) {
     return true;
   }
   if (a === "grgo") {
-    if (!GRTY[v]) return false;
+    if (!GRTY[v] && v !== "grh") return false;
     V = v;
     GQ = "";
     window.scrollTo(0, 0);
@@ -38298,7 +38128,7 @@ function grPrint() {
     1,
     null,
     "",
-    "Grenier-" + iso(new Date()),
+    "Grnier-" + iso(new Date()),
   );
 }
 // one record from the server; what this device changed and has not sent yet is kept
@@ -38355,9 +38185,6 @@ function mnOpen() {
     `<div class="mnp" tabindex="-1" role="dialog" aria-label="${esc(t("mn_acc"))}"><div class="mnn"><span class="avt">${esc((SES.name || "?").slice(0, 1).toUpperCase())}</span><span style="min-width:0"><b style="overflow-wrap:anywhere">${esc(SES.name)}</b><span class="mut" style="display:block">${esc(S.cfg.name || "")}</span></span></div>` +
     `<div class="mnl">${t("mn_th")}</div><div class="seg">${b("", "mn_auto")}${b("light", "mn_light")}${b("dark", "mn_dark")}</div>` +
     `<div class="mnl">${t("mn_lang")}</div><div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:12px">${lg("fr", "Français")}${lg("en", "English")}</div>` +
-    (famOn() && SES.role === "admin" && (inCig() || inGr() || inGs())
-      ? `<button class="mni" data-ui="gnnv" data-v="set">⚙ ${t("set")}</button>`
-      : "") +
     `<button class="mni" data-a="syncnow"><span>⟳ ${t("mn_sync")}<span class="mut">${esc(STXT)}</span></span></button>` +
     `<a class="mni" href="https://bigantsolutions.com/guide/${inCig() ? "?app=cigale" : ""}" target="_blank" rel="noopener">❔ ${t("mn_help")}</a>` +
     `<button class="mni out" data-a="out">⏻ ${t("mn_out")}</button></div>`;
@@ -39142,21 +38969,7 @@ document.addEventListener("click", async (e) => {
     RF = RQ = "";
     // Stock opens on its list; a delivery or a count being entered stays, unless Stock is tapped again
     if (n.dataset.v === "stk" && (V === "stk" || !KP.w || KP.v === "form")) KP = KP0();
-    if (GSV[n.dataset.v] !== undefined) {
-      // Grenier in a shop: its pages are those of Stock; what is being entered stays when its own page is tapped again
-      const w = GSV[n.dataset.v];
-      if (KP.v !== w || !w)
-        KP = {
-          ...KP0(),
-          v: w,
-          ...(w === "in"
-            ? { id: "", w: { d: wday(), sup: "", ref: "", fr: "", ls: [] } }
-            : w === "cnt"
-              ? { w: { q: {} } }
-              : {}),
-        };
-      V = "stk";
-    } else V = n.dataset.v;
+    V = n.dataset.v;
     if (gnPg[V]) gnTop();
     if (V === "cgbud") BUD = bdOpen(BUD);
     newDay();
@@ -39934,7 +39747,7 @@ document.addEventListener("click", async (e) => {
       }
       delete y.into;
       // its booking leaves the group too, or the next check-in would put the room back on the bill
-      S.books.filter((k) => k.grp && bkBillOf(k) === y).forEach(grpDrop);
+      S.books.filter((k) => k.grp && bkBillAt(k) === y).forEach(grpDrop);
     }
   } else if (a.startsWith("wz")) {
     const st = WZS(),
@@ -40334,7 +40147,9 @@ document.addEventListener("click", async (e) => {
                 )
               : null,
           fit = !!own && crCan(own) && !!own.ar && b0.from <= own.ar && own.ar < b0.to,
-          mv = !!own && nr !== b0.room;
+          mv = !!own && nr !== b0.room,
+          // the bill still open of a guest who leaves today or has left takes a corrected name too (v144)
+          late = b0 && !own && nr === b0.room ? bkBillOf(b0) : null;
         let mbz = "";
         if (mv && !fit) mbz = "!";
         else if (mv) {
@@ -40386,6 +40201,7 @@ document.addEventListener("click", async (e) => {
                   own.guest = ng;
               }
             }
+            if (late) late.guest = B.name.trim();
             if (b0) {
               Object.assign(b0, {
                 room: String(B.room),
@@ -40519,12 +40335,12 @@ document.addEventListener("click", async (e) => {
     (o.grp ? bkGrp(o.grp) : [o]).forEach((z) => (z.grp = k.grp));
     BK.grp = k.grp;
     BK.gp = false;
-    grpJoin(k.grp);
+    grpJoin(k.grp, 1);
     dpSweep();
     toast("✓ " + rl(k.room) + " + " + rl(o.room));
   } else if (a === "bkgx") {
     const o = S.books.find((z) => z.id === b.dataset.b),
-      y = o && bkBillOf(o);
+      y = o && bkBillAt(o);
     if (!o) return;
     if (y && (isJoined(y) || S.tabs.some((z) => z.into === y.id))) {
       toast(t("bkg_open"));

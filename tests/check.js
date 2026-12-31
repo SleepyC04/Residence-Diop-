@@ -316,6 +316,47 @@ async function guests(p, who) {
 }
 
 // Réglages › Clôture d'une journée: the date picked is the one that closes
+// the day guests leave: a corrected name reaches the open bill, and two rooms still go on one bill (Ken, 31/12/2026)
+async function leaving(p, who) {
+  await p.evaluate(() => {
+    window.k0 = { books: S.books, tabs: S.tabs };
+    const st = { from: "2027-01-19", ttc: 650000, persons: 1 };
+    S.books = [
+      { ...st, id: "lv1", room: "1", name: "Binta", to: "2027-01-20", st: "" },
+      { ...st, id: "lv2", room: "2", name: "Sogela", to: "2027-01-21", st: "" },
+    ];
+    S.tabs = [];
+    S.books.forEach((b) => openAccount(b.room, b));
+    save();
+    BK = { ...S.books[0], cd: 0 };
+    V = "book";
+    R();
+  });
+  await type(p, "[data-bk=name]", "Sogela");
+  await tap(p, "[data-a=bsave]");
+  const nm = await p.evaluate(() => kept().tabs.map((x) => x.label + x.guest));
+  ok(who, "name corrected after check-out, on the open bill too", nm.join() === "1Sogela,2Sogela", nm);
+  await p.evaluate(() => {
+    BK = { ...S.books[0], cd: 0 };
+    V = "book";
+    R();
+  });
+  await tap(p, "[data-a=bkgp]");
+  await tap(p, '[data-a=bkga][data-b="lv2"]');
+  const l = await p.evaluate(() => kept().tabs.map((x) => [!!x.into, calc(x).tot]));
+  ok(
+    who,
+    "two rooms on one bill on the day they leave",
+    JSON.stringify(l) === "[[false,1950000],[true,0]]",
+    l,
+  );
+  await p.evaluate(() => {
+    Object.assign(S, k0);
+    BK = null;
+    save();
+  });
+}
+
 async function closeDay(p, who) {
   await go(p, "set");
   await p.evaluate(() => {
@@ -441,7 +482,7 @@ async function cigale(p, who) {
   ok(who, "Cigale, nothing is added to a locked month", (await exps()) === 1, await exps());
 }
 
-// Grenier: an item linked to a dish, its sale, what the kitchen takes and a count
+// Grnier: an item linked to a dish, its sale, what the kitchen takes and a count
 async function grenier(p, who) {
   await p.evaluate(() => {
     S.cloud.add = ["cigale", "grenier"];
@@ -460,18 +501,19 @@ async function grenier(p, who) {
   await tap(p, "main [data-a=nb]");
   await tap(p, 'main [data-a=add][data-i="1"]');
   await tap(p, 'main [data-a=add][data-i="1"]');
-  await tap(p, "[data-app=grenier]");
-  await tap(p, "nav [data-v=grout]");
+  await tap(p, "nav [data-v=gr]:not([data-g])");
+  await tap(p, "main [data-a=grgo][data-v=grout]");
   await type(p, "[data-gr=who]", "Ali");
   await type(p, '[data-gr^="q:"]', "4");
   await tap(p, "main [data-a=grsv]");
   const left = () => p.evaluate(() => (kept(), (GRC = null), grLeft(S.gri[0].id)));
-  ok(who, "Grenier, 24 less 2 sold and 4 taken", (await left()) === 18, await left());
-  await tap(p, "nav [data-v=grcnt]");
+  ok(who, "Grnier, 24 less 2 sold and 4 taken", (await left()) === 18, await left());
+  await go(p, "gr");
+  await tap(p, "main [data-a=grgo][data-v=grcnt]");
   await type(p, '[data-gr^="q:"]', "17");
   await tap(p, "main [data-a=grsv]");
   const m = await p.evaluate(() => kept().grm.find((z) => z.ty === "cnt" && z.ls[0].q === 17));
-  ok(who, "Grenier, the count says one is missing", (await left()) === 17 && !!m && m.ls[0].w === 18, m);
+  ok(who, "Grnier, the count says one is missing", (await left()) === 17 && !!m && m.ls[0].w === 18, m);
 }
 
 // A company in services and trade: a client, a quote, its invoice, a payment; nothing of a hotel on its screens
@@ -598,10 +640,10 @@ async function services(b, screen, role) {
   if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
 }
 
-// A shop with the Grenier add-on: Colony sells (credit, invoice, delivery note), Grenier holds the stock and says what
+// A shop with the Grnier add-on: Colony sells (credit, invoice, delivery note), Grnier holds the stock and says what
 // runs short, Cigale shows the sale; one stock underneath, and not the hotel's kitchen stock
 async function store(b, screen, role) {
-  const who = screen + ", Grenier store " + role;
+  const who = screen + ", Grnier store " + role;
   let p;
   try {
     p = await open(b, SCREENS[screen], role);
@@ -626,13 +668,12 @@ async function store(b, screen, role) {
             .map((e) => e.dataset.v)
             .join(),
         ),
-      low = () =>
-        p.evaluate(() => (document.querySelector("#apps .apn") || { textContent: "0" }).textContent),
+      low = () => p.evaluate(() => (document.querySelector("nav .apn") || { textContent: "0" }).textContent),
       ad = role === "admin";
     ok(
       who,
-      "Colony has no stock page any more",
-      (await nav()) === (ad ? "tabs,cli,rec,rep,set" : "tabs,cli,rec"),
+      "Grnier is one button of Colony's menu",
+      (await nav()) === (ad ? "tabs,stk,cli,rec,rep,set" : "tabs,stk,cli,rec"),
       await nav(),
     );
     ok(who, "nothing runs short yet", (await low()) === "0", await low());
@@ -659,25 +700,28 @@ async function store(b, screen, role) {
     await p.click("#rc .rcx");
     await wait(p);
     ok(who, "Colony says that something runs short", (await low()) === "1", await low());
-    await tap(p, "[data-app=grenier]");
+    await tap(p, "nav [data-v=stk]");
     ok(
       who,
-      "Grenier opens on the stock, with its own menu",
-      (await nav()) === (ad ? "gss,gsin,gscnt,gsord" : "gss,gsord") &&
+      "Grnier opens on the stock, the menu stays",
+      (await nav()) === (ad ? "tabs,stk,cli,rec,rep,set" : "tabs,stk,cli,rec") &&
         (await p.evaluate(() => /75/.test($("kpr").innerText) && !grOn())),
       await nav(),
     );
-    await tap(p, "nav [data-v=gsord]");
+    await tap(p, "main [data-a=kpor]");
     ok(who, "what to reorder", await p.evaluate(() => KP.v === "ord" && /Oignons/.test($("app").innerText)));
     if (ad) {
-      await tap(p, "nav [data-v=gsin]");
+      await p.evaluate(() => ((KP.v = ""), R()));
+      await tap(p, "main [data-a=kpin]");
       await p.evaluate(() => kpDl(S.prds[0]));
       await p.evaluate(() => R());
       await type(p, "[data-kpd=q]", "4");
       await type(p, "[data-kpd=c]", "150000");
       await tap(p, "[data-a=kpds]");
       ok(who, "a delivery fills the stock again", (await low()) === "0", await low());
-      await tap(p, "nav [data-v=gscnt]");
+      await go(p, "stk");
+      await p.evaluate(() => ((KP.v = ""), R()));
+      await tap(p, "main [data-a=kpcnt]");
       await type(p, "[data-kpd=n]", "170");
       await tap(p, "[data-a=kpcs]");
       ok(who, "counted", (await p.evaluate(() => ((KM = null), kpS(S.prds[0]).q))) === 170);
@@ -691,11 +735,11 @@ async function store(b, screen, role) {
         await p.evaluate(() => cgSales(wday(), wday())),
       );
     }
-    await tap(p, "[data-app=colony]");
+    await tap(p, "nav [data-v=tabs]");
     ok(
       who,
       "back to the sales",
-      await p.evaluate(() => V === "tabs" && !document.documentElement.classList.contains("gs")),
+      await p.evaluate(() => V === "tabs" && !document.documentElement.classList.contains("gb")),
     );
   } catch (e) {
     ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
@@ -703,8 +747,8 @@ async function store(b, screen, role) {
   if (p) ok(who, "no error in the page", !p.errs.length, p.errs);
 }
 
-// The three apps as one family: each says its job, each home page has a line from the others with the same figure as there,
-// a business without stock doesn't see Grenier until it wants it, and Résidence Diop sees none of this
+// Colony, Cigale and Grnier together: the header stays Colony | Cigale, Grnier is one button of Colony's menu with the number
+// of products running short; a business without stock doesn't see it until it wants it, nor does Résidence Diop
 async function family(b, screen, role) {
   const who = screen + ", three apps " + role;
   let p;
@@ -738,51 +782,40 @@ async function family(b, screen, role) {
             .map((e) => e.dataset.app)
             .join(),
         ),
-      rows = () => p.evaluate(() => [...document.querySelectorAll(".fmb")].map((e) => e.dataset.app).join()),
-      fig = (k) => p.evaluate((k) => document.querySelector(`.fmb[data-app=${k}] > b`).textContent, k),
-      ad = role === "admin";
+      gn = () =>
+        p.evaluate(() => {
+          const e = [...document.querySelectorAll("nav > button.grn")].filter((z) => z.offsetParent);
+          return e.length + ":" + ((e[0] && e[0].querySelector(".apn")) || { textContent: "0" }).textContent;
+        }),
+      ad = role === "admin",
+      hd = ad ? "colony,cigale" : "";
     await start("shop", "essai", two);
-    ok(who, "a shop has the three", (await apps()) === (ad ? "colony,grenier,cigale" : "colony,grenier"));
-    ok(who, "sales page: a line from the others", (await rows()) === (ad ? "grenier,cigale" : "grenier"));
-    ok(who, "one product to reorder", (await fig("grenier")) === "1", await fig("grenier"));
-    await tap(p, ".fmb[data-app=grenier]");
-    ok(who, "opens on what runs short", await p.evaluate(() => inGs() && !!KP.low));
-    ok(who, "stock page: a line from the others", (await rows()) === (ad ? "colony,cigale" : "colony"));
-    if (ad) {
-      const v = await fig("cigale");
-      ok(who, "the money of all tills", /^1 500 000 /.test(v), v);
-      await tap(p, ".fmb[data-app=cigale]");
-      ok(
-        who,
-        "the same figure in Cigale",
-        await p.evaluate((v) => V === "cgday" && $("app").innerText.replace(/\s/g, " ").includes(v), v),
-      );
-      ok(who, "money page: a line from the others", (await rows()) === "colony,grenier");
-      await tap(p, "#me");
-      await tap(p, "#mn [data-v=set]");
-      ok(who, "Settings from Cigale", await p.evaluate(() => V === "set"));
-      await start("svc", "essai", two);
-      ok(who, "no stock, no Grenier", (await apps()) === "colony,cigale" && (await rows()) === "cigale");
-      await p.evaluate(() => ((V = "set"), R()));
-      await tap(p, "main [data-a=cgfam]");
-      ok(
-        who,
-        "Grenier taken in Settings",
-        (await apps()) === "colony,grenier,cigale" && (await p.evaluate(() => isShop())),
-      );
-      await start("resto", "essai", two);
-      ok(who, "a restaurant has the three", (await apps()) === "colony,grenier,cigale");
-      await p.evaluate(() => ((V = "set"), R()));
-      await tap(p, "main [data-a=cgfam]");
-      ok(who, "and can hide Grenier", (await apps()) === "colony,cigale");
-    }
-    await start("hotel", await p.evaluate(() => RDCO), ["cigale"]);
+    ok(who, "the header stays as it was", (await apps()) === hd, await apps());
+    ok(who, "a shop has Grnier, one product to reorder", (await gn()) === "1:1", await gn());
+    await tap(p, "nav [data-v=stk]");
     ok(
       who,
-      "nothing of this at Résidence Diop",
-      (await rows()) === "" &&
-        (await p.evaluate(() => ![...document.querySelectorAll(".apt, .fam")].some((e) => e.offsetParent))),
+      "opens on the stock, the header doesn't move",
+      (await apps()) === hd && (await p.evaluate(() => inGs() && /Grnier/.test($("app").innerText))),
     );
+    if (ad) {
+      await tap(p, "[data-app=cigale]");
+      ok(who, "Cigale has its own menu, without Grnier", (await gn()) === "0:0", await gn());
+      await tap(p, "[data-app=colony]");
+      ok(who, "back in Colony where it was", await p.evaluate(() => V === "stk"));
+      await start("svc", "essai", two);
+      ok(who, "no stock, no Grnier", (await gn()) === "0:0" && (await apps()) === hd, await gn());
+      await p.evaluate(() => ((V = "set"), R()));
+      await tap(p, "main [data-a=cgfam]");
+      ok(who, "Grnier taken in Settings", /^1:/.test(await gn()) && (await p.evaluate(() => isShop())));
+      await start("resto", "essai", two);
+      ok(who, "a restaurant has Grnier", /^1:/.test(await gn()), await gn());
+      await p.evaluate(() => ((V = "set"), R()));
+      await tap(p, "main [data-a=cgfam]");
+      ok(who, "and can hide it", (await gn()) === "0:0", await gn());
+    }
+    await start("hotel", await p.evaluate(() => RDCO), ["cigale"]);
+    ok(who, "nothing of this at Résidence Diop", (await gn()) === "0:0" && (await apps()) === hd, await gn());
   } catch (e) {
     ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
   }
@@ -973,6 +1006,7 @@ async function run(b, screen, role) {
     if (role !== "rooms") await table(p, who, role);
     if (role === "admin" || role === "staff") await room(p, who);
     if (role === "admin" || role === "staff") await guests(p, who);
+    if (role === "admin" || role === "staff") await leaving(p, who);
     if (role === "admin") await closeDay(p, who);
     if (role === "admin") await cigale(p, who);
     if (role === "admin") await grenier(p, who);

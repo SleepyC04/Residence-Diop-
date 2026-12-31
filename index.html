@@ -4821,6 +4821,234 @@ main.v-login {
     padding: 0 !important;
   }
 }
+/* ---- the screen turned to the guest (section 28) ---- */
+#gs {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--tx);
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+#gs[hidden] {
+  display: none;
+}
+html.gson {
+  overflow: hidden;
+}
+#gs button {
+  font-family: inherit;
+  cursor: pointer;
+}
+.gsh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--card);
+}
+.gsh img {
+  height: 40px;
+  border-radius: 6px;
+}
+.gsh b {
+  flex: 1;
+  min-width: 0;
+  font:
+    700 18px/1.2 "Space Grotesk",
+    system-ui,
+    sans-serif;
+}
+.gsh button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  background: none;
+  color: var(--tx);
+  font-size: 14px;
+  font-weight: 600;
+}
+.gsr {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.gsr i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: color-mix(in srgb, var(--ac) 30%, transparent);
+}
+.gsr.on i {
+  width: 100%;
+  transition: width 1.5s linear;
+}
+.gsb {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 20px;
+}
+.gsb h2 {
+  margin: 0;
+  font:
+    700 22px/1.2 "Space Grotesk",
+    system-ui,
+    sans-serif;
+}
+.gsb .card {
+  margin: 0 0 12px;
+}
+.gsl .row {
+  gap: 14px;
+}
+.gsl .row > span:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.gsd {
+  margin-top: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--mut);
+}
+.gsa {
+  font:
+    700 34px/1.15 "Space Grotesk",
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+.gsw {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 8px;
+}
+.gsw input {
+  height: 52px;
+  padding: 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.gsw span {
+  position: relative;
+  display: block;
+}
+.gsw span::before {
+  content: "+";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  font-weight: 600;
+}
+.gsw span input {
+  padding-left: 25px;
+}
+#gs .pmc button {
+  min-height: 56px;
+  font-size: 16px;
+}
+#gs .btn {
+  min-height: 54px;
+  font-size: 17px;
+}
+.gse {
+  color: var(--rd);
+  font-weight: 600;
+  margin: 8px 0 0;
+}
+.gso {
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
+}
+.gso .omq,
+.gso svg {
+  max-width: 180px;
+  height: auto;
+}
+.gsc {
+  font:
+    700 40px/1.2 "Space Grotesk",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.06em;
+}
+.gsk {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+}
+.gsk > div {
+  width: 280px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--card);
+  text-align: center;
+}
+.gsk .dots {
+  min-height: 34px;
+  font-size: 26px;
+  letter-spacing: 8px;
+}
+.gsk .keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.gsk .keys button {
+  min-height: 54px;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--tx);
+  font-size: 20px;
+  font-weight: 600;
+}
+.gsn {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ac);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ac) 9%, var(--card));
+}
+@media (min-width: 600px) {
+  .gs2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+}
+/* sideways tablet and computer: each side scrolls by itself, the button to confirm is always in view */
+@media (min-width: 600px) and (min-height: 440px) {
+  .gsb:has(.gs2) {
+    overflow: hidden;
+  }
+  .gs2 {
+    height: 100%;
+  }
+  .gs2 > div {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
 </style>
 </head>
 <body>
@@ -4835,7 +5063,8 @@ main.v-login {
 <div id="bkn" role="status" aria-live="polite"><div id="bknt"></div><button id="bknb" type="button"></button><button id="bknx" type="button" aria-label="×">×</button></div>
 <div id="upd" role="status" aria-live="polite"><span id="updt"></span><button id="updb" type="button"></button><button id="updx" type="button" aria-label="×">×</button></div>
 <div id="ss" hidden><div class="ssl" id="ssc0"><svg viewBox="-1.5 -1.4 100 100" class="ssm" role="img" aria-label="Colony"><g fill="var(--ac)"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="var(--ac)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg><div class="ssw"><div class="ssc">Colony</div></div></div><div class="ssl" id="ssg" hidden></div><div id="ssn" class="ssn"></div><div id="ssh" class="ssh"></div></div>
-<div id="rc"><div class="p"><div class="rctop no"><button class="rcx" data-a="cl" aria-label="Fermer / Close">✕</button></div><div id="rb"></div><div class="rcb"><button class="btn no" data-a="ivpay" id="ipb" style="display:none"></button><button class="btn s no" data-a="ivdue" id="idb" style="display:none"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="prd" id="prdb" style="display:none"></button><button class="btn s no" data-a="wa" id="wab"></button><button class="btn s no" data-a="bonrd" id="rdb" style="display:none"></button><button class="btn s no" data-a="dl" id="dlb"></button><div id="bonw" class="no"></div><div class="rcmin no"><button class="btn s" data-a="ed" id="edb"></button><button class="btn s" data-a="vd" id="vdb" style="color:#b00020"></button></div><button class="btn s no" data-a="cl" id="clb"></button></div></div></div>
+<div id="gs" hidden></div>
+<div id="rc"><div class="p"><div class="rctop no"><button class="rcx" data-a="cl" aria-label="Fermer / Close">✕</button></div><div id="rb"></div><div class="rcb"><button class="btn no" data-a="ivpay" id="ipb" style="display:none"></button><button class="btn s no" data-a="ivdue" id="idb" style="display:none"></button><button class="btn no" data-a="pr" id="prb"></button><button class="btn s no" data-a="prd" id="prdb" style="display:none"></button><button class="btn s no" data-a="wts" data-w="r" id="wtb" style="display:none"></button><button class="btn s no" data-a="wa" id="wab"></button><button class="btn s no" data-a="bonrd" id="rdb" style="display:none"></button><button class="btn s no" data-a="dl" id="dlb"></button><div id="bonw" class="no"></div><div class="rcmin no"><button class="btn s" data-a="ed" id="edb"></button><button class="btn s" data-a="vd" id="vdb" style="color:#b00020"></button></div><button class="btn s no" data-a="cl" id="clb"></button></div></div></div>
 <input type="file" id="bonf" accept="image/*" style="display:none"><div id="bonz" data-a="bonzx"><img alt=""></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -4845,7 +5074,7 @@ main.v-login {
 //   8 Wizard and Settings · 9 Menu · 10 Report figures · 11 Cigale · 12 Reports and till close · 13 Correcting a receipt
 //   14 Dates and bill lines · 15 Resting screen · 16 Rooms: stays and moves · 17 Invoice PDF · 18 Bookings and blocks
 //   19 Exports · 20 Sync status, team · 21 Sync · 22 Drawing the screen · 23 Closing a bill · 24 Taps · 25 Fields · 26 Messages
-//   27 Search, account menu, charts (placed before 24)
+//   27 Search, account menu, charts · 28 Turning the screen to the guest (both placed before 24)
 // ============================================================================
 // 1. Setup: server connection, data saved on this device
 // ============================================================================
@@ -4938,6 +5167,7 @@ let S = {
     omc: "",
     omSh: 1,
     omQ: 0,
+    gpin: "",
     till: "",
     foot: "Merci de votre visite !",
     lang: "fr",
@@ -8604,6 +8834,104 @@ Object.assign(L.en, {
   sbk_nor: "No receipt on that day.",
 });
 
+// the screen turned to the guest (section 28)
+Object.assign(L.fr, {
+  gs_go: "🔄 Montrer la note au client",
+  gs_goh: "Puis tournez l’écran vers le client.",
+  gs_goh0: "Pour revenir : gardez le doigt sur « Réception » 2 secondes.",
+  gs_goh1: "Pour revenir : « Réception », puis votre code.",
+  gs_rec: "Réception",
+  gs_t: "Votre note",
+  gs_pay: "À payer",
+  gs_done: "Tout est payé",
+  gs_vat: "dont TVA",
+  gs_tot: "Total",
+  gs_paid: "Déjà payé",
+  gs_wa: "Votre numéro WhatsApp",
+  gs_wah: "Facultatif. Pour recevoir votre note sur votre téléphone.",
+  gs_cc: "Indicatif du pays",
+  gs_how: "Comment souhaitez-vous payer ?",
+  gs_ok: "Valider",
+  gs_ewa: "Vérifiez le numéro WhatsApp.",
+  gs_em: "Choisissez comment vous souhaitez payer.",
+  gs_chg: "La note vient de changer. Merci de la vérifier à nouveau.",
+  gs_thx: "Merci",
+  gs_back: "Rendez l’écran à la réception.",
+  gs_om: "Payez avec Orange Money",
+  gs_omc: "Code marchand",
+  gs_om0: "La réception vous donne le numéro Orange Money.",
+  gs_omr: "Puis montrez la confirmation à la réception.",
+  gs_cash: "Payez en espèces à la réception",
+  gs_card: "Payez par carte à la réception",
+  gs_bank: "Payez par virement : la réception vous donne les coordonnées.",
+  gs_wn: "La réception envoie votre note par WhatsApp au",
+  gs_mod: "Modifier mon choix",
+  gs_end: "Cette note est terminée. Merci de votre visite.",
+  gs_seen: "Le client a vérifié sa note",
+  gs_ch: "Son choix",
+  gs_chh: "Enregistrez le paiement quand l’argent est arrivé.",
+  gs_old: "La note a changé depuis.",
+  gs_wsend: "Envoyer par WhatsApp",
+  gs_wno: "Pas de numéro WhatsApp",
+  gs_items: "Consommations",
+  gs_code: "Code de la réception",
+  gs_bad: "Code incorrect",
+  gs_x: "Annuler",
+  gs_st: "Écran tourné vers le client",
+  gs_sh:
+    "Pendant que le client regarde sa note, il ne peut rien ouvrir d’autre dans Colony. Avec un code, la réception le tape pour reprendre la main. Sans code, il suffit de garder le doigt sur « Réception » 2 secondes.",
+  gs_sl: "Code de la réception (4 à 6 chiffres)",
+  gs_sb: "Le code doit avoir 4 à 6 chiffres. Sans cela, il n’est pas utilisé.",
+});
+Object.assign(L.en, {
+  gs_go: "🔄 Show the bill to the guest",
+  gs_goh: "Then turn the screen to the guest.",
+  gs_goh0: "To come back: keep your finger on “Reception” for 2 seconds.",
+  gs_goh1: "To come back: “Reception”, then your code.",
+  gs_rec: "Reception",
+  gs_t: "Your bill",
+  gs_pay: "To pay",
+  gs_done: "Everything is paid",
+  gs_vat: "including VAT",
+  gs_tot: "Total",
+  gs_paid: "Already paid",
+  gs_wa: "Your WhatsApp number",
+  gs_wah: "Optional. To get your bill on your phone.",
+  gs_cc: "Country code",
+  gs_how: "How would you like to pay?",
+  gs_ok: "Confirm",
+  gs_ewa: "Please check the WhatsApp number.",
+  gs_em: "Please choose how you would like to pay.",
+  gs_chg: "The bill has just changed. Please check it again.",
+  gs_thx: "Thank you",
+  gs_back: "Please hand the screen back to reception.",
+  gs_om: "Pay with Orange Money",
+  gs_omc: "Merchant code",
+  gs_om0: "Reception will give you the Orange Money number.",
+  gs_omr: "Then show the confirmation to reception.",
+  gs_cash: "Pay in cash at reception",
+  gs_card: "Pay by card at reception",
+  gs_bank: "Pay by bank transfer: reception will give you the details.",
+  gs_wn: "Reception sends your bill by WhatsApp to",
+  gs_mod: "Change my choice",
+  gs_end: "This bill is finished. Thank you for your visit.",
+  gs_seen: "The guest has checked the bill",
+  gs_ch: "Their choice",
+  gs_chh: "Record the payment once the money has arrived.",
+  gs_old: "The bill has changed since.",
+  gs_wsend: "Send by WhatsApp",
+  gs_wno: "No WhatsApp number",
+  gs_items: "Food, drinks and extras",
+  gs_code: "Reception code",
+  gs_bad: "Wrong code",
+  gs_x: "Cancel",
+  gs_st: "Screen turned to the guest",
+  gs_sh:
+    "While guests look at their bill, they can’t open anything else in Colony. With a code, reception types it to take the screen back. Without one, keeping a finger on “Reception” for 2 seconds is enough.",
+  gs_sl: "Reception code (4 to 6 digits)",
+  gs_sb: "The code must have 4 to 6 digits. Until then it is not used.",
+});
+
 // ============================================================================
 // 3. Version, small helpers, login and roles
 // ============================================================================
@@ -8944,6 +9272,8 @@ function rmOcc(tid, rno, rm, ds) {
   );
 }
 const BARA = [
+  "gs",
+  "wts",
   "cfmx",
   "lateok",
   "prm",
@@ -9712,6 +10042,7 @@ function vTab() {
       .join("") +
     `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot big"><span>${t("left")}</span><span>${f(left)}</span></div>` +
     overH(x) +
+    gsCard(x, left) +
     (left > 0
       ? `${pmPick()}<label for="pa">${t("pa_l")}</label><input id="pa" type="number" inputmode="numeric" value="${left}"><div class="mut" id="pae"></div><div class="mut" id="fpv" style="margin:6px 0"></div>${payDateH()}<button class="btn" data-a="ap">${t("addpay")}</button>`
       : "") +
@@ -10477,6 +10808,7 @@ function vSetL() {
     logoCard() +
     sigCard() +
     omCard() +
+    gsSet() +
     `<div class="card" data-g="app"><b>${t("vstitle")}</b><p class="mut" style="margin:4px 0 0">${t("vshelp")}</p>` +
     sel("veille", "vslab", [
       [0, "vs0"],
@@ -10613,6 +10945,7 @@ function rcBtns() {
   $("wab").textContent = "📄 " + t(WK === "menu" ? "menupdf" : "clipdf");
   $("rdb").textContent = "📄 " + t("bon_rd").replace("{rd}", rdTag());
   $("dlb").textContent = "⬇ " + t("dlpdf");
+  $("wtb").textContent = "💬 " + t("gs_wsend") + (CURR && CURR.wa ? " · " + waNice(CURR.wa) : "");
   $("ipb").textContent = t("iv_pay");
   $("idb").textContent = t("iv_dlb");
 }
@@ -10635,6 +10968,7 @@ function showHtml(h, w, x, wk, nm) {
   $("rc").querySelector(".p").classList.toggle("wide", !!w);
   $("wab").style.display = x || wk === "menu" ? "" : "none";
   $("dlb").style.display = x || wk === "menu" ? "none" : "";
+  $("wtb").style.display = x && x.wa && !x.void && !isAcc() ? "" : "none";
   $("edb").style.display = ad && !x.dpc ? "" : "none";
   $("vdb").style.display = ad ? "" : "none";
   $("ipb").style.display = ad && invLeft(x) > 0 ? "" : "none";
@@ -19287,7 +19621,7 @@ function idleArm() {
   if (SES && !SSON && ms) IDT = setTimeout(ssShow, ms);
 }
 function ssShow() {
-  if (!SES || SSON || !ssMs()) return;
+  if (!SES || SSON || GS || !ssMs()) return;
   const e = $("ss");
   if (!e) return;
   $("ssn").textContent = S.cfg.name || "";
@@ -25270,6 +25604,7 @@ function R() {
   updFee();
   uiAfter();
   trBack(tr0);
+  gsSync();
 }
 function show(x) {
   showHtml(recHtml(x), 0, x);
@@ -25427,6 +25762,7 @@ function closeTab(x, iv, dl) {
     x.inv = 1;
     x.dl = /^\d{4}-\d{2}-\d{2}$/.test(dl || "") ? dl : "";
   } else delete x.dl;
+  delete x.gp;
   S.rec.unshift(x);
   S.tabs = S.tabs.filter((y) => y !== x && y.into !== x.id);
   ADT = "";
@@ -26284,6 +26620,422 @@ document.addEventListener("keydown", (e) => {
     fndOpen();
   }
 });
+
+// ============================================================================
+// 28. Turning the screen to the guest
+// ============================================================================
+// Reception opens the bill, taps "Montrer la note au client" and turns the tablet: the guest reads the bill, types a
+// WhatsApp number and says how they will pay (Ken, 31/12/2026: no second tablet). Nothing the guest does records a
+// payment: the choice is a note for reception (x.gp), who adds the payment once the money is there. x.wa = the number,
+// digits only with the country code, x.wl = the guest's language; both stay on the receipt.
+// GS lives in this page and in localStorage (KEY-gs), so that reloading the page does not let the guest out.
+// { id: the bill, l: language, cc, wa: as typed, m: method, st: 1 once confirmed, er: message, pad: code being typed }
+const GSK = KEY + "-gs";
+let GS = null,
+  GSS = "",
+  GST = 0;
+const gsPin = () => {
+    const c = String(S.cfg.gpin || "").trim();
+    return /^\d{4,6}$/.test(c) ? c : "";
+  },
+  gsTab = () => GS && S.tabs.find((z) => z.id === GS.id && !isJoined(z)),
+  // the bill in the guest's language, whatever the staff's
+  inLang = (l, fn) => {
+    const l0 = S.cfg.lang;
+    S.cfg.lang = l || l0;
+    try {
+      return fn();
+    } finally {
+      S.cfg.lang = l0;
+    }
+  },
+  waNice = (n) =>
+    "+" + (/^224\d{9}$/.test(n) ? n.replace(/^(224)(\d{3})(\d\d)(\d\d)(\d\d)$/, "$1 $2 $3 $4 $5") : n);
+function gsKeep() {
+  try {
+    if (!GS) return localStorage.removeItem(GSK);
+    const { pad, er, ...z } = GS;
+    localStorage.setItem(GSK, JSON.stringify(z));
+  } catch (e) {}
+}
+// the number as WhatsApp wants it; "" when there is none, null when it can't be right
+function gsNum(cc, wa) {
+  const raw = String(wa || "").trim();
+  if (!raw.replace(/\D/g, "")) return "";
+  const n = /^(\+|00)/.test(raw)
+    ? raw.replace(/\D/g, "").replace(/^00/, "")
+    : String(cc || "").replace(/\D/g, "") + raw.replace(/\D/g, "").replace(/^0+/, "");
+  return (n.startsWith("224") ? /^2246\d{8}$/ : /^[1-9]\d{7,14}$/).test(n) ? n : null;
+}
+// The lines as a guest reads them, VAT included: the nights and the tourist tax each on one line, then what was
+// ordered, day by day. The amounts add up to the total. [{ d, l: [{ q, n, a, rm }] }]
+function gsLines(ls) {
+  const out = [];
+  ls.forEach((l) => {
+    const d = l.rm || l.tour || l.fee ? (l.fee ? "~" : "") : l.d || "-",
+      k = [l.n, l.p, l.rm ? 1 : 0].join("|");
+    let g = out.find((z) => z.d === d);
+    if (!g) out.push((g = { d, l: [] }));
+    const y = g.l.find((z) => z.k === k);
+    if (y) {
+      y.q += l.q;
+      y.a += l.base + l.v;
+    } else g.l.push({ k, q: l.q, n: l.n, a: l.base + l.v, rm: l.rm && !l.lco && !l.lt });
+  });
+  const o = (z) => (z.d === "" ? "0" : z.d === "-" ? "1" : z.d);
+  return out.sort((a, b) => (o(a) < o(b) ? -1 : 1));
+}
+const gsLbl = (l) => (l.rm ? l.n + " · " + ntsL(l.q) : (l.q !== 1 ? l.q + " × " : "") + l.n);
+
+function gsOpen(x) {
+  const w = x.wa || "",
+    gn = w.startsWith("224") || !w;
+  GS = {
+    id: x.id,
+    l: x.wl || S.cfg.lang,
+    cc: "224",
+    wa: w ? (gn ? w.slice(3) : "+" + w) : "",
+    m: (x.gp && x.gp.m) || "",
+    st: 0,
+  };
+  gsKeep();
+  gsShow();
+}
+function gsShow() {
+  GSS = "";
+  const e = document.activeElement;
+  if (e && e.blur) e.blur();
+  document.documentElement.classList.add("gson");
+  // nothing else in the page can be reached: no tap, no keyboard, no message
+  [...document.body.children].forEach((z) => (z.inert = z.id !== "gs"));
+  $("gs").hidden = false;
+  // Android's back button stays on this screen
+  try {
+    history.pushState({ gs: 1 }, "");
+  } catch (z) {}
+  gsDraw();
+}
+// Back to reception: the bill, at its payment, with the method the guest chose
+function gsExit() {
+  const x = gsTab();
+  GS = null;
+  gsKeep();
+  document.documentElement.classList.remove("gson");
+  [...document.body.children].forEach((z) => (z.inert = false));
+  $("gs").hidden = true;
+  $("gs").innerHTML = "";
+  if (x && SES) {
+    CUR = x.id;
+    V = "tab";
+    if (x.gp && due(x) > 0) PAYD = { id: x.id, m: x.gp.m, a: "", d: "", as: "" };
+  }
+  R();
+  const n = document.querySelector("#app .gsn");
+  if (n) n.scrollIntoView({ block: "center" });
+  else if (x && SES) payShow(0);
+  idleArm();
+}
+// what is on the guest's screen follows the bill: an order added at the bar meanwhile shows at once
+const gsSig = (x) => (x ? cj([calc(x).ls.map((l) => [l.n, l.q, l.base]), due(x)]) : "-");
+function gsSync() {
+  if (!GS || $("gs").hidden) return;
+  const x = gsTab();
+  if (gsSig(x) === GSS) return;
+  if (x) {
+    GS.st = 0;
+    GS.er = "gs_chg";
+  }
+  gsDraw();
+}
+function gsDraw() {
+  const x = gsTab(),
+    top = $("gs").querySelector(".gsb"),
+    sc = [...$("gs").querySelectorAll(".gsb, .gs2 > div")].map((z) => z.scrollTop);
+  GSS = gsSig(x);
+  $("gs").lang = GS.l;
+  $("gs").innerHTML = inLang(GS.l, () => {
+    const lg = logoPr(),
+      hd = `<div class="gsh">${lg ? `<img src="${lg.u}" alt="">` : ""}<b>${esc(S.cfg.name || "")}</b><button data-gs="lang">${GS.l === "fr" ? "English" : "Français"}</button><button class="gsr" data-gs="rec"><i></i>${t("gs_rec")}</button></div>`,
+      body = !x
+        ? `<div class="gso card" style="margin-top:20px"><h2>${t("gs_end")}</h2><p>${t("gs_back")}</p></div>`
+        : GS.st
+          ? gsThx(x)
+          : gsBill(x),
+      pad =
+        GS.pad === undefined
+          ? ""
+          : `<div class="gsk"><div role="dialog" aria-label="${esc(t("gs_code"))}"><b>${t("gs_code")}</b><div class="dots">${"●".repeat(GS.pad.length)}</div>${GS.bad ? `<div class="gse" style="margin:0 0 8px">${t("gs_bad")}</div>` : ""}<div class="keys">${[
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              "",
+              0,
+              "⌫",
+            ]
+              .map((k) =>
+                k === ""
+                  ? "<span></span>"
+                  : `<button data-gs="key" data-k="${k === "⌫" ? "x" : k}">${k}</button>`,
+              )
+              .join("")}</div><button class="btn s" data-gs="padx">${t("gs_x")}</button></div></div>`;
+    return hd + `<div class="gsb">${body}</div>` + pad;
+  });
+  if (top)
+    $("gs")
+      .querySelectorAll(".gsb, .gs2 > div")
+      .forEach((z, i) => (z.scrollTop = sc[i] || 0));
+}
+function gsBill(x) {
+  const c = calc(x),
+    left = Math.round(due(x)),
+    js = S.tabs.filter((y) => y.into === x.id),
+    sp = x.type === "room" && x.ar ? staySpan(noteOf(x)) : null;
+  return (
+    `<div class="gs2"><div><div class="card gsl"><h2>${t("gs_t")}</h2><div class="mut">${esc([x.type === "room" ? [x, ...js].map((y) => rl(y.label)).join(" + ") : x.label, x.guest].filter(Boolean).join(" · "))}${sp ? "<br>" + dlabel(sp.ar) + " → " + dlabel(sp.out) : ""}</div>` +
+    gsLines(c.ls)
+      .map(
+        (g) =>
+          (/^\d/.test(g.d) ? `<div class="gsd">${dlabel(g.d)}</div>` : "") +
+          g.l
+            .map((l) => `<div class="row"><span>${esc(gsLbl(l))}</span><span>${nn(l.a)}</span></div>`)
+            .join(""),
+      )
+      .join("") +
+    `<div class="row tot"><span>${t("gs_tot")}</span><span>${f(c.tot)}</span></div>` +
+    (c.on
+      ? `<div class="row mut"><span>${t("gs_vat")} ${c.rate} %</span><span>${nn(c.tva)}</span></div>`
+      : "") +
+    x.pays
+      .map(
+        (p) =>
+          `<div class="row"><span>${t("gs_paid")} · ${esc(t(p.m))}</span><span>− ${nn(p.a)}</span></div>`,
+      )
+      .join("") +
+    `</div></div><div><div class="card"><div class="mut">${t(left > 0 ? "gs_pay" : "gs_done")}</div>${
+      left > 0
+        ? `<div class="gsa">${f(left)}</div><label style="font-size:16px">${t("gs_how")}</label><div class="pmc">${METS()
+            .filter((m) => m !== "assoc")
+            .map(
+              (m) => `<button data-gs="m" data-v="${m}"${GS.m === m ? ' class="on"' : ""}>${t(m)}</button>`,
+            )
+            .join("")}</div>`
+        : ""
+    }` +
+    `<label style="font-size:16px">${t("gs_wa")}</label><div class="gsw"><span><input data-gi="cc" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="${esc(t("gs_cc"))}" value="${esc(GS.cc)}"></span><input data-gi="wa" type="tel" inputmode="tel" maxlength="20" autocomplete="off" aria-label="${esc(t("gs_wa"))}" value="${esc(GS.wa)}"></div><div class="mut" style="font-size:13px;margin-top:6px">${t("gs_wah")}</div>` +
+    (GS.er ? `<p class="gse" role="alert">${t(GS.er)}</p>` : "") +
+    `<button class="btn" data-gs="ok">${t("gs_ok")}</button></div></div></div>`
+  );
+}
+function gsThx(x) {
+  const left = Math.round(due(x)),
+    m = GS.m,
+    c = omCode(),
+    fee = m === "card" && S.cfg.cardFee > 0 ? Math.round((left * S.cfg.cardFee) / 100) : 0;
+  return (
+    `<div class="gso"><div class="card" style="margin-top:6px"><h2>${t("gs_thx")}${x.guest ? ", " + esc(x.guest) : ""}</h2>` +
+    (left > 0
+      ? `<p style="margin:12px 0 0;font-size:18px">${t(m === "om" && !c ? "gs_om0" : "gs_" + m)}</p><div class="gsa">${f(left + fee)}</div>` +
+        (fee
+          ? `<div class="mut">${nn(left)} + ${t("cardfee").toLowerCase()} ${S.cfg.cardFee} % (${nn(fee)})</div>`
+          : "") +
+        (m === "om" && c
+          ? `<div class="mut" style="margin-top:12px">${t("gs_omc")}</div><div class="gsc">${c}</div>${S.cfg.omQ ? omSvg(c) : ""}<p style="margin:10px 0 0">${t("gs_omr")}</p>`
+          : "")
+      : "") +
+    (x.wa ? `<p style="margin:14px 0 0">${t("gs_wn")} <b>${waNice(x.wa)}</b></p>` : "") +
+    `<p style="margin:14px 0 0;font-weight:700">${t("gs_back")}</p><button class="btn s" data-gs="edit">${t("gs_mod")}</button></div></div>`
+  );
+}
+function gsOk() {
+  const x = gsTab();
+  if (!x) return gsDraw();
+  const n = gsNum(GS.cc, GS.wa),
+    left = Math.round(due(x));
+  GS.er = n === null ? "gs_ewa" : left > 0 && !GS.m ? "gs_em" : "";
+  if (!GS.er) {
+    if (n) {
+      x.wa = n;
+      x.wl = GS.l;
+    } else {
+      delete x.wa;
+      delete x.wl;
+    }
+    x.gp = { m: left > 0 ? GS.m : "", a: left, at: new Date().toISOString() };
+    GS.st = 1;
+    save();
+  }
+  gsKeep();
+  gsDraw();
+}
+$("gs").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const b = e.target.closest("[data-gs]");
+  if (!b || !GS) return;
+  const a = b.dataset.gs;
+  if (a === "ok") return gsOk();
+  if (a === "lang") GS.l = GS.l === "fr" ? "en" : "fr";
+  else if (a === "m") {
+    GS.m = b.dataset.v;
+    GS.er = "";
+  } else if (a === "edit") GS.st = 0;
+  else if (a === "rec") {
+    if (!gsPin()) return;
+    GS.pad = "";
+    GS.bad = 0;
+  } else if (a === "padx") delete GS.pad;
+  else if (a === "key") {
+    GS.bad = 0;
+    GS.pad = b.dataset.k === "x" ? GS.pad.slice(0, -1) : GS.pad + b.dataset.k;
+    const c = gsPin();
+    // the code was removed in Settings on another device meanwhile: the long press takes over
+    if (!c) delete GS.pad;
+    else if (GS.pad === c) return gsExit();
+    else if (GS.pad.length >= c.length) {
+      GS.pad = "";
+      GS.bad = 1;
+    }
+  }
+  gsKeep();
+  gsDraw();
+});
+$("gs").addEventListener("input", (e) => {
+  e.stopPropagation();
+  const k = e.target.dataset.gi;
+  if (!k || !GS) return;
+  GS[k] = e.target.value;
+  gsKeep();
+});
+$("gs").addEventListener("change", (e) => e.stopPropagation());
+$("gs").addEventListener("contextmenu", (e) => e.preventDefault());
+// without a code: a finger kept on "Réception"
+$("gs").addEventListener("pointerdown", (e) => {
+  const b = e.target.closest('[data-gs="rec"]');
+  if (!b || gsPin()) return;
+  b.classList.add("on");
+  clearTimeout(GST);
+  GST = setTimeout(gsExit, 1500);
+});
+["pointerup", "pointercancel", "pointerleave"].forEach((ev) =>
+  $("gs").addEventListener(ev, () => {
+    clearTimeout(GST);
+    const b = $("gs").querySelector(".gsr");
+    if (b) b.classList.remove("on");
+  }),
+);
+// no shortcut of the app while the guest has the screen (search with / or Ctrl+K...)
+window.addEventListener(
+  "keydown",
+  (e) => {
+    if (!GS) return;
+    e.stopImmediatePropagation();
+    if (!$("gs").contains(e.target) || e.ctrlKey || e.metaKey || e.altKey) e.preventDefault();
+    else if (e.key === "Enter" && e.target.dataset.gi) {
+      e.preventDefault();
+      e.target.blur();
+      gsOk();
+    }
+  },
+  true,
+);
+addEventListener("popstate", () => {
+  if (GS)
+    try {
+      history.pushState({ gs: 1 }, "");
+    } catch (e) {}
+});
+// the page was reloaded while the guest had the screen
+try {
+  GS = JSON.parse(localStorage.getItem(GSK) || "null");
+  if (GS && GS.id !== undefined) gsShow();
+  else GS = null;
+} catch (e) {
+  GS = null;
+}
+
+// ---- on reception's side: the button on the bill, and what the guest answered ----
+function gsCard(x, left) {
+  const g = x.gp;
+  return (
+    (g
+      ? `<div class="gsn"><b>👤 ${t("gs_seen")}</b> <span class="mut">${hmT(g.at)}</span>` +
+        (left > 0 && g.m
+          ? `<div>${t("gs_ch")} : <b>${t(g.m)}</b></div><div class="mut" style="font-size:13px">${t(g.a === Math.round(left) ? "gs_chh" : "gs_old")}</div>`
+          : "") +
+        `</div>`
+      : "") +
+    (x.wa
+      ? `<button class="btn s" data-a="wts" style="margin-top:6px"><span>💬 ${t("gs_wsend")} <span style="white-space:nowrap">${waNice(x.wa)}</span></span></button>`
+      : "") +
+    (calc(x).ls.length
+      ? `<button class="btn s" data-a="gs" style="margin-top:6px">${t("gs_go")}</button><div class="mut" style="font-size:12px;margin:4px 0 8px">${t("gs_goh")} ${t(gsPin() ? "gs_goh1" : "gs_goh0")}</div>`
+      : "")
+  );
+}
+const gsSet = () =>
+  `<div class="card" data-g="print"><b>${t("gs_st")}</b><p class="mut" style="margin:4px 0 0">${t("gs_sh")}</p>` +
+  inp("gpin", "gs_sl").replace("<input ", '<input inputmode="numeric" maxlength="6" autocomplete="off" ') +
+  (S.cfg.gpin && !gsPin() ? `<p style="margin:6px 0 0;color:var(--rd)">${t("gs_sb")}</p>` : "") +
+  `</div>`;
+
+// The note (or receipt) as a WhatsApp message, ready to send to the guest's number: WhatsApp opens on it and reception
+// taps send. A web page can't send it by itself nor join the PDF (that is "Copie client (PDF)").
+function waTxt(r) {
+  return inLang(r.wl, () => {
+    const s = snapOf(r),
+      paid = r.pays.reduce((a, p) => a + p.a, 0),
+      left = Math.max(0, Math.round(s.tot - paid)),
+      sp = r.type === "room" && r.ar && !r.bki ? staySpan(r) : null,
+      G = gsLines(s.ls),
+      n = G.reduce((a, g) => a + g.l.length, 0),
+      om = left > 0 && omCode(),
+      sum = (l) => l.reduce((a, z) => a + z.a, 0),
+      own = (g) => g.d === "" || g.d === "~",
+      // a long bill (a monthly client): what was ordered on one line
+      its =
+        n > 40
+          ? [
+              ...G.filter((g) => g.d === "").flatMap((g) => g.l.map((l) => gsLbl(l) + " : " + nn(l.a))),
+              t("gs_items") + " : " + nn(sum(G.filter((g) => !own(g)).flatMap((g) => g.l))),
+              ...G.filter((g) => g.d === "~").flatMap((g) => g.l.map((l) => l.n + " : " + nn(l.a))),
+            ]
+          : G.flatMap((g) => [
+              ...(/^\d/.test(g.d) ? ["_" + dlabel(g.d) + "_"] : []),
+              ...g.l.map((l) => gsLbl(l) + " : " + nn(l.a)),
+            ]);
+    return [
+      "*" + hdOf(r).name + "*",
+      r.pf ? t("gs_t") : docT(r) + " N° " + r.no,
+      [r.type === "room" ? rlab(r).split(" + ").map(rl).join(" + ") : r.label, r.guest]
+        .filter(Boolean)
+        .join(" · "),
+      ...(sp ? [dlabel(sp.ar) + " → " + dlabel(sp.out)] : []),
+      "",
+      ...its,
+      "",
+      "*" + t("gs_tot") + " : " + f(s.tot) + "*",
+      ...r.pays.map((p) => t("paid") + " · " + t(p.m) + " : " + nn(p.a)),
+      ...(left > 0 ? ["*" + t("left") + " : " + f(left) + "*"] : []),
+      ...(om ? ["Orange Money : " + om] : []),
+      "",
+      hdOf(r).foot || "",
+    ]
+      .join("\n")
+      .trim();
+  });
+}
+function waSend(r) {
+  if (!r || !r.wa) return toast(t("gs_wno"));
+  const q = `phone=${r.wa}&text=${encodeURIComponent(waTxt(r))}`;
+  // Android opens the app straight away; elsewhere the web address finds the app or WhatsApp on the web
+  if (/Android/i.test(navigator.userAgent)) location.href = "whatsapp://send?" + q;
+  else window.open("https://api.whatsapp.com/send?" + q, "_blank");
+}
 
 // ============================================================================
 // 24. Taps on buttons
@@ -27818,7 +28570,13 @@ document.addEventListener("click", async (e) => {
     } else LGDEL = 1;
   } else if (a === "addr") S.rooms.push({ n: String(S.rooms.length + 1), r: S.cfg.roomRate });
   else if (a === "delr") S.rooms.splice(i, 1);
-  else if (a === "bill" || a === "billpdf") {
+  else if (a === "gs") {
+    if (x && !isJoined(x) && lines(x).length) gsOpen(x);
+    return;
+  } else if (a === "wts") {
+    waSend(b.dataset.w ? CURR : x && noteOf(x));
+    return;
+  } else if (a === "bill" || a === "billpdf") {
     if (!isAcc()) {
       x.billed = 1;
       save();

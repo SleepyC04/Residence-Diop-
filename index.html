@@ -8509,7 +8509,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 144;
+const APPV = 145;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -19032,6 +19032,21 @@ function vEdit() {
 const dlabel = (d) =>
   d ? new Date(d + "T12:00:00").toLocaleDateString(S.cfg.lang === "fr" ? "fr-FR" : "en-GB") : "";
 const dep = (x) => iso(new Date(new Date(x.ar + "T12:00:00").getTime() + (x.nights || 0) * 864e5));
+// the stay printed on a bill: from the first arrival to the last departure of every room on it (v145; before, only the
+// dates of its first room)
+function staySpan(x) {
+  const td = iso(new Date()),
+    l = [{ ar: x.ar, out: x.nm ? x.out || td : dep(x) }].concat(
+      (x.also || []).filter((a) => a.ar).map((a) => ({ ar: a.ar, out: a.out || td })),
+    );
+  return {
+    ar: l.map((z) => z.ar).sort()[0],
+    out: l
+      .map((z) => z.out)
+      .sort()
+      .pop(),
+  };
+}
 function grp(ls) {
   const c = ls.filter((l) => l.fee),
     a = ls.filter((l) => l.ix === undefined && !l.d && !l.fee),
@@ -20341,7 +20356,8 @@ function invPages(x, rd) {
     nl();
   }
   if (x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv) {
-    T(t("stay") + " : " + dlabel(x.ar) + " -> " + dlabel(x.nm ? x.out || iso(new Date()) : dep(x)), M);
+    const st = staySpan(x);
+    T(t("stay") + " : " + dlabel(st.ar) + " -> " + dlabel(st.out), M);
     nl();
   }
   if (x.guest) {
@@ -20651,10 +20667,20 @@ function invAssemble(docs) {
   return new Blob(parts, { type: "application/pdf" });
 }
 // An open bill as a note (not closed): today's date, the company header now, what is still owed
+// a room joined to a bill, as it is kept on the receipt and shown on the note
+const alsoOf = (y) => ({
+  label: y.label,
+  guest: y.guest,
+  ar: y.ar,
+  out: y.nm ? y.out || "" : dep(y),
+  ...(y.pch ? { pch: y.pch } : {}),
+});
 function noteOf(x) {
-  const c0 = S.cfg;
+  const c0 = S.cfg,
+    js = S.tabs.filter((y) => y.into === x.id);
   return {
     ...x,
+    ...(js.length ? { also: js.map(alsoOf) } : {}),
     pf: 1,
     no: t("proforma"),
     ts: new Date().toISOString(),
@@ -21979,10 +22005,17 @@ function grpDrop(k) {
   if (l.length === 1) delete l[0].grp;
   if (o) dl.forEach((x) => dpSet(x, x.bk === k.id ? o : S.books.find((b) => b.id === x.bk)));
 }
+// at = 1, a person put the rooms together: the bill of the room that leaves last is the one kept, and each bill not yet
+// joined takes the name on its booking (v145: Ken's invoice for rooms 5 and 6 had room 5's old name and dates)
 function grpJoin(g, at) {
   const l = bkGrp(g)
-      .map(at ? bkBillAt : bkBillOf)
-      .filter(Boolean),
+      .map((b) => {
+        const y = (at ? bkBillAt : bkBillOf)(b);
+        if (at && y && b.name && !isJoined(y) && !S.tabs.some((z) => z.into === y.id)) y.guest = b.name;
+        return y;
+      })
+      .filter(Boolean)
+      .sort((a, b) => (at ? stayEnd(b).localeCompare(stayEnd(a)) : 0)),
     jn = l.find(isJoined),
     p = jn
       ? S.tabs.find((z) => z.id === jn.into)
@@ -24674,7 +24707,7 @@ function recHtml(x) {
     s = snapOf(x),
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB",
     d = new Date(x.ts);
-  let o = `<div class="c">${logoHtml()}<div style="font-size:16px;font-weight:700">${esc(h.name)}</div><div class="nif">${esc(h.addr)}</div>${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${recNight(x)}${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}${x.rlv ? "" : `<div>${x.dpc ? "" : t(x.type) + " "}${esc(rlab(x))}</div>`}${x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv ? `<div>${t("stay")} : ${dlabel(x.ar)} → ${dlabel(x.nm ? x.out || iso(new Date()) : dep(x))}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
+  let o = `<div class="c">${logoHtml()}<div style="font-size:16px;font-weight:700">${esc(h.name)}</div><div class="nif">${esc(h.addr)}</div>${h.nif || h.cle ? `<div class="nif">${esc(nifTxt(h.nif, h.cle))}</div>` : ""}</div><hr><div class="c">${docT(x)}<div class="rn">${x.pf && !x.pfm ? "" : "N° "}${x.no}</div></div><div class="row"><span>${recNight(x)}${d.toLocaleDateString(lc)}</span><span>${d.toLocaleTimeString(lc, { hour: "2-digit", minute: "2-digit" })}</span></div>${x.inv && x.dl ? `<div><b>${t("iv_dl")} : ${dlabel(x.dl)}</b></div>` : ""}${x.rlv ? "" : `<div>${x.dpc ? "" : t(x.type) + " "}${esc(rlab(x))}</div>`}${x.type === "room" && x.ar && !(x.bki && x.also) && !x.rlv ? `<div>${t("stay")} : ${dlabel(staySpan(x).ar)} → ${dlabel(staySpan(x).out)}</div>` : ""}${x.guest ? `<div>${t("guest")} : ${esc(x.guest)}</div>` : ""}${x.by ? `<div>${t("by")} : ${esc(x.by)}</div>` : ""}<hr><table class="lt"><tr><th>${t("qty")}</th><th>${t("item")}</th><th class="r">${t("amt")}</th></tr>`;
   if (x.rlv)
     return (
       o.slice(0, o.lastIndexOf('<hr><table class="lt">')) +
@@ -24803,14 +24836,7 @@ function closeTab(x, iv, dl) {
   js.forEach((y) => {
     if (y.nm && !y.out) y.out = od;
   });
-  if (js.length)
-    x.also = js.map((y) => ({
-      label: y.label,
-      guest: y.guest,
-      ar: y.ar,
-      out: y.nm ? y.out || "" : dep(y),
-      ...(y.pch ? { pch: y.pch } : {}),
-    }));
+  if (js.length) x.also = js.map(alsoOf);
   x.snap = calc(x);
   x.no = nextNo(dd);
   x.ts = dd.toISOString();

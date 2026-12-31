@@ -1,7 +1,12 @@
 {
-  "v": 144,
-  "min": 144,
+  "v": 145,
+  "min": 145,
   "notes": [
+    {
+      "v": 145,
+      "fr": "Quand on réunit des chambres sur une même note depuis la réservation, la note prend le nom de la réservation, et le séjour imprimé va jusqu’au dernier départ.",
+      "en": "When you put rooms on one bill from the booking, the bill takes the booking’s name, and the stay printed runs to the last departure."
+    },
     {
       "v": 144,
       "fr": "Le jour du départ, on peut encore réunir deux chambres sur une même note depuis la réservation, et un nom corrigé sur la réservation passe aussi sur la note ouverte.",

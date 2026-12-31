@@ -323,7 +323,7 @@ async function leaving(p, who) {
     const st = { from: "2027-01-19", ttc: 650000, persons: 1 };
     S.books = [
       { ...st, id: "lv1", room: "1", name: "Binta", to: "2027-01-20", st: "" },
-      { ...st, id: "lv2", room: "2", name: "Sogela", to: "2027-01-21", st: "" },
+      { ...st, id: "lv2", room: "2", name: "Sogela - Binta", to: "2027-01-21", st: "" },
     ];
     S.tabs = [];
     S.books.forEach((b) => openAccount(b.room, b));
@@ -335,21 +335,29 @@ async function leaving(p, who) {
   await type(p, "[data-bk=name]", "Sogela");
   await tap(p, "[data-a=bsave]");
   const nm = await p.evaluate(() => kept().tabs.map((x) => x.label + x.guest));
-  ok(who, "name corrected after check-out, on the open bill too", nm.join() === "1Sogela,2Sogela", nm);
+  ok(
+    who,
+    "name corrected after check-out, on the open bill too",
+    nm.join() === "1Sogela,2Sogela - Binta",
+    nm,
+  );
   await p.evaluate(() => {
+    S.tabs[0].guest = "Autre";
     BK = { ...S.books[0], cd: 0 };
     V = "book";
     R();
   });
   await tap(p, "[data-a=bkgp]");
   await tap(p, '[data-a=bkga][data-b="lv2"]');
-  const l = await p.evaluate(() => kept().tabs.map((x) => [!!x.into, calc(x).tot]));
+  const l = await p.evaluate(() => kept().tabs.map((x) => [x.label, x.guest, !!x.into, calc(x).tot]));
   ok(
     who,
-    "two rooms on one bill on the day they leave",
-    JSON.stringify(l) === "[[false,1950000],[true,0]]",
+    "two rooms on one bill on the day they leave, with the bookings' names",
+    JSON.stringify(l) === '[["1","Sogela",true,0],["2","Sogela - Binta",false,1950000]]',
     l,
   );
+  const h = await p.evaluate(() => recHtml(noteOf(S.tabs.find((x) => !x.into))));
+  ok(who, "that bill shows both rooms and the whole stay", /2 \+ 1<.*19\/01\/2027 → 21\/01\/2027/.test(h), h);
   await p.evaluate(() => {
     Object.assign(S, k0);
     BK = null;

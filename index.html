@@ -5580,7 +5580,7 @@ main.v-login {
 //   14 Dates and bill lines · 15 Resting screen · 16 Rooms: stays and moves · 17 Invoice PDF · 18 Bookings and blocks
 //   19 Exports · 20 Sync status, team · 21 Sync · 22 Drawing the screen · 23 Closing a bill · 24 Taps · 25 Fields · 26 Messages
 //   27 Search, account menu, charts (placed before 24) · 28 Services and trade · 29 Shops with stock · 30 and 31 Books · 32 Every kind of business
-//   33 Grnier (28 to 33 all stand before 27)
+//   33 Grnier · 34 Customer screen of the counter terminal (28 to 34 all stand before 27)
 // ============================================================================
 // 1. Setup: server connection, data saved on this device
 // ============================================================================
@@ -9424,6 +9424,8 @@ Object.assign(L.fr, {
   pae_ok: "la note sera soldée",
   pae_left: "restera",
   pae_chg: "à rendre",
+  cs_on: "Montrer au client",
+  cs_off: "Ne plus montrer au client",
   pae_max: "Plus que le reste à payer : seuls {a} seront enregistrés",
   cal_go: "Calendrier ↓",
   q_clr: "Effacer la recherche",
@@ -9517,6 +9519,8 @@ Object.assign(L.en, {
   pae_ok: "settles the bill",
   pae_left: "will be left:",
   pae_chg: "change to give:",
+  cs_on: "Show to the customer",
+  cs_off: "Stop showing to the customer",
   pae_max: "More than what is left to pay: only {a} will be recorded",
   cal_go: "Calendar ↓",
   q_clr: "Clear the search",
@@ -12306,7 +12310,8 @@ const CGV = [
   inCig = () => CGV.includes(V),
   // Grnier's menu in a shop: pages of Stock (KP.v)
   GSV = { gss: "", gsin: "in", gscnt: "cnt", gsord: "ord" },
-  cigSee = () => cgRole();
+  // not on the counter terminal (section 34): Cigale stays on the other devices
+  cigSee = () => cgRole() && !csOn();
 const ANTI = `<svg viewBox="-1.5 -1.4 100 100" width="18" height="18" aria-hidden="true" style="flex:none"><g fill="currentColor"><circle cx="70.0" cy="74.0" r="4.5"/><circle cx="47.8" cy="84.0" r="5.1"/><circle cx="24.6" cy="76.4" r="5.7"/><circle cx="12.4" cy="55.3" r="6.3"/><circle cx="17.5" cy="31.5" r="6.9"/><ellipse cx="39.5" cy="16.1" rx="10.2" ry="7.4" transform="rotate(337.1 39.5 16.1)"/><ellipse cx="50.6" cy="16.9" rx="2.1" ry="2.4" transform="rotate(367.9 50.6 16.9)"/><ellipse cx="59.2" cy="18.2" rx="6.6" ry="3.9" transform="rotate(374.6 59.2 18.2)"/><ellipse cx="70.6" cy="23.4" rx="5.9" ry="5.0" transform="rotate(392.8 70.6 23.4)"/></g><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M75.2 22.7 L81.6 18.6 L89.8 20.7" stroke-width="2.3"/><path d="M73.3 28.2 L74.2 31.4" stroke-width="2.1"/></g><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M62.0 22.2 L64.3 26.7 L63.7 31.5"/><path d="M58.4 21.3 L57.6 24.9 L53.3 27.3"/><path d="M55.3 19.4 L49.9 20.7 L45.4 23.9"/></g></svg>`;
 // menu icons (drawn with lines, same weight everywhere)
 const nvIco = (d) =>
@@ -20875,6 +20880,10 @@ const PVD = ["bank", "card"],
 const payX = () => (V === "dep" ? dpX() : tab()),
   payDue = (x) => Math.round(V === "dep" ? x.left : due(x));
 function updFee() {
+  updFee0();
+  csSend();
+}
+function updFee0() {
   const e = $("fpv"),
     x = payX();
   if (!e || !x || !$("pm")) return;
@@ -27052,7 +27061,7 @@ function R() {
     ].includes(V)
   )
     V = "rep";
-  if (CGV.includes(V) && !cgRole()) V = "tabs";
+  if (CGV.includes(V) && !cigSee()) V = "tabs";
   if (
     (V === "cgf" && !CE) ||
     (V === "cgop" && (!CO || !ad)) ||
@@ -27274,6 +27283,7 @@ function R() {
   updFee();
   uiAfter();
   if (inGr()) grFilt();
+  csSend();
   trBack(tr0);
 }
 function show(x) {
@@ -27445,6 +27455,7 @@ function closeTab(x, iv, dl) {
   S.tabs = S.tabs.filter((y) => y !== x && y.into !== x.id);
   ADT = "";
   V = x.type === "room" ? "res" : "tabs";
+  csDone(x);
   save();
   R();
   show(x);
@@ -38914,6 +38925,98 @@ function grApply(d, h) {
 }
 
 // ============================================================================
+// 34. Customer screen of the BigAnt counter terminal; stands before 27, it must exist at the first drawing
+// ============================================================================
+// The terminal has a second screen facing the customer. It shows client.html, a page that only displays what it is
+// sent. window.BigAntTerm comes from the terminal's own app: without it (every phone, tablet and computer) nothing here
+// does anything and no button shows. What is sent: the business, the lines, the amounts and how to pay; never a name of
+// a customer or an employee, a stock, a cost or another bill.
+let CSV0 = "",
+  CSOK = "",
+  CSG = null,
+  CSD = null,
+  CSDT = 0;
+const csOn = () => !!(window.BigAntTerm && window.BigAntTerm.show),
+  // a counter sale shows by itself; a room or monthly bill only once the seller taps "Montrer au client"
+  csAsk = (x) => x.type === "room" || (x.type === "acct" && !isShop()),
+  csBill = () => {
+    const x = SES && V === "tab" && !isAcc() ? tab() : null;
+    return x && x.type !== "dpo" && !isJoined(x) ? x : null;
+  };
+function csState() {
+  const lg = logoPr(),
+    o = { k: "idle", lang: S.cfg.lang, cur: S.cfg.cur };
+  if (!SES || subRO()) return o;
+  o.name = S.cfg.name || "";
+  if (lg) o.logo = lg.u;
+  const x = csBill();
+  if (x && (!csAsk(x) || CSOK === x.id)) {
+    const c = calc(x);
+    if (c.ls.length) {
+      const paid = x.pays.reduce((a, p) => a + p.a, 0),
+        left = Math.max(0, c.tot - paid),
+        m = $("pm") ? $("pm").value : "",
+        v = $("pa") ? Math.round(+$("pa").value || 0) : 0,
+        am = v > 0 ? Math.min(v, left) : left;
+      Object.assign(o, {
+        k: "sale",
+        ls: c.ls.map((l) => ({ q: l.q, n: l.n, a: l.base + l.v })),
+        tot: c.tot,
+        paid,
+        left,
+        m,
+        am,
+      });
+      if (omCode()) o.om = omCode();
+      if (m === "card" && S.cfg.cardFee > 0) o.fee = Math.round((am * S.cfg.cardFee) / 100);
+      if (m === "cash" && v > left && left > 0) o.chg = v - left;
+      // what to give back is known before the payment only: kept for the thank-you
+      if (left > 0) CSG = { id: x.id, chg: o.chg || 0 };
+      return o;
+    }
+  }
+  if (CSD && !x) return Object.assign(o, CSD);
+  return o;
+}
+// a bill just closed: thank you, for 20 seconds or until the next sale
+function csDone(x) {
+  if (!csOn() || (csAsk(x) && CSOK !== x.id)) return;
+  const paid = x.pays.reduce((a, p) => a + p.a, 0);
+  CSD = {
+    k: "done",
+    tot: x.snap.tot,
+    left: Math.max(0, x.snap.tot - paid),
+    chg: CSG && CSG.id === x.id ? CSG.chg : 0,
+  };
+  CSOK = "";
+  clearTimeout(CSDT);
+  CSDT = setTimeout(() => {
+    CSD = null;
+    csSend();
+  }, 20000);
+}
+function csSend() {
+  if (!csOn()) return;
+  const x = csBill();
+  if (x) CSD = null;
+  if (CSOK && (!x || x.id !== CSOK)) CSOK = "";
+  const pc = $("payc");
+  if (x && csAsk(x) && pc && !$("csb"))
+    pc.insertAdjacentHTML(
+      "afterbegin",
+      `<button class="btn s" id="csb" data-ui="cs" style="margin:0 0 12px">${t(CSOK === x.id ? "cs_off" : "cs_on")}</button>`,
+    );
+  const j = JSON.stringify(csState());
+  if (j === CSV0) return;
+  CSV0 = j;
+  try {
+    window.BigAntTerm.show(j);
+  } catch (e) {
+    CSV0 = "";
+  }
+}
+
+// ============================================================================
 // 27. Search, account menu, light or dark, charts (v111); stands here so that it exists at the first drawing
 // ============================================================================
 // Buttons of this section carry data-ui (they change nothing in the data); the app's own actions stay data-a (24).
@@ -39608,6 +39711,10 @@ document.addEventListener("click", (e) => {
   else if (a === "th") {
     thSet(u.dataset.v);
     mnOpen();
+  } else if (a === "cs") {
+    CSOK = CSOK === CUR ? "" : CUR;
+    $("csb").textContent = t(CSOK ? "cs_off" : "cs_on");
+    csSend();
   } else if (a === "pm") {
     $("pm").value = u.dataset.v;
     document.querySelectorAll(".pmc button").forEach((b) => b.classList.toggle("on", b === u));

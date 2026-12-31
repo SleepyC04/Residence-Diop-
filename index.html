@@ -4740,6 +4740,68 @@ nav > button.grn {
   position: relative;
   --ac: var(--brs);
 }
+/* on a phone the menu keeps its own buttons: Grnier is a line on the first page instead */
+.grw {
+  display: none;
+}
+.grtl > .bkb {
+  display: none;
+}
+.pgh .grtl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+@media (max-width: 599px) {
+  nav > button.grn.nph {
+    display: none !important;
+  }
+  .grw {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 60px;
+    margin: 12px 0;
+    padding: 10px 16px;
+    border: 1px solid var(--bd);
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--tx);
+    font: 600 16px/1.25 var(--ff);
+    text-align: left;
+  }
+  .grw > .mut {
+    margin-left: auto;
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .grw > .bdg {
+    margin-left: auto;
+  }
+  .grtl > .bkb {
+    display: block;
+  }
+  .grtl + .mut,
+  .pgt:has(> .grtl) > .mut {
+    display: none;
+  }
+  /* what runs short is on that line */
+  .smr.grs4 > .smc:last-child {
+    display: none;
+  }
+  .smr.s4.grs4 > .smc:first-child:nth-last-child(4) {
+    grid-column: 1 / -1;
+  }
+  .smr.s4.grs4 > .smc:first-child:nth-last-child(3) {
+    grid-column: auto;
+  }
+}
+.grch > .fch {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
 .grlg {
   display: flex;
   align-items: center;
@@ -10335,6 +10397,7 @@ function vTabs() {
     }
     o +=
       `<div class="smr${isSvc() && noQt() ? " s2" : ""}">${h}</div>` +
+      grRow() +
       (isSvc() ? gnSteps() + gnEnc() : "") +
       dayCard();
   }
@@ -12160,12 +12223,18 @@ const GRLG = (sz) =>
       ).join(""),
     )
     .join("")}</g></svg>`;
+const phw = () => matchMedia("(max-width: 599px)").matches;
 // how many products are running short, on Grnier's button
-const grLow = () => {
-  const n = isGre() ? kpL().filter(kpLow).length : grSee() ? grItems().filter(grState).length : 0;
-  return n ? `<i class="apn">${n}</i>` : "";
-};
-const grTtl = () => `<h1 class="grlg">${GRLG(30)}${t("gr")}</h1>`;
+const grLowN = () => (isGre() ? kpL().filter(kpLow).length : grSee() ? grItems().filter(grState).length : 0),
+  grLow = () => (grLowN() ? `<i class="apn">${grLowN()}</i>` : ""),
+  // who has a first page in Colony opens Grnier from there on a phone; the others keep the button in the menu
+  grPh = () => !isSt() && !(isAcc() && !isVw()),
+  grRow = () =>
+    (isGre() && kpSee()) || grSee()
+      ? `<button class="grw" data-ui="grop">${GRLG(28)}<span>${t("gr")}</span>${grLowN() ? `<span class="bdg d">${grLowN()} ${t("gr_sh")}</span>` : `<span class="mut">${t("stk")}</span>`}</button>`
+      : "";
+const grTtl = () =>
+  `<div class="grtl">${grPh() ? `<button class="lgb bkb" data-ui="grbk" aria-label="${t("back")}">‹</button>` : ""}<h1 class="grlg">${GRLG(30)}${t("gr")}</h1></div>`;
 function appsHtml() {
   const g = inCig(),
     on = cigOn();
@@ -26361,6 +26430,7 @@ function R() {
   document.querySelectorAll("nav > button[data-v]").forEach((b) => {
     const gn = !b.dataset.g && (b.dataset.v === "gr" || (b.dataset.v === "stk" && isGre()));
     b.classList.toggle("grn", gn);
+    b.classList.toggle("nph", gn && grPh());
     b.innerHTML = gn
       ? `${GRLG(22)}<span>${t("gr")}</span>${grLow()}`
       : `${NAVI[b.dataset.v] || ""}<span>${t(b.dataset.l || b.dataset.v)}</span>`;
@@ -26386,6 +26456,7 @@ function R() {
       "on",
       b.dataset.v === V ||
         (gb && !gs && !b.dataset.g && inGr() && b.dataset.v === "gr") ||
+        (gb && !gs && b.dataset.v === "tabs" && phw() && grPh()) ||
         (V === "tab" && b.dataset.v === (tab() && tab().type === "room" && !isBar() ? "res" : "tabs")) ||
         ((V === "edit" || V === "ivpay") && b.dataset.v === "rec") ||
         (V === "sub" && b.dataset.v === "set") ||
@@ -28285,12 +28356,13 @@ function vShHome() {
   return (
     `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(td))}</div><h1>${t("tabs")}</h1></div>${ro ? "" : `<div class="pga">${noQt() ? "" : `<button class="btn s" data-a="svqnew">${t("qt_new")}</button>`}<button class="btn" data-a="nb">${t("nb")}</button></div>`}</div>` +
     nightBar() +
-    `<div class="smr s4">` +
+    `<div class="smr s4${isGre() ? " grs4" : ""}">` +
     kpSc(t("kp_tdy") + " (" + rs.length + ")", nn(rs.reduce((a, r) => a + r.snap.tot, 0)), esc(S.cfg.cur)) +
     (pf ? kpSc(t("kp_pft"), nn(pf.s - pf.c + pf.l), esc(S.cfg.cur)) : "") +
     kpSc(t("kp_cre"), nn(iv.reduce((a, r) => a + invLeft(r), 0)), esc(S.cfg.cur), ' data-a="ivl"') +
     kpSc(t("kp_low"), low.length, "", ' data-a="kplow"') +
     `</div>` +
+    grRow() +
     gnEnc() +
     ovr
       .map(
@@ -28484,7 +28556,7 @@ function vStk() {
     owe = kpMon() && cigOn() ? cgSup().reduce((a, z) => a + Math.max(0, z.bal), 0) : 0,
     imp = `<button class="btn s" data-a="kpimp">${t("kp_imp")}</button>`;
   return (
-    `<div class="pgh"><div class="pgt">${isGre() ? `<div class="mut">${t("stk")}</div>${grTtl()}` : `<h1>${t("stk")}</h1>`}</div>${ad ? `<div class="pga"><button class="btn s" data-a="kpnew">${t("kp_new")}</button><button class="btn s" data-a="kpcnt">${t("kp_cnt")}</button><button class="btn" data-a="kpin">${t("kp_in")}</button></div>` : ""}</div>` +
+    `<div class="pgh"><div class="pgt">${isGre() ? `<div class="mut">${t("stk")}</div>${grTtl()}` : `<h1>${t("stk")}</h1>`}</div>${ad ? `<div class="pga"><button class="btn s" data-a="kpcnt">${t("kp_cnt")}</button><button class="btn" data-a="kpin">${t("kp_in")}</button></div>` : ""}</div>` +
     `<div class="smr s4">` +
     (kpMon()
       ? kpSc(
@@ -28498,10 +28570,10 @@ function vStk() {
     kpSc(t("kp_low"), all.filter(kpLow).length, "", ` data-a="kplow" aria-pressed="${!!KP.low}"`) +
     `</div>` +
     kpAskH() +
-    `<div class="two" style="margin-top:12px"><button class="btn s" data-a="kpor">${t("kp_ord")}</button>${ad ? imp : "<span></span>"}</div>` +
-    `<div style="margin-top:12px">${kpSrch("kpf", KP.q)}</div>${kpChips("k", KP.c)}` +
+    `<div style="margin-top:12px">${kpSrch("kpf", KP.q)}</div><div class="grch">${kpChips("k", KP.c)}</div>` +
     (KP.low ? `<div class="fch"><button class="on" data-a="kplow">${t("kp_low")} ✕</button></div>` : "") +
     `<div id="kpr">${kpRows()}</div>` +
+    `<div class="two" style="margin-top:12px"><button class="btn s" data-a="kpor">${t("kp_ord")}</button>${ad ? `<button class="btn s" data-a="kpnew">${t("kp_new")}</button>` : "<span></span>"}</div>${ad ? imp : ""}` +
     (kpMon() && ins.length
       ? `<div class="sech"><h2>${t("kp_ins_t")}</h2></div><div class="rlist">${ins
           .map(
@@ -36182,7 +36254,7 @@ function gnSvG(x, sr) {
 // ---- the bottom menu on a phone: five pages, the others under "Plus" ----
 const gnNav = () => {
     const b = [...document.querySelectorAll("nav > button[data-v]")],
-      on = b.filter((z) => z.style.display !== "none"),
+      on = b.filter((z) => z.style.display !== "none" && !(phw() && z.classList.contains("nph"))),
       ov = on.length > 6 ? on.slice(5) : [];
     b.forEach((z) => z.classList.toggle("ovf", ov.includes(z)));
     const m = $("nmore");
@@ -36827,8 +36899,10 @@ function gnR() {
 document.addEventListener("focusin", (e) => {
   const el = e.target;
   if (!isSvc() || el.tagName !== "INPUT" || !/^(numeric|decimal)$/.test(el.inputMode) || !el.value) return;
+  // not once a key was typed: on a slow device the next key would replace it
+  const v = el.value;
   setTimeout(() => {
-    if (document.activeElement === el) el.select();
+    if (document.activeElement === el && el.value === v) el.select();
   }, 0);
 });
 // Before money is taken: the total moved while the last box was left (the amount on the button is no longer the right
@@ -37078,6 +37152,7 @@ Object.assign(L.fr, {
   gr_prt: "Liste du stock",
   gr_prc: "Compté",
   gr_sv1: "Enregistré",
+  gr_sh: "à racheter",
   gr_ck: "Achats à noter dans Cigale",
   gr_ckh: "Ces entrées sont dans le stock. Dites comment elles ont été payées, une seule fois.",
   gr_cl: "Relié à Cigale",
@@ -37192,6 +37267,7 @@ Object.assign(L.en, {
   gr_prt: "Stock list",
   gr_prc: "Counted",
   gr_sv1: "Saved",
+  gr_sh: "to buy",
   gr_ck: "Purchases to write in Cigale",
   gr_ckh: "These deliveries are in the stock. Say how they were paid, just once.",
   gr_cl: "Joined to Cigale",
@@ -37443,13 +37519,13 @@ const GRF = ["ingr", "marc"],
   grAskH = () => {
     const l = grAsk();
     return l.length
-      ? `<div class="card" style="border:2px solid var(--ac)"><b>${t("gr_ck")} (${l.length})</b><p class="mut" style="margin:4px 0 8px;font-size:14px">${t("gr_ckh")}</p>${l
+      ? `<details class="card foldc"${opn("grask", false)}><summary><b>${t("gr_ck")}</b><span class="bdg d">${l.length}</span></summary><p class="mut" style="margin:4px 0 8px;font-size:14px">${t("gr_ckh")}</p>${l
           .slice(0, 5)
           .map(
             (m) =>
               `<button class="rli" data-a="grd" data-z="${esc(m.id)}"><span><b>${esc(m.who || t("gr_in"))}</b><span class="mut">${dshort(grDay(m.at))} · ${esc(grLsT(m))}</span></span><span class="rr">›</span></button>`,
           )
-          .join("")}</div>`
+          .join("")}</details>`
       : "";
   };
 // the record that says what a delivery cost: its invoice first, else its expense
@@ -37607,7 +37683,7 @@ function vGr() {
     grHead(
       "gr_t",
       can
-        ? `<div class="pga"><button class="btn${l.length ? " s" : ""}" data-a="grnew">${t("gr_new")}</button>${l.length ? `<button class="btn s" data-a="grgo" data-v="grout">${t("gr_out")}</button><button class="btn" data-a="grgo" data-v="grin">${t("gr_in")}</button>` : ""}</div>`
+        ? `<div class="pga">${l.length ? `<button class="btn s" data-a="grgo" data-v="grout">${t("gr_out")}</button><button class="btn" data-a="grgo" data-v="grin">${t("gr_in")}</button>` : `<button class="btn" data-a="grnew">${t("gr_new")}</button>`}</div>`
         : "",
     ) +
     grAskH() +
@@ -37619,7 +37695,7 @@ function vGr() {
         (isSt()
           ? ""
           : `<div class="two" style="margin-top:18px">${can ? `<button class="btn s" data-a="grgo" data-v="grcnt">${t("gr_cnt")}</button>` : "<span></span>"}<button class="btn s" data-a="grgo" data-v="grh">${t("gr_h")}</button></div>`) +
-        `<button class="btn s" data-a="grpr" style="margin-top:${isSt() ? 18 : 8}px">${t("gr_pr")}</button>`
+        `<div class="two" style="margin-top:${isSt() ? 18 : 8}px">${can ? `<button class="btn s" data-a="grnew">${t("gr_new")}</button>` : "<span></span>"}<button class="btn s" data-a="grpr">${t("gr_pr")}</button></div>`
       : `<div class="card"><p class="mut">${t("gr_none")}</p></div>`) +
     (grAdm() && cigOn() && cgRole()
       ? `<div class="card" style="margin-top:18px"><b>${t("gr_cl")}</b><p class="mut" style="font-size:14px;margin:4px 0 8px">${t("gr_clh")}</p><div class="fch">${[1, 0].map((k) => `<button data-a="grcg" data-v="${k}"${+grCg() === k ? ' class="on"' : ""}>${t(k ? "yes" : "no")}</button>`).join("")}</div></div>`
@@ -38830,6 +38906,8 @@ document.addEventListener("click", (e) => {
   }
   const a = u.dataset.ui;
   if (a === "gnmore") gnMore();
+  else if (a === "grop") document.querySelector("nav > button.grn").click();
+  else if (a === "grbk") document.querySelector('nav > button[data-v="tabs"]').click();
   else if (a === "gnnv") {
     uiShut();
     document.querySelector(`nav > button[data-v="${u.dataset.v}"]`).click();

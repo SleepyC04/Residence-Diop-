@@ -501,7 +501,8 @@ async function grenier(p, who) {
   await tap(p, "main [data-a=nb]");
   await tap(p, 'main [data-a=add][data-i="1"]');
   await tap(p, 'main [data-a=add][data-i="1"]');
-  await tap(p, "nav [data-v=gr]:not([data-g])");
+  await go(p, "tabs");
+  await tap(p, "nav [data-v=gr]:not([data-g]):visible, main [data-ui=grop]:visible");
   await tap(p, "main [data-a=grgo][data-v=grout]");
   await type(p, "[data-gr=who]", "Ali");
   await type(p, '[data-gr^="q:"]', "4");
@@ -669,11 +670,12 @@ async function store(b, screen, role) {
             .join(),
         ),
       low = () => p.evaluate(() => (document.querySelector("nav .apn") || { textContent: "0" }).textContent),
-      ad = role === "admin";
+      ad = role === "admin",
+      menu = (/phone/.test(screen) ? "tabs,cli,rec" : "tabs,stk,cli,rec") + (ad ? ",rep,set" : "");
     ok(
       who,
-      "Grnier is one button of Colony's menu",
-      (await nav()) === (ad ? "tabs,stk,cli,rec,rep,set" : "tabs,stk,cli,rec"),
+      "Grnier: a button of Colony's menu, on a phone the menu keeps its own buttons",
+      (await nav()) === menu,
       await nav(),
     );
     ok(who, "nothing runs short yet", (await low()) === "0", await low());
@@ -700,12 +702,11 @@ async function store(b, screen, role) {
     await p.click("#rc .rcx");
     await wait(p);
     ok(who, "Colony says that something runs short", (await low()) === "1", await low());
-    await tap(p, "nav [data-v=stk]");
+    await tap(p, "nav [data-v=stk]:visible, main [data-ui=grop]:visible");
     ok(
       who,
       "Grnier opens on the stock, the menu stays",
-      (await nav()) === (ad ? "tabs,stk,cli,rec,rep,set" : "tabs,stk,cli,rec") &&
-        (await p.evaluate(() => /75/.test($("kpr").innerText) && !grOn())),
+      (await nav()) === menu && (await p.evaluate(() => /75/.test($("kpr").innerText) && !grOn())),
       await nav(),
     );
     await tap(p, "main [data-a=kpor]");
@@ -784,7 +785,11 @@ async function family(b, screen, role) {
         ),
       gn = () =>
         p.evaluate(() => {
-          const e = [...document.querySelectorAll("nav > button.grn")].filter((z) => z.offsetParent);
+          const e = [...document.querySelectorAll("nav > button.grn")].filter(
+              (z) => z.style.display !== "none",
+            ),
+            w = innerWidth < 600 && document.querySelector(".grw");
+          if (innerWidth < 600 && V === "tabs" && !!w !== !!e.length) return "the line on the first page";
           return e.length + ":" + ((e[0] && e[0].querySelector(".apn")) || { textContent: "0" }).textContent;
         }),
       ad = role === "admin",
@@ -792,7 +797,7 @@ async function family(b, screen, role) {
     await start("shop", "essai", two);
     ok(who, "the header stays as it was", (await apps()) === hd, await apps());
     ok(who, "a shop has Grnier, one product to reorder", (await gn()) === "1:1", await gn());
-    await tap(p, "nav [data-v=stk]");
+    await tap(p, "nav [data-v=stk]:visible, main [data-ui=grop]:visible");
     ok(
       who,
       "opens on the stock, the header doesn't move",

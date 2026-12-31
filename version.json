@@ -1,7 +1,12 @@
 {
-  "v": 143,
-  "min": 143,
+  "v": 144,
+  "min": 144,
   "notes": [
+    {
+      "v": 144,
+      "fr": "Le jour du départ, on peut encore réunir deux chambres sur une même note depuis la réservation, et un nom corrigé sur la réservation passe aussi sur la note ouverte.",
+      "en": "On the day guests leave, you can still put two rooms on one bill from the booking, and a name corrected on the booking also changes on the open bill."
+    },
     {
       "v": 143,
       "fr": "Le calendrier des réservations passe tout seul au nouveau mois, et le nom des clients arrivés le mois d’avant y est écrit.",

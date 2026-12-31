@@ -26731,7 +26731,11 @@ function gsExit() {
   }
   R();
   const n = document.querySelector("#app .gsn");
-  if (n) n.scrollIntoView({ block: "center" });
+  // on wide screens only the bill's own column moves, so that what is left to pay stays in view above it
+  if (n && trBox()) {
+    window.scrollTo(0, 0);
+    trBox().scrollTop += n.getBoundingClientRect().top - trBox().getBoundingClientRect().top - 84;
+  } else if (n) n.scrollIntoView({ block: "center" });
   else if (x && SES) payShow(0);
   idleArm();
 }

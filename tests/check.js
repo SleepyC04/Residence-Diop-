@@ -387,6 +387,66 @@ async function closeDay(p, who) {
   ok(who, "the day picked in Réglages is the one closed", l.join() === "2027-01-15", l);
 }
 
+// Rapports › Sauvegarde du jour: the files written in the folder chosen, and a photo that does not come is said
+async function backup(p, who) {
+  await p.evaluate(() => {
+    const dir = (o) => ({
+      name: "RD - Filing",
+      getDirectoryHandle: async (n) => (o[n + "/"] ? dir(o[n + "/"]) : dir((o[n + "/"] = {}))),
+      getFileHandle: async (n) => ({
+        createWritable: async () => ({ write: async (b) => (o[n] = b), close: async () => {} }),
+        getFile: async () => o[n],
+      }),
+    });
+    window.disk = {};
+    window.showDirectoryPicker = async () => dir(disk);
+    window.lost = 0;
+    sb.storage = {
+      from: () => ({
+        list: async () => (lost ? { error: { message: "x" } } : { data: [] }),
+      }),
+    };
+    $("rc").style.display = "none";
+    SBK.d = iso(new Date(S.rec[0].ts));
+  });
+  const go1 = async () => {
+    await go(p, "rep");
+    await p.click("[data-a=sbkgo]");
+    for (let i = 0; i < 40 && (await p.evaluate(() => SBK.run || !SBK.res)); i++) await p.clock.runFor(500);
+    return p.evaluate(async () => ({
+      f: Object.keys(disk["2027-01/"] || {}).map((k) => k.replace(/^\S+ /, "")),
+      n: SBK.res.n,
+      want: S.rec.filter((r) => iso(new Date(r.ts)) === SBK.d).length,
+      miss: SBK.res.miss,
+      err: SBK.res.err,
+      m: (bkMarks()[SBK.d] || {}).m,
+      pdf: (await ((disk["2027-01/"] || {})[rdTag() + " " + SBK.d + ".pdf"] || new Blob()).text()).slice(
+        0,
+        5,
+      ),
+    }));
+  };
+  let r = await go1();
+  ok(
+    who,
+    "daily backup: PDF, Excel and data in the folder, with every receipt",
+    r.f.join() === "2027-01-21.pdf,2027-01-21.xlsx,2027-01 data.json" &&
+      r.n > 0 &&
+      r.n === r.want &&
+      r.pdf === "%PDF-" &&
+      !r.err,
+    r,
+  );
+  await p.evaluate(() => (lost = 1));
+  r = await go1();
+  ok(
+    who,
+    "daily backup: slips that did not come are said, the day stays to do",
+    r.miss.length > 0 && r.m === 1,
+    r,
+  );
+}
+
 // Cigale, every day: counting the cash, an expense, the same one again, the printed list, a locked month
 async function cigale(p, who) {
   const tap = async (a, x) => {
@@ -761,6 +821,28 @@ async function store(b, screen, role) {
       "back to the sales",
       await p.evaluate(() => V === "tabs" && !document.documentElement.classList.contains("gs")),
     );
+    // the daily backup has the shop's words, and is the owner's only
+    const bk = await p.evaluate(async () => {
+      V = "rep";
+      R();
+      const c = $("sbk");
+      if (!c) return "none";
+      SBK.d = wday();
+      const r = bkOn(SBK.d, () =>
+        bkPdf(
+          SBK.d,
+          bkRecs(SBK.d).map((x) => [x, []]),
+          [],
+          [],
+        ),
+      );
+      return [
+        /réservation|chambre|booking|room/i.test(c.textContent),
+        r.n > 2,
+        (await r.blob.text()).slice(0, 5),
+      ].join();
+    });
+    ok(who, "daily backup of a shop", bk === (ad ? "false,true,%PDF-" : "none"), bk);
   } catch (e) {
     ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
   }
@@ -1112,6 +1194,7 @@ async function run(b, screen, role) {
     if (role === "admin" || role === "staff") await room(p, who);
     if (role === "admin" || role === "staff") await guests(p, who);
     if (role === "admin" || role === "staff") await leaving(p, who);
+    if (role === "admin") await backup(p, who);
     if (role === "admin") await closeDay(p, who);
     if (role === "admin") await cigale(p, who);
     await bookMsg(p, who, role);

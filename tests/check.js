@@ -558,6 +558,7 @@ async function cigale(p, who) {
 // Grnier: an item linked to a dish, its sale, what the kitchen takes and a count
 async function grenier(p, who) {
   await p.evaluate(() => {
+    GRREL = true;
     S.cloud.add = ["cigale", "grenier"];
     S.gri = [];
     S.grm = [];
@@ -724,6 +725,7 @@ async function store(b, screen, role) {
       Object.assign(S.cfg, { name: "Essai Magasin", btype: "shop", tvaDirect: 0, ttc: 1 });
       Object.assign(S, { menu: [], cats: [], rooms: [], prds: [], stks: [] });
       S.cloud.co = "essai";
+      GRREL = true;
       S.cloud.add = ["cigale", "grenier"];
       S.clis = [{ id: "c1", n: "Hôtel Essai", wh: 1, at: "2027-01-01T08:00:00.000Z" }];
       const at = "2027-01-01T08:00:00.000Z";
@@ -901,7 +903,62 @@ async function family(b, screen, role) {
       ad = role === "admin",
       hd = ad ? "colony,cigale" : "",
       cg = ad ? "Cigale," : "",
+      SOON = ad
+        ? /^Colony: Colony,Cigale,Grnier (Bientôt|Coming soon)$/
+        : /^Colony: Colony,Grnier (Bientôt|Coming soon)$/,
       sh = /^Colony: Colony,(Cigale,)?Grnier 1 (à racheter|to buy)$/;
+    // Grnier "coming soon": its name in the list, greyed, and nothing of it opens, whatever the add-ons say
+    for (const add of [["cigale"], two])
+      for (const bt of ["shop", "resto", "hotel"]) {
+        const of = ` in a ${bt}, add-ons ${add}`;
+        await start(bt, "essai", add);
+        ok(who, "coming soon" + of, SOON.test(await list()), await list());
+        await tap(p, "#swp");
+        ok(
+          who,
+          "no tap opens Grnier" + of,
+          await p.evaluate(() => {
+            const g = $("mn").querySelector(".soon");
+            g.click();
+            return (
+              g.disabled &&
+              !g.dataset.a &&
+              !inGr() &&
+              !inGs() &&
+              !grOn() &&
+              !isGre() &&
+              !$("mn").querySelector("[data-app=grenier]")
+            );
+          }),
+        );
+        await p.keyboard.press("Escape");
+        if (!ad) continue;
+        await p.evaluate(() => ((V = "set"), R()));
+        ok(
+          who,
+          "Settings say it is coming, with nothing to switch" + of,
+          await p.evaluate(
+            () =>
+              /Bientôt|Coming soon/.test($("app").textContent) &&
+              !document.querySelector("[data-a=cgfam], option[value=store]"),
+          ),
+        );
+        if (bt !== "shop") continue;
+        await tap(p, "nav [data-v=stk]");
+        ok(
+          who,
+          "a shop keeps its stock in Colony" + of,
+          await p.evaluate(() => V === "stk" && /Savon/.test($("app").textContent)),
+        );
+      }
+    await start("hotel", await p.evaluate(() => RDCO), ["cigale"]);
+    ok(
+      who,
+      "nothing announced at Résidence Diop",
+      (await list()) === "none" && (await apps()) === hd,
+      await list(),
+    );
+    await p.evaluate(() => (GRREL = true));
     await start("shop", "essai", two);
     ok(who, "the list, one product to buy", sh.test(await list()), await list());
     ok(who, "not three names side by side", (await apps()) === "", await apps());

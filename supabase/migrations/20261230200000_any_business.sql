@@ -1,7 +1,7 @@
 -- Appointments (kind 'rdv'), regular billing (kind 'pln') and files such as building sites, trips and repairs
 -- (kind 'job'), for every kind of business other than hotels and restaurants.
--- NOT APPLIED YET: to apply only with the owner's OK, before the version that has them goes live, after
--- 20261229180000_clients_quotes, 20261229190000_shop_credit_payments and 20261229200000_shop_cost_prices.
+-- Applied for v150 (31/12/2026), with the owner's OK.
+-- After 20261229180000_clients_quotes, 20261229190000_shop_credit_payments and 20261229200000_shop_cost_prices.
 --
 -- Admins may already write any kind. This lets staff add and change these three, as they already do for clients and
 -- quotes. The policies have names of their own: docs_ins and docs_upd are not touched, so this can be applied before

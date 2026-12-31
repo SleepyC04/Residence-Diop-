@@ -4825,6 +4825,19 @@ button#swp {
 .apl button > :nth-child(3) {
   margin-left: auto;
 }
+.apl .soon,
+.apl .soon:disabled {
+  opacity: 1;
+  cursor: default;
+  color: var(--mut);
+}
+.apl .soon > svg {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.apl .soon small {
+  font: 600 13px/1.2 var(--ff);
+}
 .apl .ck {
   color: var(--c);
 }
@@ -9724,7 +9737,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 149;
+const APPV = 150;
 // Services and trade: the same screens with a company's words. LSV has the texts written for it; in the others, "note"
 // and "menu" (a hotel's words) are replaced, except in SVKP where "note" is a remark.
 const LSV = {
@@ -9873,7 +9886,10 @@ function isShop() {
 // The Grnier add-on in a shop: its products and stock (section 29) are called Grnier, an app with its
 // own menu, logo and colour. Colony sells, Cigale has the money. The records stay the same, so there is one stock only and
 // a sale in Colony takes it out of Grnier at once. In a hotel the same add-on is the kitchen's stock (section 33).
-const isGre = () => isShop() && ((S.cloud && S.cloud.add) || []).includes("grenier"),
+// GRREL: false while Grnier is "coming soon" (DEE, 31/12/2026): its name shows, nothing of it opens, whatever the company's
+// add-ons say; a shop keeps its Stock page in Colony. Only the tests change it.
+let GRREL = false;
+const isGre = () => GRREL && isShop() && ((S.cloud && S.cloud.add) || []).includes("grenier"),
   inGs = () => isGre() && V === "stk";
 const SVTX = {};
 // the text of a services company or shop, with the words of its kind of business (gnW, section 32)
@@ -11778,7 +11794,7 @@ function wzBody(k) {
       rw(t("wzsum_items"), isShop() ? S.prds.length : S.menu.length) +
       rw(t("wzsum_team"), sb ? MEM.length || 1 : S.users.length) +
       `<p class="mut" style="margin:12px 0 0">${isSvc() ? t("gn_moreh") + " " : ""}${t("wzrerun")}</p></div>` +
-      (famOn() && famHas() && cigOn() ? famCard() : "")
+      (famShow() && cigOn() ? famCard() : "")
     );
   }
   return "";
@@ -12450,7 +12466,7 @@ const grLowN = () => (isGre() ? kpL().filter(kpLow).length : grSee() ? grItems()
 const swApps = () =>
     isSt()
       ? ["grenier"]
-      : grSee() || (isGre() && kpSee())
+      : grSee() || (isGre() && kpSee()) || grSoon()
         ? ["colony", ...(cigSee() ? ["cigale"] : []), "grenier"]
         : [],
   APN = {
@@ -12471,8 +12487,10 @@ function swOpen() {
   $("mn").innerHTML =
     `<div class="mnp apl" tabindex="-1" role="dialog" aria-label="${esc(t("sw_o"))}">${swApps()
       .map((a) => {
-        const [n, c, ic] = APN[a],
-          lo = a === "grenier" ? grLowN() : 0;
+        const [n, c, ic] = APN[a];
+        if (a === "grenier" && !GRREL)
+          return `<button class="soon" style="--c:var(${c})" disabled>${ic(28)}<span>${n}</span><small>${t("fam_s")}</small></button>`;
+        const lo = a === "grenier" ? grLowN() : 0;
         return `<button style="--c:var(${c})"${a === k ? ' class="on" aria-current="true" data-ui="shut"' : ` data-a="cgapp" data-app="${a}"`}>${ic(28)}<span>${n}</span>${a === k ? '<svg class="ck" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : a === "cigale" && !cigOn() ? `<span class="lk">${LOCK}</span>` : lo ? `<span class="bdg d">${lo} ${t("gr_sh")}</span>` : ""}</button>`;
       })
       .join("")}</div>`;
@@ -12487,27 +12505,35 @@ function appsHtml() {
 // ---- the three apps: Colony sells, Grnier holds the stock, Cigale has the money ----
 // Three apps, each with its own pages and menu (DEE, 31/12/2026); one goes from one to another by the name at the top.
 const famOn = () => !!SES && !isRD(),
-  famHas = () => ((S.cloud && S.cloud.add) || []).includes("grenier");
+  famHas = () => GRREL && ((S.cloud && S.cloud.add) || []).includes("grenier");
 // the three jobs in words: end of the set-up, and Settings, where Grnier can be put aside by a business without stock
-const famUse = () => (isSvc() ? isShop() : !S.cfg.grof);
+const famUse = () => (isSvc() ? isShop() : !S.cfg.grof),
+  // the three are presented: the company has them, or Grnier is still to come
+  famShow = () => famOn() && (famHas() || !GRREL),
+  // Grnier in the list at the top, not open yet: for the people who will see it
+  grSoon = () => !GRREL && famOn() && famUse() && !isBar() && !isRm();
 function famCard(set) {
   const r = (k, n, c, ic, tx, st) =>
       `<div class="mdl"><span class="ic" style="background:var(${c})">${ic}</span><span class="tx"><b>${n}</b><br><span class="mut" style="font-size:14px">${t(tx)}</span></span>${st}</div>`,
     inc = `<span class="chip" style="color:var(--brc)">${t("modinc")}</span>`,
     on = famUse();
   return (
-    `<div class="card"${set ? ' data-g="biz"' : ""}><b>${t("fam_t")}</b><p class="mut" style="margin:4px 0 8px;font-size:14px">${t("fam_p")}</p>` +
+    `<div class="card"${set ? ' data-g="biz"' : ""}><b>${t("fam_t")}</b><p class="mut" style="margin:4px 0 8px;font-size:14px">${t(GRREL ? "fam_p" : "fam_ps")}</p>` +
     r("colony", "Colony", "--brc", antIco(24), "fam_1", inc) +
     r(
       "grenier",
       t("gr"),
       "--brs",
       grIco(24),
-      on ? "fam_2" : "fam_2n",
-      on ? inc : `<span class="chip mut">${t("fam_no")}</span>`,
+      !GRREL ? (isShop() ? "fam_2k" : "fam_2s") : on ? "fam_2" : "fam_2n",
+      !GRREL
+        ? `<span class="chip mut">${t("fam_s")}</span>`
+        : on
+          ? inc
+          : `<span class="chip mut">${t("fam_no")}</span>`,
     ) +
     r("cigale", "Cigale", "--brg", cigIco(26), "fam_3", inc) +
-    (set && !(on && isShop())
+    (GRREL && set && !(on && isShop())
       ? `<button class="btn s" data-a="cgfam">${t(on ? "fam_off" : "fam_use")}</button>`
       : "") +
     `</div>`
@@ -12516,7 +12542,7 @@ function famCard(set) {
 const cgStat = () =>
   cigOn() ? ["modon", "var(--brc)"] : CIG_REL ? ["modopt", "var(--mut)"] : ["modsoon", "var(--brg)"];
 function modCard() {
-  if (famOn() && famHas() && cigOn()) return famCard(1);
+  if (famShow() && cigOn()) return famCard(1);
   const st = cgStat(),
     on = cigOn();
   return (
@@ -26152,7 +26178,7 @@ function vSub() {
       (p) =>
         `<div class="subc${pl === p.k ? " on" : ""}"><div class="subn">${t("sub_" + p.k)}</div><div class="suba">${nn(p.p)} GNF</div><div class="subm">${p.m > 1 ? nn(p.p / p.m) + " GNF " + t("sub_pm") + " · " + t("sub_" + p.k + "d") : t("sub_1md")}</div>${pl === p.k ? `<div class="subm"><b>${t("sub_cur")}</b></div>` : ""}</div>`,
     ).join("") +
-    `</div><p class="mut">${t(famOn() && famHas() ? "fam_all" : "sub_ht")}</p><p class="mut">${t("sub_tab")}</p></div>` +
+    `</div><p class="mut">${t(famShow() && cigOn() ? (GRREL ? "fam_all" : "fam_alls") : "sub_ht")}</p><p class="mut">${t("sub_tab")}</p></div>` +
     `<div class="card"><b>${t("sub_how")}</b><p>${t("sub_om")} <b class="subbig">${om}</b></p><p>${t("sub_ref")} <b class="subbig">${esc(CODE || "…")}</b></p><p>${t("sub_wa")}</p><a class="btn s" href="${wa}" target="_blank" rel="noopener">${t("sub_wab")}</a><p class="mut">${t("sub_act")}</p><button class="btn" data-a="subchk">${t("sub_chk")}</button></div>`
   );
 }
@@ -28489,6 +28515,12 @@ Object.assign(L.fr, {
   fam_2n: "Le stock. Vous ne l’utilisez pas : il ne s’affiche pas.",
   fam_3: "Suivre l’argent : caisses, dépenses, salaires, résultat",
   fam_no: "Pas utilisé",
+  fam_s: "Bientôt",
+  fam_ps: "Elles sont liées : une vente faite dans Colony arrive toute seule dans Cigale.",
+  fam_2s: "L’application du stock arrive bientôt.",
+  fam_2k: "L’application du stock arrive bientôt. En attendant, votre stock est dans Colony, page « Stock ».",
+  fam_alls:
+    "Colony et Cigale compris. Prix hors TVA. Utilisateurs et appareils illimités, assistance WhatsApp.",
   fam_use: "Utiliser Grnier",
   fam_off: "Je ne garde pas de stock : cacher Grnier",
   fam_all:
@@ -28710,6 +28742,12 @@ Object.assign(L.en, {
   fam_2n: "The stock. You don’t use it, so it is not shown.",
   fam_3: "Follow the money: tills, expenses, wages, results",
   fam_no: "Not used",
+  fam_s: "Coming soon",
+  fam_ps: "They are linked: a sale made in Colony arrives in Cigale by itself.",
+  fam_2s: "The stock app is coming soon.",
+  fam_2k: "The stock app is coming soon. Until then, your stock is in Colony, on the “Stock” page.",
+  fam_alls:
+    "Colony and Cigale included. Prices excluding VAT. Unlimited users and devices, WhatsApp support.",
   fam_use: "Use Grnier",
   fam_off: "I keep no stock: hide Grnier",
   fam_all:
@@ -38326,7 +38364,7 @@ const GRV = ["gr", "grin", "grout", "grcnt", "grh", "gri", "grd"],
   inGr = () => GRV.includes(V),
   // not in a shop: there Grnier shows the stock of section 29 (isGre)
   // grof: put aside in Settings by a business that keeps no stock
-  grOn = () => !isSvc() && !S.cfg.grof && ((S.cloud && S.cloud.add) || []).includes("grenier"),
+  grOn = () => GRREL && !isSvc() && !S.cfg.grof && ((S.cloud && S.cloud.add) || []).includes("grenier"),
   // role "store": Grnier and nothing else
   isSt = () => !!SES && SES.role === "store" && !subRO(),
   STA = ["cl", "pr", "dl", "wa", "out", "lang", "syncnow", "sub", "subchk"],

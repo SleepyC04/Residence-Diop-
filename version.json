@@ -1,7 +1,12 @@
 {
-  "v": 146,
-  "min": 146,
+  "v": 147,
+  "min": 147,
   "notes": [
+    {
+      "v": 147,
+      "fr": "Rapports : « Sauvegarde du jour » garde en un seul appui le rapport, les reçus et factures avec leurs bons, les notes ouvertes et les réservations, dans le dossier de votre choix (administrateurs).",
+      "en": "Reports: “Daily backup” keeps the report, the receipts and invoices with their slips, the open bills and the bookings in one tap, in the folder you choose (admins)."
+    },
     {
       "v": 146,
       "fr": "Gestion des chambres : un message s’affiche quand une réservation est ajoutée, modifiée ou supprimée, même pendant qu’on coche les chambres nettoyées.",

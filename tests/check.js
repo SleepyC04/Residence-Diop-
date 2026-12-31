@@ -307,6 +307,47 @@ async function guests(p, who) {
 }
 
 // Réglages › Clôture d'une journée: the date picked is the one that closes
+// the day guests leave: a corrected name reaches the open bill, and two rooms still go on one bill (Ken, 31/12/2026)
+async function leaving(p, who) {
+  await p.evaluate(() => {
+    window.k0 = { books: S.books, tabs: S.tabs };
+    const st = { from: "2027-01-19", ttc: 650000, persons: 1 };
+    S.books = [
+      { ...st, id: "lv1", room: "1", name: "Binta", to: "2027-01-20", st: "" },
+      { ...st, id: "lv2", room: "2", name: "Sogela", to: "2027-01-21", st: "" },
+    ];
+    S.tabs = [];
+    S.books.forEach((b) => openAccount(b.room, b));
+    save();
+    BK = { ...S.books[0], cd: 0 };
+    V = "book";
+    R();
+  });
+  await type(p, "[data-bk=name]", "Sogela");
+  await tap(p, "[data-a=bsave]");
+  const nm = await p.evaluate(() => kept().tabs.map((x) => x.label + x.guest));
+  ok(who, "name corrected after check-out, on the open bill too", nm.join() === "1Sogela,2Sogela", nm);
+  await p.evaluate(() => {
+    BK = { ...S.books[0], cd: 0 };
+    V = "book";
+    R();
+  });
+  await tap(p, "[data-a=bkgp]");
+  await tap(p, '[data-a=bkga][data-b="lv2"]');
+  const l = await p.evaluate(() => kept().tabs.map((x) => [!!x.into, calc(x).tot]));
+  ok(
+    who,
+    "two rooms on one bill on the day they leave",
+    JSON.stringify(l) === "[[false,1950000],[true,0]]",
+    l,
+  );
+  await p.evaluate(() => {
+    Object.assign(S, k0);
+    BK = null;
+    save();
+  });
+}
+
 async function closeDay(p, who) {
   await go(p, "set");
   await p.evaluate(() => {
@@ -447,6 +488,7 @@ async function run(b, screen, role) {
     if (role !== "rooms") await table(p, who, role);
     if (role === "admin" || role === "staff") await room(p, who);
     if (role === "admin" || role === "staff") await guests(p, who);
+    if (role === "admin" || role === "staff") await leaving(p, who);
     if (role === "admin") await closeDay(p, who);
     if (role === "admin") await cigale(p, who);
   } catch (e) {

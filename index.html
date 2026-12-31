@@ -7478,6 +7478,7 @@ Object.assign(L.fr, {
   bkg_1: "Une seule note pour ces chambres",
   bkg_t: "Sur la même note",
   bkg_add: "Joindre une autre chambre réservée",
+  bkg_nm: "note au nom de",
   bkg_h: "À l’arrivée, une seule note s’ouvre pour toutes ces chambres.",
   bkg_open: "La note est déjà ouverte : séparez les chambres sur la note.",
   joinnone: "Aucune autre chambre occupée à joindre.",
@@ -7523,6 +7524,7 @@ Object.assign(L.en, {
   bkg_1: "One bill for these rooms",
   bkg_t: "On the same bill",
   bkg_add: "Join another booked room",
+  bkg_nm: "bill in the name of",
   bkg_h: "At check-in, one bill opens for all these rooms.",
   bkg_open: "The bill is already open: separate the rooms on the bill.",
   joinnone: "No other occupied room to add.",
@@ -8507,7 +8509,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 143;
+const APPV = 144;
 const t = (k) => (L[S.cfg.lang] || L.fr)[k] || k;
 const nn = (n) =>
     Math.round(n)
@@ -21951,6 +21953,21 @@ const bkGrp = (g) =>
         x.ar < b.to &&
         stayEnd(x) > b.from &&
         nmKey(x.guest) === nmKey(b.name),
+    ),
+  // the same, or else the open bill of that room whose nights are all in this booking, whatever name it carries (v144).
+  // Only for what a person asks for with a tap, never by itself at check-in.
+  bkBillAt = (b) =>
+    bkBillOf(b) ||
+    S.tabs.find(
+      (x) =>
+        x.type === "room" &&
+        !x.xo &&
+        !x.mv &&
+        String(x.label) === String(b.room) &&
+        !!x.ar &&
+        x.ar >= b.from &&
+        x.ar < b.to &&
+        stayEnd(x) <= b.to,
     );
 function grpDrop(k) {
   const g = k.grp,
@@ -21962,8 +21979,10 @@ function grpDrop(k) {
   if (l.length === 1) delete l[0].grp;
   if (o) dl.forEach((x) => dpSet(x, x.bk === k.id ? o : S.books.find((b) => b.id === x.bk)));
 }
-function grpJoin(g) {
-  const l = bkGrp(g).map(bkBillOf).filter(Boolean),
+function grpJoin(g, at) {
+  const l = bkGrp(g)
+      .map(at ? bkBillAt : bkBillOf)
+      .filter(Boolean),
     jn = l.find(isJoined),
     p = jn
       ? S.tabs.find((z) => z.id === jn.into)
@@ -21973,7 +21992,8 @@ function grpJoin(g) {
   });
   return p;
 }
-// bookings that can go on the same bill as B: in the hotel on some of the same nights, not over, not fully paid
+// bookings that can go on the same bill as B: in the hotel on some of the same nights, not fully paid, and not over
+// or with their bill still open (v144: on the morning they leave, guests ask for one bill)
 const grpCand = (B) =>
   S.books
     .filter(
@@ -21982,7 +22002,7 @@ const grpCand = (B) =>
         !(B.grp && b.grp === B.grp) &&
         b.from < B.to &&
         b.to > B.from &&
-        b.to > iso(new Date()) &&
+        (b.to > iso(new Date()) || !!bkBillAt(b)) &&
         !!b.notva === !!B.notva &&
         !bkPaid(b).all,
     )
@@ -21996,8 +22016,11 @@ function grpCard(B) {
   if (!k) return "";
   const l = bkGrp(k.grp).filter((b) => b !== k),
     cd = bkPaid(k).all ? [] : grpCand(k),
-    ln = (b) =>
-      `${esc(rl(b.room))} · ${esc(b.name || "—")} <span class="mut">${dshort(b.from)} → ${dshort(b.to)}</span>`;
+    ln = (b) => {
+      const y = bkBillAt(b),
+        o = y && nmKey(y.guest) !== nmKey(b.name) ? " · " + t("bkg_nm") + " " + esc(y.guest || "—") : "";
+      return `${esc(rl(b.room))} · ${esc(b.name || "—")} <span class="mut">${dshort(b.from)} → ${dshort(b.to)}${o}</span>`;
+    };
   if (!l.length && !cd.length) return "";
   return (
     `<label>${t("bkg_t")}</label>` +
@@ -22067,7 +22090,12 @@ const dpBill = (B) => dpBks(B).map(bkBillOf).find(Boolean);
 // the client's other bookings on the same dates, not on the same bill yet
 const dpMore = (B) =>
   grpCand(B).filter(
-    (b) => nmKey(b.name) === nmKey(B.name) && b.from === B.from && b.to === B.to && !dpBill(b),
+    (b) =>
+      nmKey(b.name) === nmKey(B.name) &&
+      b.from === B.from &&
+      b.to === B.to &&
+      b.to > iso(new Date()) &&
+      !dpBill(b),
   );
 // check-in: the deposits of booking k go onto bill x
 function dpTake(k, x) {
@@ -26341,7 +26369,7 @@ document.addEventListener("click", async (e) => {
       }
       delete y.into;
       // its booking leaves the group too, or the next check-in would put the room back on the bill
-      S.books.filter((k) => k.grp && bkBillOf(k) === y).forEach(grpDrop);
+      S.books.filter((k) => k.grp && bkBillAt(k) === y).forEach(grpDrop);
     }
   } else if (a.startsWith("wz")) {
     const st = WZS(),
@@ -26727,7 +26755,9 @@ document.addEventListener("click", async (e) => {
                 )
               : null,
           fit = !!own && crCan(own) && !!own.ar && b0.from <= own.ar && own.ar < b0.to,
-          mv = !!own && nr !== b0.room;
+          mv = !!own && nr !== b0.room,
+          // the bill still open of a guest who leaves today or has left takes a corrected name too (v144)
+          late = b0 && !own && nr === b0.room ? bkBillOf(b0) : null;
         let mbz = "";
         if (mv && !fit) mbz = "!";
         else if (mv) {
@@ -26779,6 +26809,7 @@ document.addEventListener("click", async (e) => {
                   own.guest = ng;
               }
             }
+            if (late) late.guest = B.name.trim();
             if (b0) {
               Object.assign(b0, {
                 room: String(B.room),
@@ -26912,12 +26943,12 @@ document.addEventListener("click", async (e) => {
     (o.grp ? bkGrp(o.grp) : [o]).forEach((z) => (z.grp = k.grp));
     BK.grp = k.grp;
     BK.gp = false;
-    grpJoin(k.grp);
+    grpJoin(k.grp, 1);
     dpSweep();
     toast("✓ " + rl(k.room) + " + " + rl(o.room));
   } else if (a === "bkgx") {
     const o = S.books.find((z) => z.id === b.dataset.b),
-      y = o && bkBillOf(o);
+      y = o && bkBillAt(o);
     if (!o) return;
     if (y && (isJoined(y) || S.tabs.some((z) => z.into === y.id))) {
       toast(t("bkg_open"));

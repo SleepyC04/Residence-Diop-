@@ -541,6 +541,117 @@ async function cigale(p, who) {
   ok(who, "Cigale, nothing is added to a locked month", (await exps()) === 1, await exps());
 }
 
+// The screen turned to the guest: the bill, a WhatsApp number, how they will pay. The guest can't reach the rest of
+// Colony, records no payment, and only reception takes the screen back (a long press, or its code)
+async function guestScreen(p, who, role) {
+  await p.evaluate((bar) => {
+    S.cfg.omc = "759727";
+    S.tabs.push({
+      ...{ id: "tgs", type: bar ? "bar" : "room", label: bar ? "Table 3" : "4", guest: "M. Barry" },
+      ...{ persons: 1, nights: 1, ttc: 650000, rate: netFromTtc(650000, 1) },
+      ...{ ar: "2027-01-19", out: "2027-01-21", nm: 1, pays: [] },
+      items: [
+        { n: "Poulet", p: 90000, t: 1, q: 1, d: "2027-01-19", e: "g1" },
+        { n: "Poulet", p: 90000, t: 1, q: 1, d: "2027-01-19", e: "g2" },
+      ],
+    });
+    CUR = "tgs";
+    V = "tab";
+    save();
+    R();
+  }, role.startsWith("bar"));
+  const x = () => p.evaluate(() => kept().tabs.find((z) => z.id === "tgs")),
+    tot = await p.evaluate(() => calc(tab()).tot),
+    num = (h) => +h.replace(/\D/g, "");
+  await tap(p, "main [data-a=gs]");
+  const amt = await p.locator("#gs .gsl .row:not(.tot):not(.mut) > span:last-child").allTextContents();
+  ok(
+    who,
+    "guest screen, the lines add up to the total",
+    amt.reduce((a, z) => a + num(z), 0) === tot && num(await p.textContent("#gs .gsa")) === tot,
+    [amt, tot],
+  );
+  const free = await p.evaluate(
+    () => [...document.body.children].filter((z) => z.id !== "gs" && !z.inert).length,
+  );
+  await p.keyboard.press("Control+k");
+  ok(who, "guest screen, nothing else can be reached", !free && !(await p.locator("#fnd").isVisible()), free);
+  await tap(p, "#gs [data-gs=ok]");
+  ok(who, "guest screen, asks how they pay", (await p.locator("#gs .gse").count()) === 1);
+  await tap(p, "#gs [data-gs=m][data-v=om]");
+  await type(p, "#gs [data-gi=wa]", "62012");
+  await tap(p, "#gs [data-gs=ok]");
+  ok(who, "guest screen, a wrong number is refused", !(await x()).wa && !(await x()).gp);
+  await type(p, "#gs [data-gi=wa]", "620 12 34 56");
+  await tap(p, "#gs [data-gs=ok]");
+  const g = await x();
+  ok(
+    who,
+    "guest screen, number and choice kept, no payment recorded",
+    g.wa === "224620123456" && g.gp.m === "om" && g.gp.a === tot && !g.pays.length,
+    [g.wa, g.gp, g.pays],
+  );
+  ok(who, "guest screen, Orange Money code shown", (await p.textContent("#gs .gsc")) === "759727");
+  // an order added meanwhile on another device: the guest is asked to check again
+  await p.evaluate(() => {
+    tab().items.push({ n: "Eau", p: 10000, t: 1, q: 1, d: "2027-01-21", e: "g3" });
+    save();
+    R();
+  });
+  ok(who, "guest screen, follows the bill", num(await p.textContent("#gs .gsa")) > tot);
+  await tap(p, "#gs [data-gs=ok]");
+  await tap(p, "#gs [data-gs=rec]");
+  ok(who, "guest screen, a short tap on Réception does not open Colony", await p.locator("#gs").isVisible());
+  const bx = await p.locator("#gs [data-gs=rec]").boundingBox();
+  await p.mouse.move(bx.x + 20, bx.y + 20);
+  await p.mouse.down();
+  await p.clock.runFor(1700);
+  await p.mouse.up();
+  await wait(p);
+  ok(
+    who,
+    "back to reception: the bill, with Orange Money ready",
+    !(await p.locator("#gs").isVisible()) &&
+      (await p.evaluate(() => V + CUR + $("pm").value + document.querySelectorAll("[inert]").length)) ===
+        "tabtgsom0",
+  );
+  // the message for WhatsApp
+  const u = await p.evaluate(() => {
+    let r = "";
+    const o = window.open;
+    window.open = (z) => (r = z);
+    document.querySelector("main [data-a=wts]").click();
+    window.open = o;
+    return [r, calc(tab()).tot];
+  });
+  const msg = decodeURIComponent(u[0].split("text=")[1] || "");
+  ok(
+    who,
+    "WhatsApp opens on the guest's number with the bill",
+    u[0].includes("phone=224620123456&") && msg.includes("2 × Poulet") && msg.includes("*Total : "),
+    msg,
+  );
+  // with a code
+  await p.evaluate(() => {
+    S.cfg.gpin = "4821";
+    R();
+  });
+  await tap(p, "main [data-a=gs]");
+  await tap(p, "#gs [data-gs=rec]");
+  for (const k of "1111") await tap(p, `#gs [data-gs=key][data-k="${k}"]`);
+  ok(who, "guest screen, a wrong code is refused", await p.locator("#gs").isVisible());
+  for (const k of "4821") await tap(p, `#gs [data-gs=key][data-k="${k}"]`);
+  ok(who, "guest screen, reception's code takes the screen back", !(await p.locator("#gs").isVisible()));
+  await p.evaluate(() => {
+    S.tabs = S.tabs.filter((z) => z.id !== "tgs");
+    S.cfg.gpin = S.cfg.omc = "";
+    PAYD = null;
+    V = "tabs";
+    save();
+    R();
+  });
+}
+
 // a booking changed on another device: the message for the admins and for who cleans the rooms (who opens nothing with
 // it and is not told about prices), nobody else
 async function bookMsg(p, who, role) {
@@ -600,6 +711,7 @@ async function run(b, screen, role) {
       }
     if (role !== "bar" && role !== "barsup") await bookings(p, who, role);
     if (role !== "rooms") await table(p, who, role);
+    if (role !== "rooms") await guestScreen(p, who, role);
     if (role === "admin" || role === "staff") await room(p, who);
     if (role === "admin" || role === "staff") await guests(p, who);
     if (role === "admin" || role === "staff") await leaving(p, who);

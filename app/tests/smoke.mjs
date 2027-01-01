@@ -111,7 +111,11 @@ try {
   open();
   await attach();
   ok("first opening without internet: the screens are there", await started());
-  ok("sign-in page shown", await js("!!document.querySelector('input[type=password]')"));
+  ok(
+    "sign-in page shown",
+    await until(() => js("!!document.querySelector('input[type=password]')")),
+    await js("document.querySelector('#app').innerText")
+  );
   ok(
     "Supabase's script is inside the app",
     await js("typeof supabase === 'object' && !!supabase.createClient")
@@ -178,6 +182,11 @@ try {
   await wait(4000);
   await attach();
   await js(`Capacitor.Plugins.WebView.persistServerBasePath().then(() => 1)`);
+  const state = () =>
+    js(
+      `Capacitor.Plugins.WebView.getServerBasePath().then((r) => { let v; try { v = APPV } catch (e) { v = String(e) } return [v, r.path] })`
+    ).catch(String);
+  ok("broken screens: in place", /Error/.test((await state())[0]), await state());
   let back = 0;
   for (let i = 1; i <= 5 && !back; i++) {
     stop();
@@ -185,6 +194,11 @@ try {
     open();
     await attach();
     await wait(5000);
+    console.log(
+      i,
+      JSON.stringify(await state()),
+      sh(`run-as ${ID} cat shared_prefs/ColonyShell.xml`).replace(/\s+/g, " ")
+    );
     if (await js(`typeof APPV === "number" && APPV === ${v0}`).catch(() => false)) back = i;
   }
   ok("broken screens: the app goes back to its own after a few openings", back > 0 && back <= 4, back);

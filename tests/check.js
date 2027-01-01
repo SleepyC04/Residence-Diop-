@@ -865,6 +865,7 @@ async function supply(b, screen, role) {
       Object.assign(S, { menu: [], cats: [], rooms: [], rec: [], tabs: [], stqs: [], pcos: [] });
       S.cloud.co = "essai";
       S.cloud.add = ["cigale", "grenier"];
+      GRREL = true;
       const c = (o) => (ad ? o : {});
       S.prds = [
         {

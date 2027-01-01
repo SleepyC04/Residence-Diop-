@@ -3030,6 +3030,27 @@ async function phoneApp(b, screen, role) {
     ok(who, "says it has started", (await did("ready")).length === 1);
     ok(
       who,
+      "privacy page on the sign-in page, deleting an account without a business",
+      await p.evaluate(() => {
+        const keep = SES;
+        SES = null;
+        R();
+        const a = !!document.querySelector('#app a[href*="confidentialite"]');
+        // an account made in the app, with no business yet, can be deleted too
+        const k = AUTHED;
+        AUTHED = true;
+        R();
+        document.querySelector('#app [data-ui="acdel"]').click();
+        const d = !!$("acdpw");
+        uiShut();
+        AUTHED = k;
+        SES = keep;
+        R();
+        return a && d;
+      }),
+    );
+    ok(
+      who,
       "older screens deleted, the ones in use kept",
       (await did("rm")).map((z) => z.path).join() === "web/v199-1",
       await did("rm"),

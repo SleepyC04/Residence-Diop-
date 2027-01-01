@@ -1283,6 +1283,67 @@ select.pfx {
     content: attr(data-h) " ";
   }
 }
+/* printed month of the budget and of the planned items (bdMoPrint, cgFutPrint) */
+#rc .cgp {
+  font-variant-numeric: tabular-nums;
+}
+#rc .cgp .r {
+  padding-left: 10px;
+}
+#rc .cgp td:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#rc .cgp small {
+  font-size: 0.85em;
+}
+#rc .cgp small b {
+  font-weight: 400;
+  white-space: nowrap;
+}
+#rc .cgp tr {
+  break-inside: avoid;
+}
+#rc .cgp .cgpt td {
+  font-weight: 700;
+  border-bottom: 1px solid #000;
+  padding-top: 10px;
+  break-after: avoid;
+}
+#rc .cgph {
+  font-size: 1.15em;
+  font-weight: 700;
+  margin-top: 10px;
+  break-after: avoid;
+}
+/* phone, upright tablet and till slip: the amounts under the name of their line */
+@media screen and (max-width: 759px), print and (max-width: 90mm) {
+  #rc .cgp4 thead {
+    display: none;
+  }
+  #rc .cgp4 tr {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 4px 0;
+  }
+  #rc .cgp4 td {
+    flex: 1;
+    padding: 0;
+  }
+  #rc .cgp4 td:first-child {
+    flex: 1 0 100%;
+  }
+  #rc .cgp4 td:nth-child(2):not([data-h]) {
+    text-align: left;
+    padding-left: 0;
+  }
+  #rc .cgp4 td[data-h]::before {
+    content: attr(data-h);
+    display: block;
+    font-size: 0.8em;
+    font-weight: 400;
+  }
+}
 /* printed report: money received by section and payment type (repPay) */
 #rc .rpT {
   font-weight: 700;
@@ -7613,6 +7674,15 @@ Object.assign(L.fr, {
   bd_pers: "Salaires et avances",
   bd_dbi: "Achats remboursés par les clients",
   bd_dbo: "Achats pour les clients",
+  cgfut_pk: "Mois à imprimer ou à exporter",
+  cgfut_all: "Les 12 mois",
+  cgfut_one: "Prévu pour le mois",
+  cgfut_tot: "Total des sorties prévues",
+  cgfut_ti: "Total des entrées prévues",
+  cgfut_d: "Date",
+  bd_exx: "Attendu",
+  bd_exn: "Attendu : le budget de la ligne, ou ce qui est prévu dans Cigale quand c’est plus.",
+  bd_prh: "Budget du mois",
   cgfut: "Mois à venir",
   cgfuth:
     "Ce qui doit sortir et entrer ces 12 prochains mois, rempli tout seul : vos prévus qui se répètent, les factures non payées à leur échéance, les salaires et charges (repris des derniers calculés dans Salaires), la TVA (moyenne des 3 derniers mois de Colony) et la taxe touristique (celle encaissée ce mois dans Colony, prolongée au même rythme). ≈ veut dire estimé.",
@@ -8076,6 +8146,15 @@ Object.assign(L.en, {
   bd_pers: "Salaries and advances",
   bd_dbi: "Purchases paid back by clients",
   bd_dbo: "Purchases for clients",
+  cgfut_pk: "Month to print or export",
+  cgfut_all: "All 12 months",
+  cgfut_one: "Planned for the month",
+  cgfut_tot: "Total planned money out",
+  cgfut_ti: "Total planned money in",
+  cgfut_d: "Date",
+  bd_exx: "Expected",
+  bd_exn: "Expected: the budget of the line, or what is planned in Cigale when that is more.",
+  bd_prh: "Budget of the month",
   cgfut: "Coming months",
   cgfuth:
     "What has to go out and come in over the next 12 months, filled in by itself: your repeating planned items, unpaid invoices on their due date, salaries and charges (from the latest ones worked out in Salaries), VAT (average of the last 3 months in Colony) and tourist tax (what Colony collected this month, carried on at the same pace). ≈ means estimated.",
@@ -9737,7 +9816,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 150;
+const APPV = 151;
 // Services and trade: the same screens with a company's words. LSV has the texts written for it; in the others, "note"
 // and "menu" (a hotel's words) are replaced, except in SVKP where "note" is a remark.
 const LSV = {
@@ -10227,6 +10306,9 @@ const ACCA = [
   "cgkg",
   "cgfut",
   "cgfx",
+  "cgfpr",
+  "cgbdpr",
+  "cgbdxm",
   "cgbd",
   "cgbdy",
   "cgbdv",
@@ -17392,7 +17474,7 @@ function vCigBud1() {
       .join("")}</div>` +
     `<p class="mut" style="font-size:13px;margin:6px 0 0"><span style="color:var(--brc)">■</span> ${t("bd_in")} &nbsp; <span style="color:var(--brg)">■</span> ${t("bd_out")}</p>` +
     `<p class="mut" style="font-size:13px;margin:6px 0 0">${t("bd_h")}</p></div>`;
-  o += `<div class="bdhd">${tabs}<span style="display:flex;gap:8px"><button class="chip" data-a="cgbdx">⬇ Excel</button>${G.now >= 0 || G.past[0] ? `<button class="chip" data-a="cgbdgl">⬇ ${t("gl_b")}</button>` : ""}</span></div>`;
+  o += `<div class="bdhd">${tabs}<span style="display:flex;gap:8px"><button class="chip" data-a="cgbdx">⬇ Excel ${y}</button>${G.now >= 0 || G.past[0] ? `<button class="chip" data-a="cgbdgl">⬇ ${t("gl_b")}</button>` : ""}</span></div>`;
   if (BUD.vw === "m") {
     const [hd, li] = bdMonth(G, ad);
     o += `<div class="bdtop"><div>${hd}</div><div class="bdyr">${yr}</div></div>` + li;
@@ -18199,7 +18281,7 @@ function bdMonth(G, ad) {
           `<button class="chip${n === i ? " on" : ""}" data-a="cgbdm" data-i="${n}">${esc(bdMs(n, y))}</button>`,
       )
       .join("")}</div>` +
-      `<div class="card"><div class="row" style="padding-top:0"><b style="font-size:18px">${esc(cgMoL(bdMo(y, i)))}</b><span class="mut" style="font-size:13px">${t(done || old ? "bd_done" : live ? "bd_live" : "bd_fut")}</span></div>${sm("bd_in", vi, ai, G.tot.ine[i])}${sm("bd_out", vo, ao, G.tot.oute[i])}${sm("bd_net", vi - vo, ai - ao, G.net[i])}${i === G.now ? bdLeft(G, i) : ""}${G.bal[i] !== null ? `<div class="row" style="border-top:2px solid var(--bd);margin-top:4px"><b>${t("bd_bal")}</b><b style="${G.bal[i] < 0 ? "color:var(--rd)" : ""}">${done || old ? "" : "≈ "}${cgSgn(G.bal[i])}</b></div>` : ""}</div>` +
+      `<div class="card"><div class="row" style="padding-top:0"><b style="font-size:18px">${esc(cgMoL(bdMo(y, i)))}</b><span class="mut" style="font-size:13px">${t(done || old ? "bd_done" : live ? "bd_live" : "bd_fut")}</span></div>${sm("bd_in", vi, ai, G.tot.ine[i])}${sm("bd_out", vo, ao, G.tot.oute[i])}${sm("bd_net", vi - vo, ai - ao, G.net[i])}${i === G.now ? bdLeft(G, i) : ""}${G.bal[i] !== null ? `<div class="row" style="border-top:2px solid var(--bd);margin-top:4px"><b>${t("bd_bal")}</b><b style="${G.bal[i] < 0 ? "color:var(--rd)" : ""}">${done || old ? "" : "≈ "}${cgSgn(G.bal[i])}</b></div>` : ""}<div class="two" style="margin-top:8px"><button class="btn s" data-a="cgbdpr">🖨 ${t("qt_pr")}</button><button class="btn s" data-a="cgbdxm">⬇ Excel</button></div></div>` +
       (ad
         ? `<p class="mut" style="font-size:13px;margin:0 0 8px">${t("bd_mh")}</p>` +
           (fut
@@ -18208,6 +18290,139 @@ function bdMonth(G, ad) {
         : ""),
     `<div class="bdcol">${gs.map(card).join("")}</div>`,
   ];
+}
+// a planned item left unpaid in a month now over says which month it is from
+const bdPlN = (q) => q.lb + (q.late ? " (" + cgMoL(q.late) + ")" : "");
+// The month shown, for paper and Excel: the same lines and amounts as on the page. Columns: budget, real and gap for a
+// month over; budget, real and expected for this month; budget and expected for a month to come; real only without a budget
+function bdMoData() {
+  const G = bdYear(BUD.y),
+    i = BUD.i,
+    old = G.hist[i],
+    done = G.past[i] && !old,
+    now = !old && i === G.now,
+    np = (done || now) && !G.tot.inv[i] && !G.tot.outv[i],
+    K = old
+      ? ["r"]
+      : done
+        ? np
+          ? ["a"]
+          : ["v", "a", "g"]
+        : now
+          ? np
+            ? ["a", "e"]
+            : ["v", "a", "e"]
+          : ["v", "e"],
+    col = (v, a, e) => K.map((k) => ({ r: e, v, a, e, g: a - v })[k]),
+    T = G.tot,
+    ci = col(T.inv[i], T.ina[i], T.ine[i]),
+    co = col(T.outv[i], T.outa[i], T.oute[i]);
+  return {
+    K,
+    mo: bdMo(G.y, i),
+    st: t(old || done ? "bd_done" : now ? "bd_live" : "bd_fut"),
+    hd: K.map((k) => t({ r: "bd_real", v: "bd_plan", a: "bd_real", e: "bd_exx", g: "bd_gap" }[k])),
+    gs: bdGroups(G)
+      .map(([dir, h, L]) => {
+        const l = L.map((l) => ({
+          n: bdName(l),
+          nt: (l.r && l.r.nt) || "",
+          c: col(l.v[i], l.a[i], l.e[i]),
+          p: old || done ? [] : l.p[i],
+        })).filter((l) => l.p.length || l.c.some((v) => v));
+        return { h, l, c: K.map((_, j) => bdSum(l.map((z) => z.c[j]))) };
+      })
+      .filter((g) => g.l.length),
+    tot: [
+      ["bd_in", ci],
+      ["bd_out", co],
+      ["bd_net", ci.map((v, j) => v - co[j])],
+    ],
+    bal: G.bal[i],
+    ap: !(old || done),
+  };
+}
+function bdMoPrint() {
+  const D = bdOnce(bdMoData),
+    row = (n, c, k) =>
+      `<tr${k ? ` class="${k}"` : ""}><td>${n}</td>${c.map((v, j) => `<td class="r" data-h="${esc(D.hd[j])}">${cgSgn(v)}</td>`).join("")}</tr>`;
+  showHtml(
+    `<div class="c"><b>${esc(S.cfg.name)}</b><br><b>${t("bd_prh")}</b><br>${esc(cgMoL(D.mo))} (${D.st}) · ${esc(S.cfg.cur)}<br>${esc(dlong(iso(new Date())))} ${iso(new Date()).slice(0, 4)}</div><hr>` +
+      `<table class="cgp${D.K.length > 1 ? " cgp4" : ""}"><thead><tr><th>${t("bd_line")}</th>${D.hd.map((h) => `<th class="r">${h}</th>`).join("")}</tr></thead><tbody>` +
+      D.gs
+        .map(
+          (g) =>
+            row(esc(g.h), g.c, "cgpt") +
+            g.l
+              .map((l) =>
+                row(
+                  esc(l.n) +
+                                        (l.p.length
+                      ? `<br><small>${t("bd_pin")}${l.p.map((q) => `<br>· ${esc(bdPlN(q))} <b>${q.est ? "≈ " : ""}${nn(q.a)}</b>`).join("")}</small>`
+                      : ""),
+                  l.c,
+                ),
+              )
+              .join(""),
+        )
+        .join("") +
+      D.tot.map(([k, c]) => row(t(k), c, "cgpt")).join("") +
+      `</tbody></table>` +
+      (D.bal !== null
+        ? `<div class="net"><span>${t("bd_bal")}</span><span>${D.ap ? "≈ " : ""}${cgSgn(D.bal)}</span></div>`
+        : "") +
+      (D.K.includes("e") ? `<div style="margin-top:8px"><small>${t("bd_exn")}</small></div>` : ""),
+    1,
+    null,
+    "",
+    "Budget-" + D.mo,
+  );
+}
+function bdMoExport() {
+  try {
+    const D = bdOnce(bdMoData),
+      HD = (x) => ({ v: x, s: 4 }),
+      TL = (x) => ({ v: x, s: 5 }),
+      TN = (x) => ({ v: x, s: 6 }),
+      // what is planned in Cigale has its own column, so that no column counts it twice
+      rows = [[t("bd_line"), ...D.hd, ...(D.ap ? [t("bd_pin")] : []), t("bd_nt")].map(HD)];
+    D.gs.forEach((g) => {
+      rows.push([TL(g.h), ...g.c.map(TN)]);
+      g.l.forEach((l) => {
+        rows.push(["   " + l.n, ...l.c, ...(D.ap ? [""] : []), l.nt]);
+        l.p.forEach((q) =>
+          rows.push(["      · " + bdPlN(q), ...l.c.map(() => ""), q.a, q.est ? t("cgest") : ""]),
+        );
+      });
+    });
+    rows.push([]);
+    D.tot.forEach(([k, c]) => rows.push([TL(t(k)), ...c.map(TN)]));
+    if (D.bal !== null) rows.push([TL(t("bd_bal")), ...D.K.slice(1).map(() => ""), TN(D.bal)]);
+    if (D.K.includes("e")) rows.push([], [t("bd_exn")]);
+    const u = URL.createObjectURL(
+        xlsxBlob(
+          [cgMoL(D.mo).slice(0, 31)],
+          [rows],
+          [
+            [46].concat(
+              D.K.map(() => 16),
+              D.ap ? 18 : [],
+              50,
+            ),
+          ],
+          [{ fz: 1 }],
+        ),
+      ),
+      a = document.createElement("a");
+    a.href = u;
+    a.download = "cigale-budget-" + D.mo + ".xlsx";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast("✓ xlsx");
+  } catch (e) {
+    toast("✗ xlsx");
+  }
 }
 // one line of the budget: its 12 amounts
 function vBudLine() {
@@ -18575,6 +18790,14 @@ function bdClick(a, b) {
   }
   if (a === "cgbdx") {
     bdExport();
+    return false;
+  }
+  if (a === "cgbdpr") {
+    bdMoPrint();
+    return false;
+  }
+  if (a === "cgbdxm") {
+    bdMoExport();
     return false;
   }
   if (a === "cgbdgl") {
@@ -19198,16 +19421,83 @@ function vCigFut() {
         ).join("") +
         `<p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgfutsh")}</p>`
       : `<p class="mut" style="font-size:13px;margin:6px 0 0">${t("cgnostart")}</p>`) +
-    `<button class="btn s" data-a="cgfx" style="margin-top:10px">⬇ Excel</button>` +
+    `<label style="margin-top:12px">${t("cgfut_pk")}</label><select data-cgfm="1" aria-label="${esc(t("cgfut_pk"))}"><option value="">${t("cgfut_all")}</option>${M.map((z) => `<option value="${z.mo}"${FUTM === z.mo ? " selected" : ""}>${esc(cgMoL(z.mo))}</option>`).join("")}</select>` +
+    `<div class="two" style="margin-top:8px"><button class="btn s" data-a="cgfpr">🖨 ${t("qt_pr")}</button><button class="btn s" data-a="cgfx">⬇ Excel</button></div>` +
     (ad ? `<button class="btn s" data-a="cgpn" style="margin-top:8px">${t("cgplnew")}</button>` : "") +
     `</div></div><div>${M.map(card).join("")}</div></div>`
+  );
+}
+// the month picked on the page for paper and Excel, "" = the 12 months
+let FUTM = "";
+// the months to print or export, with what is in the accounts before the first of them (bf) and its label (bl)
+function cgFutSel() {
+  const A = cgFut(12),
+    now = cgFutRun(A),
+    i = A.findIndex((z) => z.mo === FUTM);
+  if (i < 0) FUTM = "";
+  return {
+    A,
+    M: i < 0 ? A : [A[i]],
+    one: i >= 0,
+    bf: i > 0 ? A[i - 1].left : now,
+    bl: i > 0 ? t("cgfutleft").replace("{m}", cgMoL(A[i - 1].mo)) : t("cgfutnow"),
+  };
+}
+// the same months on paper: out, in and transfers by date, each with its total, then what is left
+function cgFutPrint() {
+  const { A, M, one, bf, bl } = cgFutSel(),
+    hz = {},
+    line = (k, v, c) => `<div class="${c || "row"}"><span>${esc(k)}</span><span>${v}</span></div>`,
+    day = (z, q) =>
+      q.day
+        ? dshort(
+            z.mo +
+              "-" +
+              String(Math.min(+q.day, new Date(+z.mo.slice(0, 4), +z.mo.slice(5), 0).getDate())).padStart(
+                2,
+                "0",
+              ),
+          )
+        : "",
+    row = (z, q) =>
+      `<tr><td><b>${esc(q.lb)}</b><br><small>${esc(q.g === "tr" ? cgmL(q.m) + " → " + cgmL(q.m2) : cgmL(q.m))}${q.iv ? cgInvS(q.iv) : q.tb ? cgTabS(q.tb) : ""}${cgRepQ(q)}${q.est ? " · " + t("cgest") : ""}${q.why ? "<br>" + esc(q.why) : ""}</small></td><td class="r">${day(z, q)}</td><td class="r">${q.est ? "≈ " : ""}${nn(Math.abs(q.a))}</td></tr>`,
+    sec = (z, g, k) => {
+      const l = z.L.filter((q) => q.g === g);
+      return l.length
+        ? `<tr class="cgpt"><td>${t(k)}</td><td class="r"></td><td class="r">${nn(l.reduce((a, q) => a + Math.abs(q.a), 0))}</td></tr>${l.map((q) => row(z, q)).join("")}`
+        : "";
+    };
+  (M.some((z) => bdHas(+z.mo.slice(0, 4))) ? bdOnce(() => bdHor(null)) : []).forEach(
+    (z) => (hz[z.mo] = z.bal),
+  );
+  showHtml(
+    `<div class="c"><b>${esc(S.cfg.name)}</b><br><b>${t(one ? "cgfut_one" : "cgfut")}</b><br>${esc(one ? cgMoL(M[0].mo) : cgMoL(M[0].mo) + " → " + cgMoL(M[11].mo))} · ${esc(S.cfg.cur)}<br>${esc(dlong(iso(new Date())))} ${iso(new Date()).slice(0, 4)}</div><hr>` +
+      (bf !== null ? line(bl, cgSgn(bf)) + "<hr>" : "") +
+      M.map(
+        (z) =>
+          (one ? "" : `<div class="cgph">${esc(cgMoL(z.mo))}</div>`) +
+          (z.L.length
+            ? `<table class="cgp cgp4"><thead><tr><th>${t("cgpllb")}</th><th class="r">${t("cgfut_d")}</th><th class="r">${t("cgamt")}</th></tr></thead><tbody>${sec(z, "out", "cgexpout")}${sec(z, "in", "cgexpin")}${sec(z, "tr", "cgexptr")}</tbody></table>`
+            : `<div>${t("cgfutno")}</div>`) +
+          "<hr>" +
+          line(t("cgfut_tot"), nn(z.out)) +
+          line(t("cgfut_ti"), nn(z.in)) +
+          (z.left !== null ? line(t("cgfutleft").replace("{m}", cgMoL(z.mo)), cgSgn(z.left), "net") : "") +
+          (z.mo !== A[0].mo && z.left !== null && hz[z.mo] !== undefined && hz[z.mo] !== null
+            ? line(t("bd_wb"), "≈ " + cgSgn(hz[z.mo]))
+            : ""),
+      ).join("<hr>") +
+      (bf !== null ? `<div style="margin-top:8px"><small>${t("cgfutsh")}</small></div>` : ""),
+    1,
+    null,
+    "",
+    (cgFr() ? "Prevu-" : "Planned-") + (one ? M[0].mo : M[0].mo + "_" + M[11].mo),
   );
 }
 // the coming months as an Excel sheet: one line per planned amount
 function cgFutExport() {
   try {
-    const M = cgFut(12),
-      now = cgFutRun(M),
+    const { M, one, bf: now, bl: nowL } = cgFutSel(),
       HD = (x) => ({ v: x, s: 4 }),
       TL = (x) => ({ v: x, s: 5 }),
       TN = (x) => ({ v: x, s: 6 }),
@@ -19229,15 +19519,21 @@ function cgFutExport() {
             q.est ? "≈" : "",
           ]),
         );
+      if (one) rows.push([cgMoL(z.mo), "", TL(t("bd_tot")), "", TN(z.out), TN(z.in), ""]);
       if (z.left !== null)
         rows.push([cgMoL(z.mo), "", TL(t("cgfutleft").replace("{m}", cgMoL(z.mo))), "", "", TN(z.left), ""]);
     });
-    if (now !== null) rows.splice(1, 0, ["", "", TL(t("cgfutnow")), "", "", TN(now), ""]);
-    const bl = xlsxBlob([t("cgfut").slice(0, 31)], [rows], [[18, 8, 48, 22, 15, 15, 8]], [{ fz: 1 }]),
+    if (now !== null) rows.splice(1, 0, ["", "", TL(nowL), "", "", TN(now), ""]);
+    const bl = xlsxBlob(
+        [(one ? cgMoL(M[0].mo) : t("cgfut")).slice(0, 31)],
+        [rows],
+        [[18, 8, 48, 22, 15, 15, 8]],
+        [{ fz: 1 }],
+      ),
       u = URL.createObjectURL(bl),
       a = document.createElement("a");
     a.href = u;
-    a.download = "cigale-mois-a-venir-" + cgMo() + ".xlsx";
+    a.download = one ? "cigale-prevu-" + M[0].mo + ".xlsx" : "cigale-mois-a-venir-" + cgMo() + ".xlsx";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -20369,6 +20665,10 @@ function cigClick(a, b) {
   }
   if (a === "cgfx") {
     if (cigOn()) cgFutExport();
+    return false;
+  }
+  if (a === "cgfpr") {
+    if (cigOn()) cgFutPrint();
     return false;
   }
   if (a === "cgb") {
@@ -21994,6 +22294,8 @@ const hdOf = (x) => {
 };
 // Text for the PDFs: Courier with the Windows Latin alphabet, special characters escaped
 const PDFMAP = {
+  8722: 45,
+  8776: 126,
   8217: 146,
   8216: 145,
   8211: 150,
@@ -42052,6 +42354,10 @@ document.addEventListener("change", (e) => {
   if (d.bki === "dl" && BKI) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(el.value)) BKI.dl = el.value;
     R();
+    return;
+  }
+  if (d.cgfm !== undefined) {
+    FUTM = el.value;
     return;
   }
   if (glChange(el, d) || acChange(el, d)) return;

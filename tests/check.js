@@ -544,6 +544,35 @@ async function cigale(p, who) {
   await wait(p);
   const lm = await p.locator("#bdafm option").evaluateAll((l) => l[l.length - 1].value);
   ok(who, "Budget, no month offered after the last budget", lm === "2027-12", lm);
+  // one month on paper and in Excel, from Planned and from the month of the budget (v151)
+  const xl = async (a) => (await Promise.all([p.waitForEvent("download"), tap(a)]))[0].suggestedFilename();
+  const paper = async (a) => {
+    await tap(a);
+    await wait(p);
+    const r = await p.evaluate(() => {
+      const r = $("rb");
+      return r.scrollWidth > r.clientWidth ? "too wide" : r.innerText;
+    });
+    await p.click("#clb");
+    return r;
+  };
+  await go(p, "cgfut");
+  const pm = await p.locator("[data-cgfm] option").nth(2).getAttribute("value");
+  await p.selectOption("[data-cgfm]", pm);
+  const pt = await p.evaluate((m) => [cgMoL(m), cgMoL(cgMoAdd(m, 1))], pm),
+    p1 = await paper("cgfpr");
+  ok(who, "Planned, one month printed", p1.includes(pt[0]) && !p1.includes(pt[1]), p1.slice(0, 200));
+  const x1 = await xl("cgfx");
+  ok(who, "Planned, one month in Excel", x1 === `cigale-prevu-${pm}.xlsx`, x1);
+  await p.evaluate(() => {
+    V = "cgbud";
+    BUD = Object.assign(bdOpen(null), { y: 2027, i: 2, vw: "m" });
+    R();
+  });
+  const p2 = await paper("cgbdpr");
+  ok(who, "Budget, one month printed", p2.replace(/\s/g, "").includes("1000000"), p2.slice(0, 200));
+  const x2 = await xl("cgbdxm");
+  ok(who, "Budget, one month in Excel", x2 === "cigale-budget-2027-03.xlsx", x2);
   await p.evaluate(() => {
     S.exps = S.exps.filter((e) => e.id !== "pq3" && e.ty !== "bud");
     save();

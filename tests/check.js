@@ -44,7 +44,7 @@ function names() {
   ok("code", "each function has its own name", Object.keys(n).length > 100 && !two.length, two);
 }
 
-async function open(b, size, role) {
+async function open(b, size, role, init) {
   const c = await b.newContext({
       viewport: { width: size[0], height: size[1] },
       hasTouch: true,
@@ -56,6 +56,7 @@ async function open(b, size, role) {
   p.setDefaultTimeout(4000);
   p.errs = [];
   p.on("pageerror", (e) => p.errs.push(e.message));
+  if (init) await p.addInitScript(init);
   await p.clock.install({ time: NOW });
   await p.route("**/*", (r) => {
     const u = r.request().url();
@@ -2989,6 +2990,171 @@ async function signIn(b, size) {
   ok(who, "no error in the page", !p.errs.length, p.errs);
 }
 
+// The Android app (app/): the same screens with the phone's own features in place of the browser's. The features are
+// played here by a stand-in that writes down what Colony asks of them. Google refuses an app that shows a price or a
+// way to pay its subscription, so that is checked on every state of the subscription.
+async function phoneApp(b, screen, role) {
+  const who = "android app " + screen + " " + role,
+    p = await open(b, SCREENS[screen], role, () => {
+      window.NL = [];
+      const f = (n, r) => async (a) => {
+        NL.push([n, a]);
+        return typeof r === "function" ? r(a) : r;
+      };
+      window.Capacitor = {
+        isNativePlatform: () => true,
+        Plugins: {
+          Printer: { printWebView: f("print") },
+          Share: { share: f("share") },
+          AppLauncher: { openUrl: f("open") },
+          App: { addListener: (e, cb) => (window.BACK = cb), minimizeApp: f("min") },
+          Shell: { ready: f("ready") },
+          WebView: {
+            getServerBasePath: f("path", { path: "/data/files/web/v200-1" }),
+            persistServerBasePath: f("persist"),
+            setServerBasePath: f("set"),
+          },
+          Filesystem: {
+            writeFile: f("write", (a) => ({ uri: "file:///x/" + a.path })),
+            getUri: f("uri", (a) => ({ uri: "file:///data/files/" + a.path })),
+            readdir: f("dir", { files: [{ name: "v199-1" }, { name: "v200-1" }] }),
+            rmdir: f("rm"),
+          },
+        },
+      };
+    }),
+    did = (n) => p.evaluate((n) => NL.filter((z) => z[0] === n).map((z) => z[1] || {}), n),
+    clear = () => p.evaluate(() => void (NL.length = 0));
+  try {
+    await p.clock.runFor(4000);
+    ok(who, "says it has started", (await did("ready")).length === 1);
+    ok(
+      who,
+      "older screens deleted, the ones in use kept",
+      (await did("rm")).map((z) => z.path).join() === "web/v199-1",
+      await did("rm"),
+    );
+    // subscription: no price, no number, no link, in any state
+    for (const [n, sub] of [
+      ["trial", { tu: "2027-01-30" }],
+      ["paid, near the end", { pu: "2027-02-01", pl: "1m" }],
+      ["grace", { pu: "2027-01-18" }],
+      ["locked", { pu: "2026-12-01" }],
+    ]) {
+      const r = await p.evaluate((sub) => {
+        const keep = S.cloud.sub;
+        S.cloud.sub = sub;
+        V = "tabs";
+        R();
+        const a = $("app").innerText,
+          x = !!document.querySelector("#app .subb [data-a=sub]");
+        V = "sub";
+        R();
+        const h = a + $("app").innerText,
+          l = [...document.querySelectorAll("#app a")].map((z) => z.href);
+        S.cloud.sub = keep;
+        V = "tabs";
+        R();
+        return {
+          x,
+          l,
+          bad: (
+            h.match(/623|Orange Money au|GNF \/|1 500 000|8 100 000|formule|payez|WhatsApp/gi) || []
+          ).join(),
+        };
+      }, sub);
+      ok(who, "nothing to buy: " + n, !r.x && !r.l.length && !r.bad, r);
+    }
+    // files go to the share menu, print to Android's print screen, links to their own app
+    await clear();
+    await p.evaluate(() => saveBlob(new Blob(["abc"]), "essai.xlsx"));
+    await p.waitForFunction(() => NL.some((z) => z[0] === "share"));
+    ok(
+      who,
+      "a download opens the share menu",
+      (await did("write"))[0].data === "YWJj" && /essai\.xlsx$/.test((await did("share"))[0].files[0]),
+      await did("write"),
+    );
+    await p.evaluate(() => doPrint());
+    ok(who, "print opens Android's print screen", (await did("print")).length === 1);
+    await p.click("#me");
+    await p.click("#mn a[href*=guide]");
+    const u = ((await did("open"))[0] || {}).url || "";
+    ok(who, "the help centre opens without its page on paying", /guide\/\?store=1$/.test(u), u);
+    // back button: what is on top, then the first page, then the app stays open behind
+    await clear();
+    await p.click("#me");
+    await p.evaluate(() => BACK());
+    ok(who, "back closes the menu", await p.evaluate(() => $("mn").hidden));
+    await p.click("nav [data-v=res]");
+    await p.evaluate(() => BACK());
+    ok(who, "back goes to the first page", (await p.evaluate(() => V)) === "tabs");
+    await p.evaluate(() => BACK());
+    ok(who, "back on the first page leaves the app open", (await did("min")).length === 1);
+    // an update cut short is refused, a whole one is installed
+    const upd = (body) =>
+      p.evaluate(async (body) => {
+        NL.length = 0;
+        NATU = false;
+        window.fetch = async (u) => ({
+          ok: true,
+          text: async () => (/index\.html/.test(u) ? body : "{}"),
+          blob: async () => new Blob(["i"]),
+        });
+        await natUpdate(200);
+        return NL.map((z) => z[0] + ":" + ((z[1] && z[1].path) || ""));
+      }, body);
+    let l = await upd("<html>const APPV = 200;");
+    ok(who, "an update cut short is refused", !l.some((z) => /^(set|write)/.test(z)), l);
+    l = await upd('<html><script src="https://cdn.x/a.js"></script>const APPV = 200;</html>');
+    ok(
+      who,
+      "an update is installed with its scripts",
+      l.some((z) => /x0\.js$/.test(z)) && /^set:\/data\/files\/web\/v200/.test(l[l.length - 1]),
+      l,
+    );
+    // delete my account: the password, refused ones, then nothing of the business stays on the device
+    await p.evaluate(() => {
+      window.pend = () => 0;
+      NL.length = 0;
+      sb.auth.signOut = async () => NL.push(["out"]);
+      sb.rpc = async (n, a) => {
+        NL.push([n, a]);
+        return {
+          error: a.pw === "bon" ? null : { message: a.pw === "seul" ? "last_admin" : "wrong_password" },
+        };
+      };
+    });
+    const del = async (pw) => {
+      await p.click("#me");
+      await p.click("[data-ui=acdel]");
+      await p.fill("#acdpw", pw);
+      await p.click("[data-ui=acdelgo]");
+      const e = p.locator("#mn .err"),
+        r = (await e.count()) ? await e.innerText() : "";
+      if (r) await p.click("#mn [data-ui=shut]");
+      return r;
+    };
+    ok(
+      who,
+      "no password, nothing deleted",
+      /incorrect/.test(await del("")) && !(await did("delete_my_account")).length,
+    );
+    ok(who, "wrong password said", /incorrect/.test(await del("faux")));
+    ok(who, "only admin told what to do", /seul administrateur/.test(await del("seul")));
+    await del("bon");
+    await p.waitForFunction(() => !SES);
+    const r = await p.evaluate(() => ({
+      left: kept().menu.some((z) => z.n === "Poulet") || kept().cfg.name === "Hôtel Essai" || !!S.cloud.uid,
+      em: !!$("em"),
+    }));
+    ok(who, "account deleted, device emptied, sign-in page", !r.left && r.em, r);
+  } catch (e) {
+    ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));
+  }
+  ok(who, "no error in the page", !p.errs.length, p.errs);
+}
+
 (async () => {
   markers();
   names();
@@ -3024,6 +3190,8 @@ async function signIn(b, size) {
         [ledger, "phone", "admin"],
         [ledger, "tablet", "accountant"],
         [ledger, "phone", "viewer"],
+        [phoneApp, "phone", "admin"],
+        [phoneApp, "tablet", "staff"],
       ]);
   // ONLY=garage,site node tests/check.js: only these, while working. A release needs the whole run
   if (process.env.ONLY) {

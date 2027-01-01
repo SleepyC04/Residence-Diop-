@@ -5199,6 +5199,40 @@ main.v-set > .fch {
   column-span: all;
   margin-bottom: 14px;
 }
+.tfac {
+  font-size: 26px;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+.tfak {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.tfak input {
+  width: auto;
+  flex: none;
+}
+.tfar {
+  display: grid;
+  grid-template-columns: 1fr minmax(140px, 190px);
+  gap: 4px 10px;
+  align-items: center;
+  margin: 8px 0;
+}
+.tfar label,
+.tfar input {
+  margin: 0;
+}
+.tfar .btn {
+  grid-column: 2;
+  margin: 0 0 6px;
+}
+.tfag {
+  font-size: 22px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
 /* ---- v111: sign-in ---- */
 .pwr {
   position: relative;
@@ -5799,7 +5833,7 @@ main.v-login {
 //   14 Dates and bill lines · 15 Resting screen · 16 Rooms: stays and moves · 17 Invoice PDF · 18 Bookings and blocks
 //   19 Exports · 20 Sync status, team · 21 Sync · 22 Drawing the screen · 23 Closing a bill · 24 Taps · 25 Fields · 26 Messages
 //   27 Search, account menu, charts (placed before 24) · 28 Services and trade · 29 Shops with stock · 30 and 31 Books · 32 Every kind of business
-//   33 Grnier (28 to 33 all stand before 27)
+//   33 Grnier · 34 2-step sign-in (28 to 34 all stand before 27)
 // ============================================================================
 // 1. Setup: server connection, data saved on this device
 // ============================================================================
@@ -26454,6 +26488,7 @@ function applyRoomRate(rm) {
 function vCloud() {
   if (!sb) return `<p class="mut">${t("neednet")}</p>`;
   if (BOOT) return `<p class="mut">…</p>`;
+  if (TFA) return vTfa();
   if (AUTHED)
     return `${AUTHEM ? `<p class="mut" style="margin:0 2px 12px;text-align:center;overflow-wrap:anywhere">${t("authas").replace("{e}", () => esc(AUTHEM))}</p>` : ""}<div class="card"><b>${t("setupco")}</b>${fld("cn", "cname")}${fld("un", "yname")}<button class="btn" data-a="cc">${t("create")}</button></div><div class="card"><b>${t("join")}</b>${fld("jc", "code")}${fld("un2", "yname")}<button class="btn s" data-a="jc">${t("joinb")}</button>${errh()}</div>`;
   return `<div class="card"><b>${t("login")}</b><label>${t("email")}</label><input id="em" type="email" autocomplete="username" autocapitalize="off"><label>${t("pw")}</label><div class="pwr"><input id="pw" type="password" autocomplete="current-password"><button type="button" data-ui="pw">${t("pw_show")}</button></div><button class="btn" data-a="li">${t("enter")}</button><button class="btn s" data-a="su">${t("signup")}</button>${errh()}</div>`;
@@ -26507,7 +26542,7 @@ function trashCard() {
 function vSet() {
   const h = subCard() + vSetL();
   return CLOUD.url
-    ? h.split(`<div class="card"><b>${t("users")}</b>`)[0] + vMembers() + trashCard()
+    ? h.split(`<div class="card"><b>${t("users")}</b>`)[0] + vMembers() + tfaCard() + trashCard()
     : h + trashCard();
 }
 // Subscription from the server's companies row; returns 1 when it changed
@@ -26628,6 +26663,7 @@ async function loadMem() {
     if (r.data) MEM = r.data;
     const c = await sb.rpc("company_code", { c: S.cloud.co });
     if (c.data) CODE = c.data;
+    await tfaLoad();
   } catch (e) {}
   R();
 }
@@ -27022,6 +27058,22 @@ async function afterAuth() {
       SES = null;
       return;
     }
+    // 2-step sign-in: nothing opens before the code (section 34)
+    const g = await tfaMe(ss.user.id);
+    if (!g && !(S.cloud.co && S.cloud.uid === ss.user.id)) {
+      SES = null;
+      AUTHED = false;
+      ERR = "authnet";
+      return;
+    }
+    TFAOK = !!g && !g.need;
+    if (g && g.need) {
+      SES = null;
+      AUTHED = false;
+      BOOT = false;
+      tfaAsk(ss.user.id, g.end);
+      return;
+    }
     if (S.cloud.co && S.cloud.co !== m.company_id) {
       try {
         localStorage.setItem(KEY + "-prev", JSON.stringify(S));
@@ -27058,6 +27110,22 @@ async function sync() {
   }
   SYN = true;
   SYNT = Date.now();
+  // opened without internet: is the 2-step code still to be typed? Nothing is read or sent before the server says no
+  if (!TFAOK) {
+    const g = await tfaMe(SES.uid);
+    if (!g || g.need || !SES) {
+      SYN = false;
+      setSy("✈");
+      updSt();
+      if (g && g.need && SES) {
+        const u = SES.uid;
+        SES = null;
+        tfaAsk(u, g.end);
+      }
+      return;
+    }
+    TFAOK = true;
+  }
   SERR = "";
   setSy("☁ …");
   updSt();
@@ -39727,6 +39795,308 @@ function grApply(d, h) {
 }
 
 // ============================================================================
+// 34. 2-step sign-in: a code by SMS after the password; stands before 27, like 28 to 33
+// ============================================================================
+// Off for a company until an admin switches it on (Réglages > Utilisateurs). The server decides (tfa_in): without the
+// code it shows no record and refuses every change, whatever this page does. TFA = the code page, TFAOK = this sign-in
+// is let in (asked again after opening without internet), TFS = the admin's card.
+Object.assign(L.fr, {
+  tfa_h: "Code de vérification",
+  tfa_sent: "Nous avons envoyé un code par SMS au numéro qui finit par {e}.",
+  tfa_ing: "Envoi du code par SMS au numéro qui finit par {e}…",
+  tfa_to: "Un code est demandé pour le numéro qui finit par {e}.",
+  tfa_nono:
+    "Aucun numéro de téléphone n’est enregistré pour votre compte. Demandez un code à un administrateur.",
+  tfa_code: "Code à 6 chiffres",
+  tfa_keep: "Ne plus demander de code sur cet appareil pendant 90 jours",
+  tfa_ok: "Valider",
+  tfa_again: "Renvoyer le code",
+  tfa_help: "Pas de SMS ? Un administrateur peut vous donner un code : Réglages › Équipe.",
+  tfa_bad: "Code incorrect. Vérifiez le dernier SMS reçu.",
+  tfa_old: "Ce code n’est plus valable. Demandez-en un nouveau.",
+  tfa_wait: "Attendez une minute avant de demander un autre code.",
+  tfa_many: "Trop de codes demandés. Réessayez plus tard, ou demandez un code à un administrateur.",
+  tfa_send: "Le SMS n’est pas parti. Réessayez, ou demandez un code à un administrateur.",
+  tfa_phone: "Enregistrez d’abord votre numéro.",
+  tfa_no: "L’envoi du code a été refusé. Reconnectez-vous, puis réessayez.",
+  tfa_t: "Connexion en 2 étapes",
+  tfa_d:
+    "Après le mot de passe, chaque personne tape un code reçu par SMS. Il n’est demandé qu’à la connexion, et plus pendant 90 jours sur un appareil mémorisé.",
+  tfa_on: "Activée",
+  tfa_off: "Désactivée",
+  tfa_s1: "1. Le numéro de chaque personne",
+  tfa_s1d:
+    "Pour un compte partagé, comme celui du bar, mettez le numéro d’un responsable joignable pendant le service.",
+  tfa_ph: "620 00 00 00",
+  tfa_save: "Enregistrer les numéros",
+  tfa_pbad: "Numéro incorrect pour {n} : 9 chiffres, commençant par 6.",
+  tfa_pon: "{n} doit garder un numéro tant que la connexion en 2 étapes est activée.",
+  tfa_s2: "2. Essayer sur votre téléphone",
+  tfa_s2d: "Recevez un vrai code sur votre numéro avant d’activer, pour être sûr que les SMS arrivent.",
+  tfa_try: "M’envoyer un code",
+  tfa_tried: "✓ Votre numéro reçoit bien les codes.",
+  tfa_s3: "3. Activer",
+  tfa_s3d: "Les appareils déjà connectés le restent. Le code sera demandé à la prochaine connexion.",
+  tfa_go: "Activer la connexion en 2 étapes",
+  tfa_stop: "Désactiver",
+  tfa_stop2: "Toucher encore pour désactiver",
+  tfa_miss: "Il manque le numéro d’au moins une personne.",
+  tfa_test: "Recevez d’abord un code sur votre propre numéro (étape 2).",
+  tfa_give: "Donner un code",
+  tfa_gave:
+    "Code pour {n} : {c}. Dites-le uniquement à cette personne. Il marche une fois, pendant 15 minutes.",
+});
+Object.assign(L.en, {
+  tfa_h: "Verification code",
+  tfa_sent: "We sent a code by SMS to the number ending in {e}.",
+  tfa_ing: "Sending the code by SMS to the number ending in {e}…",
+  tfa_to: "A code is needed for the number ending in {e}.",
+  tfa_nono: "No phone number is saved for your account. Ask an admin for a code.",
+  tfa_code: "6-digit code",
+  tfa_keep: "Don’t ask for a code on this device for 90 days",
+  tfa_ok: "Confirm",
+  tfa_again: "Send the code again",
+  tfa_help: "No SMS? An admin can give you a code: Settings › Team.",
+  tfa_bad: "Wrong code. Check the last SMS you received.",
+  tfa_old: "This code no longer works. Ask for a new one.",
+  tfa_wait: "Wait one minute before asking for another code.",
+  tfa_many: "Too many codes requested. Try again later, or ask an admin for a code.",
+  tfa_send: "The SMS was not sent. Try again, or ask an admin for a code.",
+  tfa_phone: "Save your number first.",
+  tfa_no: "Sending the code was refused. Sign in again, then retry.",
+  tfa_t: "2-step sign-in",
+  tfa_d:
+    "After the password, each person types a code received by SMS. It is only asked when signing in, and not again for 90 days on a remembered device.",
+  tfa_on: "On",
+  tfa_off: "Off",
+  tfa_s1: "1. Each person’s number",
+  tfa_s1d:
+    "For a shared account, like the bar’s, use the number of a manager who can be reached during service.",
+  tfa_ph: "620 00 00 00",
+  tfa_save: "Save the numbers",
+  tfa_pbad: "Wrong number for {n}: 9 digits, starting with 6.",
+  tfa_pon: "{n} must keep a number while 2-step sign-in is on.",
+  tfa_s2: "2. Try it on your phone",
+  tfa_s2d: "Receive a real code on your number before switching on, to be sure the SMS arrive.",
+  tfa_try: "Send me a code",
+  tfa_tried: "✓ Your number receives the codes.",
+  tfa_s3: "3. Switch on",
+  tfa_s3d: "Devices already signed in stay signed in. The code will be asked at the next sign-in.",
+  tfa_go: "Switch on 2-step sign-in",
+  tfa_stop: "Switch off",
+  tfa_stop2: "Tap again to switch off",
+  tfa_miss: "At least one person has no number yet.",
+  tfa_test: "First receive a code on your own number (step 2).",
+  tfa_give: "Give a code",
+  tfa_gave: "Code for {n}: {c}. Tell it only to this person. It works once, for 15 minutes.",
+});
+let TFA = null,
+  TFAOK = false,
+  TFS = null;
+const tfaK = (uid) => KEY + "-tfa-" + uid,
+  tfaFmt = (p) =>
+    String(p || "")
+      .replace(/^224/, "")
+      .replace(/^(\d{3})(\d\d)(\d\d)(\d\d)$/, "$1 $2 $3 $4");
+// Is a code needed for this sign-in? null = the server could not be asked. A server without the migration never asks.
+async function tfaMe(uid) {
+  try {
+    let dev = null;
+    try {
+      dev = localStorage.getItem(tfaK(uid));
+    } catch (e) {}
+    const r = await sb.rpc("tfa_me", { dev });
+    if (r.error) return r.error.code === "PGRST202" ? { need: false } : null;
+    return r.data;
+  } catch (e) {
+    return null;
+  }
+}
+// Asks the server to send the SMS; gives "" when it left, else the reason
+async function tfaSend() {
+  try {
+    const r = await sb.functions.invoke("tfa-send", { body: { lang: S.cfg.lang } });
+    if (r.data && r.data.ok) return "";
+    return (
+      (r.data && r.data.err) || (r.error && r.error.context && r.error.context.status === 401 ? "no" : "send")
+    );
+  } catch (e) {
+    return "send";
+  }
+}
+async function tfaAsk(uid, end) {
+  TFA = { uid, end, c: "", st: end ? "ing" : "" };
+  ERR = "";
+  if (!end) return;
+  R();
+  const me = TFA,
+    er = await tfaSend();
+  if (TFA !== me) return;
+  // one was sent less than a minute ago (the page was opened again): it still works
+  TFA.st = !er || er === "wait" ? "sent" : "to";
+  ERR = er && er !== "wait" ? "tfa_" + er : "";
+  R();
+}
+// What is typed is checked by the server; "" when right. keep = remember this device
+async function tfaTry(code, keep, uid) {
+  try {
+    const r = await sb.rpc("tfa_check", { code, keep: !!keep });
+    if (r.error) return "authnet";
+    if (!r.data.ok) return "tfa_" + r.data.err;
+    if (r.data.dev)
+      try {
+        localStorage.setItem(tfaK(uid), r.data.dev);
+      } catch (e) {}
+    return "";
+  } catch (e) {
+    return "authnet";
+  }
+}
+const tfaBox = (c) =>
+  `<label>${t("tfa_code")}</label><input id="tfac" class="tfac" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${esc(c || "")}">`;
+function vTfa() {
+  const e = TFA.end;
+  return `<div class="card"><b>${t("tfa_h")}</b><p>${e ? t("tfa_" + TFA.st).replace("{e}", `<b>${esc(e)}</b>`) : t("tfa_nono")}</p>${tfaBox(TFA.c)}<label class="tfak"><input type="checkbox" id="tfak"${TFA.nk ? "" : " checked"}> <span>${t("tfa_keep")}</span></label>${errh()}<button class="btn" data-a="tfaok">${t("tfa_ok")}</button>${e ? `<button class="btn s" data-a="tfaag"${TFA.st === "ing" ? " disabled" : ""}>${t("tfa_again")}</button><p class="mut">${t("tfa_help")}</p>` : ""}<button class="btn s" data-a="tfabk">${t("back")}</button></div>`;
+}
+// The admin's card. TFS: on, l = numbers by person, e = typed and not saved yet, try = a trial code was sent
+async function tfaLoad() {
+  if (!SES || SES.role !== "admin" || subRO()) return;
+  const r = await sb.rpc("tfa_list");
+  if (r.error) {
+    if (r.error.code === "PGRST202") TFS = null;
+    return;
+  }
+  const l = {};
+  r.data.l.forEach((z) => (l[z.u] = z));
+  TFS = Object.assign(TFS || { e: {} }, { on: r.data.on, l });
+}
+function tfaCard() {
+  if (!TFS || !SES || SES.role !== "admin" || !MEM.length) return "";
+  const me = TFS.l[SES.uid],
+    msg = (k) => (TFS.at === k && TFS.m ? `<p class="${TFS.er ? "err" : "tfam"}">${TFS.m}</p>` : "");
+  return (
+    `<div class="card"><b>${t("tfa_t")}</b> <span class="bdg ${TFS.on ? "p" : "e"}">${t(TFS.on ? "tfa_on" : "tfa_off")}</span><p class="mut">${t("tfa_d")}</p>` +
+    `<p><b>${t("tfa_s1")}</b></p><p class="mut">${t("tfa_s1d")}</p>` +
+    MEM.map((m) => {
+      const z = TFS.l[m.user_id],
+        v = m.user_id in TFS.e ? TFS.e[m.user_id] : z ? tfaFmt(z.p) : "";
+      return `<div class="tfar"><label for="tfp${esc(m.user_id)}">${esc(m.name)}${z && z.ok ? " ✓" : ""}</label><input id="tfp${esc(m.user_id)}" data-tfp="${esc(m.user_id)}" type="tel" inputmode="tel" autocomplete="off" placeholder="${t("tfa_ph")}" value="${esc(v)}">${TFS.on && m.user_id !== SES.uid ? `<button class="btn s" data-a="tfagv" data-u="${esc(m.user_id)}">${t("tfa_give")}</button>` : ""}</div>`;
+    }).join("") +
+    msg(1) +
+    `<button class="btn s" data-a="tfasv">${t("tfa_save")}</button>` +
+    (TFS.on
+      ? msg(3) + `<button class="btn s" data-a="tfaof">${t(TFS.cf ? "tfa_stop2" : "tfa_stop")}</button>`
+      : `<p style="margin-top:16px"><b>${t("tfa_s2")}</b></p>${
+          me && me.ok
+            ? `<p>${t("tfa_tried")}</p>`
+            : `<p class="mut">${t("tfa_s2d")}</p>${TFS.try ? `<p>${t("tfa_sent").replace("{e}", esc(String(me ? me.p : "").slice(-4)))}</p>${tfaBox(TFS.c)}` : ""}${msg(2)}${TFS.try ? `<button class="btn" data-a="tfatk">${t("tfa_ok")}</button>` : ""}<button class="btn s" data-a="tfatr"${TFS.bz ? " disabled" : ""}>${t(TFS.try ? "tfa_again" : "tfa_try")}</button>`
+        }<p style="margin-top:16px"><b>${t("tfa_s3")}</b></p><p class="mut">${t("tfa_s3d")}</p>${msg(3)}<button class="btn" data-a="tfago">${t("tfa_go")}</button>`) +
+    `</div>`
+  );
+}
+async function tfaClick(a, b) {
+  const say = (at, m, er) => Object.assign(TFS, { at, m, er: er ? 1 : 0 });
+  if (a === "tfabk") {
+    try {
+      await sb.auth.signOut({ scope: "local" });
+    } catch (e) {}
+    TFA = null;
+    ERR = "";
+  } else if (TFA && a === "tfaag") {
+    TFA.st = "ing";
+    ERR = "";
+    R();
+    const me = TFA,
+      er = await tfaSend();
+    if (TFA !== me) return;
+    TFA.st = er && er !== "wait" ? "to" : "sent";
+    ERR = er ? "tfa_" + er : "";
+  } else if (TFA && a === "tfaok") {
+    if (TFA.bz) return;
+    TFA.bz = 1;
+    TFA.nk = !$("tfak").checked;
+    const er = await tfaTry($("tfac").value, !TFA.nk, TFA.uid);
+    if (!TFA) return;
+    TFA.bz = 0;
+    ERR = er;
+    if (!er) {
+      TFA = null;
+      BOOT = true;
+      R();
+      await afterAuth();
+      if (!SES && !AUTHED && !TFA) ERR = "authlost";
+    }
+  } else if (!TFS || !SES || SES.role !== "admin") return;
+  else if (a === "tfasv") {
+    let m = "";
+    for (const [u, v] of Object.entries(TFS.e)) {
+      const n = (MEM.find((z) => z.user_id === u) || {}).name || "",
+        r = await sb.rpc("tfa_phone", { uid: u, phone: v });
+      if (r.error) m = t("fail");
+      else if (r.data !== "ok") m = t(r.data === "on" ? "tfa_pon" : "tfa_pbad").replace("{n}", () => esc(n));
+      else delete TFS.e[u];
+      if (m) break;
+    }
+    await tfaLoad();
+    say(1, m || "✓ " + t("saved"), !!m);
+    if (!(TFS.l[SES.uid] && !TFS.l[SES.uid].ok)) TFS.try = 0;
+  } else if (a === "tfatr") {
+    TFS.bz = 1;
+    R();
+    const er = SES.uid in TFS.e ? "phone" : await tfaSend();
+    TFS.bz = 0;
+    if (!er || er === "wait") TFS.try = 1;
+    say(2, er ? t("tfa_" + er) : "", 1);
+  } else if (a === "tfatk") {
+    const er = await tfaTry($("tfac").value, 0, SES.uid);
+    if (!er) {
+      TFS.try = 0;
+      TFS.c = "";
+      await tfaLoad();
+    }
+    say(2, er ? t(er) : "", 1);
+  } else if (a === "tfago") {
+    const r = await sb.rpc("tfa_switch", { onoff: true }),
+      k = r.error ? "fail" : { phones: "tfa_miss", test: "tfa_test" }[r.data];
+    await tfaLoad();
+    say(3, k ? t(k) : "", 1);
+  } else if (a === "tfaof") {
+    if (!TFS.cf) TFS.cf = 1;
+    else {
+      TFS.cf = 0;
+      const r = await sb.rpc("tfa_switch", { onoff: false });
+      await tfaLoad();
+      say(3, r.error ? t("fail") : "", 1);
+    }
+  } else if (a === "tfagv") {
+    const n = (MEM.find((z) => z.user_id === b.dataset.u) || {}).name || "",
+      r = await sb.rpc("tfa_give", { uid: b.dataset.u });
+    say(
+      1,
+      r.error
+        ? t("fail")
+        : t("tfa_gave")
+            .replace("{n}", () => esc(n))
+            .replace("{c}", `<b class="tfag">${esc(r.data)}</b>`),
+      r.error,
+    );
+  }
+  R();
+}
+// kept as they are typed: a redraw must not lose them
+document.addEventListener("input", (e) => {
+  const d = e.target;
+  if (d.id === "tfac") TFA ? (TFA.c = d.value) : TFS && (TFS.c = d.value);
+  if (d.dataset && d.dataset.tfp && TFS) TFS.e[d.dataset.tfp] = d.value;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.target.id !== "tfac") return;
+  e.preventDefault();
+  const b = document.querySelector(TFA ? '[data-a="tfaok"]' : '[data-a="tfatk"]');
+  if (b) b.click();
+});
+
+// ============================================================================
 // 27. Search, account menu, light or dark, charts (v111); stands here so that it exists at the first drawing
 // ============================================================================
 // Buttons of this section carry data-ui (they change nothing in the data); the app's own actions stay data-a (24).
@@ -40716,6 +41086,10 @@ document.addEventListener("click", async (e) => {
     i = +b.dataset.i,
     x = tab();
   if (CFM && a !== "close" && a !== "del" && a !== "cfmx" && a !== "ivgo" && a !== "bkigo") CFM = null;
+  if (a.startsWith("tfa")) {
+    await tfaClick(a, b);
+    return;
+  }
   if (a.startsWith("gr")) {
     if (grClick(a, b)) R();
     return;
@@ -42430,7 +42804,7 @@ document.addEventListener("click", async (e) => {
         R();
         await afterAuth();
         // never back to an empty sign-in page without a word
-        if (!SES && !AUTHED) ERR = "authlost";
+        if (!SES && !AUTHED && !TFA && !ERR) ERR = "authlost";
       }
     }
   } else if (a === "cc" || a === "jc") {
@@ -42504,6 +42878,8 @@ document.addEventListener("click", async (e) => {
       } catch (e) {}
     AUTHED = false;
     SES = null;
+    TFS = null;
+    TFAOK = false;
     V = "tabs";
     ERR = "";
     $("rc").style.display = "none";

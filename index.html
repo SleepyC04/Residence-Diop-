@@ -40393,14 +40393,14 @@ const nyRay = (x, y, r, c) =>
 function nyShow() {
   const on = nyOn(),
     home = !SES ? V !== "wiz" : ["tabs", "cgday"].includes(V) || (isRm() && V === "res"),
-    card = on && home && !NYX && !(SES && nyGet("x")),
+    card = on && home && !NYX && !nyGet("x"),
     k = [on, card, S.cfg.lang, SES ? S.cfg.name : "", inCig()].join("|");
   if (k !== NYK) {
     NYK = k;
     $("nyg").hidden = !on;
     $("ny").hidden = !card;
     $("ny").innerHTML = card
-      ? `<div class="nyc${SES && inCig() ? " cg" : ""}"><svg class="nyf" viewBox="0 0 300 92" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${nyRay(238, 34, 25, "#ffd166")}${nyRay(172, 58, 20, "#ff8a7a")}${nyRay(274, 72, 16, "#8fe3b6")}</svg><button class="nyb" data-ui="ny"><span><b>${t("ny_t")} <i>2027</i></b><small>${SES && S.cfg.name ? t("ny_s").replace("{n}", () => esc(S.cfg.name)) : t("ny_0")}</small></span></button>${SES ? `<button class="nyx" data-ui="nyx" aria-label="${t("ny_x")}">✕</button>` : ""}</div>`
+      ? `<div class="nyc${SES && inCig() ? " cg" : ""}"><svg class="nyf" viewBox="0 0 300 92" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${nyRay(238, 34, 25, "#ffd166")}${nyRay(172, 58, 20, "#ff8a7a")}${nyRay(274, 72, 16, "#8fe3b6")}</svg><button class="nyb" data-ui="ny"><span><b>${t("ny_t")} <i>2027</i></b><small>${SES && S.cfg.name ? t("ny_s").replace("{n}", () => esc(S.cfg.name)) : t("ny_0")}</small></span></button><button class="nyx" data-ui="nyx" aria-label="${t("ny_x")}">✕</button></div>`
       : "";
   }
   // as wide as the page under it
@@ -40538,6 +40538,7 @@ document.addEventListener("click", (e) => {
   if (a === "nyx") {
     NYX = true;
     nySet("x");
+    if ($("nyv")) $("nyv").remove();
     return nyShow();
   }
   if (a === "gnmore") gnMore();

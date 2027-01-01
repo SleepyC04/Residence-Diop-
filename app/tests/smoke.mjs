@@ -140,11 +140,13 @@ try {
 
   await js("void doPrint()");
   ok("Print opens Android's print screen", await until(() => /print/i.test(top())), top());
+  await wait(2500);
   sh("input keyevent 4");
   await until(() => top().includes(ID));
 
   await js(`void natShare(new Blob(["%PDF-1.4"], { type: "application/pdf" }), "essai.pdf").catch(() => {})`);
   ok("a PDF opens the share menu", await until(() => /chooser|resolver|intentresolver/i.test(top())), top());
+  await wait(2500);
   sh("input keyevent 4");
   ok("back to Colony after sharing", await until(() => top().includes(ID)), top());
 

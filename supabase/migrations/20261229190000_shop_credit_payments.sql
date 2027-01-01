@@ -1,5 +1,5 @@
 -- Payments on goods sold on credit (kind 'crp'), for shops: the seller can record them.
--- NOT APPLIED YET: to apply only with the owner's OK, before the version that has shops goes live.
+-- Applied for v150 (31/12/2026), with the owner's OK.
 --
 -- A receipt can only be changed by an admin, and that stays. A payment on a credit is a record of its own, added once
 -- by whoever takes the money. Admins may already write any kind; this lets staff ADD such a payment, in their own name,

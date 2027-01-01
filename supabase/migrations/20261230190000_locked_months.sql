@@ -1,5 +1,5 @@
 -- Finished months of Cigale, kept by the server too (record lock<YYYY-MM> of kind 'exp', data.on = 1).
--- NOT APPLIED YET: to apply only with the owner's OK.
+-- Applied for v150 (31/12/2026), with the owner's OK.
 --
 -- Before, only the app refused to change a finished month: a device that was offline when the month was locked could
 -- still send a change to it. Now the server refuses, for every device and tool:

@@ -1,5 +1,5 @@
 -- What the goods cost (kind 'kpc'), for shops: the seller can't read it, whatever the device or the tool used.
--- NOT APPLIED YET: to apply only with the owner's OK, before the version that has shops goes live.
+-- Applied for v150 (31/12/2026), with the owner's OK.
 --
 -- Products (prd) and stock movements (stk) are read by every member: the seller needs names, selling prices and
 -- quantities. Their buying prices, transport and VAT are in records of their own, kind 'kpc', that only admins, the

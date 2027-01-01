@@ -1,5 +1,5 @@
 -- Clients (kind 'cli') and quotes (kind 'quo'), for companies in services and trade.
--- NOT APPLIED YET: to apply only with the owner's OK, before the version that has them goes live.
+-- Applied for v150 (31/12/2026), with the owner's OK.
 --
 -- Admins may already write any kind. This lets staff add and change clients and quotes too, exactly as they already do
 -- for bills and bookings. Nothing else changes: the bar, rooms, accountant and viewer roles write neither (bar and

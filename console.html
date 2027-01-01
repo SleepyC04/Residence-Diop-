@@ -466,7 +466,7 @@ const L = {
     cf_fix: "Confirmer la nouvelle fin",
     cf_tabn: "Confirmer les tablettes",
     cf_cg: "Confirmer Cigale",
-    cf_gr: "Confirmer Grenier",
+    cf_gr: "Confirmer Grnier",
     cf_del: "Supprimer définitivement ?",
     cf_delm: "Supprimer ces entreprises définitivement ?",
     cf_delmx: "Tout ce que contiennent ces entreprises sera effacé. Impossible d’annuler.",
@@ -496,11 +496,13 @@ const L = {
     cg_off: "Cigale désactivée.",
     cg_b_on: "Activer Cigale",
     cg_b_off: "Désactiver Cigale",
-    gr_t: "Grenier",
-    gr_on: "Grenier activé. Boutique : les produits et le stock passent dans Grenier. Hôtel : stock de la cuisine en plus.",
-    gr_off: "Grenier désactivé.",
-    gr_b_on: "Activer Grenier",
-    gr_b_off: "Désactiver Grenier",
+    gr_t: "Grnier",
+    gr_soon: "Bientôt : annoncé dans l’application, pas encore utilisable.",
+    gr_on:
+      "Grnier activé. Boutique : les produits et le stock passent dans Grnier. Hôtel : stock de la cuisine en plus.",
+    gr_off: "Grnier désactivé.",
+    gr_b_on: "Activer Grnier",
+    gr_b_off: "Désactiver Grnier",
     del_t: "Supprimer l’entreprise",
     del_d:
       "Efface l’entreprise, ses notes, reçus et réglages. Les comptes des personnes restent. Tapez le nom exact pour confirmer.",
@@ -514,7 +516,7 @@ const L = {
     staff: "Employé",
     bar: "Bar",
     barsup: "Superviseur bar",
-    store: "Magasin (Grenier)",
+    store: "Magasin (Grnier)",
     accountant: "Comptable",
   },
   en: {
@@ -585,12 +587,13 @@ const L = {
     cf_fix: "Confirm the new end",
     cf_tabn: "Confirm the tablets",
     cf_cg: "Confirm Cigale",
-    cf_gr: "Confirm Grenier",
+    cf_gr: "Confirm Grnier",
     cf_del: "Delete for good?",
     cf_delm: "Delete these businesses for good?",
     cf_delmx: "Everything in these businesses will be erased. This can't be undone.",
     cf_pdel: "Delete this payment?",
-    cf_pdelx: "The line will be erased from the history. If it is the latest payment, the end date goes back to the one before.",
+    cf_pdelx:
+      "The line will be erased from the history. If it is the latest payment, the end date goes back to the one before.",
     pdel_b: "Delete the payment",
     pdel_ok: "Payment deleted.",
     selc: "%n selected",
@@ -614,11 +617,12 @@ const L = {
     cg_off: "Cigale switched off.",
     cg_b_on: "Switch Cigale on",
     cg_b_off: "Switch Cigale off",
-    gr_t: "Grenier",
-    gr_on: "Grenier is on. Shop: products and stock move to Grenier. Hotel: adds the kitchen’s stock.",
-    gr_off: "Grenier switched off.",
-    gr_b_on: "Switch Grenier on",
-    gr_b_off: "Switch Grenier off",
+    gr_t: "Grnier",
+    gr_soon: "Coming soon: announced in the app, not usable yet.",
+    gr_on: "Grnier is on. Shop: products and stock move to Grnier. Hotel: adds the kitchen’s stock.",
+    gr_off: "Grnier switched off.",
+    gr_b_on: "Switch Grnier on",
+    gr_b_off: "Switch Grnier off",
     del_t: "Delete the business",
     del_d:
       "Erases the business, its bills, receipts and settings. People's accounts stay. Type the exact name to confirm.",
@@ -632,7 +636,7 @@ const L = {
     staff: "Staff",
     bar: "Bar",
     barsup: "Bar supervisor",
-    store: "Storekeeper (Grenier)",
+    store: "Storekeeper (Grnier)",
     accountant: "Accountant",
   },
 };
@@ -763,7 +767,7 @@ function vList() {
       ? list
           .map((c) => {
             const s = st(c);
-            return `<tr class="co" data-a="open" data-id="${c.id}">${c.id === RD ? '<td class="ck"></td>' : `<td class="ck" data-a="pick" data-id="${c.id}"><input type="checkbox"${SEL.has(c.id) ? " checked" : ""}></td>`}<td><b>${esc(c.name)}</b><br><span class="code mut">${esc(c.code)}</span>${(c.addons || []).includes("cigale") ? ' <span class="bdg grace">Cigale</span>' : ""}${(c.addons || []).includes("grenier") ? ' <span class="bdg grace">Grenier</span>' : ""}${c.tablets ? ` <span class="bdg paid">${c.tablets} ${t("tab1")}</span>` : ""}</td><td>${bdg(s)}</td><td>${dl(s.end)}</td><td class="r hide-s">${c.members}</td><td class="hide-s">${dt(c.last_at)}</td><td class="r hide-s">${nn(c.paid_total)} GNF</td></tr>`;
+            return `<tr class="co" data-a="open" data-id="${c.id}">${c.id === RD ? '<td class="ck"></td>' : `<td class="ck" data-a="pick" data-id="${c.id}"><input type="checkbox"${SEL.has(c.id) ? " checked" : ""}></td>`}<td><b>${esc(c.name)}</b><br><span class="code mut">${esc(c.code)}</span>${(c.addons || []).includes("cigale") ? ' <span class="bdg grace">Cigale</span>' : ""}${(c.addons || []).includes("grenier") ? ' <span class="bdg grace">Grnier</span>' : ""}${c.tablets ? ` <span class="bdg paid">${c.tablets} ${t("tab1")}</span>` : ""}</td><td>${bdg(s)}</td><td>${dl(s.end)}</td><td class="r hide-s">${c.members}</td><td class="hide-s">${dt(c.last_at)}</td><td class="r hide-s">${nn(c.paid_total)} GNF</td></tr>`;
           })
           .join("")
       : `<tr><td colspan="7" class="mut">${t("none")}</td></tr>`) +
@@ -778,7 +782,6 @@ function vCo() {
   }
   const s = st(c),
     cg = (c.addons || []).includes("cigale"),
-    gr = (c.addons || []).includes("grenier"),
     d = DET || { members: [], payments: [] };
   return (
     `<button class="back" data-a="back">${t("back")}</button>` +
@@ -793,10 +796,10 @@ function vCo() {
     `<div class="card"><b>${t("free_t")}</b><p class="mut">${t("free_d")}</p><input id="fd" type="date" value="${c.trial_until || plus(iso(new Date()), 14)}"><div class="acts"><button class="btn s" data-a="free">${t("save")}</button></div></div>` +
     // fix paid date
     `<div class="card"><b>${t("fix_t")}</b><p class="mut">${t("fix_d")}</p><input id="xd" type="date" value="${c.paid_until || ""}"><div class="acts"><button class="btn s" data-a="fix">${t("save")}</button></div></div>` +
-    // Cigale
+    // Cigale; Grnier has no switch while it is "coming soon" in the app (GRREL in index.html, texts gr_on to gr_b_off kept)
     `<div class="card"><b>${t("tabs_t")}</b><p class="mut">${t("tabs_x")}</p><input id="tn" type="number" min="0" step="1" value="${c.tablets || 0}"><div class="acts"><button class="btn s" data-a="tabn">${t("save")}</button></div></div>` +
     `<div class="card"><b>${t("cg_t")}</b><p class="mut">${cg ? t("cg_on") : t("cg_off")}</p><button class="btn s" data-a="cg">${cg ? t("cg_b_off") : t("cg_b_on")}</button></div>` +
-    `<div class="card"><b>${t("gr_t")}</b><p class="mut">${gr ? t("gr_on") : t("gr_off")}</p><button class="btn s" data-a="gr">${gr ? t("gr_b_off") : t("gr_b_on")}</button></div>` +
+    `<div class="card"><b>${t("gr_t")}</b><p class="mut">${t("gr_soon")}</p></div>` +
     `</div><div>` +
     `<div class="card"><b>${t("people")}</b>${
       DET
@@ -888,7 +891,10 @@ document.addEventListener("click", async (e) => {
     const cs = COS.filter((c) => SEL.has(c.id) && c.id !== RD);
     if (!cs.length) return;
     return ask(
-      cs.map((c) => [c.name, `${c.docs} ${t("docs").toLowerCase()} · ${c.members} ${t("ppl").toLowerCase()}`]),
+      cs.map((c) => [
+        c.name,
+        `${c.docs} ${t("docs").toLowerCase()} · ${c.members} ${t("ppl").toLowerCase()}`,
+      ]),
       { ids: cs.map((c) => c.id) },
     );
   }

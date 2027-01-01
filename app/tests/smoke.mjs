@@ -182,6 +182,7 @@ try {
   await wait(4000);
   await attach();
   await js(`Capacitor.Plugins.WebView.persistServerBasePath().then(() => 1)`);
+  await wait(3000); // Android writes it to the disk a moment later
   const state = () =>
     js(
       `Capacitor.Plugins.WebView.getServerBasePath().then((r) => { let v; try { v = APPV } catch (e) { v = String(e) } return [v, r.path] })`

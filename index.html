@@ -8651,8 +8651,13 @@ Object.assign(L.fr, {
   baronly: "Bar seulement",
   barsup: "Superviseur bar",
   suphelp:
-    "« Superviseur bar » : comme « Bar seulement », et peut en plus retirer un article d’une note encore ouverte (saisi deux fois, par exemple). Chaque retrait est gardé avec le nom, l’heure et l’article, dans Suppressions (corbeille). Ni réglages, ni Cigale, ni prix, ni paiements retirés.",
+    "« Superviseur bar » : comme « Bar seulement », et peut en plus corriger les notes et les reçus de la journée en cours : retirer un article ou un paiement d’une note ouverte, changer les quantités et les paiements d’un reçu déjà clôturé (motif obligatoire). Rien d’avant la journée en cours. Chaque correction est gardée avec le nom et l’heure. Ni réglages, ni Cigale, ni nuits, ni prix, ni annulation de reçu.",
   rmv: "Retiré",
+  rmp: "paiement",
+  rmp1: "Retirer le paiement",
+  rcd_t: "Reçus corrigés",
+  rcd_h: "Seuls les reçus de la journée en cours peuvent être corrigés ici.",
+  rcd_was: "Total avant",
   rmv1: "Retirer un",
   barfull: "Accès complet",
   barhelp:
@@ -8734,8 +8739,13 @@ Object.assign(L.en, {
   baronly: "Bar only",
   barsup: "Bar supervisor",
   suphelp:
-    "“Bar supervisor”: same as “Bar only”, and can also take an item off a bill that is still open (entered twice, for example). Each one is kept with the name, the time and the item, in Deletions (trash). No settings, no Cigale, no prices, no payments removed.",
+    "“Bar supervisor”: same as “Bar only”, and can also correct the bills and receipts of the day in progress: take an item or a payment off an open bill, change the quantities and payments of a receipt already closed (reason required). Nothing from before the day in progress. Each correction is kept with the name and the time. No settings, no Cigale, no nights, no prices, no voiding.",
   rmv: "Removed",
+  rmp: "payment",
+  rmp1: "Remove the payment",
+  rcd_t: "Corrected receipts",
+  rcd_h: "Only receipts of the day in progress can be corrected here.",
+  rcd_was: "Total before",
   rmv1: "Remove one",
   barfull: "Full access",
   barhelp: "“Bar only”: this person only sees the bar/counter and the printable report (no Excel export).",
@@ -9953,7 +9963,7 @@ Object.assign(L.en, {
 // 3. Version, small helpers, login and roles
 // ============================================================================
 // Release: raise APPV here and "v" in version.json together, in the same commit
-const APPV = 152;
+const APPV = 153;
 // Services and trade: the same screens with a company's words. LSV has the texts written for it; in the others, "note"
 // and "menu" (a hotel's words) are replaced, except in SVKP where "note" is a remark.
 const LSV = {
@@ -10299,15 +10309,51 @@ const isBar = () =>
   (SES.role === "bar" || SES.role === "barsup" || (S.cfg.barIds || []).includes(SES.uid));
 // "Superviseur bar" (v140, role barsup): the bar's access (isBar is true too), plus taking an item off a bill still open.
 // Each one taken off is written on the bill (x.rmv: {id, at, by, l}); the server copies it to the deletions list
-// (trash) and refuses an item taken off without it. Payments, prices and closed receipts stay out of reach.
+// (trash) and refuses an item taken off without it.
+// Since v153 (Ken: "any invoice, closed ones too, but only for the day, nothing prior to today"): also a payment taken
+// off an open bill (x.rmp: {id, at, by, y}), and correcting a receipt of the day being worked (quantities, payments,
+// with a reason). Everything dated before wday() is out of reach, and so are nights, late checkouts, purchases for the
+// client, deposits, prices and cancelling a receipt. The server checks the same (docs_guard, docs_sup_rec).
 const isSup = () => !!SES && SES.role === "barsup" && !subRO();
 // what a supervisor may take off: an order, never a night, a late checkout or a purchase made for the client
-const supRm = (l) => isSup() && !!l && !l.rm && !l.lco && !l.db;
+const supRm = (l) => isSup() && !!l && !l.rm && !l.lco && !l.db && !l.tour && !(l.d && l.d < wday());
+const supPay = (p, v) =>
+  isSup() && !!p && !p.dp && !p.cr && !p.iv && p.m !== "assoc" && p.a >= 0 && payDay(p, v) >= wday();
+const supRc = (r) =>
+  isSup() && !!r && !!r.no && !r.void && !r.pf && !r.dpc && recIso(r) >= wday() && !isClosed(recIso(r));
+// who may correct this receipt: an admin any of them, a supervisor those of the day
+const supDay = (r) => isSup() && !!r && recIso(r) >= wday();
+// the buttons of the correction page, and what each may touch: an order or a payment of the day
+const SUPE = ["ed", "ecan", "em", "ep", "erp", "eap", "esv"],
+  supEd = (a, i) => {
+    if (a === "ecan") return true;
+    if (a === "ed") return supRc(CURR);
+    const r = ER && ER.mode === "edit" && S.rec.find((z) => z.no === ER.no);
+    if (!supRc(r)) return a === "esv" && !!ER;
+    if (a === "erp") return !!ER.w.pays[i] && supPay(ER.w.pays[i], r.ts);
+    return a === "em" || a === "ep" ? supRm(ER.w.snap.ls[i]) : true;
+  };
+// what may be typed on it
+const supIn = (d) => {
+  const r = supEd("eap") && S.rec.find((z) => z.no === ER.no),
+    p = r && ER.w.pays[d.epm !== undefined ? d.epm : d.epa];
+  return (
+    !!r &&
+    (d.ef === "reason" ||
+      (r.type === "bar" && (d.ef === "label" || d.ef === "guest")) ||
+      (!!p && supPay(p, r.ts)))
+  );
+};
+const edCan = (r) => !!SES && (SES.role === "admin" ? !subRO() : supRc(r));
 // the items taken off by a supervisor, at the bottom of the bill's orders (on screen only, never printed)
-const rmvH = (x) =>
-  (x.rmv || []).length
-    ? `<div class="mut" style="font-size:12px;margin-top:8px">${x.rmv.map((z) => `<div>${t("rmv")} : ${z.l.q} × ${esc(z.l.n)} · ${dshort(iso(new Date(z.at)))} ${hmT(z.at)} · ${esc(z.by || "?")}</div>`).join("")}</div>`
+const rmvH = (x) => {
+  const l = (x.rmv || [])
+    .map((z) => [z, z.l.q + " × " + z.l.n])
+    .concat((x.rmp || []).map((z) => [z, t("rmp") + " " + t(z.y.m) + " " + nn(z.y.a)]));
+  return l.length
+    ? `<div class="mut" style="font-size:12px;margin-top:8px">${l.map(([z, w]) => `<div>${t("rmv")} : ${esc(w)} · ${dshort(iso(new Date(z.at)))} ${hmT(z.at)} · ${esc(z.by || "?")}</div>`).join("")}</div>`
     : "";
+};
 // "Gestion des chambres" (v88, role rooms): the rooms and the bookings calendar only, no bills, no bar, no money;
 // may add new bookings, never change, check in, cancel or close anything. The server allows exactly this.
 const isRm = () => !!SES && SES.role === "rooms" && !subRO();
@@ -11076,7 +11122,7 @@ function vTabLite(x) {
     bps
       .map(
         (p) =>
-          `<div class="row"><span>${t("sv_paidbar")} · ${payFix(p) ? payFixSel(x, p) : t(p.m)}${payWas(p)} <span class="mut">${hmT(p.ts)}${p.by ? " · " + esc(p.by) : ""}</span></span><span>${f(p.a)}</span></div>`,
+          `<div class="row"><span>${t("sv_paidbar")} · ${payFix(p) ? payFixSel(x, p) : t(p.m)}${payWas(p)} <span class="mut">${hmT(p.ts)}${p.by ? " · " + esc(p.by) : ""}</span></span><span>${f(p.a)}${supPay(p) ? ` <button class="lgb" data-a="rp" data-i="${x.pays.indexOf(p)}" aria-label="${t("rmp1")} ${t(p.m)}">×</button>` : ""}</span></div>`,
       )
       .join("") +
     (bp
@@ -11334,7 +11380,7 @@ function vTab() {
     x.pays
       .map(
         (p, i) =>
-          `<div class="row"><span>${p.dp ? t("dp_t") + " · " : ""}${payFix(p) ? payFixSel(x, p) : esc(payNm(p))}${payWas(p)}${p.vd || p.wd || p.dp ? ` <span class="mut">· ${dshort(p.vd || payDay(p))}</span>` : ""}</span><span>${f(p.a)} ${isBar() ? "" : `<button class="lgb" data-a="rp" data-i="${i}">×</button>`}</span></div>`,
+          `<div class="row"><span>${p.dp ? t("dp_t") + " · " : ""}${payFix(p) ? payFixSel(x, p) : esc(payNm(p))}${payWas(p)}${p.vd || p.wd || p.dp ? ` <span class="mut">· ${dshort(p.vd || payDay(p))}</span>` : ""}</span><span>${f(p.a)} ${isBar() && !supPay(p) ? "" : `<button class="lgb" data-a="rp" data-i="${i}" aria-label="${t("rmp1")} ${esc(payNm(p))}">×</button>`}</span></div>`,
       )
       .join("") +
     `<div class="row"><span>${t("paid")}</span><span>${f(paid)}</span></div><div class="row tot big"><span>${t("left")}</span><span>${f(left)}</span></div>` +
@@ -11532,6 +11578,15 @@ function vIvPay() {
 const clHead = (n) =>
   `<div class="sech"><h2>${t("closed")}</h2>${n === undefined ? "" : `<span class="mut">${n}</span>`}</div>`;
 function vRec() {
+  // a supervisor: the receipts of the day being worked, all kinds, to correct one
+  if (isSup()) {
+    recSort();
+    return (
+      `<div class="pgh"><div class="pgt"><div class="mut">${esc(dlong(wday()))}</div><h1>${t("rec")}</h1></div></div>` +
+      nightBar() +
+      `<p class="mut">${t("rcd_h")}</p><div id="recl">${recRows(recAll(), 1)}</div>`
+    );
+  }
   if (SEL) return vSel();
   recSort();
   // the day being worked: until 03:00 the receipts of the night belong to the day before, like their numbers
@@ -12274,19 +12329,22 @@ function showHtml(h, w, x, wk, nm) {
   document.body.classList.remove("rdp");
   rcBtns();
   const ad = SES && SES.role === "admin" && x && !x.void && !x.pf,
+    ed = (ad && !x.dpc) || supRc(x),
     lc = S.cfg.lang === "fr" ? "fr-FR" : "en-GB";
   if (x && x.void)
     h = `<div class="net" style="justify-content:center;color:#b00020">${t("voidl")}</div>` + h;
   if (x && x.hist && x.hist.length) {
     const q = x.hist[x.hist.length - 1];
     h += `<div style="margin-top:8px;font-size:11px">${t(q.act === "void" ? "voidby" : "editedby")} ${esc(q.by)} · ${new Date(q.ts).toLocaleDateString(lc)}<br>${esc(q.why)}</div>`;
+    if (q.ch && (SES.role === "admin" || isSup()))
+      h += `<div class="no" style="font-size:12px;margin-top:4px">${recCh(q)}</div>`;
   }
   if (x && x.no) h = `<div class="rdonly c"><b>${esc(t("bon_rdh").replace("{rd}", rdTag()))}</b></div>` + h;
   $("rb").innerHTML = h;
   $("rc").querySelector(".p").classList.toggle("wide", !!w);
   $("wab").style.display = x || wk === "menu" ? "" : "none";
   $("dlb").style.display = x || wk === "menu" ? "none" : "";
-  $("edb").style.display = ad && !x.dpc ? "" : "none";
+  $("edb").style.display = ed ? "" : "none";
   $("vdb").style.display = ad ? "" : "none";
   $("ipb").style.display =
     (ad || (cliCan() && x && x.inv)) && (invLeft(x) > 0 || (ad && crOf(x).length)) ? "" : "none";
@@ -21256,6 +21314,7 @@ function vRep() {
     gnRep() +
     dpCard() +
     `<div class="card"><b>${t("closed")} (${d.rs.length})</b><div class="mut" style="font-size:13px;margin-bottom:4px">${perL(RP.from, RP.to, RP.k)}</div>${sumRows(d)}</div>` +
+    corCard(d) +
     sc.list +
     bkCard() +
     `<button class="btn" data-a="rpr">${t("printrep")}</button>${isBar() ? "" : `<button class="btn s" data-a="rex">${t("expx")}</button>`}`
@@ -21524,9 +21583,34 @@ function ecalc(w) {
   });
   return { ls, ht, tva, tot: ht + tva };
 }
+// What a correction changed, kept with it (hist[].ch: [name, quantity before, after]; was: total and payments before)
+const recCh = (q) =>
+  (q.ch || []).map((c) => `${esc(c[0])} : ${c[1]} → ${c[2]}`).join("<br>") +
+  (q.ch && q.ch.length ? "<br>" : "") +
+  `${t("rcd_was")} : ${nn(q.was.tot)} (${(q.was.pays || []).map((p) => t(p.m) + " " + nn(p.a)).join(" + ") || "—"})`;
+// Reports, admins: the receipts of these dates that were corrected, by whom, when and why; a tap opens the receipt
+function corCard(d) {
+  const l =
+    SES && SES.role === "admin" ? d.rs.filter((r) => (r.hist || []).some((q) => q.act === "edit")) : [];
+  return l.length
+    ? `<div class="card"><b>${t("rcd_t")} (${l.length})</b>${l
+        .map(
+          (r) =>
+            `<button class="rli" data-a="ivo" data-no="${esc(r.no)}"><span><b>${esc(recNm(r))}</b><span class="mut">${esc(r.no)}</span>${r.hist
+              .filter((q) => q.act === "edit")
+              .map(
+                (q) =>
+                  `<span class="mut">${esc(q.by)} · ${dshort(iso(new Date(q.ts)))} ${hmT(q.ts)} · ${esc(q.why)} · ${t("rcd_was").toLowerCase()} ${nn(q.was.tot)}</span>`,
+              )
+              .join("")}</span><b class="rr">${f(r.snap.tot)}</b></button>`,
+        )
+        .join("")}</div>`
+    : "";
+}
 function vEdit() {
   const x = ER && S.rec.find((r) => r.no === ER.no);
-  if (!x) {
+  if (!x || !edCan(x)) {
+    ER = null;
     V = "rec";
     return vRec();
   }
@@ -21534,23 +21618,25 @@ function vEdit() {
     return `<button class="btn s" data-a="ecan">${t("back")}</button><div class="card"><b>${t("voidl")} · ${x.no}</b><p class="mut">${t("voidwarn")}</p><label>${t("reason")}</label><input data-ef="reason" value="${esc(ER.reason)}"><button class="btn" style="background:var(--rd)" data-a="vok">${t("voidconf")}</button>${errh()}</div><button class="btn s" data-a="ecan">${t("back")}</button>`;
   const w = ER.w,
     c = ecalc(w),
-    left = c.tot - w.pays.concat(w.crs).reduce((a, p) => a + p.a, 0);
+    left = c.tot - w.pays.concat(w.crs).reduce((a, p) => a + p.a, 0),
+    sup = isSup();
   return (
-    `<button class="btn s" data-a="ecan">${t("back")}</button><div class="card"><b>${t("edit")} · ${x.no}</b><div class="sd"><div><label>${t("lbl")}</label><input data-ef="label" value="${esc(w.label)}"></div><div><label>${t("guest")}</label><input data-ef="guest" value="${esc(w.guest)}"></div></div></div><div class="sd"><div class="card">` +
+    `<button class="btn s" data-a="ecan">${t("back")}</button><div class="card"><b>${t("edit")} · ${x.no}</b>${sup && x.type !== "bar" ? `<div class="mut" style="margin-top:4px">${esc(recNm(x))}</div>` : `<div class="sd"><div><label>${t("lbl")}</label><input data-ef="label" value="${esc(w.label)}"></div><div><label>${t("guest")}</label><input data-ef="guest" value="${esc(w.guest)}"></div></div>`}</div><div class="sd"><div class="card">` +
     c.ls
       .map(
         (l, i) =>
-          `<div class="row"><span>${esc(l.n)}</span><span class="q"><button data-a="em" data-i="${i}">−</button>${l.q}<button data-a="ep" data-i="${i}">+</button></span><span>${nn(l.base)}</span></div>`,
+          `<div class="row"><span>${esc(l.n)}</span><span class="q">${sup && !supRm(l) ? "× " + l.q : `<button data-a="em" data-i="${i}">−</button>${l.q}<button data-a="ep" data-i="${i}">+</button>`}</span><span>${nn(l.base)}</span></div>`,
       )
       .join("") +
     `<div class="row tot"><span>${t("net")}</span><span>${f(c.tot)}</span></div></div><div><div class="card"><b>${t("pay")}</b>` +
     w.pays
-      .map(
-        (p, i) =>
-          `<div class="mr" style="grid-template-columns:1.35fr 1fr 30px"><select data-epm="${i}">${metOpts(
-            MET.filter((m) => momoF(m) || m === p.m),
-            p.m,
-          )}</select><input data-epa="${i}" type="number" inputmode="numeric" value="${p.a}"><button data-a="erp" data-i="${i}">×</button></div>`,
+      .map((p, i) =>
+        sup && !supPay(p, x.ts)
+          ? `<div class="row mut"><span>${p.dp ? t("dp_t") + " · " : ""}${esc(payNm(p))} · ${dshort(payDay(p, x.ts))}</span><span>${nn(p.a)}</span></div>`
+          : `<div class="mr" style="grid-template-columns:1.35fr 1fr 30px"><select data-epm="${i}">${metOpts(
+              MET.filter((m) => (momoF(m) && !(sup && m === "assoc")) || m === p.m),
+              p.m,
+            )}</select><input data-epa="${i}" type="number" inputmode="numeric" value="${p.a}"><button data-a="erp" data-i="${i}">×</button></div>`,
       )
       .join("") +
     w.crs
@@ -24984,7 +25070,7 @@ function fixStayAfterEdit(r) {
 function reconcileRec() {
   let n = 0;
   S.rec.forEach((r) => {
-    if (r.hist && r.hist.some((h) => h.act === "edit") && fixStayAfterEdit(r)) {
+    if (r.hist && r.hist.some((h) => h.act === "edit" && !h.ob) && fixStayAfterEdit(r)) {
       r.mt = new Date().toISOString();
       delete r._s;
       n++;
@@ -26694,7 +26780,7 @@ function merge3(b, l, r) {
     if (k === "items")
       v = mergeQty((z) => z.e || [z.n, z.p, z.d || ""].join("|"), bv || [], lv || [], rv || []);
     else if (k === "pays") v = mergeList((z) => [z.ts, z.m, z.a].join("|"), bv || [], lv || [], rv || []);
-    else if (k === "rmv") v = mergeList((z) => z.id, bv || [], lv || [], rv || []);
+    else if (k === "rmv" || k === "rmp") v = mergeList((z) => z.id, bv || [], lv || [], rv || []);
     else if (k === "sk") v = mergeKeys(bv, lv, rv);
     else if (k === "jcs") v = mergeList((z) => z.id, bv || [], lv || [], rv || []);
     else if (k === "fee") v = (+lv || 0) + (+rv || 0) - (+bv || 0);
@@ -27563,6 +27649,15 @@ async function sync() {
         });
     }
     nr.forEach(sent);
+    // receipts corrected or cancelled. A supervisor's go before the bills: a bar bill is closed by its receipt
+    const recMod = async () => {
+      const er = S.rec
+        .filter((x) => !x._s && x.mt)
+        .map((x) => ({ row: { company_id: co, kind: "rec", id: x.no, data: x }, x, mt: x.mt }));
+      for (const u of await push(er)) await refuse(u);
+      er.forEach(sent);
+    };
+    if (isSup()) await recMod();
     const up = [],
       add = (kind, id, d) => {
         const j = cj(d),
@@ -27737,13 +27832,7 @@ async function sync() {
     us.forEach((u) => {
       if (u.ok) h[u.k] = u.j;
     });
-    if (ad) {
-      const er = S.rec
-        .filter((x) => !x._s && x.mt)
-        .map((x) => ({ row: { company_id: co, kind: "rec", id: x.no, data: x }, x, mt: x.mt }));
-      for (const u of await push(er)) await refuse(u);
-      er.forEach(sent);
-    }
+    if (ad) await recMod();
     if (nref) SERR = nlk === nref ? t("refusedlk").replace("{n}", nref) : nref + " " + t("refused");
     if (!SERR) S.cloud.ls = new Date().toISOString();
     store();
@@ -27805,7 +27894,7 @@ function R() {
     acc = isAcc();
   if (
     (V === "set" ||
-      V === "edit" ||
+      (V === "edit" && !isSup()) ||
       (V === "ivpay" && !isSvc()) ||
       V === "bki" ||
       (V === "sub" && !subRO())) &&
@@ -27880,7 +27969,8 @@ function R() {
   if (V === "blk" && !ad) V = "res";
   if (V === "shift" && !ad && !bar) V = "tabs";
   if (bar) {
-    if (!["tabs", "tab", "rep", "shift"].includes(V)) V = "tabs";
+    if (!["tabs", "tab", "rep", "shift"].includes(V) && !(isSup() && (V === "rec" || V === "edit")))
+      V = "tabs";
     if (V === "tab" && !tab()) V = "tabs";
   }
   if (isRm() && !["res", "book"].includes(V)) V = "res";
@@ -27930,7 +28020,7 @@ function R() {
       (b.dataset.v === "rep" && !ad && !bar && !acc) ||
       (isSt() && !gs) ||
       (acc && !isVw() && (b.dataset.v === "tabs" || b.dataset.v === "res")) ||
-      (bar && (b.dataset.v === "res" || b.dataset.v === "rec")) ||
+      (bar && (b.dataset.v === "res" || (b.dataset.v === "rec" && !isSup()))) ||
       (isRm() && b.dataset.v !== "res") ||
       (b.dataset.v === "res" && !isHotel()) ||
       (b.dataset.v === "cli" && !cliSee()) ||
@@ -40247,11 +40337,12 @@ const recIso = (r) => {
     return k.slice(0, 4) + "-" + k.slice(4, 6) + "-" + k.slice(6, 8);
   },
   recNm = (r) => (r.type === "room" ? rl(rlab(r)) : rlab(r) || t(r.type)) + (r.guest ? " · " + r.guest : "");
-function recRows(L2) {
+// all = 1: also the invoices still owed, which the full page lists above
+function recRows(L2, all) {
   const k = nmKey(RQ),
     l = L2.filter(
       ([r]) =>
-        !(invLeft(r) > 0) &&
+        (all || !(invLeft(r) > 0)) &&
         (!k || recWho(r).includes(k) || String(r.no).toLowerCase().includes(RQ.trim().toLowerCase())),
     ),
     D = {};
@@ -40280,7 +40371,10 @@ function recRows(L2) {
     (l.length > RN ? `<button class="btn s" data-ui="more">${t("rq_more")} (${l.length - RN})</button>` : "")
   );
 }
-const recAll = () => (isAcc() ? accRecs() : S.rec.map((r, i) => [r, i]));
+const recAll = () =>
+  isAcc()
+    ? accRecs()
+    : S.rec.map((r, i) => [r, i]).filter(([r]) => !isSup() || (recIso(r) >= wday() && !r.dpc));
 const recFind = () =>
   `<div class="srch">${UI.find}<input id="rq" type="text" autocomplete="off" value="${esc(RQ)}" placeholder="${esc(t("rq_ph"))}" aria-label="${esc(t("rq_ph"))}"><button class="sclr" data-ui="clr" aria-label="${esc(t("q_clr"))}">✕</button></div>`;
 
@@ -40735,8 +40829,13 @@ document.addEventListener("click", async (e) => {
     if (a === "bsave" && BK && BK.id) return;
   }
   if (isBar()) {
-    // a supervisor may also take an item off, on every open bill the bar sees
-    const sup = a === "m" && !!x && supRm(x.items[i]);
+    // a supervisor may also take an item or a payment of the day off, on every open bill the bar sees, and correct a
+    // receipt of the day
+    const sup =
+      (a === "m" && !!x && supRm(x.items[i])) ||
+      (a === "rp" && !!x && supPay(x.pays[i])) ||
+      (a === "rc" && supDay(S.rec[i])) ||
+      (isSup() && SUPE.includes(a) && supEd(a, i));
     if (!BARA.includes(a) && !sup) return;
     if (a === "open" && !S.tabs.some((z) => String(z.id) === String(b.dataset.id))) return;
     if (x && x.type !== "bar" && !BARX.includes(a) && !sup) return;
@@ -40780,7 +40879,8 @@ document.addEventListener("click", async (e) => {
       "pta",
       "ptx",
     ].includes(a) &&
-    !(SES && SES.role === "admin")
+    !(SES && SES.role === "admin") &&
+    !(isSup() && SUPE.includes(a))
   )
     return;
   if (a.startsWith("wz") && !(SES && SES.role === "admin")) return;
@@ -41050,7 +41150,14 @@ document.addEventListener("click", async (e) => {
     }
   } else if (a === "rp") {
     const pp = x.pays[i];
-    if (pp) logDel("pay", { tid: x.id, label: x.label, guest: x.guest, ttype: x.type, pay: { ...pp } });
+    if (pp && isSup() && CLOUD.url)
+      (x.rmp = x.rmp || []).push({
+        id: "z" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        at: new Date().toISOString(),
+        by: SES.name,
+        y: { ...pp },
+      });
+    else if (pp) logDel("pay", { tid: x.id, label: x.label, guest: x.guest, ttype: x.type, pay: { ...pp } });
     if (pp && pp.fee) x.fee = Math.max(0, (x.fee || 0) - pp.fee);
     x.pays.splice(i, 1);
   } else if (a === "del" && !(b.dataset.ok && CFM && CFM.a === "del" && CFM.id === x.id)) {
@@ -41319,11 +41426,26 @@ document.addEventListener("click", async (e) => {
       d0 = iso(new Date(x0.ts));
     // a receipt dated to an earlier day: the payment added here belongs to that day too
     if (!x0.inv && x0.at && iso(new Date(x0.at)) !== d0) py.wd = d0;
+    if (isSup()) {
+      Object.assign(py, { ts: new Date().toISOString(), by: SES.name });
+      if (x0.type !== "bar") py.bar = 1;
+      if (payWd()) py.wd = payWd();
+    }
     ER.w.pays.push(py);
   } else if (a === "esv") {
     const x0 = S.rec.find((r) => r.no === ER.no),
       w = ER.w,
       c = ecalc(w);
+    // the day changed while the page was open
+    if (!edCan(x0)) {
+      ER = null;
+      V = "rec";
+      R();
+      toast("⛔ " + t("rcd_h"));
+      return;
+    }
+    // no longer by card: its fee goes with it (the fee's own line is taken off by hand, like for an admin)
+    if (isSup()) w.pays.forEach((p) => p.m !== "card" && delete p.fee);
     if (!ER.reason.trim()) ERR = "reasonreq";
     else if (!c.ls.some((l) => l.q > 0)) ERR = "nolines";
     else if (
@@ -41340,18 +41462,23 @@ document.addEventListener("click", async (e) => {
           act: "edit",
           why: ER.reason.trim(),
           was: { tot: x0.snap.tot, pays: x0.pays },
+          // ob: orders and payments only, the stay was not touched (reconcileRec)
+          ...(isSup() ? { ob: 1 } : {}),
+          ch: w.snap.ls.map((l, j) => [l.n, x0.snap.ls[j].q, l.q]).filter((z) => z[1] !== z[2]),
         },
       ]);
       x0.label = w.label;
       x0.guest = w.guest;
       x0.pays = w.pays.filter((p) => p.a > 0).concat(w.crs);
       x0.snap = { ...x0.snap, ls: c.ls.filter((l) => l.q > 0), ht: c.ht, tva: c.tva, tot: c.tot };
-      fixStayAfterEdit(x0);
+      // the nights are an admin's: a supervisor's correction never touches a booking
+      if (!isSup()) fixStayAfterEdit(x0);
       if (x0.inv) {
         if (invLeft(x0)) delete x0.pd;
         else if (!x0.pd) x0.pd = iso(new Date());
       }
-      x0.mt = new Date().toISOString();
+      // a supervisor's receipt not sent yet still goes as a new one: the server closes the bar bill on it
+      if (!isSup() || x0._s || x0.mt || SYN) x0.mt = new Date().toISOString();
       delete x0._s;
       ER = null;
       V = "rec";
@@ -42848,7 +42975,8 @@ document.addEventListener("change", (e) => {
       d.rt !== undefined ||
       d.tn !== undefined ||
       d.tv !== undefined) &&
-    !(SES && SES.role === "admin")
+    !(SES && SES.role === "admin") &&
+    !(V === "edit" && ER && supIn(d))
   )
     return;
   if (d.ef !== undefined && ER) {

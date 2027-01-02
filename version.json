@@ -1,7 +1,12 @@
 {
-  "v": 152,
-  "min": 152,
+  "v": 153,
+  "min": 153,
   "notes": [
+    {
+      "v": 153,
+      "fr": "Superviseur bar : corrige aussi les reçus clôturés et les paiements de la journée en cours, avec un motif (page Reçus). Rapports : les reçus corrigés sont listés pour les administrateurs.",
+      "en": "Bar supervisor: also corrects closed receipts and payments of the day in progress, with a reason (Receipts page). Reports: corrected receipts are listed for admins."
+    },
     {
       "v": 148,
       "fr": "Le message de mise à jour ne cache plus le bouton de connexion.",

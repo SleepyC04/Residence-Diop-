@@ -241,6 +241,50 @@ async function table(p, who, role) {
   await payClose(p, who, "table");
 }
 
+// Bar supervisor: a receipt of the day is corrected with a reason, also after midnight, never once the day is over
+async function supDayFix(p, who) {
+  await p.evaluate(() => {
+    const r = S.rec[0],
+      o = { ...JSON.parse(JSON.stringify(r)), no: "20270120-AA-001", id: "oldrec", label: "Hier" };
+    o.ts = o.at = "2027-01-20T18:00:00.000Z";
+    S.rec.push(o);
+    save();
+  });
+  await tap(p, "nav [data-v=rec]");
+  const n = await p.locator("#recl .rli").count();
+  ok(who, "Receipts page: today's only", n === 1, n);
+  await tap(p, "#recl .rli");
+  ok(
+    who,
+    "the receipt can be corrected, not cancelled",
+    (await p.locator("#edb").isVisible()) && !(await p.locator("#vdb").isVisible()),
+  );
+  await tap(p, "#edb");
+  await tap(p, 'main .row:has-text("Eau") [data-a=ep]');
+  const tot = await p.evaluate(() => ecalc(ER.w).tot);
+  await type(p, 'main [data-epa="1"]', String(tot - 60000));
+  // half past one in the morning is still the same day
+  await p.clock.setSystemTime(new Date("2027-01-22T01:30:00Z"));
+  await type(p, "main [data-ef=reason]", "Eau oubliée");
+  await tap(p, "main [data-a=esv]");
+  const r = await p.evaluate(() => {
+    const z = kept().rec.find((q) => q.label === "Table 9");
+    return [z.snap.tot, z.pays.reduce((a, q) => a + q.a, 0), z.hist[0].by, z.hist[0].ch.join()];
+  });
+  ok(
+    who,
+    "correction saved at 01:30, with who and what",
+    r.join() === [tot, tot, "Awa", "Eau,1,2"].join(),
+    r,
+  );
+  await p.clock.setSystemTime(new Date("2027-01-22T03:10:00Z"));
+  await p.evaluate(() => show(S.rec.find((q) => q.label === "Table 9")));
+  ok(who, "at 03:10 the day is over, no more correction", !(await p.locator("#edb").isVisible()));
+  await tap(p, "#rc .rcx");
+  await p.evaluate(() => R());
+  ok(who, "and the list starts empty", !(await p.locator("#recl .rli").count()));
+}
+
 async function room(p, who) {
   await p.evaluate(() => {
     BK = { ...S.books.find((z) => z.room === "1"), cd: 0 };
@@ -1284,6 +1328,7 @@ async function run(b, screen, role) {
     if (role === "admin") await closeDay(p, who);
     if (role === "admin") await cigale(p, who);
     await bookMsg(p, who, role);
+    if (role === "barsup") await supDayFix(p, who);
     if (role === "admin") await grenier(p, who);
   } catch (e) {
     ok(who, "stopped", false, e.message.split("\n").slice(0, 3).join(" "));

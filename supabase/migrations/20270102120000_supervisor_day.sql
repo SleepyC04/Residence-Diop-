@@ -1,5 +1,5 @@
 -- Colony v153: the bar supervisor corrects the bills and receipts of the day being worked
--- NOT APPLIED YET (waits for the owner). Apply just before v153 goes online.
+-- Applied on 2027-01-02, with the owner's OK, just before v153 went online.
 --
 -- Asked by Ken on 2027-01-02: "can alter any invoice, including invoices closed but only for the day in question.
 -- Nothing prior to today". On top of 20261229170000_bar_supervisor, for the role barsup only:
